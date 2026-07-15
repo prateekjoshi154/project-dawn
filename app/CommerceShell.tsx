@@ -1,0 +1,212 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Product } from "../lib/catalog";
+
+type CartLine = { productId: string; quantity: number; size: string };
+type CartContextValue = {
+  addToCart: (product: Product, size?: string) => void;
+  openCart: () => void;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+const CART_KEY = "dawn01-prototype-cart";
+
+const money = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) throw new Error("useCart must be used inside CommerceShell");
+  return context;
+}
+
+export default function CommerceShell({ products, children }: { products: Product[]; children: ReactNode }) {
+  const pathname = usePathname();
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cartReady, setCartReady] = useState(false);
+  const [checkoutState, setCheckoutState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [checkoutMessage, setCheckoutMessage] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]") as CartLine[];
+      if (Array.isArray(saved)) {
+        setCart(saved.filter((line) =>
+          typeof line?.productId === "string" &&
+          typeof line?.size === "string" &&
+          Number.isInteger(line?.quantity) &&
+          line.quantity > 0 &&
+          line.quantity <= 5,
+        ));
+      }
+    } catch {
+      localStorage.removeItem(CART_KEY);
+    } finally {
+      setCartReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (cartReady) localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }, [cart, cartReady]);
+
+  useEffect(() => {
+    document.body.classList.toggle("no-scroll", cartOpen || menuOpen);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCartOpen(false);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.classList.remove("no-scroll");
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [cartOpen, menuOpen]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    if (!("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    revealItems.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
+  const subtotalPaise = useMemo(() => cart.reduce((total, line) => {
+    const product = products.find((candidate) => candidate.id === line.productId);
+    return total + (product?.pricePaise ?? 0) * line.quantity;
+  }, 0), [cart, products]);
+
+  function addToCart(product: Product, requestedSize?: string) {
+    const size = requestedSize && product.sizes.includes(requestedSize)
+      ? requestedSize
+      : product.sizes.includes("M") ? "M" : product.sizes[0];
+    setCart((current) => {
+      const index = current.findIndex((line) => line.productId === product.id && line.size === size);
+      if (index === -1) return [...current, { productId: product.id, quantity: 1, size }];
+      return current.map((line, lineIndex) => lineIndex === index
+        ? { ...line, quantity: Math.min(5, line.quantity + 1) }
+        : line,
+      );
+    });
+    setCheckoutState("idle");
+    setCheckoutMessage("");
+    setCartOpen(true);
+  }
+
+  function changeQuantity(index: number, delta: number) {
+    setCart((current) => current.flatMap((line, lineIndex) => {
+      if (lineIndex !== index) return [line];
+      const next = line.quantity + delta;
+      return next < 1 ? [] : [{ ...line, quantity: Math.min(5, next) }];
+    }));
+    setCheckoutState("idle");
+  }
+
+  async function prepareCheckout() {
+    setCheckoutState("loading");
+    setCheckoutMessage("");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: cart }),
+      });
+      const result = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) throw new Error(result.error || "Could not prepare checkout");
+      setCheckoutState("ready");
+      setCheckoutMessage(result.message ?? "Checkout is ready.");
+    } catch (error) {
+      setCheckoutState("error");
+      setCheckoutMessage(error instanceof Error ? error.message : "Could not prepare checkout");
+    }
+  }
+
+  return (
+    <CartContext.Provider value={{ addToCart, openCart: () => setCartOpen(true) }}>
+      <div className="announcement" aria-label="Store benefits">
+        <span>FREE PAN-INDIA SHIPPING ABOVE &#8377;1,499</span>
+        <span>COD AVAILABLE</span>
+        <span>7-DAY RETURNS</span>
+      </div>
+
+      <header className="site-header">
+        <button className="menu-trigger mobile-only" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>MENU</button>
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          <Link href="/shop">NEW DROP</Link>
+          <Link href="/shop/t-shirts">T-SHIRTS</Link>
+          <Link href="/shop/hoodies">HOODIES</Link>
+          <Link href="/story">STORY</Link>
+        </nav>
+        <Link className="wordmark" href="/" aria-label="DAWN 01 home">DAWN<span>/01</span></Link>
+        <div className="header-actions">
+          <Link className="text-action desktop-only" href="/shop">SEARCH</Link>
+          <button type="button" className="cart-trigger" aria-label={`Open bag with ${itemCount} items`} onClick={() => setCartOpen(true)}>BAG <span>({itemCount})</span></button>
+        </div>
+      </header>
+
+      <div className="route-stage" key={pathname}>{children}</div>
+
+      <footer>
+        <div className="footer-brand">
+          <Link className="wordmark footer-wordmark" href="/">DAWN<span>/01</span></Link>
+          <p>A temporary name for a permanent ambition.</p>
+        </div>
+        <div className="footer-links">
+          <div><p>SHOP</p><Link href="/shop">New drop</Link><Link href="/shop/t-shirts">T-shirts</Link><Link href="/shop/hoodies">Hoodies</Link><Link href="/products/grid-heavyweight-hoodie">Studio piece</Link></div>
+          <div><p>DISCOVER</p><Link href="/story">Our story</Link><Link href="/help/size-guide">Size guide</Link><Link href="/shop">Current capsule</Link></div>
+          <div><p>LEGAL / PROTOTYPE</p><Link href="/story#security">Privacy approach</Link><Link href="/story#security">Payment security</Link><Link href="/story#service">Shipping and returns</Link></div>
+        </div>
+        <div className="footer-bottom"><span>&copy; 2026 DAWN/01 / WORKING CONCEPT</span><span>DESIGNED FOR INDIA</span></div>
+      </footer>
+
+      <div className={`drawer-backdrop ${cartOpen || menuOpen ? "is-open" : ""}`} onClick={() => { setCartOpen(false); setMenuOpen(false); }} aria-hidden="true" />
+
+      <aside className={`cart-drawer ${cartOpen ? "is-open" : ""}`} aria-hidden={!cartOpen} aria-label="Shopping bag">
+        <div className="drawer-header"><h2>YOUR BAG / {itemCount}</h2><button type="button" onClick={() => setCartOpen(false)} aria-label="Close bag">CLOSE</button></div>
+        <div className="cart-lines">
+          {cart.length === 0 ? <p className="empty-cart">Your bag is waiting for a point of view.</p> : cart.map((line, index) => {
+            const product = products.find((candidate) => candidate.id === line.productId);
+            if (!product) return null;
+            return <article className="cart-line" key={`${line.productId}-${line.size}`}>
+              <Link href={`/products/${product.slug}`} onClick={() => setCartOpen(false)}><img src={product.image} alt="" /></Link>
+              <div className="cart-line-copy"><Link href={`/products/${product.slug}`} onClick={() => setCartOpen(false)}><h3>{product.name}</h3></Link><p>SIZE {line.size}</p><p>{money.format(product.pricePaise / 100)}</p><div className="quantity"><button type="button" onClick={() => changeQuantity(index, -1)} aria-label={`Remove one ${product.name}`}>-</button><span>{line.quantity}</span><button type="button" onClick={() => changeQuantity(index, 1)} aria-label={`Add one ${product.name}`}>+</button></div></div>
+            </article>;
+          })}
+        </div>
+        <div className="drawer-footer">
+          <div className="subtotal"><span>SUBTOTAL</span><strong>{money.format(subtotalPaise / 100)}</strong></div>
+          <p>Shipping and payment eligibility are validated on the server.</p>
+          <button className="checkout-button" type="button" disabled={cart.length === 0 || checkoutState === "loading"} onClick={prepareCheckout}>{checkoutState === "loading" ? "VALIDATING..." : "PREPARE SECURE CHECKOUT"}</button>
+          {checkoutMessage && <p className={`checkout-message ${checkoutState}`}>{checkoutMessage}</p>}
+        </div>
+      </aside>
+
+      <aside className={`mobile-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen} aria-label="Mobile navigation">
+        <div className="drawer-header"><span className="wordmark">DAWN/01</span><button type="button" onClick={() => setMenuOpen(false)}>CLOSE</button></div>
+        <nav><Link href="/shop">NEW DROP <span>01</span></Link><Link href="/shop/t-shirts">T-SHIRTS <span>02</span></Link><Link href="/shop/hoodies">HOODIES <span>03</span></Link><Link href="/story">STORY <span>04</span></Link><Link href="/help/size-guide">SIZE GUIDE <span>05</span></Link></nav>
+      </aside>
+    </CartContext.Provider>
+  );
+}
