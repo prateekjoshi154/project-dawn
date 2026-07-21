@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogView from "../../CatalogView";
 import { products } from "../../../lib/catalog";
 
-export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN/01 working capsule." };
+export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN working capsule." };
 
 export default function HoodiesPage() {
   const hoodies = products.filter((product) => product.category === "hoodies");

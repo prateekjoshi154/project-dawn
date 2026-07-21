@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Product } from "../lib/catalog";
+import { products as allProducts } from "../lib/catalog";
 import ProductCard from "./ProductCard";
 
 export default function CatalogView({ eyebrow, title, introduction, products }: { eyebrow: string; title: string; introduction: string; products: Product[] }) {
@@ -10,9 +11,9 @@ export default function CatalogView({ eyebrow, title, introduction, products }: 
         <p>{introduction}</p>
       </header>
       <nav className="category-tabs" aria-label="Product categories" data-reveal>
-        <Link href="/shop">ALL <span>04</span></Link>
-        <Link href="/shop/t-shirts">T-SHIRTS <span>03</span></Link>
-        <Link href="/shop/hoodies">HOODIES <span>01</span></Link>
+        <Link href="/shop">ALL <span>{String(allProducts.length).padStart(2, "0")}</span></Link>
+        <Link href="/shop/t-shirts">T-SHIRTS <span>{String(allProducts.filter((product) => product.category === "t-shirts").length).padStart(2, "0")}</span></Link>
+        <Link href="/shop/hoodies">HOODIES <span>{String(allProducts.filter((product) => product.category === "hoodies").length).padStart(2, "0")}</span></Link>
       </nav>
       <section className="catalog-products" aria-label={`${title} products`}>
         <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>

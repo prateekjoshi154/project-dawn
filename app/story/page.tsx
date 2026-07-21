@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN/01." };
+export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN." };
 
 export default function StoryPage() {
   return (
@@ -9,7 +9,7 @@ export default function StoryPage() {
       <header className="editorial-hero">
         <p className="eyebrow">WORKING MANIFESTO / VERSION 01</p>
         <h1>A QUIET SYSTEM<br />FOR LOUD IDEAS.</h1>
-        <p>DAWN/01 is not the final name. It is a useful beginning: an India-first clothing studio built around original design, honest product information and an experience that respects attention.</p>
+        <p>DAWN is an India-first clothing studio built around original design, honest product information and an experience that respects attention.</p>
       </header>
 
       <section className="editorial-statement" data-reveal>

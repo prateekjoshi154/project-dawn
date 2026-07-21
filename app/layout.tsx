@@ -13,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(origin),
     title: {
-      default: "DAWN/01 — Originals for Everyday India",
-      template: "%s · DAWN/01",
+      default: "DAWN — Originals for Everyday India",
+      template: "%s · DAWN",
     },
     description: "A temporary working concept for an original Pan-India streetwear label.",
     icons: {
@@ -22,15 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: "/favicon.svg",
     },
     openGraph: {
-      title: "DAWN/01 — Originals for Everyday India",
+      title: "DAWN — Originals for Everyday India",
       description: "Drop 001: original graphics and heavyweight essentials for everyday India.",
       type: "website",
       locale: "en_IN",
-      images: [{ url: `${origin}/og.png`, width: 1776, height: 887, alt: "DAWN/01 — Originals for Everyday India" }],
+      images: [{ url: `${origin}/og.png`, width: 1776, height: 887, alt: "DAWN — Originals for Everyday India" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "DAWN/01 — Originals for Everyday India",
+      title: "DAWN — Originals for Everyday India",
       description: "Drop 001: original graphics and heavyweight essentials for everyday India.",
       images: [`${origin}/og.png`],
     },

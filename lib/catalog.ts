@@ -1,3 +1,10 @@
+export type ProductGalleryItem = {
+  label: string;
+  src: string;
+  alt: string;
+  mode: "split-left" | "split-right" | "full" | "art" | "detail";
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -6,6 +13,8 @@ export type Product = {
   subtitle: string;
   pricePaise: number;
   image: string;
+  cardImageMode?: "split-left";
+  gallery: ProductGalleryItem[];
   color: string;
   badge: string;
   sizes: string[];
@@ -16,57 +25,128 @@ export type Product = {
   details: string[];
 };
 
+const teeSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+
 export const products: Product[] = [
   {
-    id: "dawn-signal-line",
-    slug: "signal-line-oversized-tee",
+    id: "dawn-cycle-at-dawn",
+    slug: "cycle-at-dawn-oversized-tee",
     category: "t-shirts",
-    name: "Signal Line Tee",
+    name: "Cycle at Dawn Tee",
     subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 169900,
-    image: "/images/product-signal-line.png",
-    color: "Washed charcoal / Voltage",
-    badge: "Drop 001",
-    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    description: "A heavyweight everyday tee with a sharp signal graphic designed to hold its own without becoming costume.",
+    image: "/images/products/cycle-at-dawn/mockup-front-back.png",
+    cardImageMode: "split-left",
+    gallery: [
+      { label: "Front", src: "/images/products/cycle-at-dawn/mockup-front-back.png", alt: "Front of the washed black Cycle at Dawn oversized T-shirt", mode: "split-left" },
+      { label: "Back", src: "/images/products/cycle-at-dawn/mockup-front-back.png", alt: "Back of the Cycle at Dawn T-shirt with a black-and-white cycling photograph", mode: "split-right" },
+      { label: "Studio", src: "/images/products/cycle-at-dawn/mockup-front-back.png", alt: "Front and back studio view of the Cycle at Dawn oversized T-shirt", mode: "full" },
+      { label: "Artwork", src: "/images/products/cycle-at-dawn/art-back.png", alt: "Close view of the Cycle at Dawn photographic artwork", mode: "art" },
+    ],
+    color: "Washed black / Monochrome",
+    badge: "Photo Study",
+    sizes: teeSizes,
+    description: "A quiet 4:3 street photograph on the back, balanced by a compact DAWN horizon mark on the chest.",
     material: "240 GSM compact cotton jersey",
-    fit: "Relaxed shoulder, roomy chest and a clean oversized length",
+    fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Pre-shrunk cotton", "Ribbed crew neck", "Original front-and-back artwork", "Made for repeat wear"],
+    details: ["Pre-shrunk cotton", "Garment-washed finish", "Front and back print", "Original DAWN photography concept"],
   },
   {
-    id: "dawn-form-study",
-    slug: "form-study-oversized-tee",
+    id: "dawn-metro-pulse",
+    slug: "metro-pulse-oversized-tee",
     category: "t-shirts",
-    name: "Form Study Tee",
+    name: "Metro Pulse Tee",
     subtitle: "240 GSM / Oversized / Unisex",
-    pricePaise: 159900,
-    image: "/images/product-form-study.png",
-    color: "Warm ivory / Ink",
+    pricePaise: 179900,
+    image: "/images/products/metro-pulse/mockup-front-back.png",
+    cardImageMode: "split-left",
+    gallery: [
+      { label: "Front", src: "/images/products/metro-pulse/mockup-front-back.png", alt: "Front of the cream Metro Pulse oversized T-shirt", mode: "split-left" },
+      { label: "Back", src: "/images/products/metro-pulse/mockup-front-back.png", alt: "Back of the Metro Pulse T-shirt with vertical DAWN signal artwork", mode: "split-right" },
+      { label: "Studio", src: "/images/products/metro-pulse/mockup-front-back.png", alt: "Front and back studio view of the Metro Pulse oversized T-shirt", mode: "full" },
+      { label: "Artwork", src: "/images/products/metro-pulse/art-front.png", alt: "Close view of the Metro Pulse map artwork", mode: "art" },
+    ],
+    color: "Vintage cream / Cobalt / Orange",
     badge: "New",
-    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    description: "An ivory base treated like a page: minimal from a distance, precise and graphic when seen up close.",
+    sizes: teeSizes,
+    description: "A neo-brutalist movement map built from signals, arrows and an abstract transit rhythm.",
     material: "240 GSM compact cotton jersey",
-    fit: "Relaxed shoulder, roomy chest and a clean oversized length",
+    fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Pre-shrunk cotton", "Soft enzyme finish", "High-density ink artwork", "Unisex block"],
+    details: ["Pre-shrunk cotton", "Soft enzyme finish", "Front and back artwork", "Three-colour graphic direction"],
   },
   {
-    id: "dawn-orbit-blue",
-    slug: "orbit-blue-oversized-tee",
+    id: "dawn-night-transit",
+    slug: "night-transit-oversized-tee",
     category: "t-shirts",
-    name: "Orbit Blue Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
-    pricePaise: 169900,
-    image: "/images/product-orbit-blue.png",
-    color: "Deep cobalt / Ember",
+    name: "Night Transit Tee",
+    subtitle: "260 GSM / Oversized / Unisex",
+    pricePaise: 189900,
+    image: "/images/products/night-transit/mockup-front-back.png",
+    cardImageMode: "split-left",
+    gallery: [
+      { label: "Front", src: "/images/products/night-transit/mockup-front-back.png", alt: "Front of the cobalt Night Transit oversized T-shirt", mode: "split-left" },
+      { label: "Back", src: "/images/products/night-transit/mockup-front-back.png", alt: "Back of the Night Transit T-shirt with a technical night bus graphic", mode: "split-right" },
+      { label: "Studio", src: "/images/products/night-transit/mockup-front-back.png", alt: "Front and back studio view of the Night Transit oversized T-shirt", mode: "full" },
+      { label: "Artwork", src: "/images/products/night-transit/art-back.png", alt: "Close view of the Night Transit bus artwork", mode: "art" },
+    ],
+    color: "Deep cobalt / Ice blue / Ember",
     badge: "Limited",
-    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    description: "Saturated cobalt meets a restrained orbit mark: the loudest colour in the capsule with the quietest construction.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Relaxed shoulder, roomy chest and a clean oversized length",
+    sizes: teeSizes,
+    description: "A late-night bus and flyover rendered like a technical blueprint, with a ticket-sized chest mark.",
+    material: "260 GSM compact cotton jersey",
+    fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash separately inside out. Dry in shade. Expect natural colour evolution.",
-    details: ["Garment-washed colour", "Reinforced neckline", "Original orbit artwork", "Small-batch concept"],
+    details: ["Garment-washed cobalt", "Reinforced neckline", "Front and back print", "Technical line and halftone artwork"],
+  },
+  {
+    id: "dawn-skyline-anime",
+    slug: "skyline-anime-oversized-tee",
+    category: "t-shirts",
+    name: "Skyline Anime Tee",
+    subtitle: "240 GSM / Oversized / Unisex",
+    pricePaise: 189900,
+    image: "/images/products/skyline-anime/mockup-front-back.png",
+    cardImageMode: "split-left",
+    gallery: [
+      { label: "Front", src: "/images/products/skyline-anime/mockup-front-back.png", alt: "Front of the charcoal Skyline Anime oversized T-shirt", mode: "split-left" },
+      { label: "Blank back", src: "/images/products/skyline-anime/mockup-front-back.png", alt: "Blank back of the Skyline Anime oversized T-shirt", mode: "split-right" },
+      { label: "Studio", src: "/images/products/skyline-anime/mockup-front-back.png", alt: "Front and back studio view of the Skyline Anime oversized T-shirt", mode: "full" },
+      { label: "Artwork", src: "/images/products/skyline-anime/art-front.png", alt: "Close view of the original Skyline Anime artwork", mode: "art" },
+    ],
+    color: "Washed charcoal / Sunset",
+    badge: "Studio Art",
+    sizes: teeSizes,
+    description: "An entirely original rooftop character study with wind, skyline and the DAWN horizon built into one cinematic front print.",
+    material: "240 GSM compact cotton jersey",
+    fit: "Dropped shoulder, roomy chest and a clean oversized length",
+    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
+    details: ["Original character artwork", "Front print with blank back", "Garment-washed finish", "Controlled halftone colour"],
+  },
+  {
+    id: "dawn-local-frequency",
+    slug: "local-frequency-oversized-tee",
+    category: "t-shirts",
+    name: "Local Frequency Tee",
+    subtitle: "240 GSM / Oversized / Unisex",
+    pricePaise: 179900,
+    image: "/images/products/local-frequency/mockup-front-back.png",
+    cardImageMode: "split-left",
+    gallery: [
+      { label: "Front", src: "/images/products/local-frequency/mockup-front-back.png", alt: "Front of the burgundy Local Frequency oversized T-shirt", mode: "split-left" },
+      { label: "Blank back", src: "/images/products/local-frequency/mockup-front-back.png", alt: "Blank back of the Local Frequency oversized T-shirt", mode: "split-right" },
+      { label: "Studio", src: "/images/products/local-frequency/mockup-front-back.png", alt: "Front and back studio view of the Local Frequency oversized T-shirt", mode: "full" },
+      { label: "Artwork", src: "/images/products/local-frequency/art-front.png", alt: "Close view of the Local Frequency zine artwork", mode: "art" },
+    ],
+    color: "Washed burgundy / Cream / Sky",
+    badge: "Zine Study",
+    sizes: teeSizes,
+    description: "Rooftop wires, an analog cassette and a sleepy sunrise drawn like a warm art-school zine.",
+    material: "240 GSM compact cotton jersey",
+    fit: "Dropped shoulder, roomy chest and a clean oversized length",
+    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
+    details: ["Hand-drawn visual language", "Front print with blank back", "Garment-washed finish", "Original DAWN artwork"],
   },
   {
     id: "dawn-grid-hoodie",
@@ -76,6 +156,12 @@ export const products: Product[] = [
     subtitle: "420 GSM / Relaxed / Unisex",
     pricePaise: 329900,
     image: "/images/product-grid-hoodie.png",
+    gallery: [
+      { label: "Front", src: "/images/product-grid-hoodie.png", alt: "Front view of the Grid heavyweight hoodie", mode: "full" },
+      { label: "Fit", src: "/images/product-grid-hoodie.png", alt: "Relaxed fit view of the Grid heavyweight hoodie", mode: "detail" },
+      { label: "Fabric", src: "/images/product-grid-hoodie.png", alt: "Close view of the washed hoodie fabric", mode: "detail" },
+      { label: "Artwork", src: "/images/product-grid-hoodie.png", alt: "Close view of the Grid hoodie chest artwork", mode: "detail" },
+    ],
     color: "Washed umber / Bone",
     badge: "Studio Piece",
     sizes: ["S", "M", "L", "XL", "XXL"],

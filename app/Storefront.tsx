@@ -11,7 +11,7 @@ export default function Storefront({ products }: { products: Product[] }) {
         <img src="/images/hero-dawn01.png" alt="Two models wearing original oversized streetwear in a concrete setting" className="hero-image" fetchPriority="high" />
         <div className="hero-shade" />
         <div className="hero-copy">
-          <p className="eyebrow">DROP 001 / AFTERIMAGE</p>
+          <p className="eyebrow">DROP 001 / FIRST LIGHT</p>
           <h1 id="hero-title">ORIGINALS FOR<br />EVERYDAY INDIA.</h1>
           <p className="hero-intro">Temporary name. Real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home.</p>
           <div className="hero-actions">
@@ -37,7 +37,7 @@ export default function Storefront({ products }: { products: Product[] }) {
 
       <section className="shop-section" id="shop" aria-labelledby="shop-title">
         <div className="section-heading" data-reveal>
-          <div><p className="eyebrow dark">CURRENT CAPSULE / 04 PIECES</p><h2 id="shop-title">DROP 001 / AFTERIMAGE</h2></div>
+          <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">DROP 001 / FIRST LIGHT</h2></div>
           <div className="section-side"><p className="section-note">Original placeholder concepts. Every product, print, price and name can be replaced later.</p><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
         <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
@@ -47,7 +47,7 @@ export default function Storefront({ products }: { products: Product[] }) {
         <div className="story-index" data-reveal><span>01</span><span>WHY THIS EXISTS</span></div>
         <div className="story-copy" data-reveal>
           <h2>THE SYSTEM STAYS QUIET.<br />THE DROP GETS TO SPEAK.</h2>
-          <div><p>DAWN/01 is a working label for an India-first clothing studio. The shell is deliberately editorial and monochrome, so each future collection can bring its own colour, image language and attitude.</p><Link className="inline-link inverse" href="/story">READ THE WORKING MANIFESTO <span>&#8599;</span></Link></div>
+          <div><p>DAWN is an India-first clothing studio. The shell is deliberately editorial and monochrome, so each future collection can bring its own colour, image language and attitude.</p><Link className="inline-link inverse" href="/story">READ THE WORKING MANIFESTO <span>&#8599;</span></Link></div>
         </div>
         <div className="quality-grid" data-reveal>
           <article><span>240-420</span><p>GSM-led material clarity</p></article>

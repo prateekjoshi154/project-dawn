@@ -8,13 +8,41 @@ import { useCart } from "./CommerceShell";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
+  const [activeImage, setActiveImage] = useState(0);
   const { addToCart } = useCart();
+  const galleryItem = product.gallery[activeImage];
+
+  function moveGallery(direction: number) {
+    setActiveImage((current) => (current + direction + product.gallery.length) % product.gallery.length);
+  }
 
   return (
     <section className="product-detail" aria-labelledby="product-title">
       <div className="product-gallery">
-        <div className="product-hero-image"><img src={product.image} alt={`${product.name} in ${product.color}`} fetchPriority="high" /><span className="product-badge">{product.badge}</span></div>
-        <div className="product-detail-crop" data-reveal><img src={product.image} alt={`Artwork detail on ${product.name}`} loading="lazy" /></div>
+        <div className="product-gallery-main">
+          <div className={`gallery-media mode-${galleryItem.mode}`} key={`${galleryItem.src}-${galleryItem.label}`}>
+            <img src={galleryItem.src} alt={galleryItem.alt} fetchPriority={activeImage === 0 ? "high" : "auto"} />
+          </div>
+          <span className="product-badge">{product.badge}</span>
+          <span className="gallery-count" aria-hidden="true">{String(activeImage + 1).padStart(2, "0")} / {String(product.gallery.length).padStart(2, "0")}</span>
+        </div>
+
+        <div className="gallery-toolbar">
+          <div><p className="eyebrow dark">PRODUCT VIEWS</p><p className="gallery-active-label" aria-live="polite">{galleryItem.label}</p></div>
+          <div className="gallery-arrows">
+            <button type="button" onClick={() => moveGallery(-1)} aria-label="Show previous product photo">&#8592;</button>
+            <button type="button" onClick={() => moveGallery(1)} aria-label="Show next product photo">&#8594;</button>
+          </div>
+        </div>
+
+        <div className="product-photo-scroller" role="tablist" aria-label={`${product.name} photos`}>
+          {product.gallery.map((item, index) => (
+            <button className={index === activeImage ? "is-active" : ""} type="button" role="tab" aria-selected={index === activeImage} aria-label={`Show ${item.label.toLowerCase()} view`} onClick={() => setActiveImage(index)} key={`${item.label}-${item.src}`}>
+              <span className={`gallery-media mode-${item.mode}`}><img src={item.src} alt="" loading="lazy" /></span>
+              <span>{String(index + 1).padStart(2, "0")} / {item.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="product-buy-panel">

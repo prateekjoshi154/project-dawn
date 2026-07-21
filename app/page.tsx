@@ -3,7 +3,7 @@ import Storefront from "./Storefront";
 import { products } from "../lib/catalog";
 
 export const metadata: Metadata = {
-  title: "DAWN/01 — Originals for Everyday India",
+  title: "DAWN — Originals for Everyday India",
   description: "A temporary working concept for an original Pan-India streetwear label.",
 };
 

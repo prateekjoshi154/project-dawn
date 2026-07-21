@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 
 type CartLine = { productId: string; quantity: number; size: string };
@@ -12,7 +12,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const CART_KEY = "dawn01-prototype-cart";
+const CART_KEY = "dawn-prototype-cart";
 
 const money = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -32,31 +32,65 @@ export default function CommerceShell({ products, children }: { products: Produc
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [headerCompact, setHeaderCompact] = useState(false);
   const [checkoutState, setCheckoutState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [checkoutMessage, setCheckoutMessage] = useState("");
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]") as CartLine[];
-      if (Array.isArray(saved)) {
-        setCart(saved.filter((line) =>
-          typeof line?.productId === "string" &&
-          typeof line?.size === "string" &&
-          Number.isInteger(line?.quantity) &&
-          line.quantity > 0 &&
-          line.quantity <= 5,
-        ));
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]") as CartLine[];
+        if (Array.isArray(saved)) {
+          setCart(saved.filter((line) =>
+            typeof line?.productId === "string" &&
+            typeof line?.size === "string" &&
+            Number.isInteger(line?.quantity) &&
+            line.quantity > 0 &&
+            line.quantity <= 5 &&
+            products.some((product) => product.id === line.productId && product.sizes.includes(line.size)),
+          ));
+        }
+      } catch {
+        localStorage.removeItem(CART_KEY);
+      } finally {
+        setCartReady(true);
       }
-    } catch {
-      localStorage.removeItem(CART_KEY);
-    } finally {
-      setCartReady(true);
-    }
-  }, []);
+    });
+    return () => { cancelled = true; };
+  }, [products]);
 
   useEffect(() => {
     if (cartReady) localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart, cartReady]);
+
+  useEffect(() => {
+    let frame = 0;
+    const updateHeader = () => {
+      const currentY = window.scrollY;
+      const difference = currentY - lastScrollY.current;
+      setHeaderCompact(currentY > 24);
+      if (currentY < 80 || difference < -5 || cartOpen || menuOpen) {
+        setHeaderHidden(false);
+      } else if (currentY > 120 && difference > 5) {
+        setHeaderHidden(true);
+      }
+      lastScrollY.current = currentY;
+      frame = 0;
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHeader);
+    };
+    lastScrollY.current = window.scrollY;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [cartOpen, menuOpen]);
 
   useEffect(() => {
     document.body.classList.toggle("no-scroll", cartOpen || menuOpen);
@@ -74,11 +108,11 @@ export default function CommerceShell({ products, children }: { products: Produc
   }, [cartOpen, menuOpen]);
 
   useEffect(() => {
-    setMenuOpen(false);
+    const closeMenuFrame = window.requestAnimationFrame(() => setMenuOpen(false));
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!("IntersectionObserver" in window)) {
       revealItems.forEach((item) => item.classList.add("is-visible"));
-      return;
+      return () => window.cancelAnimationFrame(closeMenuFrame);
     }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -89,7 +123,10 @@ export default function CommerceShell({ products, children }: { products: Produc
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
     revealItems.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(closeMenuFrame);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
@@ -151,7 +188,7 @@ export default function CommerceShell({ products, children }: { products: Produc
         <span>7-DAY RETURNS</span>
       </div>
 
-      <header className="site-header">
+      <header className={`site-header ${headerHidden ? "is-hidden" : ""} ${headerCompact ? "is-compact" : ""}`}>
         <button className="menu-trigger mobile-only" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>MENU</button>
         <nav className="desktop-nav" aria-label="Primary navigation">
           <Link href="/shop">NEW DROP</Link>
@@ -159,7 +196,7 @@ export default function CommerceShell({ products, children }: { products: Produc
           <Link href="/shop/hoodies">HOODIES</Link>
           <Link href="/story">STORY</Link>
         </nav>
-        <Link className="wordmark" href="/" aria-label="DAWN 01 home">DAWN<span>/01</span></Link>
+        <Link className="wordmark" href="/" aria-label="DAWN home">DAWN</Link>
         <div className="header-actions">
           <Link className="text-action desktop-only" href="/shop">SEARCH</Link>
           <button type="button" className="cart-trigger" aria-label={`Open bag with ${itemCount} items`} onClick={() => setCartOpen(true)}>BAG <span>({itemCount})</span></button>
@@ -170,15 +207,15 @@ export default function CommerceShell({ products, children }: { products: Produc
 
       <footer>
         <div className="footer-brand">
-          <Link className="wordmark footer-wordmark" href="/">DAWN<span>/01</span></Link>
-          <p>A temporary name for a permanent ambition.</p>
+          <Link className="wordmark footer-wordmark" href="/">DAWN</Link>
+          <p>A new beginning, built for everyday India.</p>
         </div>
         <div className="footer-links">
           <div><p>SHOP</p><Link href="/shop">New drop</Link><Link href="/shop/t-shirts">T-shirts</Link><Link href="/shop/hoodies">Hoodies</Link><Link href="/products/grid-heavyweight-hoodie">Studio piece</Link></div>
           <div><p>DISCOVER</p><Link href="/story">Our story</Link><Link href="/help/size-guide">Size guide</Link><Link href="/shop">Current capsule</Link></div>
           <div><p>LEGAL / PROTOTYPE</p><Link href="/story#security">Privacy approach</Link><Link href="/story#security">Payment security</Link><Link href="/story#service">Shipping and returns</Link></div>
         </div>
-        <div className="footer-bottom"><span>&copy; 2026 DAWN/01 / WORKING CONCEPT</span><span>DESIGNED FOR INDIA</span></div>
+        <div className="footer-bottom"><span>&copy; 2026 DAWN / WORKING CONCEPT</span><span>DESIGNED FOR INDIA</span></div>
       </footer>
 
       <div className={`drawer-backdrop ${cartOpen || menuOpen ? "is-open" : ""}`} onClick={() => { setCartOpen(false); setMenuOpen(false); }} aria-hidden="true" />
@@ -204,7 +241,7 @@ export default function CommerceShell({ products, children }: { products: Produc
       </aside>
 
       <aside className={`mobile-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen} aria-label="Mobile navigation">
-        <div className="drawer-header"><span className="wordmark">DAWN/01</span><button type="button" onClick={() => setMenuOpen(false)}>CLOSE</button></div>
+        <div className="drawer-header"><span className="wordmark">DAWN</span><button type="button" onClick={() => setMenuOpen(false)}>CLOSE</button></div>
         <nav><Link href="/shop">NEW DROP <span>01</span></Link><Link href="/shop/t-shirts">T-SHIRTS <span>02</span></Link><Link href="/shop/hoodies">HOODIES <span>03</span></Link><Link href="/story">STORY <span>04</span></Link><Link href="/help/size-guide">SIZE GUIDE <span>05</span></Link></nav>
       </aside>
     </CartContext.Provider>
