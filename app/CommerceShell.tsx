@@ -196,7 +196,10 @@ export default function CommerceShell({ products, children }: { products: Produc
           <Link href="/shop/hoodies">HOODIES</Link>
           <Link href="/story">STORY</Link>
         </nav>
-        <Link className="wordmark" href="/" aria-label="DAWN home">DAWN</Link>
+        <Link className="brand-logo" href="/" aria-label="DAWN home">
+          <img src="/images/dawn-logo-header.png" alt="" width="360" height="154" />
+          <span className="sr-only">DAWN</span>
+        </Link>
         <div className="header-actions">
           <Link className="text-action desktop-only" href="/shop">SEARCH</Link>
           <button type="button" className="cart-trigger" aria-label={`Open bag with ${itemCount} items`} onClick={() => setCartOpen(true)}>BAG <span>({itemCount})</span></button>

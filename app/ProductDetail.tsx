@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { useCart } from "./CommerceShell";
@@ -9,35 +9,59 @@ import { useCart } from "./CommerceShell";
 export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
   const [activeImage, setActiveImage] = useState(0);
+  const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const { addToCart } = useCart();
   const galleryItem = product.gallery[activeImage];
+
+  useEffect(() => {
+    const thumbnail = thumbnailRefs.current[activeImage];
+    if (!thumbnail) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    thumbnail.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeImage]);
 
   function moveGallery(direction: number) {
     setActiveImage((current) => (current + direction + product.gallery.length) % product.gallery.length);
   }
 
+  function handleGalleryKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveGallery(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveGallery(1);
+    }
+  }
+
   return (
     <section className="product-detail" aria-labelledby="product-title">
-      <div className="product-gallery">
-        <div className="product-gallery-main">
-          <div className={`gallery-media mode-${galleryItem.mode}`} key={`${galleryItem.src}-${galleryItem.label}`}>
+      <div className={`product-gallery product-gallery-${product.category}`}>
+        <div className="product-gallery-main" tabIndex={0} role="group" aria-label={`${product.name} image gallery`} onKeyDown={handleGalleryKeyDown}>
+          <div id="active-product-image" className={`gallery-media mode-${galleryItem.mode}`} key={`${galleryItem.src}-${galleryItem.label}`}>
             <img src={galleryItem.src} alt={galleryItem.alt} fetchPriority={activeImage === 0 ? "high" : "auto"} />
           </div>
           <span className="product-badge">{product.badge}</span>
           <span className="gallery-count" aria-hidden="true">{String(activeImage + 1).padStart(2, "0")} / {String(product.gallery.length).padStart(2, "0")}</span>
+          <div className="gallery-arrows" aria-label="Product photo navigation">
+            <button type="button" onClick={() => moveGallery(-1)} aria-label="Show previous product photo" aria-controls="active-product-image">&#8592;</button>
+            <button type="button" onClick={() => moveGallery(1)} aria-label="Show next product photo" aria-controls="active-product-image">&#8594;</button>
+          </div>
         </div>
 
         <div className="gallery-toolbar">
           <div><p className="eyebrow dark">PRODUCT VIEWS</p><p className="gallery-active-label" aria-live="polite">{galleryItem.label}</p></div>
-          <div className="gallery-arrows">
-            <button type="button" onClick={() => moveGallery(-1)} aria-label="Show previous product photo">&#8592;</button>
-            <button type="button" onClick={() => moveGallery(1)} aria-label="Show next product photo">&#8594;</button>
-          </div>
+          <span className="gallery-hint">ARROW KEYS / SELECT A VIEW</span>
         </div>
 
         <div className="product-photo-scroller" role="tablist" aria-label={`${product.name} photos`}>
           {product.gallery.map((item, index) => (
-            <button className={index === activeImage ? "is-active" : ""} type="button" role="tab" aria-selected={index === activeImage} aria-label={`Show ${item.label.toLowerCase()} view`} onClick={() => setActiveImage(index)} key={`${item.label}-${item.src}`}>
+            <button ref={(node) => { thumbnailRefs.current[index] = node; }} className={index === activeImage ? "is-active" : ""} type="button" role="tab" aria-selected={index === activeImage} aria-controls="active-product-image" aria-label={`Show ${item.label.toLowerCase()} view`} onClick={() => setActiveImage(index)} key={`${item.label}-${item.src}`}>
               <span className={`gallery-media mode-${item.mode}`}><img src={item.src} alt="" loading="lazy" /></span>
               <span>{String(index + 1).padStart(2, "0")} / {item.label}</span>
             </button>

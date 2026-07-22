@@ -7,6 +7,7 @@
   --concrete: #a7a49d;
   --line: rgba(16, 16, 15, 0.2);
   --voltage: #dfff55;
+  --sunrise: #f02719;
   --ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
@@ -33,6 +34,10 @@ img { display: block; max-width: 100%; }
 .desktop-nav a:hover, .text-action:hover, .cart-trigger:hover { opacity: .52; }
 .wordmark { justify-self: center; font-size: 18px; font-weight: 700; letter-spacing: -.06em; }
 .wordmark span { font-weight: 400; }
+.brand-logo { width: 100px; height: 42px; display: grid; place-items: center; justify-self: center; transition: transform .45s var(--ease-editorial), opacity .25s ease; }
+.brand-logo:hover { opacity: .7; }
+.brand-logo img { width: 96px; height: auto; max-height: 40px; object-fit: contain; }
+.site-header.is-compact .brand-logo { transform: scale(.92); }
 .header-actions { justify-self: end; }
 .text-action, .cart-trigger, .menu-trigger { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 6px 0; }
 
@@ -158,25 +163,33 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
 .product-page { padding-left: 2vw; padding-right: 2vw; padding-bottom: 100px; }
 .product-detail { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(380px,.65fr); gap: 2px; align-items: start; }
 .product-gallery { min-width: 0; }
-.product-gallery-main { position: relative; height: calc(100svh - 126px); min-height: 680px; overflow: hidden; background: #e8e3da; }
+.product-gallery-main { position: relative; height: clamp(340px, calc(100svh - 340px), 620px); min-height: 0; overflow: hidden; background: #e8e3da; border-radius: 18px; outline: none; }
+.product-gallery-main:focus-visible .gallery-count { box-shadow: 0 0 0 2px var(--ink); }
 .gallery-media { position: absolute; inset: 0; display: block; overflow: hidden; background: #e8e3da; }
 .gallery-media img { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: center; }
 .product-gallery-main > .gallery-media { animation: gallery-in .65s var(--ease-editorial) both; }
-.gallery-media.mode-split-left img { object-fit: cover; transform: scale(1.82) translateX(27%); }
-.gallery-media.mode-split-right img { object-fit: cover; transform: scale(1.82) translateX(-27%); }
+.gallery-media.mode-model { background: #cbc7c0; }
+.gallery-media.mode-model img { object-fit: contain; }
 .gallery-media.mode-art { background: var(--paper); }
 .gallery-media.mode-art img { padding: 6%; }
+.product-gallery-t-shirts .gallery-media.mode-full img { transform: scale(1.42); }
+.product-gallery-t-shirts .gallery-media.mode-art img { padding: 0; transform: scale(1.2); }
 .gallery-media.mode-detail img { object-fit: cover; transform: scale(1.32); }
 .gallery-count { position: absolute; z-index: 2; right: 14px; bottom: 14px; padding: 7px 10px; border-radius: 999px; background: rgba(245,242,234,.88); backdrop-filter: blur(8px); font: 9px/1 "Courier New", monospace; }
-.gallery-toolbar { min-height: 64px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+.gallery-toolbar { min-height: 56px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
 .gallery-active-label { font: 10px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: .06em; }
-.gallery-arrows { display: flex; gap: 4px; }
-.gallery-arrows button { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; transition: background .25s ease, color .25s ease; }
-.gallery-arrows button:hover { background: var(--ink); color: var(--white); }
-.product-photo-scroller { padding-top: 2px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px,1fr); gap: 2px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scrollbar-width: thin; }
+.gallery-hint { color: rgba(16,16,15,.46); font: 8px/1 "Courier New", monospace; letter-spacing: .08em; }
+.gallery-arrows { position: absolute; z-index: 4; top: 50%; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; transform: translateY(-50%); }
+.gallery-arrows button { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid rgba(16,16,15,.16); border-radius: 50%; background: rgba(245,242,234,.9); color: var(--ink); box-shadow: 0 8px 24px rgba(16,16,15,.12); backdrop-filter: blur(12px); cursor: pointer; pointer-events: auto; transition: transform .3s var(--ease-editorial), background .25s ease, color .25s ease; }
+.gallery-arrows button:hover { transform: scale(1.06); background: var(--ink); color: var(--white); }
+.gallery-arrows button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.product-photo-scroller { padding-top: 2px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px,1fr); gap: 2px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scrollbar-width: thin; }
 .product-photo-scroller button { min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
-.product-photo-scroller button > .gallery-media { position: relative; inset: auto; aspect-ratio: 1/1.08; }
-.product-photo-scroller button > span:last-child { display: block; padding: 11px 4px 13px; border-bottom: 1px solid transparent; color: rgba(16,16,15,.52); font: 9px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: .04em; transition: border-color .25s ease, color .25s ease; }
+.product-photo-scroller button > .gallery-media { position: relative; inset: auto; height: clamp(96px, 14svh, 132px); aspect-ratio: auto; transition: opacity .25s ease, box-shadow .25s ease; }
+.product-photo-scroller .gallery-media.mode-model img { object-fit: cover; }
+.product-photo-scroller button > span:last-child { display: block; padding: 8px 4px 10px; border-bottom: 1px solid transparent; color: rgba(16,16,15,.52); font: 9px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: .04em; transition: border-color .25s ease, color .25s ease; }
+.product-photo-scroller button:hover > .gallery-media { opacity: .82; }
+.product-photo-scroller button.is-active > .gallery-media { opacity: 1; }
 .product-photo-scroller button:hover > span:last-child, .product-photo-scroller button.is-active > span:last-child { border-bottom-color: var(--ink); color: var(--ink); }
 .product-buy-panel { position: sticky; top: 104px; padding: 34px 28px 20px; }
 .breadcrumb { margin-bottom: 60px; display: flex; gap: 8px; color: rgba(16,16,15,.5); font: 9px/1 "Courier New", monospace; }
@@ -308,6 +321,8 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
   .announcement span:not(:first-child) { display: none; }
   .site-header { top: 38px; left: 8px; right: 8px; height: 46px; grid-template-columns: 1fr auto 1fr; }
   .site-header.is-compact { top: 8px; }
+  .brand-logo { width: 88px; }
+  .brand-logo img { width: 84px; }
   .mobile-only { display: inline-flex; }
   .desktop-only, .desktop-nav { display: none; }
   .menu-trigger { justify-self: start; font: 10px/1 "Courier New", monospace; }
@@ -333,9 +348,14 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
   .catalog-hero > p { font-size: 14px; }
   .category-tabs { gap: 28px; overflow-x: auto; white-space: nowrap; }
   .catalog-products { padding-top: 20px; }
-  .product-gallery-main { height: auto; min-height: 0; aspect-ratio: 1/1.08; }
-  .gallery-toolbar { min-height: 58px; }
-  .product-photo-scroller { grid-auto-columns: 42vw; }
+  .product-gallery-main { height: clamp(260px, calc(100svh - 330px), 480px); min-height: 0; aspect-ratio: auto; border-radius: 14px; }
+  .product-gallery-main .gallery-media.mode-model img { object-fit: cover; }
+  .gallery-toolbar { min-height: 52px; }
+  .gallery-hint { display: none; }
+  .gallery-arrows { left: 8px; right: 8px; }
+  .gallery-arrows button { width: 42px; height: 42px; }
+  .product-photo-scroller { grid-auto-columns: 112px; }
+  .product-photo-scroller button > .gallery-media { height: clamp(88px, 14svh, 112px); }
   .product-buy-panel { padding: 38px 4px 20px; }
   .product-buy-panel h1 { font-size: 15vw; }
   .product-price span { display: block; margin: 8px 0 0; }
