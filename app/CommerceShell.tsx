@@ -194,6 +194,7 @@ export default function CommerceShell({ products, children }: { products: Produc
           <Link href="/shop">NEW DROP</Link>
           <Link href="/shop/t-shirts">T-SHIRTS</Link>
           <Link href="/shop/hoodies">HOODIES</Link>
+          <Link href="/studio">STUDIO</Link>
           <Link href="/story">STORY</Link>
         </nav>
         <Link className="brand-logo" href="/" aria-label="DAWN home">
@@ -214,8 +215,8 @@ export default function CommerceShell({ products, children }: { products: Produc
           <p>A new beginning, built for everyday India.</p>
         </div>
         <div className="footer-links">
-          <div><p>SHOP</p><Link href="/shop">New drop</Link><Link href="/shop/t-shirts">T-shirts</Link><Link href="/shop/hoodies">Hoodies</Link><Link href="/products/grid-heavyweight-hoodie">Studio piece</Link></div>
-          <div><p>DISCOVER</p><Link href="/story">Our story</Link><Link href="/help/size-guide">Size guide</Link><Link href="/shop">Current capsule</Link></div>
+          <div><p>SHOP</p><Link href="/shop">New drop</Link><Link href="/shop/t-shirts">T-shirts</Link><Link href="/shop/hoodies">Hoodies</Link><Link href="/studio">Studio collection</Link></div>
+          <div><p>DISCOVER</p><Link href="/story">Our story</Link><Link href="/collections/afterlight">Afterlight / Collection 002</Link><Link href="/help/size-guide">Size guide</Link></div>
           <div><p>LEGAL / PROTOTYPE</p><Link href="/story#security">Privacy approach</Link><Link href="/story#security">Payment security</Link><Link href="/story#service">Shipping and returns</Link></div>
         </div>
         <div className="footer-bottom"><span>&copy; 2026 DAWN / WORKING CONCEPT</span><span>DESIGNED FOR INDIA</span></div>
@@ -245,7 +246,7 @@ export default function CommerceShell({ products, children }: { products: Produc
 
       <aside className={`mobile-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen} aria-label="Mobile navigation">
         <div className="drawer-header"><span className="wordmark">DAWN</span><button type="button" onClick={() => setMenuOpen(false)}>CLOSE</button></div>
-        <nav><Link href="/shop">NEW DROP <span>01</span></Link><Link href="/shop/t-shirts">T-SHIRTS <span>02</span></Link><Link href="/shop/hoodies">HOODIES <span>03</span></Link><Link href="/story">STORY <span>04</span></Link><Link href="/help/size-guide">SIZE GUIDE <span>05</span></Link></nav>
+        <nav><Link href="/shop">NEW DROP <span>01</span></Link><Link href="/shop/t-shirts">T-SHIRTS <span>02</span></Link><Link href="/shop/hoodies">HOODIES <span>03</span></Link><Link href="/studio">STUDIO <span>04</span></Link><Link href="/collections/afterlight">AFTERLIGHT <span>05</span></Link><Link href="/story">STORY <span>06</span></Link><Link href="/help/size-guide">SIZE GUIDE <span>07</span></Link></nav>
       </aside>
     </CartContext.Provider>
   );

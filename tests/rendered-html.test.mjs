@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render() {
+async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(`http://localhost${pathname}`, {
       headers: { accept: "text/html" },
     }),
     {
@@ -38,13 +38,40 @@ test("server-renders the DAWN storefront", async () => {
   assert.match(html, /href="\/products\/cycle-at-dawn-oversized-tee"/i);
   assert.match(html, /Cycle at Dawn Tee/i);
   assert.match(html, /Grid Hoodie/i);
+  assert.match(html, /href="\/studio"/i);
+  assert.match(html, /href="\/collections\/afterlight"/i);
+  assert.match(html, /THREE WAYS/i);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|Codex is working/i);
 });
 
+test("server-renders the Studio and Afterlight editorial pages", async () => {
+  const [studioResponse, afterlightResponse] = await Promise.all([
+    render("/studio"),
+    render("/collections/afterlight"),
+  ]);
+
+  assert.equal(studioResponse.status, 200);
+  assert.equal(afterlightResponse.status, 200);
+
+  const [studioHtml, afterlightHtml] = await Promise.all([
+    studioResponse.text(),
+    afterlightResponse.text(),
+  ]);
+
+  assert.match(studioHtml, /DAWN STUDIO/i);
+  assert.match(studioHtml, /FORM STUDY/i);
+  assert.match(afterlightHtml, /AFTERLIGHT/i);
+  assert.match(afterlightHtml, /DEPARTURE/i);
+  assert.match(afterlightHtml, /WAVELENGTH/i);
+});
+
 test("keeps storefront code, catalogue and product artwork connected", async () => {
-  const [page, layout, catalogue, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
+  const [page, layout, storefront, studioPage, afterlightPage, catalogue, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/Storefront.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/studio/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/collections/afterlight/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/catalog.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
@@ -55,6 +82,9 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(page, /<Storefront products=\{products\}/);
   assert.match(layout, /<CommerceShell products=\{products\}/);
   assert.match(layout, /lang="en-IN"/);
+  assert.match(storefront, /home-takeover/);
+  assert.match(studioPage, /studio-lookbook/);
+  assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
   assert.match(catalogue, /grid-heavyweight-hoodie/);
   assert.match(productPage, /generateStaticParams/);
@@ -66,6 +96,8 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(globalStyles, /mode-model img \{ object-fit: contain/);
   assert.match(globalStyles, /product-card-image\.is-model/);
   assert.match(globalStyles, /mode-guide img \{ object-fit: contain/);
+  assert.match(globalStyles, /animation-timeline: view\(\)/);
+  assert.match(globalStyles, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(globalStyles, /gallery-media\.mode-split-/);
   assert.match(globalStyles, /product-gallery-t-shirts \.gallery-media\.mode-full img/);
   assert.doesNotMatch(globalStyles, /button\.is-active > \.gallery-media \{ box-shadow:[^}]*sunrise/);
@@ -95,6 +127,10 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
     "../public/images/products/local-frequency/model-front.webp",
     "../public/images/products/local-frequency/model-back.webp",
     "../public/images/product-guides/tee-240-gsm-size-guide.webp",
+    "../public/images/editorial/hero-dawn.webp",
+    "../public/images/editorial/studio-form.webp",
+    "../public/images/editorial/studio-orbit.webp",
+    "../public/images/editorial/studio-signal.webp",
   ];
 
   await Promise.all(

@@ -19,7 +19,7 @@ export default function StoryPage() {
       </section>
 
       <section className="territory-section" data-reveal>
-        <div className="territory-intro"><p className="eyebrow dark">WHAT COMES NEXT</p><h2>THREE BRAND TERRITORIES.</h2><p>Before the permanent name and logo are chosen, we will compare three complete creative worlds.</p></div>
+        <div className="territory-intro"><p className="eyebrow dark">HOW DAWN MOVES</p><h2>THREE CREATIVE FREQUENCIES.</h2><p>The name and core system stay fixed. Each collection can move through a different creative frequency without losing the DAWN point of view.</p></div>
         <div className="territory-grid">
           <article><span>01</span><h3>Raw Indian streetwear</h3><p>Underground, graphic and direct.</p></article>
           <article><span>02</span><h3>Modern Indian minimalism</h3><p>Architectural, refined and quietly premium.</p></article>

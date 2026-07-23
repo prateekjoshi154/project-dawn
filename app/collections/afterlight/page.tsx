@@ -1,0 +1,52 @@
+import type { CSSProperties } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Afterlight / Collection 002",
+  description: "A kinetic digital preview of DAWN Afterlight, the second collection world.",
+};
+
+const movements = [
+  { letter: "D", index: "01", title: "DEPARTURE", note: "The city before it fully wakes.", image: "/images/editorial/hero-dawn.webp", position: "center" },
+  { letter: "A", index: "02", title: "AMPLITUDE", note: "A signal carried in one continuous line.", image: "/images/editorial/studio-signal.webp", position: "center 28%" },
+  { letter: "W", index: "03", title: "WAVELENGTH", note: "Cobalt, ember and an orbit in motion.", image: "/images/editorial/studio-orbit.webp", position: "center 25%" },
+  { letter: "N", index: "04", title: "NEW FORM", note: "Geometry reduced until only the rhythm remains.", image: "/images/editorial/studio-form.webp", position: "center 25%" },
+];
+
+export default function AfterlightPage() {
+  return (
+    <main className="afterlight-page page-shell">
+      <header className="afterlight-hero">
+        <div className="afterlight-status"><span>COLLECTION 002</span><span>DIGITAL PREVIEW / 2026</span></div>
+        <div className="afterlight-title" aria-label="DAWN">
+          {"DAWN".split("").map((letter, index) => <span style={{ "--letter-index": index } as CSSProperties} key={letter}>{letter}</span>)}
+        </div>
+        <div className="afterlight-hero-copy"><p>AFTERLIGHT</p><span>Four movements for the hours between the last train and the first signal home.</span></div>
+      </header>
+
+      <section className="kinetic-sequence" aria-label="Afterlight collection movements">
+        {movements.map((movement) => (
+          <article className="kinetic-step" key={movement.letter}>
+            <div className="kinetic-frame">
+              <img src={movement.image} alt="" style={{ objectPosition: movement.position }} loading="lazy" decoding="async" />
+              <span className="kinetic-letter" aria-hidden="true">{movement.letter}</span>
+              <div className="kinetic-meta"><span>{movement.index} / 04</span><h2>{movement.title}</h2><p>{movement.note}</p></div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="afterlight-manifesto" data-reveal>
+        <p className="eyebrow">COLLECTION NOTE / PLACEHOLDER DIRECTION</p>
+        <h2>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</h2>
+        <div><p>Afterlight is a future DAWN collection direction built around deep colour, single-line graphics and the visual energy of Indian cities after dark.</p><p>The garments shown here are concept studies. Final designs, fits and release details will be decided after sampling.</p></div>
+      </section>
+
+      <section className="afterlight-end">
+        <span className="afterlight-end-word" aria-hidden="true">DAWN</span>
+        <div data-reveal><p className="eyebrow">RETURN TO THE CURRENT DROP</p><h2>FIRST LIGHT IS AVAILABLE NOW.</h2><Link className="button button-light" href="/shop">SHOP DROP 001</Link></div>
+      </section>
+    </main>
+  );
+}
