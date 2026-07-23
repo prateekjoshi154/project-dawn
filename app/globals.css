@@ -69,8 +69,8 @@ img { display: block; max-width: 100%; }
 .product-image-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%); transform: translateX(-130%); transition: transform 1s var(--ease-editorial); }
 .product-image-wrap img { width: 100%; aspect-ratio: 1/1.15; object-fit: cover; transition: transform .8s var(--ease-editorial); }
 .product-card:hover .product-image-wrap img { transform: scale(1.025); }
-.product-image-wrap .product-card-image.is-split-left { transform: scale(1.82) translateX(27%); }
-.product-card:hover .product-image-wrap .product-card-image.is-split-left { transform: scale(1.88) translateX(27%); }
+.product-image-wrap .product-card-image.is-model { object-position: 50% 50%; transform: scale(1.36); transform-origin: 50% 14%; }
+.product-card:hover .product-image-wrap .product-card-image.is-model { transform: scale(1.41); }
 .product-card:hover .product-image-wrap::after { transform: translateX(130%); }
 .product-badge { position: absolute; top: 12px; left: 12px; padding: 6px 9px; border-radius: 999px; background: rgba(245,242,234,.88); backdrop-filter: blur(8px); font: 10px/1 "Courier New", monospace; text-transform: uppercase; }
 .product-view { position: absolute; z-index: 2; top: 14px; right: 14px; display: flex; align-items: center; gap: 8px; color: var(--ink); font: 9px/1 "Courier New", monospace; opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .45s var(--ease-editorial); }
@@ -172,6 +172,8 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
 .gallery-media.mode-model img { object-fit: contain; }
 .gallery-media.mode-art { background: var(--paper); }
 .gallery-media.mode-art img { padding: 6%; }
+.gallery-media.mode-guide { background: #e8e3da; }
+.gallery-media.mode-guide img { object-fit: contain; }
 .product-gallery-t-shirts .gallery-media.mode-full img { transform: scale(1.42); }
 .product-gallery-t-shirts .gallery-media.mode-art img { padding: 0; transform: scale(1.2); }
 .gallery-media.mode-detail img { object-fit: cover; transform: scale(1.32); }
@@ -187,6 +189,7 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
 .product-photo-scroller button { min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
 .product-photo-scroller button > .gallery-media { position: relative; inset: auto; height: clamp(96px, 14svh, 132px); aspect-ratio: auto; transition: opacity .25s ease, box-shadow .25s ease; }
 .product-photo-scroller .gallery-media.mode-model img { object-fit: cover; }
+.product-photo-scroller .gallery-media.mode-guide img { object-fit: cover; object-position: 76% center; }
 .product-photo-scroller button > span:last-child { display: block; padding: 8px 4px 10px; border-bottom: 1px solid transparent; color: rgba(16,16,15,.52); font: 9px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: .04em; transition: border-color .25s ease, color .25s ease; }
 .product-photo-scroller button:hover > .gallery-media { opacity: .82; }
 .product-photo-scroller button.is-active > .gallery-media { opacity: 1; }

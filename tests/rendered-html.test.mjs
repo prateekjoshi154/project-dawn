@@ -42,10 +42,11 @@ test("server-renders the DAWN storefront", async () => {
 });
 
 test("keeps storefront code, catalogue and product artwork connected", async () => {
-  const [page, layout, catalogue, productPage, productDetail, globalStyles] = await Promise.all([
+  const [page, layout, catalogue, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/catalog.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -63,11 +64,15 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(productDetail, /id="active-product-image"/);
   assert.match(productDetail, /product-gallery-\$\{product\.category\}/);
   assert.match(globalStyles, /mode-model img \{ object-fit: contain/);
+  assert.match(globalStyles, /product-card-image\.is-model/);
+  assert.match(globalStyles, /mode-guide img \{ object-fit: contain/);
   assert.doesNotMatch(globalStyles, /gallery-media\.mode-split-/);
   assert.match(globalStyles, /product-gallery-t-shirts \.gallery-media\.mode-full img/);
   assert.doesNotMatch(globalStyles, /button\.is-active > \.gallery-media \{ box-shadow:[^}]*sunrise/);
-  assert.equal((catalogue.match(/model-front\.webp/g) ?? []).length, 5);
-  assert.equal((catalogue.match(/model-back\.webp/g) ?? []).length, 5);
+  assert.equal((catalogue.match(/teeGuide,/g) ?? []).length, 5);
+  assert.equal((catalogue.match(/cardImageMode: "model"/g) ?? []).length, 5);
+  assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
+  assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
 
   const requiredArtwork = [
     "../public/images/products/cycle-at-dawn/mockup-front-back.png",
@@ -89,6 +94,7 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
     "../public/images/products/skyline-anime/model-back.webp",
     "../public/images/products/local-frequency/model-front.webp",
     "../public/images/products/local-frequency/model-back.webp",
+    "../public/images/product-guides/tee-240-gsm-size-guide.webp",
   ];
 
   await Promise.all(

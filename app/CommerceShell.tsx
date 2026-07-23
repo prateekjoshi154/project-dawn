@@ -184,7 +184,7 @@ export default function CommerceShell({ products, children }: { products: Produc
     <CartContext.Provider value={{ addToCart, openCart: () => setCartOpen(true) }}>
       <div className="announcement" aria-label="Store benefits">
         <span>FREE PAN-INDIA SHIPPING ABOVE &#8377;1,499</span>
-        <span>COD AVAILABLE</span>
+        <span>SECURE ONLINE PAYMENTS</span>
         <span>7-DAY RETURNS</span>
       </div>
 
@@ -237,7 +237,7 @@ export default function CommerceShell({ products, children }: { products: Produc
         </div>
         <div className="drawer-footer">
           <div className="subtotal"><span>SUBTOTAL</span><strong>{money.format(subtotalPaise / 100)}</strong></div>
-          <p>Shipping and payment eligibility are validated on the server.</p>
+          <p>Shipping and secure online payment eligibility are validated on the server.</p>
           <button className="checkout-button" type="button" disabled={cart.length === 0 || checkoutState === "loading"} onClick={prepareCheckout}>{checkoutState === "loading" ? "VALIDATING..." : "PREPARE SECURE CHECKOUT"}</button>
           {checkoutMessage && <p className={`checkout-message ${checkoutState}`}>{checkoutMessage}</p>}
         </div>

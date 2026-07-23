@@ -2,7 +2,7 @@ export type ProductGalleryItem = {
   label: string;
   src: string;
   alt: string;
-  mode: "model" | "full" | "art" | "detail";
+  mode: "model" | "full" | "art" | "detail" | "guide";
 };
 
 export type Product = {
@@ -13,7 +13,7 @@ export type Product = {
   subtitle: string;
   pricePaise: number;
   image: string;
-  cardImageMode?: "split-left";
+  cardImageMode?: "model";
   gallery: ProductGalleryItem[];
   color: string;
   badge: string;
@@ -26,6 +26,12 @@ export type Product = {
 };
 
 const teeSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+const teeGuide: ProductGalleryItem = {
+  label: "240 GSM / Size",
+  src: "/images/product-guides/tee-240-gsm-size-guide.webp",
+  alt: "DAWN 240 GSM compact cotton quality and prototype size chart for men and women",
+  mode: "guide",
+};
 
 export const products: Product[] = [
   {
@@ -35,13 +41,14 @@ export const products: Product[] = [
     name: "Cycle at Dawn Tee",
     subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 169900,
-    image: "/images/products/cycle-at-dawn/mockup-front-back.png",
-    cardImageMode: "split-left",
+    image: "/images/products/cycle-at-dawn/model-back.webp",
+    cardImageMode: "model",
     gallery: [
       { label: "Front", src: "/images/products/cycle-at-dawn/model-front.webp", alt: "Model wearing the front of the washed black Cycle at Dawn oversized T-shirt", mode: "model" },
       { label: "Back", src: "/images/products/cycle-at-dawn/model-back.webp", alt: "Model wearing the back of the Cycle at Dawn T-shirt with its cycling photograph print", mode: "model" },
       { label: "Studio", src: "/images/products/cycle-at-dawn/mockup-front-back.png", alt: "Front and back studio view of the Cycle at Dawn oversized T-shirt", mode: "full" },
       { label: "Artwork", src: "/images/products/cycle-at-dawn/art-back.png", alt: "Close view of the Cycle at Dawn photographic artwork", mode: "art" },
+      teeGuide,
     ],
     color: "Washed black / Monochrome",
     badge: "Photo Study",
@@ -59,13 +66,14 @@ export const products: Product[] = [
     name: "Metro Pulse Tee",
     subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 179900,
-    image: "/images/products/metro-pulse/mockup-front-back.png",
-    cardImageMode: "split-left",
+    image: "/images/products/metro-pulse/model-back.webp",
+    cardImageMode: "model",
     gallery: [
       { label: "Front", src: "/images/products/metro-pulse/model-front.webp", alt: "Model wearing the front of the cream Metro Pulse oversized T-shirt", mode: "model" },
       { label: "Back", src: "/images/products/metro-pulse/model-back.webp", alt: "Model wearing the back of the Metro Pulse T-shirt with its vertical DAWN artwork", mode: "model" },
       { label: "Studio", src: "/images/products/metro-pulse/mockup-front-back.png", alt: "Front and back studio view of the Metro Pulse oversized T-shirt", mode: "full" },
       { label: "Artwork", src: "/images/products/metro-pulse/art-front.png", alt: "Close view of the Metro Pulse map artwork", mode: "art" },
+      teeGuide,
     ],
     color: "Vintage cream / Cobalt / Orange",
     badge: "New",
@@ -81,21 +89,22 @@ export const products: Product[] = [
     slug: "night-transit-oversized-tee",
     category: "t-shirts",
     name: "Night Transit Tee",
-    subtitle: "260 GSM / Oversized / Unisex",
+    subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 189900,
-    image: "/images/products/night-transit/mockup-front-back.png",
-    cardImageMode: "split-left",
+    image: "/images/products/night-transit/model-back.webp",
+    cardImageMode: "model",
     gallery: [
       { label: "Front", src: "/images/products/night-transit/model-front.webp", alt: "Model wearing the front of the cobalt Night Transit oversized T-shirt", mode: "model" },
       { label: "Back", src: "/images/products/night-transit/model-back.webp", alt: "Model wearing the back of the Night Transit T-shirt with its night bus artwork", mode: "model" },
       { label: "Studio", src: "/images/products/night-transit/mockup-front-back.png", alt: "Front and back studio view of the Night Transit oversized T-shirt", mode: "full" },
       { label: "Artwork", src: "/images/products/night-transit/art-back.png", alt: "Close view of the Night Transit bus artwork", mode: "art" },
+      teeGuide,
     ],
     color: "Deep cobalt / Ice blue / Ember",
     badge: "Limited",
     sizes: teeSizes,
     description: "A late-night bus and flyover rendered like a technical blueprint, with a ticket-sized chest mark.",
-    material: "260 GSM compact cotton jersey",
+    material: "240 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash separately inside out. Dry in shade. Expect natural colour evolution.",
     details: ["Garment-washed cobalt", "Reinforced neckline", "Front and back print", "Technical line and halftone artwork"],
@@ -107,13 +116,14 @@ export const products: Product[] = [
     name: "Skyline Anime Tee",
     subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 189900,
-    image: "/images/products/skyline-anime/mockup-front-back.png",
-    cardImageMode: "split-left",
+    image: "/images/products/skyline-anime/model-front.webp",
+    cardImageMode: "model",
     gallery: [
       { label: "Front", src: "/images/products/skyline-anime/model-front.webp", alt: "Model wearing the illustrated front of the charcoal Skyline Anime oversized T-shirt", mode: "model" },
       { label: "Back", src: "/images/products/skyline-anime/model-back.webp", alt: "Model wearing the blank back of the Skyline Anime oversized T-shirt", mode: "model" },
       { label: "Studio", src: "/images/products/skyline-anime/mockup-front-back.png", alt: "Front and back studio view of the Skyline Anime oversized T-shirt", mode: "full" },
       { label: "Artwork", src: "/images/products/skyline-anime/art-front.png", alt: "Close view of the original Skyline Anime artwork", mode: "art" },
+      teeGuide,
     ],
     color: "Washed charcoal / Sunset",
     badge: "Studio Art",
@@ -131,13 +141,14 @@ export const products: Product[] = [
     name: "Local Frequency Tee",
     subtitle: "240 GSM / Oversized / Unisex",
     pricePaise: 179900,
-    image: "/images/products/local-frequency/mockup-front-back.png",
-    cardImageMode: "split-left",
+    image: "/images/products/local-frequency/model-front.webp",
+    cardImageMode: "model",
     gallery: [
       { label: "Front", src: "/images/products/local-frequency/model-front.webp", alt: "Model wearing the illustrated front of the burgundy Local Frequency oversized T-shirt", mode: "model" },
       { label: "Back", src: "/images/products/local-frequency/model-back.webp", alt: "Model wearing the blank back of the Local Frequency oversized T-shirt", mode: "model" },
       { label: "Studio", src: "/images/products/local-frequency/mockup-front-back.png", alt: "Front and back studio view of the Local Frequency oversized T-shirt", mode: "full" },
       { label: "Artwork", src: "/images/products/local-frequency/art-front.png", alt: "Close view of the Local Frequency zine artwork", mode: "art" },
+      teeGuide,
     ],
     color: "Washed burgundy / Cream / Sky",
     badge: "Zine Study",

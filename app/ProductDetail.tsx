@@ -87,7 +87,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
 
         <button className="product-add-button" type="button" onClick={() => addToCart(product, size)}><span>ADD TO BAG</span><span>{formatInr(product.pricePaise)}</span></button>
-        <p className="delivery-note">Free shipping above &#8377;1,499 / COD eligibility checked by PIN code at checkout.</p>
+        <p className="delivery-note">Free shipping above &#8377;1,499 / Secure online payment only at checkout.</p>
 
         <div className="product-accordions">
           <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
