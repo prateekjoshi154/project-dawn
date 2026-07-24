@@ -142,3 +142,59 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
     requiredArtwork.map((path) => access(new URL(path, import.meta.url))),
   );
 });
+
+test("defines the production commerce data foundation", async () => {
+  const [
+    schema,
+    hosting,
+    architecture,
+    envExample,
+    migration,
+    packageManifest,
+  ] = await Promise.all([
+    readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
+    readFile(new URL("../.openai/hosting.json", import.meta.url), "utf8"),
+    readFile(
+      new URL("../docs/PRODUCTION_ARCHITECTURE.md", import.meta.url),
+      "utf8",
+    ),
+    readFile(new URL("../.env.example", import.meta.url), "utf8"),
+    readFile(
+      new URL(
+        "../drizzle/0000_thankful_supreme_intelligence.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ]);
+
+  for (const table of [
+    "products",
+    "product_variants",
+    "inventory",
+    "media_assets",
+    "orders",
+    "payments",
+    "shipments",
+    "content_blocks",
+    "audit_logs",
+  ]) {
+    assert.match(schema, new RegExp(`"${table}"`));
+  }
+
+  assert.match(hosting, /"d1": "DB"/);
+  assert.match(schema, /imagekit_file_id/);
+  assert.match(schema, /checkout_idempotency_key/);
+  assert.match(schema, /signature_verified/);
+  assert.match(architecture, /never card numbers, CVV or UPI credentials/i);
+  assert.match(envExample, /IMAGEKIT_PRIVATE_KEY/);
+  assert.doesNotMatch(envExample, /=\S+/);
+  assert.doesNotMatch(
+    migration,
+    /^\s*(?:DROP|DELETE\s+FROM|TRUNCATE)\b/im,
+  );
+  assert.match(packageManifest, /"next": "16\.2\.11"/);
+  assert.match(packageManifest, /"postcss": "8\.5\.14"/);
+  assert.match(packageManifest, /"sharp": "0\.35\.3"/);
+});

@@ -5,10 +5,11 @@ being developed for a pan-India launch at `dawnclothing.in`.
 
 ## Current status
 
-The repository contains the working storefront prototype, responsive shopping
-pages, product-detail galleries, cart interactions, original product mockups,
-and transparent print artwork. The production database, admin dashboard,
-payments, fulfilment integrations, and Hostinger deployment are the next phase.
+The repository contains the working storefront, responsive shopping pages,
+product-detail galleries, cart interactions, original product mockups and
+transparent print artwork. The production commerce schema is now defined;
+catalogue migration, the admin dashboard, payments and fulfilment integrations
+are the next phase.
 
 ## Local development
 
@@ -42,6 +43,7 @@ npm test
 - `lib/catalog.ts` — current prototype product catalogue
 - `public/images/` — website imagery, product mockups, and print-ready artwork
 - `db/` and `drizzle/` — database schema and migration foundation
+- `docs/PRODUCTION_ARCHITECTURE.md` — production data, media and security boundaries
 - `worker/` and `vite.config.ts` — current Cloudflare/vinext prototype runtime
 - `BRAND_FOUNDATION.md` — initial DAWN brand and visual direction
 - `PROJECT_PLAN.md` — product and implementation planning
