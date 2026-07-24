@@ -44,6 +44,7 @@ npm test
 - `public/images/` — website imagery, product mockups, and print-ready artwork
 - `db/` and `drizzle/` — database schema and migration foundation
 - `docs/PRODUCTION_ARCHITECTURE.md` — production data, media and security boundaries
+- `docs/IMPLEMENTATION_CHECKLIST.md` — master delivery checklist and owner self-service boundaries
 - `worker/` and `vite.config.ts` — current Cloudflare/vinext prototype runtime
 - `BRAND_FOUNDATION.md` — initial DAWN brand and visual direction
 - `PROJECT_PLAN.md` — product and implementation planning

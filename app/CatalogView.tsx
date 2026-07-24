@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Product } from "../lib/catalog";
-import { products as allProducts } from "../lib/catalog";
 import ProductCard from "./ProductCard";
 
-export default function CatalogView({ eyebrow, title, introduction, products }: { eyebrow: string; title: string; introduction: string; products: Product[] }) {
+export default function CatalogView({ eyebrow, title, introduction, products, allProducts }: { eyebrow: string; title: string; introduction: string; products: Product[]; allProducts: Product[] }) {
   return (
     <main className="catalog-page page-shell">
       <header className="catalog-hero" data-reveal>

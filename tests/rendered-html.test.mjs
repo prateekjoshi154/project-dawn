@@ -65,14 +65,35 @@ test("server-renders the Studio and Afterlight editorial pages", async () => {
   assert.match(afterlightHtml, /WAVELENGTH/i);
 });
 
+test("serves the safe catalogue through the database-ready API boundary", async () => {
+  const response = await render("/api/catalog");
+  assert.equal(response.status, 200);
+  assert.match(
+    response.headers.get("content-type") ?? "",
+    /^application\/json\b/i,
+  );
+
+  const result = await response.json();
+  assert.equal(result.currency, "INR");
+  assert.equal(result.source, "prototype");
+  assert.ok(Array.isArray(result.products));
+  assert.ok(result.products.length > 0);
+  assert.ok(
+    result.products.some(
+      (product) => product.slug === "cycle-at-dawn-oversized-tee",
+    ),
+  );
+});
+
 test("keeps storefront code, catalogue and product artwork connected", async () => {
-  const [page, layout, storefront, studioPage, afterlightPage, catalogue, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
+  const [page, layout, storefront, studioPage, afterlightPage, catalogue, catalogService, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/Storefront.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/studio/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/collections/afterlight/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/catalog.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/catalog-service.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
@@ -80,7 +101,9 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   ]);
 
   assert.match(page, /<Storefront products=\{products\}/);
+  assert.match(page, /getStorefrontCatalog/);
   assert.match(layout, /<CommerceShell products=\{products\}/);
+  assert.match(layout, /getStorefrontCatalog/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover-story/);
@@ -89,6 +112,9 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
   assert.match(catalogue, /grid-heavyweight-hoodie/);
+  assert.match(catalogService, /await import\("\.\.\/db"\)/);
+  assert.match(catalogService, /prototypeProducts/);
+  assert.match(catalogService, /source: "database"/);
   assert.match(productPage, /generateStaticParams/);
   assert.match(productPage, /<ProductDetail product=\{product\}/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);

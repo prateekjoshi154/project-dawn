@@ -1,13 +1,15 @@
-import { products } from "../../../lib/catalog";
+import { getStorefrontCatalog } from "../../../lib/catalog-service";
 
 export const runtime = "edge";
 
 export async function GET() {
+  const catalog = await getStorefrontCatalog();
+
   return Response.json(
     {
-      products,
+      products: catalog.products,
       currency: "INR",
-      placeholder: true,
+      source: catalog.source,
     },
     {
       headers: {

@@ -1,4 +1,4 @@
-import { products } from "../../../lib/catalog";
+import { getStorefrontCatalog } from "../../../lib/catalog-service";
 
 export const runtime = "edge";
 
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Cart must contain between 1 and 20 items" }, { status: 400 });
   }
 
+  const { products } = await getStorefrontCatalog();
   const validated = [];
   for (const line of body.items) {
     if (

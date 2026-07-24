@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import CommerceShell from "./CommerceShell";
-import { products } from "../lib/catalog";
+import { getStorefrontCatalog } from "../lib/catalog-service";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { products } = await getStorefrontCatalog();
+
   return (
     <html lang="en-IN">
       <body><CommerceShell products={products}>{children}</CommerceShell></body>
