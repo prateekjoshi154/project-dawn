@@ -83,6 +83,8 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(layout, /<CommerceShell products=\{products\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(storefront, /home-takeover/);
+  assert.match(storefront, /takeover-story/);
+  assert.doesNotMatch(storefront, /className="story-section"/);
   assert.match(studioPage, /studio-lookbook/);
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
@@ -98,11 +100,14 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
   assert.match(globalStyles, /mode-guide img \{ object-fit: contain/);
   assert.match(globalStyles, /animation-timeline: view\(\)/);
   assert.match(globalStyles, /prefers-reduced-motion: reduce/);
+  assert.match(globalStyles, /announcement-marquee/);
   assert.doesNotMatch(globalStyles, /gallery-media\.mode-split-/);
   assert.match(globalStyles, /product-gallery-t-shirts \.gallery-media\.mode-full img/);
   assert.doesNotMatch(globalStyles, /button\.is-active > \.gallery-media \{ box-shadow:[^}]*sunrise/);
   assert.equal((catalogue.match(/teeGuide,/g) ?? []).length, 5);
   assert.equal((catalogue.match(/cardImageMode: "model"/g) ?? []).length, 5);
+  assert.match(commerceShell, /announcement-track/);
+  assert.match(commerceShell, /href="\/collections\/afterlight">AFTERLIGHT/);
   assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
   assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
 

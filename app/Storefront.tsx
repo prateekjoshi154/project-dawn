@@ -87,6 +87,17 @@ export default function Storefront({ products }: { products: Product[] }) {
             <span>Each collection can change colour, pace and attitude while the experience remains unmistakably DAWN.</span>
             <div className="takeover-links"><Link className="button button-light" href="/studio">ENTER STUDIO</Link><Link className="button button-ghost-light" href="/collections/afterlight">VIEW AFTERLIGHT</Link></div>
           </article>
+          <article className="takeover-story" id="story" data-reveal>
+            <p>04 / WHY THIS EXISTS</p>
+            <h2>THE SYSTEM STAYS QUIET.<br />THE DROP GETS TO SPEAK.</h2>
+            <span>DAWN is an India-first clothing studio. The framework stays deliberately editorial and restrained, so every collection can bring its own colour, image language and attitude.</span>
+            <div className="takeover-proof-grid">
+              <div><strong>240–420</strong><span>GSM-led material clarity</span></div>
+              <div><strong>6</strong><span>Inclusive launch sizes planned</span></div>
+              <div><strong>100%</strong><span>Original design direction</span></div>
+            </div>
+            <Link className="inline-link inverse" href="/story">READ THE DAWN MANIFESTO <span>&#8599;</span></Link>
+          </article>
         </div>
       </section>
 
@@ -97,19 +108,6 @@ export default function Storefront({ products }: { products: Product[] }) {
           <h2 id="afterlight-teaser-title">AFTERLIGHT</h2>
           <p>Four letters. Four visual movements. A new DAWN collection told as a full-screen kinetic sequence.</p>
           <Link className="button button-ghost-light" href="/collections/afterlight">EXPERIENCE THE COLLECTION</Link>
-        </div>
-      </section>
-
-      <section className="story-section" id="story">
-        <div className="story-index" data-reveal><span>01</span><span>WHY THIS EXISTS</span></div>
-        <div className="story-copy" data-reveal>
-          <h2>THE SYSTEM STAYS QUIET.<br />THE DROP GETS TO SPEAK.</h2>
-          <div><p>DAWN is an India-first clothing studio. The shell is deliberately editorial and monochrome, so each future collection can bring its own colour, image language and attitude.</p><Link className="inline-link inverse" href="/story">READ THE WORKING MANIFESTO <span>&#8599;</span></Link></div>
-        </div>
-        <div className="quality-grid" data-reveal>
-          <article><span>240-420</span><p>GSM-led material clarity</p></article>
-          <article><span>6</span><p>Inclusive launch sizes planned</p></article>
-          <article><span>100%</span><p>Original design direction</p></article>
         </div>
       </section>
 

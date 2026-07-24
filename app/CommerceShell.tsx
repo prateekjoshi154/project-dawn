@@ -20,6 +20,13 @@ const money = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
+const storeBenefits = [
+  "FREE PAN-INDIA SHIPPING ABOVE ₹1,499",
+  "SECURE ONLINE PAYMENTS",
+  "7-DAY RETURNS",
+  "ORIGINAL DAWN DESIGN",
+];
+
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) throw new Error("useCart must be used inside CommerceShell");
@@ -182,10 +189,14 @@ export default function CommerceShell({ products, children }: { products: Produc
 
   return (
     <CartContext.Provider value={{ addToCart, openCart: () => setCartOpen(true) }}>
-      <div className="announcement" aria-label="Store benefits">
-        <span>FREE PAN-INDIA SHIPPING ABOVE &#8377;1,499</span>
-        <span>SECURE ONLINE PAYMENTS</span>
-        <span>7-DAY RETURNS</span>
+      <div className="announcement" aria-label={storeBenefits.join(". ")}>
+        <div className="announcement-track" aria-hidden="true">
+          {[0, 1].map((set) => (
+            <div className="announcement-set" key={set}>
+              {storeBenefits.map((benefit) => <span key={`${set}-${benefit}`}>{benefit}<i>/</i></span>)}
+            </div>
+          ))}
+        </div>
       </div>
 
       <header className={`site-header ${headerHidden ? "is-hidden" : ""} ${headerCompact ? "is-compact" : ""}`}>
@@ -195,6 +206,7 @@ export default function CommerceShell({ products, children }: { products: Produc
           <Link href="/shop/t-shirts">T-SHIRTS</Link>
           <Link href="/shop/hoodies">HOODIES</Link>
           <Link href="/studio">STUDIO</Link>
+          <Link href="/collections/afterlight">AFTERLIGHT</Link>
           <Link href="/story">STORY</Link>
         </nav>
         <Link className="brand-logo" href="/" aria-label="DAWN home">
