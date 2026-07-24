@@ -82,6 +82,14 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [ ] Product image assignment and ordering. **Self-service**
 - [ ] Homepage hero, collection cards, campaign sections and copy editor.
   **Self-service**
+- [ ] Reusable page/section builder with approved blocks: hero, editorial
+  image/text, product grid, collection carousel, marquee, video and FAQ.
+  **Self-service**
+- [ ] Dynamic category and collection pages with editable title, slug, banner,
+  description, SEO, filters, product assignment and publish schedule.
+  **Self-service**
+- [ ] Navigation manager for adding, ordering and hiding storefront links.
+  **Self-service**
 - [ ] Desktop/mobile preview, draft, publish and rollback. **Self-service**
 - [ ] Responsive ImageKit transformations, modern formats and lazy loading.
 - [ ] Media export and provider-migration runbook. **Guided**
@@ -95,6 +103,8 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [ ] Secure sessions, email verification, account linking and recovery.
 - [ ] Rate limiting, bot protection, generic responses and login audit events.
 - [ ] Optional mobile OTP only if customer demand justifies DLT and SMS cost.
+- [~] Prototype admin routes require authenticated identity and a server-side
+  owner allowlist; access fails closed when the owner is not configured.
 - [ ] Protect admin access with an approved-email allowlist and MFA.
 - [ ] Server-side role checks for owner, editor, fulfilment and support.
 - [ ] Session revocation, account suspension and customer data export/delete.
@@ -102,14 +112,38 @@ storefront to a secure, maintainable Pan-India commerce system.
 
 ## 6. DAWN admin dashboard
 
-- [ ] Overview: sales, orders, low stock, publishing and system health.
+- [x] Protected admin shell separated from the public storefront.
+- [~] Keep the dashboard visually clean, concise and understandable for a
+  non-technical store owner; use plain language and avoid unnecessary controls.
+- [x] Use dedicated subpages instead of one complex screen: Overview, Products,
+  Inventory, Orders, Customers, Content, Pages, Navigation, Media, Staff and
+  Settings.
+- [~] Provide a consistent sidebar, breadcrumbs, global search and clear
+  primary actions so every area is easy to locate.
+- [ ] Use short guided forms, sensible defaults, inline explanations and
+  progressive disclosure for advanced settings.
+- [ ] Provide desktop/mobile preview, autosaved drafts, validation, confirmation
+  for sensitive changes and simple undo/rollback.
+- [ ] Make common operations fast: create/duplicate a product, update stock,
+  publish a page, change navigation and find an order in a few clear steps.
+- [~] Responsive and accessible dashboard with keyboard support, readable
+  status labels and helpful empty/error states.
+- [~] Overview: safe database/catalogue status and setup progress are live;
+  sales, orders, low stock, publishing and system health remain.
   **Self-service**
-- [ ] Products: create, edit, duplicate, archive and publish. **Self-service**
+- [~] Products: protected read-only catalogue is live; create, edit, duplicate,
+  archive and publish remain. **Self-service**
 - [ ] Variants/SKUs: sizes, colours, prices, weights and GST/HSN.
   **Self-service**
 - [ ] Inventory: receive, adjust, low-stock threshold and movement history.
   **Self-service**
 - [ ] Media and homepage content management. **Self-service**
+- [ ] Pages and sections: create, duplicate, reorder, preview, schedule,
+  publish, unpublish and roll back using safe reusable templates.
+  **Self-service**
+- [ ] Categories and collections: launch sections such as Women without a code
+  deployment, then assign products and expose the section in navigation.
+  **Self-service**
 - [ ] Orders: search, status, notes, fulfilment, cancellation and refunds.
   **Self-service with safeguards**
 - [ ] Customers: profiles, orders, consent, status and session revocation.

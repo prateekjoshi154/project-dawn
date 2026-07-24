@@ -8,8 +8,9 @@ being developed for a pan-India launch at `dawnclothing.in`.
 The repository contains the working storefront, responsive shopping pages,
 product-detail galleries, cart interactions, original product mockups and
 transparent print artwork. The production commerce schema is now defined;
-catalogue migration, the admin dashboard, payments and fulfilment integrations
-are the next phase.
+the protected admin shell and its first read-only catalogue view are in place.
+Catalogue editing, media, payments and fulfilment integrations are the next
+phase.
 
 ## Local development
 
@@ -39,7 +40,7 @@ npm test
 
 ## Repository map
 
-- `app/` — storefront pages, components, styling, and prototype API routes
+- `app/` — storefront pages, protected admin workspace, styling and API routes
 - `lib/catalog.ts` — current prototype product catalogue
 - `public/images/` — website imagery, product mockups, and print-ready artwork
 - `db/` and `drizzle/` — database schema and migration foundation

@@ -2,19 +2,20 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render(pathname = "/") {
+async function render(pathname = "/", options = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
     new Request(`http://localhost${pathname}`, {
-      headers: { accept: "text/html" },
+      headers: { accept: "text/html", ...options.headers },
     }),
     {
       ASSETS: {
         fetch: async () => new Response("Not found", { status: 404 }),
       },
+      ...options.env,
     },
     {
       waitUntil() {},
@@ -22,6 +23,14 @@ async function render(pathname = "/") {
     },
   );
 }
+
+const ownerAccess = {
+  headers: {
+    "oai-authenticated-user-email": "owner@dawnclothing.in",
+    "oai-authenticated-user-full-name": "DAWN%20Owner",
+    "oai-authenticated-user-full-name-encoding": "percent-encoded-utf-8",
+  },
+};
 
 test("server-renders the DAWN storefront", async () => {
   const response = await render();
@@ -85,10 +94,57 @@ test("serves the safe catalogue through the database-ready API boundary", async 
   );
 });
 
+test("protects and server-renders the private admin foundation", async () => {
+  const anonymousResponse = await render("/admin");
+  assert.ok([302, 303, 307, 308].includes(anonymousResponse.status));
+  assert.match(
+    anonymousResponse.headers.get("location") ?? "",
+    /\/signin-with-chatgpt\?return_to=/,
+  );
+
+  const deniedResponse = await render("/admin", {
+    headers: {
+      "oai-authenticated-user-email": "not-an-admin@example.com",
+    },
+  });
+  assert.equal(deniedResponse.status, 404);
+
+  const previousAllowlist = process.env.ADMIN_ALLOWED_EMAILS;
+  process.env.ADMIN_ALLOWED_EMAILS = "owner@dawnclothing.in";
+  const [overviewResponse, productsResponse] = await Promise.all([
+    render("/admin", ownerAccess),
+    render("/admin/products", ownerAccess),
+  ]).finally(() => {
+    if (previousAllowlist === undefined) {
+      delete process.env.ADMIN_ALLOWED_EMAILS;
+    } else {
+      process.env.ADMIN_ALLOWED_EMAILS = previousAllowlist;
+    }
+  });
+  assert.equal(overviewResponse.status, 200);
+  assert.equal(productsResponse.status, 200);
+
+  const [overviewHtml, productsHtml] = await Promise.all([
+    overviewResponse.text(),
+    productsResponse.text(),
+  ]);
+
+  assert.match(overviewHtml, /DAWN ADMIN/i);
+  assert.match(overviewHtml, /Store setup/i);
+  assert.match(overviewHtml, /href="\/admin\/pages"/i);
+  assert.match(overviewHtml, /href="\/admin\/navigation"/i);
+  assert.doesNotMatch(overviewHtml, /FREE PAN-INDIA SHIPPING/i);
+  assert.match(productsHtml, /Cycle at Dawn Tee/i);
+  assert.match(productsHtml, /Source:/i);
+  assert.match(productsHtml, /prototype catalogue/i);
+  assert.match(productsHtml, /Add product · next milestone/i);
+});
+
 test("keeps storefront code, catalogue and product artwork connected", async () => {
-  const [page, layout, storefront, studioPage, afterlightPage, catalogue, catalogService, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
+  const [page, layout, appShell, storefront, studioPage, afterlightPage, catalogue, catalogService, commerceShell, productPage, productDetail, globalStyles] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/AppShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/Storefront.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/studio/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/collections/afterlight/page.tsx", import.meta.url), "utf8"),
@@ -102,9 +158,11 @@ test("keeps storefront code, catalogue and product artwork connected", async () 
 
   assert.match(page, /<Storefront products=\{products\}/);
   assert.match(page, /getStorefrontCatalog/);
-  assert.match(layout, /<CommerceShell products=\{products\}/);
+  assert.match(layout, /<AppShell products=\{products\}/);
   assert.match(layout, /getStorefrontCatalog/);
   assert.match(layout, /lang="en-IN"/);
+  assert.match(appShell, /pathname\.startsWith\("\/admin"\)/);
+  assert.match(appShell, /<CommerceShell products=\{products\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover-story/);
   assert.doesNotMatch(storefront, /className="story-section"/);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import CommerceShell from "./CommerceShell";
+import AppShell from "./AppShell";
 import { getStorefrontCatalog } from "../lib/catalog-service";
 import "./globals.css";
 
@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-IN">
-      <body><CommerceShell products={products}>{children}</CommerceShell></body>
+      <body><AppShell products={products}>{children}</AppShell></body>
     </html>
   );
 }
