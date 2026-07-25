@@ -371,6 +371,38 @@ test("defines the production commerce data foundation", async () => {
     /^\s*(?:DROP|DELETE\s+FROM|TRUNCATE)\b/im,
   );
   assert.match(packageManifest, /"next": "16\.2\.11"/);
-  assert.match(packageManifest, /"postcss": "8\.5\.14"/);
+  assert.match(packageManifest, /"postcss": "8\.5\.23"/);
   assert.match(packageManifest, /"sharp": "0\.35\.3"/);
+});
+
+test("keeps Cloudflare staging and production safely isolated", async () => {
+  const [wranglerSource, wrapper, runbook, packageManifest] = await Promise.all([
+    readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+    readFile(new URL("../scripts/run-wrangler.mjs", import.meta.url), "utf8"),
+    readFile(new URL("../docs/CLOUDFLARE_RUNBOOK.md", import.meta.url), "utf8"),
+    readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ]);
+
+  const wrangler = JSON.parse(wranglerSource);
+  const staging = wrangler.env.staging.d1_databases[0];
+  const production = wrangler.env.production.d1_databases[0];
+
+  assert.equal(staging.binding, "DB");
+  assert.equal(production.binding, "DB");
+  assert.equal(staging.database_name, "dawn-commerce-staging");
+  assert.equal(production.database_name, "dawn-commerce-production");
+  assert.notEqual(staging.database_id, production.database_id);
+  assert.equal(staging.migrations_dir, "drizzle");
+  assert.equal(production.migrations_dir, "drizzle");
+
+  assert.match(wrapper, /NODE_USE_SYSTEM_CA/);
+  assert.doesNotMatch(wrapper, /NODE_TLS_REJECT_UNAUTHORIZED/);
+  assert.match(packageManifest, /db:staging:apply/);
+  assert.match(packageManifest, /db:production:list/);
+  assert.match(runbook, /Production.*Empty; reserved for launch/i);
+  assert.match(runbook, /did not change DNS/i);
+  assert.doesNotMatch(
+    `${wranglerSource}\n${runbook}`,
+    /dawnadmin@dawnclothing\.in/i,
+  );
 });

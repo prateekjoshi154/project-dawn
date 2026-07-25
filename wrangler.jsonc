@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dawn-clothing-sites",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-07-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "site-creator-d1",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "dawn-clothing-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dawn-commerce-staging",
+          "database_id": "1094069a-bddf-4f97-b339-5816766f6302",
+          "migrations_dir": "drizzle"
+        }
+      ]
+    },
+    "production": {
+      "name": "dawn-clothing-production",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dawn-commerce-production",
+          "database_id": "48eba1a1-f9d7-4b97-9ae3-403052ec09b2",
+          "migrations_dir": "drizzle"
+        }
+      ]
+    }
+  }
+}

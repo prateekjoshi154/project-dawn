@@ -21,8 +21,9 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [~] DAWN owner mailbox selected and local admin bootstrap configured without
   committing the address; the same setting must be added to final hosting.
   **Guided**
-- [ ] Create a DAWN-owned Cloudflare account for the final Worker, D1 database,
-  DNS, WAF, logs and backups. **Guided**
+- [~] DAWN-owned Cloudflare account is active under the official admin mailbox;
+  APAC staging and production D1 databases exist. Worker deployment, DNS, WAF,
+  alerts and backup rehearsal remain. **Guided**
 - [ ] Connect `dawnclothing.in` without transferring the domain away from
   Hostinger. **Guided**
 - [ ] Create DAWN-owned ImageKit, transactional-email, payment and shipping
@@ -65,6 +66,10 @@ storefront to a secure, maintainable Pan-India commerce system.
 ## 3. Database and backend
 
 - [x] D1 binding and Drizzle migration foundation.
+- [x] DAWN-owned APAC staging and production D1 databases created with separate
+  environment bindings; production remains empty until launch.
+- [x] Initial commerce migration applied and integrity-checked on staging, with
+  migration history recorded for repeatable future updates.
 - [x] Commerce schema covering catalogue, media, inventory, customers, carts,
   orders, payments, shipments, content and audit logs.
 - [x] Database-backed read-only catalogue with a safe prototype fallback.
@@ -195,7 +200,8 @@ storefront to a secure, maintainable Pan-India commerce system.
   metadata checks now protect the first admin mutation.
 - [ ] Rate limits for login, cart, checkout, coupons, uploads and webhooks.
 - [ ] Least-privilege provider keys and separate test/production credentials.
-- [ ] Dependency, secret and security checks in GitHub.
+- [~] Production dependency audit is currently clean; automated dependency,
+  secret and security checks in GitHub remain. **Guided**
 - [ ] Sanitised logs with no OTP, password, card or unnecessary personal data.
 - [ ] Data retention, export and deletion policy.
 - [ ] Automated backups, restore test and incident-response runbook.
