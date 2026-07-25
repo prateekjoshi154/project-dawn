@@ -4,6 +4,7 @@
   "main": "./worker/index.ts",
   "compatibility_date": "2026-07-25",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
   "observability": {
     "enabled": true
   },
@@ -18,7 +19,6 @@
   "env": {
     "staging": {
       "name": "dawn-clothing-staging",
-      "keep_vars": true,
       "vars": {
         "AUTH_PROVIDER": "cloudflare-access",
         "CLOUDFLARE_ACCESS_SCOPE": "all",
@@ -35,7 +35,6 @@
     },
     "production": {
       "name": "dawn-clothing-production",
-      "keep_vars": true,
       "vars": {
         "AUTH_PROVIDER": "cloudflare-access",
         "CLOUDFLARE_ACCESS_SCOPE": "admin",

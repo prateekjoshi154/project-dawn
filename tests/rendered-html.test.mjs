@@ -510,8 +510,7 @@ test("keeps Cloudflare staging and production safely isolated", async () => {
   assert.equal(wrangler.env.production.vars.AUTH_PROVIDER, "cloudflare-access");
   assert.equal(wrangler.env.staging.vars.CLOUDFLARE_ACCESS_SCOPE, "all");
   assert.equal(wrangler.env.production.vars.CLOUDFLARE_ACCESS_SCOPE, "admin");
-  assert.equal(wrangler.env.staging.keep_vars, true);
-  assert.equal(wrangler.env.production.keep_vars, true);
+  assert.equal(wrangler.keep_vars, true);
   assert.equal(
     wrangler.env.staging.vars.TEAM_DOMAIN,
     "https://dawnclothing.cloudflareaccess.com",
