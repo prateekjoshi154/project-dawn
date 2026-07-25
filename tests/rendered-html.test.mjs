@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
 async function render(pathname = "/", options = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -147,6 +148,104 @@ test("protects and server-renders the private admin foundation", async () => {
   assert.match(addProductHtml, /Add product/i);
   assert.match(addProductHtml, /nothing appears in the store yet/i);
   assert.match(addProductHtml, /Product details/i);
+});
+
+test("cryptographically verifies Cloudflare Access before admin routes", async () => {
+  const issuer = "https://dawn-test.cloudflareaccess.com";
+  const audience = "dawn-staging-audience";
+  const { privateKey, publicKey } = await generateKeyPair("RS256");
+  const publicJwk = await exportJWK(publicKey);
+  publicJwk.alg = "RS256";
+  publicJwk.kid = "dawn-test-key";
+  publicJwk.use = "sig";
+
+  const validToken = await new SignJWT({
+    email: "owner@dawnclothing.in",
+    name: "DAWN Owner",
+  })
+    .setProtectedHeader({ alg: "RS256", kid: publicJwk.kid })
+    .setIssuer(issuer)
+    .setAudience(audience)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(privateKey);
+
+  const invalidAudienceToken = await new SignJWT({
+    email: "owner@dawnclothing.in",
+  })
+    .setProtectedHeader({ alg: "RS256", kid: publicJwk.kid })
+    .setIssuer(issuer)
+    .setAudience("wrong-audience")
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(privateKey);
+
+  const accessEnvironment = {
+    AUTH_PROVIDER: "cloudflare-access",
+    CLOUDFLARE_ACCESS_TEAM_DOMAIN: issuer,
+    CLOUDFLARE_ACCESS_AUD: audience,
+  };
+  const previousAllowlist = process.env.ADMIN_ALLOWED_EMAILS;
+  const originalFetch = globalThis.fetch;
+  process.env.ADMIN_ALLOWED_EMAILS = "owner@dawnclothing.in";
+  globalThis.fetch = async (input, init) => {
+    const url =
+      input instanceof Request ? input.url : new URL(input).toString();
+    if (url === `${issuer}/cdn-cgi/access/certs`) {
+      return Response.json({ keys: [publicJwk] });
+    }
+    return originalFetch(input, init);
+  };
+
+  const [
+    validResponse,
+    invalidAudienceResponse,
+    missingTokenResponse,
+    publicResponse,
+    logoutResponse,
+  ] = await Promise.all([
+    render("/admin", {
+      headers: { "cf-access-jwt-assertion": validToken },
+      env: accessEnvironment,
+    }),
+    render("/admin", {
+      headers: {
+        "cf-access-jwt-assertion": invalidAudienceToken,
+        ...ownerAccess.headers,
+      },
+      env: accessEnvironment,
+    }),
+    render("/admin", {
+      headers: ownerAccess.headers,
+      env: accessEnvironment,
+    }),
+    render("/", {
+      env: { AUTH_PROVIDER: "cloudflare-access" },
+    }),
+    render("/signout-with-chatgpt", {
+      env: { AUTH_PROVIDER: "cloudflare-access" },
+    }),
+  ]).finally(() => {
+    globalThis.fetch = originalFetch;
+    if (previousAllowlist === undefined) {
+      delete process.env.ADMIN_ALLOWED_EMAILS;
+    } else {
+      process.env.ADMIN_ALLOWED_EMAILS = previousAllowlist;
+    }
+  });
+
+  assert.equal(validResponse.status, 200);
+  assert.equal(invalidAudienceResponse.status, 403);
+  assert.equal(missingTokenResponse.status, 401);
+  assert.equal(publicResponse.status, 200);
+  assert.equal(logoutResponse.status, 302);
+  assert.equal(
+    logoutResponse.headers.get("location"),
+    "http://localhost/cdn-cgi/access/logout",
+  );
+
+  const html = await validResponse.text();
+  assert.match(html, /DAWN ADMIN/i);
 });
 
 test("rejects unauthorised, cross-origin and invalid admin product writes", async () => {
@@ -376,12 +475,17 @@ test("defines the production commerce data foundation", async () => {
 });
 
 test("keeps Cloudflare staging and production safely isolated", async () => {
-  const [wranglerSource, wrapper, runbook, packageManifest] = await Promise.all([
-    readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
-    readFile(new URL("../scripts/run-wrangler.mjs", import.meta.url), "utf8"),
-    readFile(new URL("../docs/CLOUDFLARE_RUNBOOK.md", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-  ]);
+  const [wranglerSource, wrapper, accessVerifier, runbook, packageManifest] =
+    await Promise.all([
+      readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+      readFile(new URL("../scripts/run-wrangler.mjs", import.meta.url), "utf8"),
+      readFile(new URL("../worker/admin-access.ts", import.meta.url), "utf8"),
+      readFile(
+        new URL("../docs/CLOUDFLARE_RUNBOOK.md", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("../package.json", import.meta.url), "utf8"),
+    ]);
 
   const wrangler = JSON.parse(wranglerSource);
   const staging = wrangler.env.staging.d1_databases[0];
@@ -394,9 +498,15 @@ test("keeps Cloudflare staging and production safely isolated", async () => {
   assert.notEqual(staging.database_id, production.database_id);
   assert.equal(staging.migrations_dir, "drizzle");
   assert.equal(production.migrations_dir, "drizzle");
+  assert.equal(wrangler.env.staging.vars.AUTH_PROVIDER, "cloudflare-access");
+  assert.equal(wrangler.env.production.vars.AUTH_PROVIDER, "cloudflare-access");
 
   assert.match(wrapper, /NODE_USE_SYSTEM_CA/);
   assert.doesNotMatch(wrapper, /NODE_TLS_REJECT_UNAUTHORIZED/);
+  assert.match(accessVerifier, /jwtVerify/);
+  assert.match(accessVerifier, /algorithms:\s*\["RS256"\]/);
+  assert.match(accessVerifier, /issuer/);
+  assert.match(accessVerifier, /audience/);
   assert.match(packageManifest, /db:staging:apply/);
   assert.match(packageManifest, /db:production:list/);
   assert.match(runbook, /Production.*Empty; reserved for launch/i);

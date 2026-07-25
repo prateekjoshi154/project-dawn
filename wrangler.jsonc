@@ -18,6 +18,9 @@
   "env": {
     "staging": {
       "name": "dawn-clothing-staging",
+      "vars": {
+        "AUTH_PROVIDER": "cloudflare-access"
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -29,6 +32,9 @@
     },
     "production": {
       "name": "dawn-clothing-production",
+      "vars": {
+        "AUTH_PROVIDER": "cloudflare-access"
+      },
       "d1_databases": [
         {
           "binding": "DB",

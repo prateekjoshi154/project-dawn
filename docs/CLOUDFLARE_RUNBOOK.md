@@ -76,5 +76,15 @@ separate hosting surfaces. The account-owned D1 databases are final DAWN
 infrastructure. A direct Cloudflare staging deployment will happen only after
 the admin authentication boundary is adapted and tested for Cloudflare.
 
+The Worker authentication boundary is prepared to validate Cloudflare Access
+JWT signatures, issuer and application audience. Before staging deployment:
+
+1. Create the DAWN Zero Trust team domain.
+2. Create an Access application for the staging Worker.
+3. Allow only the approved admin email and require the chosen login/MFA method.
+4. Configure `CLOUDFLARE_ACCESS_TEAM_DOMAIN`,
+   `CLOUDFLARE_ACCESS_AUD` and `ADMIN_ALLOWED_EMAILS` outside Git.
+5. Test login, logout, rejection and role checks before enabling any write.
+
 Production deployment, production migration and domain cutover are separate
 approved actions.

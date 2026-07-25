@@ -113,6 +113,9 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [ ] Optional mobile OTP only if customer demand justifies DLT and SMS cost.
 - [~] Prototype admin routes require authenticated identity and a server-side
   owner allowlist; access fails closed when the owner is not configured.
+- [~] DAWN-owned Worker cryptographically validates Cloudflare Access JWT
+  issuer, audience and signature for every admin route; the Access application,
+  approved-email policy and MFA still need dashboard configuration.
 - [ ] Protect admin access with an approved-email allowlist and MFA.
 - [ ] Server-side role checks for owner, editor, fulfilment and support.
 - [ ] Session revocation, account suspension and customer data export/delete.
