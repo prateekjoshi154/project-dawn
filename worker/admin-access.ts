@@ -15,6 +15,7 @@ const MAX_JWT_LENGTH = 16_384;
 
 type AdminAccessEnvironment = {
   AUTH_PROVIDER?: string;
+  CLOUDFLARE_ACCESS_SCOPE?: string;
   CLOUDFLARE_ACCESS_TEAM_DOMAIN?: string;
   CLOUDFLARE_ACCESS_AUD?: string;
 };
@@ -38,7 +39,8 @@ export async function authenticateAdminRequest(
     );
   }
 
-  if (!isAdminPath(url.pathname)) return request;
+  const protectsEntireWorker = env.CLOUDFLARE_ACCESS_SCOPE === "all";
+  if (!protectsEntireWorker && !isAdminPath(url.pathname)) return request;
 
   const issuer = validTeamDomain(env.CLOUDFLARE_ACCESS_TEAM_DOMAIN);
   const audience = env.CLOUDFLARE_ACCESS_AUD?.trim();

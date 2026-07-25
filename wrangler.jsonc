@@ -19,7 +19,8 @@
     "staging": {
       "name": "dawn-clothing-staging",
       "vars": {
-        "AUTH_PROVIDER": "cloudflare-access"
+        "AUTH_PROVIDER": "cloudflare-access",
+        "CLOUDFLARE_ACCESS_SCOPE": "all"
       },
       "d1_databases": [
         {
@@ -33,7 +34,8 @@
     "production": {
       "name": "dawn-clothing-production",
       "vars": {
-        "AUTH_PROVIDER": "cloudflare-access"
+        "AUTH_PROVIDER": "cloudflare-access",
+        "CLOUDFLARE_ACCESS_SCOPE": "admin"
       },
       "d1_databases": [
         {

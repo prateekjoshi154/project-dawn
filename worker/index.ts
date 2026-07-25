@@ -7,6 +7,7 @@ interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   AUTH_PROVIDER?: string;
+  CLOUDFLARE_ACCESS_SCOPE?: string;
   CLOUDFLARE_ACCESS_TEAM_DOMAIN?: string;
   CLOUDFLARE_ACCESS_AUD?: string;
   IMAGES: {

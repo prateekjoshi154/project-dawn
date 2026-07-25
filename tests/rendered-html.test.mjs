@@ -202,6 +202,7 @@ test("cryptographically verifies Cloudflare Access before admin routes", async (
     invalidAudienceResponse,
     missingTokenResponse,
     publicResponse,
+    lockedStagingResponse,
     logoutResponse,
   ] = await Promise.all([
     render("/admin", {
@@ -222,6 +223,12 @@ test("cryptographically verifies Cloudflare Access before admin routes", async (
     render("/", {
       env: { AUTH_PROVIDER: "cloudflare-access" },
     }),
+    render("/", {
+      env: {
+        AUTH_PROVIDER: "cloudflare-access",
+        CLOUDFLARE_ACCESS_SCOPE: "all",
+      },
+    }),
     render("/signout-with-chatgpt", {
       env: { AUTH_PROVIDER: "cloudflare-access" },
     }),
@@ -238,6 +245,7 @@ test("cryptographically verifies Cloudflare Access before admin routes", async (
   assert.equal(invalidAudienceResponse.status, 403);
   assert.equal(missingTokenResponse.status, 401);
   assert.equal(publicResponse.status, 200);
+  assert.equal(lockedStagingResponse.status, 503);
   assert.equal(logoutResponse.status, 302);
   assert.equal(
     logoutResponse.headers.get("location"),
@@ -500,6 +508,8 @@ test("keeps Cloudflare staging and production safely isolated", async () => {
   assert.equal(production.migrations_dir, "drizzle");
   assert.equal(wrangler.env.staging.vars.AUTH_PROVIDER, "cloudflare-access");
   assert.equal(wrangler.env.production.vars.AUTH_PROVIDER, "cloudflare-access");
+  assert.equal(wrangler.env.staging.vars.CLOUDFLARE_ACCESS_SCOPE, "all");
+  assert.equal(wrangler.env.production.vars.CLOUDFLARE_ACCESS_SCOPE, "admin");
 
   assert.match(wrapper, /NODE_USE_SYSTEM_CA/);
   assert.doesNotMatch(wrapper, /NODE_TLS_REJECT_UNAUTHORIZED/);

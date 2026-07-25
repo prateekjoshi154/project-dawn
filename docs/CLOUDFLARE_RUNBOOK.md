@@ -86,5 +86,10 @@ JWT signatures, issuer and application audience. Before staging deployment:
    `CLOUDFLARE_ACCESS_AUD` and `ADMIN_ALLOWED_EMAILS` outside Git.
 5. Test login, logout, rejection and role checks before enabling any write.
 
+Staging uses `CLOUDFLARE_ACCESS_SCOPE=all`, so the entire Worker fails closed
+until Access is fully configured. Production uses
+`CLOUDFLARE_ACCESS_SCOPE=admin`, keeping the storefront public while requiring
+verified Access identity for `/admin` and `/api/admin`.
+
 Production deployment, production migration and domain cutover are separate
 approved actions.
