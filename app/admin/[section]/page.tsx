@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { getStorefrontCatalog } from "../../../lib/catalog-service";
+import { getAdminProducts } from "../../../lib/admin-product-service";
 
 type SectionDefinition = {
   title: string;
@@ -17,7 +18,7 @@ const sections: Record<string, SectionDefinition> = {
     description:
       "Create, organise and publish every DAWN piece from one clear workspace.",
     nextStep:
-      "The next milestone will add the guided Add product flow, variants and publishing.",
+      "Private product drafts are ready. Editing, media and safe publishing come next.",
   },
   inventory: {
     title: "Inventory",
@@ -101,7 +102,7 @@ export async function generateMetadata({
   const { section } = await params;
   const definition = sections[section];
   return {
-    title: definition ? `${definition.title} · Admin` : "Admin",
+    title: definition ? `${definition.title} - Admin` : "Admin",
   };
 }
 
@@ -136,41 +137,52 @@ async function ProductsSection({
 }: {
   definition: SectionDefinition;
 }) {
-  const { products, source } = await getStorefrontCatalog();
+  const catalog = await getAdminProducts();
 
   return (
     <>
       <AdminSectionHeading
         definition={definition}
         action={
-          <button className="admin-primary-action" type="button" disabled>
-            Add product · next milestone
-          </button>
+          <Link className="admin-primary-action" href="/admin/products/new">
+            Add product
+          </Link>
         }
       />
       <div className="admin-table-note">
-        <span>{products.length} products</span>
-        <span>
-          Source: {source === "database" ? "D1 database" : "prototype catalogue"}
-        </span>
+        <span>{catalog.products.length} products</span>
+        <span>Source: {catalog.source}</span>
       </div>
       <div className="admin-product-list" role="table" aria-label="Products">
         <div className="admin-product-row admin-product-header" role="row">
           <span role="columnheader">Product</span>
           <span role="columnheader">Category</span>
+          <span role="columnheader">Variants / stock</span>
           <span role="columnheader">Price</span>
           <span role="columnheader">Status</span>
         </div>
-        {products.map((product) => (
+        {catalog.products.map((product) => (
           <div className="admin-product-row" role="row" key={product.id}>
             <span className="admin-product-identity" role="cell">
-              <img src={product.image} alt="" width="48" height="58" />
+              {product.image ? (
+                // Prototype and future ImageKit URLs are already optimized at
+                // their source; the admin thumbnail does not need Next/Image.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={product.image} alt="" width="48" height="58" />
+              ) : (
+                <i className="admin-product-placeholder" aria-hidden="true">
+                  D
+                </i>
+              )}
               <span>
                 <strong>{product.name}</strong>
                 <small>{product.slug}</small>
               </span>
             </span>
             <span role="cell">{product.category}</span>
+            <span role="cell">
+              {product.variants} variants / {product.availableStock} units
+            </span>
             <span role="cell">
               {new Intl.NumberFormat("en-IN", {
                 style: "currency",
@@ -179,7 +191,11 @@ async function ProductsSection({
               }).format(product.pricePaise / 100)}
             </span>
             <span role="cell">
-              <i className="admin-table-status">Preview</i>
+              <i
+                className={`admin-table-status is-${product.status}`}
+              >
+                {statusLabel(product.status)}
+              </i>
             </span>
           </div>
         ))}
@@ -205,4 +221,17 @@ function AdminSectionHeading({
       {action}
     </div>
   );
+}
+
+function statusLabel(status: string): string {
+  switch (status) {
+    case "draft":
+      return "Private draft";
+    case "active":
+      return "Published";
+    case "archived":
+      return "Archived";
+    default:
+      return "Prototype";
+  }
 }

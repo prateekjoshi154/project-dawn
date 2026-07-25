@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
-export function getDb() {
+export function getD1(): D1Database {
   const bindings = env as typeof env & { DB?: D1Database };
 
   if (!bindings.DB) {
@@ -11,5 +11,9 @@ export function getDb() {
     );
   }
 
-  return drizzle(bindings.DB, { schema });
+  return bindings.DB;
+}
+
+export function getDb() {
+  return drizzle(getD1(), { schema });
 }

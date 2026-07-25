@@ -18,6 +18,9 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [x] DAWN name and `dawnclothing.in` selected.
 - [x] Private GitHub repository created and current source pushed.
 - [~] Private prototype deployment connected.
+- [~] DAWN owner mailbox selected and local admin bootstrap configured without
+  committing the address; the same setting must be added to final hosting.
+  **Guided**
 - [ ] Create a DAWN-owned Cloudflare account for the final Worker, D1 database,
   DNS, WAF, logs and backups. **Guided**
 - [ ] Connect `dawnclothing.in` without transferring the domain away from
@@ -120,8 +123,9 @@ storefront to a secure, maintainable Pan-India commerce system.
   Settings.
 - [~] Provide a consistent sidebar, breadcrumbs, global search and clear
   primary actions so every area is easy to locate.
-- [ ] Use short guided forms, sensible defaults, inline explanations and
-  progressive disclosure for advanced settings.
+- [~] Use short guided forms, sensible defaults, inline explanations and
+  progressive disclosure for advanced settings; Add Product now follows a
+  three-step Details, Options and Review flow.
 - [ ] Provide desktop/mobile preview, autosaved drafts, validation, confirmation
   for sensitive changes and simple undo/rollback.
 - [ ] Make common operations fast: create/duplicate a product, update stock,
@@ -131,11 +135,13 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [~] Overview: safe database/catalogue status and setup progress are live;
   sales, orders, low stock, publishing and system health remain.
   **Self-service**
-- [~] Products: protected read-only catalogue is live; create, edit, duplicate,
-  archive and publish remain. **Self-service**
-- [ ] Variants/SKUs: sizes, colours, prices, weights and GST/HSN.
+- [~] Products: protected catalogue and private draft creation are live; edit,
+  duplicate, archive, media and publish remain. **Self-service**
+- [~] Variants/SKUs: product creation generates size-colour SKUs with prices,
+  weights and draft GST/HSN fields; editing and tax confirmation remain.
   **Self-service**
-- [ ] Inventory: receive, adjust, low-stock threshold and movement history.
+- [~] Inventory: initial stock, low-stock thresholds and receive-ledger entries
+  are created atomically with a draft; adjustment UI and history remain.
   **Self-service**
 - [ ] Media and homepage content management. **Self-service**
 - [ ] Pages and sections: create, duplicate, reorder, preview, schedule,
@@ -150,7 +156,8 @@ storefront to a secure, maintainable Pan-India commerce system.
   **Self-service**
 - [ ] Staff roles and access review. **Owner self-service**
 - [ ] Provider status and non-secret settings. **Self-service**
-- [ ] Immutable audit trail for sensitive changes.
+- [~] Immutable audit trail for sensitive changes; product draft creation is
+  recorded and later admin operations remain.
 - [ ] Confirmation and re-authentication for destructive actions.
 
 ## 7. Payments
@@ -182,8 +189,10 @@ storefront to a secure, maintainable Pan-India commerce system.
 - [x] No production secrets committed; safe placeholders only.
 - [x] Payment schema stores references and status, not sensitive card data.
 - [ ] Strict security headers and Content Security Policy.
-- [ ] Server-side validation and authorization on every write.
-- [ ] CSRF protection, secure cookies and origin checks.
+- [~] Server-side validation and authorization on every write; enforced for the
+  first Add Product mutation and required for every subsequent mutation.
+- [~] CSRF protection, secure cookies and origin checks; same-origin and fetch
+  metadata checks now protect the first admin mutation.
 - [ ] Rate limits for login, cart, checkout, coupons, uploads and webhooks.
 - [ ] Least-privilege provider keys and separate test/production credentials.
 - [ ] Dependency, secret and security checks in GitHub.

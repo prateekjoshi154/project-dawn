@@ -444,6 +444,9 @@
 .admin-primary-action {
   min-height: 40px;
   padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   border-radius: 999px;
   background: var(--admin-ink);
@@ -530,7 +533,7 @@
   min-height: 76px;
   padding: 9px 14px;
   display: grid;
-  grid-template-columns: minmax(280px, 1.7fr) minmax(110px, 0.75fr) minmax(100px, 0.55fr) 90px;
+  grid-template-columns: minmax(250px, 1.55fr) minmax(90px, 0.65fr) minmax(130px, 0.8fr) minmax(90px, 0.55fr) 100px;
   gap: 20px;
   align-items: center;
   border-bottom: 1px solid var(--admin-line);
@@ -564,6 +567,18 @@
   background: #e8e4da;
 }
 
+.admin-product-placeholder {
+  width: 48px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: #e8e4da;
+  color: #aaa69c;
+  font: normal 16px/1 "Courier New", monospace;
+}
+
 .admin-product-identity > span {
   min-width: 0;
   display: flex;
@@ -595,6 +610,318 @@
   font: normal 9px/1 "Courier New", monospace;
 }
 
+.admin-table-status.is-draft {
+  background: #fff0ca;
+  color: #795000;
+}
+
+.admin-table-status.is-active {
+  background: #e3f5d9;
+  color: #2f6b24;
+}
+
+.admin-table-status.is-archived {
+  background: #ece9e2;
+  color: #716f69;
+}
+
+.admin-form-heading {
+  align-items: flex-start;
+}
+
+.admin-secondary-action {
+  min-height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: var(--admin-panel);
+  color: var(--admin-ink);
+  font-size: 11px;
+}
+
+.admin-product-form {
+  max-width: 940px;
+}
+
+.admin-stepper {
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--admin-panel);
+}
+
+.admin-stepper li {
+  min-height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 1px solid var(--admin-line);
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-stepper li:last-child {
+  border-right: 0;
+}
+
+.admin-stepper li > span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--admin-line);
+  border-radius: 50%;
+  font: 9px/1 "Courier New", monospace;
+}
+
+.admin-stepper li.is-active {
+  color: var(--admin-ink);
+}
+
+.admin-stepper li.is-active > span,
+.admin-stepper li.is-done > span {
+  border-color: var(--admin-ink);
+  background: var(--admin-ink);
+  color: #fff;
+}
+
+.admin-form-alert {
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border: 1px solid #db8b7f;
+  border-radius: 10px;
+  background: #fff1ee;
+  color: #7c2c21;
+  font-size: 12px;
+}
+
+.admin-form-panel {
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+  background: var(--admin-panel);
+}
+
+.admin-form-intro {
+  margin-bottom: 34px;
+  padding-bottom: 26px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 18px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-form-intro > span {
+  padding-top: 5px;
+  color: var(--admin-muted);
+  font: 9px/1 "Courier New", monospace;
+}
+
+.admin-form-intro h2 {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.admin-form-intro p {
+  max-width: 600px;
+  margin: 8px 0 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 18px;
+}
+
+.admin-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-field > span {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-field input,
+.admin-field select,
+.admin-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbc8bf;
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.admin-field textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus {
+  border-color: var(--admin-ink);
+  box-shadow: 0 0 0 3px rgba(23, 23, 21, 0.08);
+}
+
+.admin-field small {
+  color: var(--admin-muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.admin-field small.is-error {
+  color: #a33b2e;
+}
+
+.admin-option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-option-chips button {
+  min-width: 52px;
+  min-height: 40px;
+  border: 1px solid #cbc8bf;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--admin-ink);
+  font: 10px/1 "Courier New", monospace;
+}
+
+.admin-option-chips button.is-selected {
+  border-color: var(--admin-ink);
+  background: var(--admin-ink);
+  color: #fff;
+}
+
+.admin-variant-summary {
+  grid-column: 1 / -1;
+  min-height: 76px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-radius: 10px;
+  background: #efede6;
+}
+
+.admin-variant-summary strong {
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.admin-variant-summary span {
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-form-actions {
+  padding: 20px 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-form-actions > p {
+  max-width: 510px;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.admin-form-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-review-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.admin-review-grid > div {
+  min-height: 84px;
+  padding: 16px;
+  border-right: 1px solid var(--admin-line);
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-review-grid > div:nth-child(even) {
+  border-right: 0;
+}
+
+.admin-review-grid > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.admin-review-grid dt {
+  color: var(--admin-muted);
+  font: 9px/1 "Courier New", monospace;
+  text-transform: uppercase;
+}
+
+.admin-review-grid dd {
+  margin: 13px 0 0;
+  font-size: 13px;
+}
+
+.admin-draft-notice {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #fff0ca;
+}
+
+.admin-draft-notice strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-draft-notice p {
+  margin: 7px 0 0;
+  color: #6e5a2c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 @media (max-width: 1050px) {
   .admin-app {
     grid-template-columns: 204px minmax(0, 1fr);
@@ -617,10 +944,10 @@
   }
 
   .admin-product-row {
-    grid-template-columns: minmax(240px, 1.5fr) minmax(100px, 0.65fr) minmax(90px, 0.5fr);
+    grid-template-columns: minmax(240px, 1.5fr) minmax(100px, 0.65fr) minmax(120px, 0.7fr) minmax(90px, 0.5fr);
   }
 
-  .admin-product-row > :nth-child(4) {
+  .admin-product-row > :nth-child(5) {
     display: none;
   }
 }
@@ -711,7 +1038,25 @@
   }
 
   .admin-product-row {
-    min-width: 650px;
+    min-width: 760px;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-field.is-wide,
+  .admin-variant-summary {
+    grid-column: auto;
+  }
+
+  .admin-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-form-actions > div {
+    justify-content: flex-end;
   }
 }
 
@@ -733,12 +1078,40 @@
   .admin-stat:last-child {
     border-bottom: 0;
   }
+
+  .admin-stepper li {
+    min-height: 52px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+
+  .admin-form-panel {
+    padding: 22px 18px;
+  }
+
+  .admin-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-review-grid > div,
+  .admin-review-grid > div:nth-child(even),
+  .admin-review-grid > div:nth-last-child(-n + 2) {
+    border-right: 0;
+    border-bottom: 1px solid var(--admin-line);
+  }
+
+  .admin-review-grid > div:last-child {
+    border-bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .admin-navigation a,
   .admin-topbar > a,
-  .admin-quick-links b {
+  .admin-quick-links b,
+  .admin-field input,
+  .admin-field select,
+  .admin-field textarea {
     transition: none;
   }
 }

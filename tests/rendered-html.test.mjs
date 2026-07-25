@@ -9,6 +9,8 @@ async function render(pathname = "/", options = {}) {
 
   return worker.fetch(
     new Request(`http://localhost${pathname}`, {
+      method: options.method,
+      body: options.body,
       headers: { accept: "text/html", ...options.headers },
     }),
     {
@@ -111,9 +113,10 @@ test("protects and server-renders the private admin foundation", async () => {
 
   const previousAllowlist = process.env.ADMIN_ALLOWED_EMAILS;
   process.env.ADMIN_ALLOWED_EMAILS = "owner@dawnclothing.in";
-  const [overviewResponse, productsResponse] = await Promise.all([
+  const [overviewResponse, productsResponse, addProductResponse] = await Promise.all([
     render("/admin", ownerAccess),
     render("/admin/products", ownerAccess),
+    render("/admin/products/new", ownerAccess),
   ]).finally(() => {
     if (previousAllowlist === undefined) {
       delete process.env.ADMIN_ALLOWED_EMAILS;
@@ -123,10 +126,12 @@ test("protects and server-renders the private admin foundation", async () => {
   });
   assert.equal(overviewResponse.status, 200);
   assert.equal(productsResponse.status, 200);
+  assert.equal(addProductResponse.status, 200);
 
-  const [overviewHtml, productsHtml] = await Promise.all([
+  const [overviewHtml, productsHtml, addProductHtml] = await Promise.all([
     overviewResponse.text(),
     productsResponse.text(),
+    addProductResponse.text(),
   ]);
 
   assert.match(overviewHtml, /DAWN ADMIN/i);
@@ -136,8 +141,95 @@ test("protects and server-renders the private admin foundation", async () => {
   assert.doesNotMatch(overviewHtml, /FREE PAN-INDIA SHIPPING/i);
   assert.match(productsHtml, /Cycle at Dawn Tee/i);
   assert.match(productsHtml, /Source:/i);
-  assert.match(productsHtml, /prototype catalogue/i);
-  assert.match(productsHtml, /Add product · next milestone/i);
+  assert.match(productsHtml, /Source:[\s\S]*prototype/i);
+  assert.match(productsHtml, /href="\/admin\/products\/new"/i);
+  assert.match(productsHtml, /Add product/i);
+  assert.match(addProductHtml, /Add product/i);
+  assert.match(addProductHtml, /nothing appears in the store yet/i);
+  assert.match(addProductHtml, /Product details/i);
+});
+
+test("rejects unauthorised, cross-origin and invalid admin product writes", async () => {
+  const anonymousResponse = await render("/api/admin/products", {
+    method: "POST",
+    headers: {
+      origin: "http://localhost",
+      "content-type": "application/json",
+    },
+    body: "{}",
+  });
+  assert.equal(anonymousResponse.status, 403);
+
+  const previousAllowlist = process.env.ADMIN_ALLOWED_EMAILS;
+  process.env.ADMIN_ALLOWED_EMAILS = "owner@dawnclothing.in";
+  const [crossOriginResponse, invalidResponse, oversizedResponse] = await Promise.all([
+    render("/api/admin/products", {
+      method: "POST",
+      headers: {
+        ...ownerAccess.headers,
+        origin: "https://attacker.example",
+        "content-type": "application/json",
+      },
+      body: "{}",
+    }),
+    render("/api/admin/products", {
+      method: "POST",
+      headers: {
+        ...ownerAccess.headers,
+        origin: "http://localhost",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        requestId: "c06398a8-9fae-4e05-a93d-ab622356f192",
+      }),
+    }),
+    render("/api/admin/products", {
+      method: "POST",
+      headers: {
+        ...ownerAccess.headers,
+        origin: "http://localhost",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ description: "x".repeat(33_000) }),
+    }),
+  ]).finally(() => {
+    if (previousAllowlist === undefined) {
+      delete process.env.ADMIN_ALLOWED_EMAILS;
+    } else {
+      process.env.ADMIN_ALLOWED_EMAILS = previousAllowlist;
+    }
+  });
+
+  assert.equal(crossOriginResponse.status, 403);
+  assert.equal(invalidResponse.status, 400);
+  assert.equal(oversizedResponse.status, 413);
+  const invalidResult = await invalidResponse.json();
+  assert.equal(invalidResult.ok, false);
+  assert.ok(invalidResult.fields.name);
+  assert.ok(invalidResult.fields.sizes);
+});
+
+test("keeps product creation private, atomic and server-authorised", async () => {
+  const [route, service, validator, form, gitignore] = await Promise.all([
+    readFile(new URL("../app/api/admin/products/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/admin-product-service.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/product-draft-input.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/products/new/AddProductForm.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../.gitignore", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(route, /authorizeAdminRequest/);
+  assert.match(route, /MAX_BODY_BYTES/);
+  assert.match(route, /validateProductDraft/);
+  assert.match(service, /d1\.batch\(statements\)/);
+  assert.match(service, /'draft'/);
+  assert.match(service, /product\.create_draft/);
+  assert.match(service, /product-draft:\$\{input\.requestId\}/);
+  assert.doesNotMatch(service, /status:\s*input\./);
+  assert.match(validator, /Keep the first draft to 32 variants or fewer/);
+  assert.match(form, /Save private draft/);
+  assert.match(form, /Not visible on dawnclothing\.in/);
+  assert.match(gitignore, /\.env\*/);
 });
 
 test("keeps storefront code, catalogue and product artwork connected", async () => {
