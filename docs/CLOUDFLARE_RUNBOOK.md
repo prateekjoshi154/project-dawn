@@ -82,14 +82,19 @@ JWT signatures, issuer and application audience. Before staging deployment:
 1. Create the DAWN Zero Trust team domain.
 2. Create an Access application for the staging Worker.
 3. Allow only the approved admin email and require the chosen login/MFA method.
-4. Configure `CLOUDFLARE_ACCESS_TEAM_DOMAIN`,
-   `CLOUDFLARE_ACCESS_AUD` and `ADMIN_ALLOWED_EMAILS` outside Git.
+4. Configure Cloudflare's standard `POLICY_AUD` variable and
+   `ADMIN_ALLOWED_EMAILS` outside Git. `TEAM_DOMAIN` is the public
+   `https://dawnclothing.cloudflareaccess.com` origin stored in the
+   environment configuration.
 5. Test login, logout, rejection and role checks before enabling any write.
 
 Staging uses `CLOUDFLARE_ACCESS_SCOPE=all`, so the entire Worker fails closed
 until Access is fully configured. Production uses
 `CLOUDFLARE_ACCESS_SCOPE=admin`, keeping the storefront public while requiring
 verified Access identity for `/admin` and `/api/admin`.
+
+Both environments use `keep_vars`, so a routine deployment preserves
+dashboard-managed values such as `POLICY_AUD` and `ADMIN_ALLOWED_EMAILS`.
 
 Production deployment, production migration and domain cutover are separate
 approved actions.

@@ -18,9 +18,11 @@
   "env": {
     "staging": {
       "name": "dawn-clothing-staging",
+      "keep_vars": true,
       "vars": {
         "AUTH_PROVIDER": "cloudflare-access",
-        "CLOUDFLARE_ACCESS_SCOPE": "all"
+        "CLOUDFLARE_ACCESS_SCOPE": "all",
+        "TEAM_DOMAIN": "https://dawnclothing.cloudflareaccess.com"
       },
       "d1_databases": [
         {
@@ -33,9 +35,11 @@
     },
     "production": {
       "name": "dawn-clothing-production",
+      "keep_vars": true,
       "vars": {
         "AUTH_PROVIDER": "cloudflare-access",
-        "CLOUDFLARE_ACCESS_SCOPE": "admin"
+        "CLOUDFLARE_ACCESS_SCOPE": "admin",
+        "TEAM_DOMAIN": "https://dawnclothing.cloudflareaccess.com"
       },
       "d1_databases": [
         {

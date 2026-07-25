@@ -182,8 +182,8 @@ test("cryptographically verifies Cloudflare Access before admin routes", async (
 
   const accessEnvironment = {
     AUTH_PROVIDER: "cloudflare-access",
-    CLOUDFLARE_ACCESS_TEAM_DOMAIN: issuer,
-    CLOUDFLARE_ACCESS_AUD: audience,
+    TEAM_DOMAIN: issuer,
+    POLICY_AUD: audience,
   };
   const previousAllowlist = process.env.ADMIN_ALLOWED_EMAILS;
   const originalFetch = globalThis.fetch;
@@ -510,6 +510,12 @@ test("keeps Cloudflare staging and production safely isolated", async () => {
   assert.equal(wrangler.env.production.vars.AUTH_PROVIDER, "cloudflare-access");
   assert.equal(wrangler.env.staging.vars.CLOUDFLARE_ACCESS_SCOPE, "all");
   assert.equal(wrangler.env.production.vars.CLOUDFLARE_ACCESS_SCOPE, "admin");
+  assert.equal(wrangler.env.staging.keep_vars, true);
+  assert.equal(wrangler.env.production.keep_vars, true);
+  assert.equal(
+    wrangler.env.staging.vars.TEAM_DOMAIN,
+    "https://dawnclothing.cloudflareaccess.com",
+  );
 
   assert.match(wrapper, /NODE_USE_SYSTEM_CA/);
   assert.doesNotMatch(wrapper, /NODE_TLS_REJECT_UNAUTHORIZED/);

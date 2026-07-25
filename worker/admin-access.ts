@@ -16,8 +16,8 @@ const MAX_JWT_LENGTH = 16_384;
 type AdminAccessEnvironment = {
   AUTH_PROVIDER?: string;
   CLOUDFLARE_ACCESS_SCOPE?: string;
-  CLOUDFLARE_ACCESS_TEAM_DOMAIN?: string;
-  CLOUDFLARE_ACCESS_AUD?: string;
+  TEAM_DOMAIN?: string;
+  POLICY_AUD?: string;
 };
 
 const remoteKeySets = new Map<
@@ -42,8 +42,8 @@ export async function authenticateAdminRequest(
   const protectsEntireWorker = env.CLOUDFLARE_ACCESS_SCOPE === "all";
   if (!protectsEntireWorker && !isAdminPath(url.pathname)) return request;
 
-  const issuer = validTeamDomain(env.CLOUDFLARE_ACCESS_TEAM_DOMAIN);
-  const audience = env.CLOUDFLARE_ACCESS_AUD?.trim();
+  const issuer = validTeamDomain(env.TEAM_DOMAIN);
+  const audience = env.POLICY_AUD?.trim();
   if (!issuer || !audience) {
     return authError("Admin authentication is not configured.", 503);
   }

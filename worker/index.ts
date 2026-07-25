@@ -8,8 +8,8 @@ interface Env {
   DB: D1Database;
   AUTH_PROVIDER?: string;
   CLOUDFLARE_ACCESS_SCOPE?: string;
-  CLOUDFLARE_ACCESS_TEAM_DOMAIN?: string;
-  CLOUDFLARE_ACCESS_AUD?: string;
+  TEAM_DOMAIN?: string;
+  POLICY_AUD?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
