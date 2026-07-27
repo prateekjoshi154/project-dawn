@@ -31,9 +31,13 @@ other secrets.
 
 - Repository: `prateekjoshi154/project-dawn`
 - Current branch: `codex/shopify-headless-migration`
-- Current committed checkpoint:
-  `1098f329371ba57f41b03534228ca5c2f4b39364`
-- Commit: `Migrate storefront foundation to Shopify headless architecture`
+- Current branch tip is the source of truth; run `git log -1 --oneline` for
+  its exact hash.
+- Completed recovery commits include:
+
+  - `1098f32` — `Migrate storefront foundation to Shopify headless architecture`
+  - `93dc81a` — `Connect secure Shopify Storefront foundation`
+
 - This branch has not been pushed or deployed.
 - `main` remains unchanged.
 - `tmp/` is an existing untracked transferred preview folder. Do not delete,
@@ -103,6 +107,37 @@ permissions.
   variable is configured.
 - `scripts/configure-shopify-local.ps1` safely updates Shopify values from the
   clipboard without printing them and clears copied tokens afterward.
+
+## Credential and environment audit
+
+Last verified: 27 July 2026 (IST)
+
+- The public Storefront token passes a separate read-only Shopify query.
+- The private Storefront token passes a separate read-only Shopify query.
+- Neither token value was printed, documented, staged, or committed.
+- `.env.local`, `.dev.vars`, and their environment-specific variants are
+  ignored. Git currently tracks zero secret environment files.
+- `SHOPIFY_ADMIN_API_TOKEN` is not configured because no Admin API operation
+  has been implemented yet.
+- `ADMIN_SESSION_SECRET` is not configured because the custom content-panel
+  authentication has not been implemented yet.
+- Wrangler is authenticated through an encrypted OAuth credential protected by
+  Windows Credential Manager. No `CLOUDFLARE_API_TOKEN`, API key, or account ID
+  is stored in the project environment.
+- Neither `dawn-clothing` nor the retired `dawn-clothing-staging` Worker exists
+  in the authorized Cloudflare account.
+- The Cloudflare account currently has zero Pages projects. Therefore there are
+  no remote DAWN Worker/Pages variables or secrets to copy or reconcile yet.
+- `wrangler.jsonc` declares `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` as a required
+  production secret, so a future deploy will fail safely if it is missing.
+
+Future Cloudflare configuration classification:
+
+- Public/plain configuration: site URL, Shopify store domain, Storefront API
+  version, and the public Storefront token.
+- Encrypted secrets: private Storefront token, future Shopify Admin API token,
+  and future content-panel session secret.
+- Server-only access configuration: allowed admin emails.
 
 ## Exact next action
 

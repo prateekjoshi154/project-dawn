@@ -20,6 +20,8 @@
 - [x] Create the `Dawn Website` storefront and save minimum Storefront permissions.
 - [x] Record the shop domain and public/private tokens securely in ignored
   local environment storage.
+- [x] Revalidate public and private Storefront tokens independently without
+  displaying their values.
 - [ ] Configure store currency, India market, address and policies.
 - [ ] Define product categories, options, variants and inventory locations.
 
@@ -70,6 +72,9 @@ Verified permission set:
 - [ ] Add sitemap, robots, canonical URLs and product structured data.
 - [ ] Validate accessibility, mobile performance and reduced-motion behaviour.
 - [ ] Configure Cloudflare Git builds and preview/production variables.
+- [x] Confirm no existing DAWN Worker/Pages deployment or remote variables need
+  to be migrated.
+- [x] Declare the private Storefront token as a required Cloudflare secret.
 - [ ] Test Cloudflare preview without using the in-app browser.
 - [ ] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
 - [ ] Complete end-to-end test orders before public launch.
