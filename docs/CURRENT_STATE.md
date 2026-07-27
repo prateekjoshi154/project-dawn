@@ -103,15 +103,21 @@ other secrets.
   earlier `XLL` entry was a typo.
 - The approved SKU structure is `DAWN-{STYLE}-{COLOUR}-{SIZE}`. Standard Black
   uses `BLK`, so the first XS example is `DAWN-CAD-BLK-XS`.
-- Standard Black is the initial **Cycle at Dawn Tee** base colour. Additional
-  colours remain optional and can be added when actual colourways are defined.
+- Standard Black is the initial color option for all five T-shirt Drafts.
+  Additional colors can be added later through normal Shopify product editing.
 - SKUs can be edited during Draft/prototype work. After labels, orders, or
   external integrations use them, changes require controlled reconciliation.
 - The owner approved creating all five current T-shirt prototypes as Drafts
   for integration testing. The Grid Hoodie remains excluded.
 - `imports/shopify/dawn-tshirts-draft.csv` contains five unpublished Drafts,
-  30 size variants, unique Black (`BLK`) SKUs, zero tracked inventory, and zero
-  placeholder weight. It contains no media URLs or secrets.
+  explicit `Color = Black` and `Size` options, 30 unique (`BLK`) SKUs, zero
+  tracked inventory, and zero placeholder weight. It contains no media URLs or
+  secrets.
+- `imports/shopify/dawn-cycle-at-dawn-test.csv` contains only the six Cycle at
+  Dawn Black/size variants and is the required first import safety gate.
+- An initial upload reached Shopify's preview only. The preview described the
+  30 variant rows as approximately 30 products, so the import was cancelled;
+  no Shopify product was created.
 - Draft products will not appear in Storefront API queries. Only after media
   and first-product verification should approved preview products become
   Active and be published to Headless only for Cloudflare testing.
@@ -178,12 +184,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Return from the unsaved Active product form to Shopify Products without saving.
-Select **Import**, upload `imports/shopify/dawn-tshirts-draft.csv`, keep
-publishing and overwrite disabled, and stop at Shopify's import preview.
+In Shopify Products, select **Import** and upload
+`imports/shopify/dawn-cycle-at-dawn-test.csv`. Keep **Publish new products to
+all sales channels** disabled and stop at Shopify's preview.
 
-Do not confirm the import until the preview shows exactly five new products and
-the user has reviewed it.
+Do not confirm the test import until the preview shows Cycle at Dawn Tee as a
+Draft and the user has reviewed it.
 
 ## Verification commands
 

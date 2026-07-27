@@ -52,10 +52,12 @@ Verified permission set:
 - [x] Replace the older `240 GSM` local copy and size-guide artwork with the
   confirmed `230 GSM` specification before publishing.
 - [x] Obtain owner visual approval for the final 230 GSM size-guide asset.
-- [x] Prepare a minimal Shopify CSV for five unpublished T-shirt Drafts and 30
-  zero-stock size variants.
+- [x] Prepare and validate a Shopify CSV for five unpublished T-shirt Drafts,
+  explicit Black color options and 30 zero-stock color/size variants.
+- [x] Prepare a one-product Cycle at Dawn test CSV as the import safety gate.
 - [ ] Import the five T-shirt Drafts with publishing and overwrite disabled.
-- [ ] Verify all five products are Draft and each has six unique-SKU variants.
+- [ ] Verify all five products are Draft and each has Black plus six
+  unique-SKU size variants.
 - [ ] After media and first-product verification, publish approved preview
   products to Headless only; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.

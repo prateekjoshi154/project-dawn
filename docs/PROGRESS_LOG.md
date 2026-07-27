@@ -166,6 +166,40 @@ Operations performed:
 - No import, product creation, Shopify save, publishing, Cloudflare operation,
   deployment, or secret change occurred.
 
+### Import-preview safety correction and Color/Size model
+
+Pages visited in Google Chrome:
+
+- Shopify Admin > Products > Import products by CSV.
+- Shopify's first-product import preview.
+
+Shopify operations performed:
+
+- Uploaded the initial five-product CSV to Shopify's preview stage only.
+- Kept publish-to-all-channels disabled.
+- Observed that Shopify described the 30 variant rows as approximately 30
+  products with 30 SKUs.
+- Cancelled the preview without starting the import.
+- No product, variant, media, publication, customer data, payment setting or
+  other Shopify record was created or changed.
+
+Local operations performed:
+
+- Rebuilt the five-product import with explicit `Color = Black` and `Size`
+  options so each color-and-size combination is a normal Shopify variant.
+- Preserved exactly five product handles, six sizes per product, 30 unique
+  SKUs, Draft status, unpublished state, zero stock, denied overselling and
+  zero placeholder shipping weight.
+- Added a Cycle at Dawn-only test CSV containing one product and six variants.
+- Independently validated the complete file and the test file; the validation
+  report has no formula errors.
+- Documented that future products, colors, sizes and variant images should
+  normally be managed directly in Shopify Admin rather than by creating CSVs.
+- Reviewed current official Shopify product, variant and variant-image
+  guidance without using the Codex in-app browser.
+- No Cloudflare operation, deployment, secret, environment variable, DNS
+  record, payment setting, push or remote Git operation occurred.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

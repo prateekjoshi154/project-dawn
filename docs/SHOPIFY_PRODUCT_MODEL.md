@@ -43,21 +43,26 @@ the presentation and animation of this data.
 - Currency: INR
 - T-shirt fabric density: `230 GSM` (provisional until the production sample
   is approved)
-- Colour: the initial **Cycle at Dawn Tee** uses standard `Black` (`BLK`).
-  Store it as product content while it is the only purchasable colour. Add a
-  `Color` variant option only when another physical colourway genuinely exists.
+- Colour: the five initial T-shirt Drafts use standard `Black` (`BLK`) as an
+  explicit `Color` option. This keeps the initial import aligned with the
+  normal Shopify workflow and makes future color additions predictable.
 - Weight: use the actual packed garment weight. Do not invent a value.
 - Country of origin, HSN/HS code and tax details: confirm before publishing.
 
 ## Variant structure
 
-Option name: `Size`
+Option 1: `Color`
+
+- Initial value: `Black`
+
+Option 2: `Size`
 
 - T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL`
 - Hoodie: `S`, `M`, `L`, `XL`, `XXL`
 
-Every size is a separate Shopify variant with its own SKU and tracked
-inventory. Initial quantities must come from the real physical stock count.
+Every color-and-size combination is a separate Shopify variant with its own
+SKU and tracked inventory. Initial quantities must come from the real physical
+stock count.
 
 Approved SKU format:
 
@@ -141,6 +146,9 @@ future Admin API integration creates and edits it.
 - Upload approved product media to Shopify; do not use ImageKit.
 - Preserve the current image order and alt text.
 - Use the strongest model/product image as the featured image.
+- Shopify supports one assigned image per variant. Keep all additional
+  color-specific media in the product gallery; the custom Next.js storefront
+  can group and filter that gallery when a color is selected.
 - Keep original editable artwork in `source-assets/`; Shopify receives delivery
   copies, not the only master files.
 - Do not remove local fallback images until every Shopify media asset and
@@ -152,9 +160,16 @@ The owner approved creating all five current T-shirt prototypes as unpublished
 Drafts so the Shopify-to-Next.js-to-Cloudflare flow can be tested with a real
 catalogue. The hoodie remains excluded.
 
-Use `imports/shopify/dawn-tshirts-draft.csv` to create 30 size variants with
-zero inventory and zero placeholder weight. Media remains a separate step
-because Shopify CSV image fields require public URLs.
+First use `imports/shopify/dawn-cycle-at-dawn-test.csv` to verify one product
+with six Black color-and-size variants. Then use
+`imports/shopify/dawn-tshirts-draft.csv`, with overwrite disabled, to create
+the remaining products. The complete catalogue contains 30 variants with zero
+inventory and zero placeholder weight. Media remains a separate step because
+Shopify CSV image fields require public URLs.
+
+CSV is only the initial bulk setup and recovery mechanism. Future products,
+colors, sizes, prices, stock and variant images should normally be managed
+directly in Shopify Admin; the headless Next.js storefront reads that data.
 
 Fully verify **Cycle at Dawn Tee** first:
 
