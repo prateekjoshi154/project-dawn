@@ -236,6 +236,40 @@ Exact stopping point:
 - Click **Cancel** in that modal. Do not save the product until the remaining
   Cycle at Dawn fields have been reviewed.
 
+### First native Shopify Draft created
+
+Page visited in Google Chrome:
+
+- Shopify Admin > Products > Cycle at Dawn Tee.
+
+Shopify operations performed:
+
+- Cancelled the unsaved Edit SKUs modal and left all six variant SKUs blank.
+- Kept the product status as Draft.
+- Turned off Online Store, Point of Sale, Dawn Website/Headless and Agentic
+  publishing assignments.
+- Saved Cycle at Dawn Tee with handle `cycle-at-dawn-tee`, vendor `DAWN`,
+  product type `Oversized T-shirt`, ₹1,699 price, Black colour, six sizes
+  (`XS` through `XXL`), zero inventory and five ordered media assets.
+- Saved the reviewed SEO title and 141-character meta description.
+- Shopify confirmed **Added Cycle at Dawn Tee**, displayed the Draft badge, and
+  displayed **This product is not published anywhere**.
+
+Local operations performed:
+
+- Updated the actual Shopify handle in the product mapping.
+- Updated the current-state handoff and implementation checklist.
+- No secret, customer, payment, tax, Cloudflare, DNS or environment setting
+  was viewed or changed.
+- No product was activated, published or exposed through the Storefront API.
+- No push or deployment occurred.
+
+Exact stopping point:
+
+- The saved Cycle at Dawn Tee Draft page is open.
+- Next, open **More actions > Duplicate** and stop at the copy-settings dialog
+  so the completed structure can seed Metro Pulse Tee with minimum effort.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

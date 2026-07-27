@@ -13,8 +13,9 @@ the presentation and animation of this data.
 
 ## Current prototype state
 
-- The repository currently contains design prototypes and local product
-  presentation data. Shopify still contains zero products.
+- The repository contains design prototypes and local product presentation
+  data. Shopify now contains one saved, unpublished Draft: Cycle at Dawn Tee.
+  The remaining four T-shirt Drafts have not yet been created.
 - T-shirt fabric target: `230 GSM`. This owner-provided specification
   supersedes the older `240 GSM` prototype. The active site data and
   size-guide artwork now use `230 GSM`; the original unreferenced 240 GSM
@@ -104,7 +105,7 @@ separate need for them.
 
 | Handle | Shopify title | Type | Category direction | Price | Style code |
 | --- | --- | --- | --- | ---: | --- |
-| `cycle-at-dawn-oversized-tee` | Cycle at Dawn Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,699 | `CAD` |
+| `cycle-at-dawn-tee` | Cycle at Dawn Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,699 | `CAD` |
 | `metro-pulse-oversized-tee` | Metro Pulse Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,799 | `MP` |
 | `night-transit-oversized-tee` | Night Transit Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,899 | `NT` |
 | `skyline-anime-oversized-tee` | Skyline Anime Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,899 | `SA` |

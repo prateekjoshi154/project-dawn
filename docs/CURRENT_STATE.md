@@ -87,9 +87,10 @@ other secrets.
 - The public and private Storefront tokens are configured in ignored local
   environment storage. Their values are not documented or committed.
 - The authenticated Storefront API probe succeeds.
-- The Shopify catalogue currently contains zero saved products, so the public
-  site intentionally remains on its local fallback catalogue. Cycle at Dawn
-  Tee is being assembled in an unsaved Shopify Admin product form.
+- The Shopify catalogue contains one saved product: **Cycle at Dawn Tee**. It
+  is a Draft, has no publishing channels, and therefore is not visible on any
+  storefront. The public site intentionally remains on its local fallback
+  catalogue.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -127,10 +128,15 @@ other secrets.
 - A later one-product CSV preview described six variant rows as approximately
   six products, so it was also cancelled. Product creation now uses the normal
   Shopify Admin product form.
-- The unsaved Cycle at Dawn form currently contains its title, description,
-  five ordered media assets, T-shirt category, ₹1,699 price, Black colour and
-  six sizes (`XS` through `XXL`), with zero inventory. The open Edit SKUs modal
-  contains an unsaved first SKU entry and must be cancelled.
+- Cycle at Dawn is saved with handle `cycle-at-dawn-tee`, title and description,
+  five ordered media assets, the T-shirt category, product type
+  `Oversized T-shirt`, vendor `DAWN`, ₹1,699 price, Black colour and six sizes
+  (`XS` through `XXL`), with zero inventory and blank SKUs.
+- Its SEO title is `Cycle at Dawn Oversized T-Shirt - 230 GSM | DAWN`; its
+  141-character meta description records the 230 GSM oversized unisex Black
+  T-shirt and original front-and-back street-photography artwork.
+- All Online Store, Point of Sale, Dawn Website/Headless and Agentic publishing
+  assignments were turned off before the Draft was saved.
 - Draft products will not appear in Storefront API queries. Only after media
   and first-product verification should approved preview products become
   Active and be published to Headless only for Cloudflare testing.
@@ -197,9 +203,9 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-In the open Shopify **Edit SKUs** modal, click **Cancel**. This discards only
-the unsaved SKU-modal entry and preserves the rest of the unsaved product form.
-Do not save the product yet; continue its field-by-field review next.
+On the saved **Cycle at Dawn Tee** Draft page, click **More actions** and select
+**Duplicate**. Stop at the duplicate-product dialog so its copy settings can
+be reviewed before creating Metro Pulse Tee.
 
 ## Verification commands
 

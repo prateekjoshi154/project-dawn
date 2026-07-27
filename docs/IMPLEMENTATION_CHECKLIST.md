@@ -63,6 +63,9 @@ Verified permission set:
   recovery artifacts.
 - [ ] Create the five T-shirt Drafts through the normal Shopify Admin product
   form, without manually assigned SKUs.
+- [x] Create and save **Cycle at Dawn Tee** as the first Draft with five ordered
+  media assets, Black/size variants, blank SKUs, zero inventory, reviewed SEO,
+  and every publishing channel disabled.
 - [ ] Verify all five products are Draft and each has Black plus six size
   variants, zero provisional inventory and no invented shipping weight.
 - [ ] After media and first-product verification, publish approved preview
