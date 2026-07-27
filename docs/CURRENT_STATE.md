@@ -57,6 +57,9 @@ other secrets.
 - Shopify native admin handles commerce.
 - The future DAWN `/admin` panel handles only approved content, sections, pages,
   navigation, preview, and publishing.
+- The custom content panel is not required for the first release. The agreed
+  first release is a browse-only soft launch with products visible and all
+  order/cart/checkout actions disabled or clearly marked `Coming soon`.
 - Cloudflare D1, Cloudflare Access/Zero Trust, ImageKit, and a separate custom
   commerce database are not part of the final architecture.
 - The original master brief referred to Cloudflare Pages. Current Cloudflare
@@ -263,11 +266,11 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Obtain explicit owner approval to change Metro Pulse, Night Transit, Skyline
-Anime and Local Frequency from Draft to Active and assign them only to
-**Dawn Website/Headless**, retaining zero inventory and leaving Online Store,
-Point of Sale and Agentic off. Then verify all five through the safe Storefront
-API command before beginning Shopify Cart API work.
+Change Metro Pulse, Night Transit, Skyline Anime and Local Frequency from Draft
+to Active and assign them only to **Dawn Website/Headless**, retaining zero
+inventory and leaving Online Store, Point of Sale and Agentic off. Then verify
+all five through the safe Storefront API command. Do not expose cart, checkout
+or order-taking in the browse-only release.
 
 ## Verification commands
 

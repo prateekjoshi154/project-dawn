@@ -123,6 +123,17 @@ Verified permission set:
 
 ## 6. Launch configuration
 
+- [x] Approve a browse-only soft-launch phase before cart, checkout, payments
+  and the custom content panel are ready.
+- [ ] For the browse-only launch, make every cart/checkout/order action
+  unavailable or clearly label it `Coming soon`; do not accept orders.
+- [ ] Complete a minimum phone-width smoke test before the browse-only launch;
+  deeper responsive refinement remains part of the following build phase.
+- [ ] Connect the GitHub repository to Cloudflare Workers Builds only after the
+  recovery branch is reviewed, pushed and selected intentionally.
+- [ ] Configure the connected branch, build/deploy commands, root directory,
+  environment values and encrypted secrets; verify a preview before enabling
+  production automatic deployment.
 - [ ] Configure Shopify payment provider for India.
 - [ ] Keep COD disabled for launch.
 - [ ] Configure shipping rates, taxes, returns and notifications in Shopify.
@@ -136,6 +147,39 @@ Verified permission set:
 - [ ] Test Cloudflare preview without using the in-app browser.
 - [ ] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
 - [ ] Complete end-to-end test orders before public launch.
+
+## 7. Agreed release sequence
+
+### Browse-only soft launch - target: 28 July 2026
+
+- [ ] Activate Metro Pulse, Night Transit, Skyline Anime and Local Frequency
+  with zero stock and publish only to Dawn Website/Headless.
+- [ ] Verify all five products and all 30 variants through the safe Storefront
+  API command.
+- [ ] Hide or replace unfinished cart, checkout and order interactions with a
+  clear `Coming soon` state.
+- [ ] Complete desktop and minimum phone-width smoke tests in Google Chrome.
+- [ ] Review and push the recovery branch without `tmp/` or any secret files.
+- [ ] Connect GitHub to Cloudflare Workers Builds and create a preview.
+- [ ] Verify the public preview before any custom-domain or production
+  automatic-deploy decision.
+
+### Transactional launch - following two focused days
+
+- [ ] Implement Shopify Cart API operations and redirect to hosted checkout.
+- [ ] Complete payment-provider, shipping, tax, policy and notification setup.
+- [ ] Test successful, failed, cancelled and unavailable-product checkout
+  paths before accepting orders.
+
+### Official-launch hardening - following four focused days
+
+- [ ] Build the first secure custom content-admin release.
+- [ ] Complete responsive/mobile refinement, accessibility, performance, SEO,
+  analytics and cross-device testing.
+- [ ] Connect the production domain while preserving every Zoho email DNS
+  record.
+- [ ] Start official marketing only after the transactional launch checklist
+  and live-domain verification pass.
 
 ## Progress protocol
 

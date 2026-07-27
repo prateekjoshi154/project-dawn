@@ -467,6 +467,40 @@ Exact stopping point:
 - Explicit approval is required before activating the remaining four products
   on Dawn Website/Headless only.
 
+### Browse-only soft-launch decision
+
+Pages and documentation reviewed:
+
+- Reviewed the current DAWN recovery handoff, implementation checklist and
+  root README.
+- Reviewed the current official Cloudflare Workers Git-integration guidance.
+- No Shopify Admin or Cloudflare dashboard page was opened, and the Codex
+  in-app browser was not used.
+
+Decision and operations:
+
+- Approved a browse-only soft launch targeted for 28 July 2026.
+- The soft launch will expose the preserved storefront and approved Shopify
+  catalogue for continuous live review.
+- Cart, checkout, payments and order-taking will remain disabled or clearly
+  marked `Coming soon`.
+- The custom content-admin panel is explicitly not a soft-launch dependency.
+- Added a minimum phone-width smoke test before the browse-only release;
+  deeper mobile refinement remains in the official-launch hardening phase.
+- Confirmed Cloudflare Workers Builds can connect the GitHub repository and
+  automatically build/deploy a selected branch, but the connection will be
+  made only after branch review, a secret audit and an intentional push.
+- No Shopify product, GitHub repository, Cloudflare resource, DNS record,
+  payment setting, environment variable or secret was changed.
+- No local build, push or deployment occurred.
+
+Exact stopping point:
+
+- The revised release sequence is documented.
+- Next, activate the remaining four zero-stock products on
+  Dawn Website/Headless only and verify all five through the safe Storefront
+  API command.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

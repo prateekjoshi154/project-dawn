@@ -11,6 +11,12 @@ Cloudflare Access and custom commerce-admin foundations have been removed.
 The project is being migrated to Shopify Headless for commerce and structured
 content, with Cloudflare hosting the Next.js frontend through OpenNext.
 
+The agreed first release is a **browse-only soft launch**. Products and the
+preserved storefront will be live for continuous review, while cart, checkout,
+payments and the custom content panel remain disabled or clearly marked
+`Coming soon`. Commerce is enabled only after Shopify checkout and payment
+testing pass.
+
 ## Architecture
 
 - **Frontend:** Next.js 16 and React 19
