@@ -71,6 +71,25 @@ Draft product. It requires confirmation of the SKU convention plus actual
 packed weight and stock quantity per size. If those are not final, the product
 can remain unpublished with zero stock and weight pending.
 
+### Product-specification clarification
+
+No external page was visited and no Shopify or Cloudflare setting was changed
+for this step.
+
+- Recorded that the repository currently contains design prototypes and the
+  Shopify catalogue remains empty.
+- Recorded the owner-provided `230 GSM` T-shirt direction.
+- Inspected the existing local catalogue and size-guide artwork and found that
+  both still say `240 GSM`.
+- Recorded the provisional size run. The existing project uses `XXL`, while
+  the latest owner message used `XLL`; confirmation is required before variant
+  creation.
+- Recorded that colours and artwork are still being developed, physical stock
+  is not confirmed, and Shopify inventory must remain zero meanwhile.
+- Clarified that GSM is fabric density, not packed shipping weight.
+- Did not change the storefront copy or raster artwork so they cannot become
+  inconsistent with each other.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -9,6 +9,24 @@ Shopify owns products, variants, prices, inventory, availability, discounts,
 cart, checkout, customers, and orders. The Next.js storefront controls only
 the presentation and animation of this data.
 
+## Current prototype state
+
+- The repository currently contains design prototypes and local product
+  presentation data. Shopify still contains zero products.
+- T-shirt fabric target: `230 GSM`. This owner-provided specification
+  supersedes the older `240 GSM` prototype copy currently present in the site
+  data and size-guide artwork.
+- Colours and final artwork are still being developed. Use normal
+  customer-facing colour names, but do not invent Shopify colour variants
+  until the initial colour list is confirmed.
+- There is no confirmed sellable stock yet. Draft variants should remain at
+  zero inventory until physical quantities are counted.
+- `230 GSM` is fabric density, not the packed garment weight required for
+  shipping. Packed weight remains pending.
+- The existing project and size-guide artwork use `XXL`; the owner typed
+  `XLL` in the latest instruction. Confirm the intended final label before
+  creating Shopify variants.
+
 ## Product defaults
 
 - Vendor: `DAWN`
@@ -20,6 +38,8 @@ the presentation and animation of this data.
 - Inventory location: the existing active India location
 - Charge tax: yes, subject to the final tax/GST review
 - Currency: INR
+- T-shirt fabric density: `230 GSM` (provisional until the production sample
+  is approved)
 - Colour: store the current single colour story as product content, not a
   variant option. Add a `Color` variant option only when a product genuinely
   has multiple purchasable colourways.
@@ -30,7 +50,8 @@ the presentation and animation of this data.
 
 Option name: `Size`
 
-- T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL`
+- T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL` (final `XXL` label awaiting
+  confirmation because the latest owner message used `XLL`)
 - Hoodie: `S`, `M`, `L`, `XL`, `XXL`
 
 Every size is a separate Shopify variant with its own SKU and tracked

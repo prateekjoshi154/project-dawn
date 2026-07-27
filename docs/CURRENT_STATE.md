@@ -89,6 +89,17 @@ other secrets.
 - The authenticated Storefront API probe succeeds.
 - The Shopify catalogue currently contains zero products, so the public site
   intentionally remains on its local fallback catalogue.
+- The current repository assets are design prototypes. Colours and final
+  artwork are still being developed, and there is no confirmed sellable
+  inventory yet.
+- The owner has specified `230 GSM` for the current T-shirt direction. Existing
+  local catalogue copy and the size-guide image still say `240 GSM`; both must
+  be updated together before publishing.
+- The reported size run is `XS`, `S`, `M`, `L`, `XL`, `XLL`, while the existing
+  project and size-guide use `XXL`. This last label requires owner confirmation
+  before Shopify variants are created.
+- `230 GSM` is fabric density and does not replace the still-pending packed
+  shipping weight.
 - The store name is now **DAWN**.
 - India is active; INR, metric units and an India-compatible time zone are
   configured.
@@ -150,13 +161,13 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Review `docs/SHOPIFY_PRODUCT_MODEL.md`, confirm the proposed SKU convention,
-and obtain the actual packed weight and stock quantity per size for **Cycle at
-Dawn Tee**.
+Ask the owner to confirm whether the final size is `XXL` or `XLL` and to name
+the exact starter garment colours. Do not create variants or alter the existing
+240 GSM artwork until those two points are confirmed.
 
-Then create only that product as a Shopify Draft and complete its eight-point
-verification gate before creating the other five products or replacing any
-local catalogue data.
+After confirmation, update the local catalogue copy and size-guide artwork to
+230 GSM together. Then create only **Cycle at Dawn Tee** as an unpublished
+Shopify Draft with zero inventory and packed weight pending.
 
 ## Verification commands
 

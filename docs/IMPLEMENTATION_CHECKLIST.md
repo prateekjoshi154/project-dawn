@@ -42,6 +42,14 @@ Verified permission set:
 - [x] Map the six prototype products to Shopify products and variants.
 - [x] Document the six-product Shopify mapping and first-product verification
   gate in `docs/SHOPIFY_PRODUCT_MODEL.md`.
+- [x] Record the provisional `230 GSM` T-shirt specification and zero-stock
+  prototype status.
+- [ ] Confirm whether the final sixth T-shirt size is `XXL` or `XLL`.
+- [ ] Confirm the exact initial garment colour names; do not invent colour
+  variants while the designs are still being developed.
+- [ ] Replace the older `240 GSM` local copy and size-guide artwork with the
+  confirmed `230 GSM` specification before publishing.
+- [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
 - [ ] Define homepage/marketing metaobjects.
 - [ ] Define approved section types and validation rules.
