@@ -344,6 +344,40 @@ Exact stopping point:
   publishing channels until the owner explicitly approves the controlled
   Headless-only Storefront API test.
 
+### Cycle at Dawn preview-readiness audit
+
+Page visited in Google Chrome:
+
+- Shopify Admin > Products > Cycle at Dawn Tee.
+
+Read-only checks performed:
+
+- Reconfirmed Draft status and **This product is not published anywhere**.
+- Reconfirmed the product title, description, five-item media order, vendor
+  `DAWN`, product type `Oversized T-shirt`, and default product template.
+- Reconfirmed the connected standard Black Color entry and the six size values
+  `XS`, `S`, `M`, `L`, `XL`, and `XXL`.
+- Reconfirmed the ₹1,699 price and zero available inventory.
+- Reconfirmed handle `cycle-at-dawn-tee`, the reviewed SEO title, and the
+  reviewed meta description.
+- Observed that optional category suggestions and custom product metafields
+  are blank. They are not required for the initial commerce integration test.
+- Observed a `Home page` collection association. It was left unchanged for
+  intentional collection review before launch.
+
+Operations deliberately not performed:
+
+- No field was edited, no product was activated, and no channel was enabled.
+- No secret, environment, customer, payment, tax, Cloudflare or DNS setting
+  was viewed or changed.
+- No push or deployment occurred. The Codex in-app browser was not used.
+
+Exact stopping point:
+
+- Cycle at Dawn has passed the visible preview-readiness audit.
+- Explicit owner approval is required before changing this one zero-stock
+  product to Active and publishing it to Dawn Website/Headless only.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -75,6 +75,9 @@ Verified permission set:
 - [x] Record that connected Color option values must be selected from
   Shopify's standard category-metafield entries rather than renamed as plain
   text after duplication.
+- [x] Complete a read-only Cycle at Dawn preview-readiness audit covering its
+  Draft/unpublished state, core copy, media order, price, connected Black
+  colour, six sizes, zero availability, handle and SEO.
 - [ ] After media and first-product verification, publish approved preview
   products to Headless only; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.

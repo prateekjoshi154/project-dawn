@@ -143,6 +143,16 @@ other secrets.
   T-shirt and original front-and-back street-photography artwork.
 - All Online Store, Point of Sale, Dawn Website/Headless and Agentic publishing
   assignments were turned off before the Draft was saved.
+- A read-only Google Chrome audit reconfirmed Cycle at Dawn's Draft status,
+  unpublished state, title, description, five-item media order, vendor,
+  product type, Black connected Color entry, six sizes, ₹1,699 price, zero
+  availability, automatic handle and reviewed SEO.
+- Its optional category suggestions and custom product metafields remain blank.
+  They are not required for the first Storefront API, cart or checkout test and
+  can be completed in a later consolidated metadata pass.
+- A `Home page` collection association is visible in Shopify Admin. It was not
+  changed during the audit. It does not publish a Draft or expose it through
+  another channel; collections will be reviewed intentionally before launch.
 - The other four products were created from the verified Cycle at Dawn
   structure with product-specific titles, descriptions, prices, media,
   standard garment colours and SEO. Each was saved as a Draft with no
@@ -223,12 +233,11 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Open the saved **Cycle at Dawn Tee** Draft and perform the final
-preview-readiness audit against `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md`. Do not
-change its Draft status or publishing channels yet. The next external change,
-only after explicit owner approval, will be a controlled test that makes this
-one zero-stock product Active and publishes it to **Dawn Website/Headless
-only** so the Storefront API integration can be verified.
+Obtain explicit owner approval for the first controlled preview-publication
+test. After approval, change only **Cycle at Dawn Tee** from Draft to Active,
+keep inventory at zero, assign only **Dawn Website/Headless**, leave Online
+Store, Point of Sale and Agentic off, and stop before the final save for a
+screenshot check.
 
 ## Verification commands
 
