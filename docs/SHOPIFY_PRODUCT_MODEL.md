@@ -1,8 +1,9 @@
 # DAWN Shopify product model
 
 Status: approved implementation proposal; create the five current T-shirt
-prototypes as **Drafts** for integration testing. Keep **Cycle at Dawn Tee** as
-the complete verification gate before publishing any product.
+prototypes as **Drafts** through the normal Shopify Admin product form. Keep
+**Cycle at Dawn Tee** as the complete verification gate before publishing any
+product.
 
 ## Ownership
 
@@ -61,26 +62,43 @@ Option 2: `Size`
 - Hoodie: `S`, `M`, `L`, `XL`, `XXL`
 
 Every color-and-size combination is a separate Shopify variant with its own
-SKU and tracked inventory. Initial quantities must come from the real physical
-stock count.
+Shopify-generated Variant ID and inventory relationship. Initial quantities
+must come from the real physical stock count.
 
-Approved SKU format:
+## Identifier and SKU policy
 
-`DAWN-{STYLE}-{COLOUR}-{SIZE}`
+The DAWN launch catalogue does not require manually assigned SKUs:
 
-Examples:
+- Shopify automatically generates a Product ID for every product and a Variant
+  ID for every color-and-size combination.
+- The Storefront API returns these IDs. The headless cart adds the selected
+  Variant ID as its merchandise identifier, and Shopify carries that variant
+  through checkout, orders and inventory.
+- Product handles are used for readable storefront URLs.
+- Product title plus `Color` and `Size` identifies the selection in Shopify
+  Admin and order operations.
 
-- `DAWN-CAD-BLK-XS`
-- `DAWN-MP-VCR-L`
-- `DAWN-GRID-WUM-XL`
+SKU is an optional internal merchant code used for human inventory tracking,
+stockroom labels, picking and packing, reporting, and third-party inventory or
+fulfilment integrations. It is not required for the DAWN storefront, Shopify
+cart, hosted checkout or ordinary Shopify-managed inventory. Shopify
+Fulfillment Network and some future third-party integrations can require
+unique SKUs; that requirement must be assessed before adopting one.
 
-For the first product, `DAWN-CAD-BLK-XS` means DAWN brand, Cycle at Dawn style,
-standard Black, size XS.
+Do not use another custom value merely to imitate an SKU:
 
-SKUs are editable in Shopify. They can be changed safely during Draft/prototype
-work. After inventory labels, orders, fulfilment, accounting, or other
-integrations use them, changes must be planned and reconciled rather than made
-casually. Every active variant must keep a unique SKU.
+- Barcode is reserved for a genuine GTIN, UPC or EAN.
+- Metafields store additional product content and are not a replacement for
+  Shopify's native variant identity.
+- Handles identify product URLs, not individual variants.
+
+If a future operating requirement needs SKUs, use the reserved format
+`DAWN-{STYLE}-{COLOUR}-{SIZE}` with unique values such as
+`DAWN-CAD-BLK-XS`. Add them through Shopify Admin's bulk editor or a separately
+reviewed Admin API automation. Shopify Admin bulk editing is independent of
+the Headless Storefront API permissions, so the Storefront `bulk operations`
+permissions must remain disabled unless the storefront code later proves a
+separate need for them.
 
 ## Catalogue mapping
 
@@ -107,7 +125,7 @@ Native Shopify fields:
 - Product type
 - Vendor
 - Product media and alt text
-- Variant options, price, SKU, weight and inventory
+- Variant options, price, optional SKU, weight and inventory
 - SEO title and meta description
 
 DAWN product metafields under namespace `custom`:
@@ -154,27 +172,26 @@ future Admin API integration creates and edits it.
 - Do not remove local fallback images until every Shopify media asset and
   product page has been verified.
 
-## Draft import and first-product gate
+## Draft creation and first-product gate
 
 The owner approved creating all five current T-shirt prototypes as unpublished
 Drafts so the Shopify-to-Next.js-to-Cloudflare flow can be tested with a real
 catalogue. The hoodie remains excluded.
 
-First use `imports/shopify/dawn-cycle-at-dawn-test.csv` to verify one product
-with six Black color-and-size variants. Then use
-`imports/shopify/dawn-tshirts-draft.csv`, with overwrite disabled, to create
-the remaining products. The complete catalogue contains 30 variants with zero
-inventory and zero placeholder weight. Media remains a separate step because
-Shopify CSV image fields require public URLs.
+Both CSV previews were cancelled because Shopify's preview described repeated
+variant rows as approximately separate products. The files under
+`imports/shopify/` are retained only as recovery artifacts and are not the
+current workflow.
 
-CSV is only the initial bulk setup and recovery mechanism. Future products,
-colors, sizes, prices, stock and variant images should normally be managed
-directly in Shopify Admin; the headless Next.js storefront reads that data.
+Create products through Shopify Admin's normal product form. Future products,
+colors, sizes, prices, stock and variant images should also be managed there;
+the headless Next.js storefront reads that data without a code change or
+redeploy.
 
 Fully verify **Cycle at Dawn Tee** first:
 
 1. Correct title, handle, price, description and vendor.
-2. Six size variants with the agreed SKU pattern.
+2. Six size variants with Shopify-generated Variant IDs; manual SKUs blank.
 3. Quantity tracking enabled and overselling disabled.
 4. Correct India inventory location.
 5. Actual weight and stock supplied by the user.

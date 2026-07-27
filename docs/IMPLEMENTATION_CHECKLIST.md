@@ -45,8 +45,11 @@ Verified permission set:
 - [x] Record the provisional `230 GSM` T-shirt specification and zero-stock
   prototype status.
 - [x] Confirm the final T-shirt size run as `XS`, `S`, `M`, `L`, `XL`, `XXL`.
-- [x] Approve SKU structure `DAWN-{STYLE}-{COLOUR}-{SIZE}` and standard Black
-  code `BLK` for the first product.
+- [x] Choose a no-SKU launch catalogue using Shopify's automatic Product and
+  Variant IDs; reserve `DAWN-{STYLE}-{COLOUR}-{SIZE}` only for a future
+  fulfilment or integration requirement.
+- [x] Confirm Shopify Admin bulk editing does not require Headless Storefront
+  API bulk-operation permissions; keep those permissions disabled.
 - [x] Confirm standard Black as the initial **Cycle at Dawn Tee** garment
   colour; add other colours only when physical colourways are defined.
 - [x] Replace the older `240 GSM` local copy and size-guide artwork with the
@@ -55,9 +58,13 @@ Verified permission set:
 - [x] Prepare and validate a Shopify CSV for five unpublished T-shirt Drafts,
   explicit Black color options and 30 zero-stock color/size variants.
 - [x] Prepare a one-product Cycle at Dawn test CSV as the import safety gate.
-- [ ] Import the five T-shirt Drafts with publishing and overwrite disabled.
-- [ ] Verify all five products are Draft and each has Black plus six
-  unique-SKU size variants.
+- [x] Cancel both CSV previews without importing after Shopify ambiguously
+  described variant rows as separate products; retain the files only as
+  recovery artifacts.
+- [ ] Create the five T-shirt Drafts through the normal Shopify Admin product
+  form, without manually assigned SKUs.
+- [ ] Verify all five products are Draft and each has Black plus six size
+  variants, zero provisional inventory and no invented shipping weight.
 - [ ] After media and first-product verification, publish approved preview
   products to Headless only; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.

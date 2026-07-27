@@ -200,6 +200,42 @@ Local operations performed:
 - No Cloudflare operation, deployment, secret, environment variable, DNS
   record, payment setting, push or remote Git operation occurred.
 
+### SKU-free catalogue and maintenance decision
+
+Official documentation reviewed:
+
+- Shopify Help: **Using SKUs to manage your inventory**.
+- Shopify Help: **Product details page** and **Variants**.
+- Shopify Help: **Adjusting inventory quantities in bulk**.
+- Shopify Dev: **Perform bulk operations with the GraphQL Admin API**.
+- Shopify Dev: **Manage the Headless channel** and Storefront API access
+  scopes.
+
+Operations and decisions:
+
+- No Shopify Admin, Cloudflare, payment, DNS, customer or secret setting was
+  changed.
+- Confirmed Shopify SKU is optional for the current manually fulfilled launch.
+- Chose Shopify-generated Product IDs and Variant IDs as the commerce
+  identifiers used by the headless catalogue, cart, checkout, orders and
+  inventory relationships.
+- Reserved `DAWN-{STYLE}-{COLOUR}-{SIZE}` only for a future warehouse,
+  fulfilment, labelling, accounting or integration requirement.
+- Confirmed barcode and custom metafields are not suitable SKU substitutes.
+- Confirmed Shopify Admin's bulk editor is separate from API bulk operations.
+  The Headless Storefront API bulk read/write permissions remain disabled.
+- Updated the root README, current-state handoff, implementation checklist,
+  product model and CSV recovery guide so future product management stays
+  Shopify-native and low maintenance.
+- Saved this documentation checkpoint in a local Git commit. Nothing was
+  pushed or deployed.
+
+Exact stopping point:
+
+- The Shopify **Edit SKUs** modal remains open with one unsaved SKU entry.
+- Click **Cancel** in that modal. Do not save the product until the remaining
+  Cycle at Dawn fields have been reviewed.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

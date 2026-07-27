@@ -27,6 +27,26 @@ ImageKit, or a separately maintained commerce backend.
 For the exact current checkpoint and safe resume instructions, read
 `docs/CURRENT_STATE.md` first.
 
+## Low-maintenance catalogue policy
+
+- Create and maintain normal products, colours, sizes, media, prices and stock
+  in Shopify Admin. Do not require a CSV or code change for routine catalogue
+  work.
+- DAWN launches without manually assigned SKUs. Shopify automatically creates
+  stable Product IDs and Variant IDs; the storefront, cart, checkout, orders
+  and Shopify inventory use those identifiers. Product handles provide the
+  storefront URLs, and the `Color` and `Size` options identify what the
+  customer selected.
+- Do not replace SKUs with barcodes or custom metafields. Barcodes are for
+  genuine GTIN/UPC/EAN identifiers, and metafields are for additional product
+  content rather than core inventory identity.
+- Add unique SKUs only if a future warehouse, fulfilment provider, accounting
+  integration, label workflow or operating scale genuinely requires them.
+  `DAWN-{STYLE}-{COLOUR}-{SIZE}` is reserved as the future format.
+- If SKUs are introduced, use Shopify Admin's bulk editor or a reviewed Admin
+  API automation. This does **not** require enabling Storefront API bulk
+  operations; those storefront permissions remain disabled.
+
 ## Local development
 
 The project uses a verified portable Node.js runtime so it does not depend on

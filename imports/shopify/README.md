@@ -1,12 +1,14 @@
-# DAWN Shopify draft imports
+# DAWN Shopify draft import recovery artifacts
 
-`dawn-tshirts-draft.csv` is a reviewable product-structure import for the five
-current T-shirt prototypes.
+These CSV files are **not** the current catalogue workflow. Shopify's preview
+described the repeated variant rows ambiguously, so both the complete preview
+and the Cycle at Dawn-only preview were cancelled without importing anything.
+Create and maintain products through Shopify Admin's normal product form.
 
-`dawn-cycle-at-dawn-test.csv` is the one-product safety gate. Import and verify
-it first. The complete file can then be imported with overwrite disabled;
-Shopify will skip the already-existing Cycle at Dawn handle and create the
-remaining four products.
+`dawn-tshirts-draft.csv` records the earlier proposed structure for five
+T-shirt prototypes. `dawn-cycle-at-dawn-test.csv` records the smaller
+one-product test that was also stopped at preview. Neither file should be used
+as a normal product-management shortcut.
 
 ## Safety properties
 
@@ -19,7 +21,9 @@ remaining four products.
 - Weight is temporarily `0 g` because packed production weight is not known.
 - Products require shipping and use manual fulfilment.
 - Vendor is `DAWN`.
-- Standard Black uses SKU colour code `BLK`.
+- The files retain the earlier optional `BLK` SKU proposal for audit/recovery.
+  The approved launch catalogue leaves SKUs blank and uses Shopify-generated
+  Product and Variant IDs.
 - No credentials, customer data, addresses, image URLs, or other secrets are
   stored in the file.
 
@@ -35,29 +39,16 @@ The draft import contains:
 
 The Grid Hoodie is intentionally excluded.
 
-## Import procedure
+## Recovery-only rule
 
-1. In Shopify Admin, select **Import** and upload
-   `dawn-cycle-at-dawn-test.csv`.
-2. Keep **Publish new products to all sales channels** disabled.
-3. Keep **Overwrite products with matching handles** disabled.
-4. Review the first product as Cycle at Dawn Tee with Draft status before
-   confirming the test import.
-5. Verify Shopify created one Draft product with Color `Black` and six sizes.
-6. Upload `dawn-tshirts-draft.csv` with the same two safety options disabled.
-7. Shopify must skip the matching Cycle at Dawn handle and create the
-   remaining four products.
-8. Verify the catalogue contains exactly five Draft products, each with six
-   unique-SKU variants, before adding media or changing publishing.
-
-CSV imports cannot be cancelled after they begin. Never re-import this file
-with overwrite enabled after the products exist; export a fresh Shopify CSV
-before any future bulk update.
+Do not import either file without a new row-by-row review against Shopify's
+then-current CSV format and an explicit owner checkpoint. CSV imports cannot
+be cancelled after they begin, and these artifacts contain the superseded SKU
+proposal.
 
 CSV is not required for normal product management. New products, colors,
 sizes, prices, inventory and variant images can be added directly from Shopify
-Admin. The CSV files in this folder are only the initial bulk-seeding and
-recovery artifacts.
+Admin. The CSV files in this folder are recovery artifacts only.
 
 Draft products aren't returned by the public Storefront API. After product
 structure, media, fields, and the first-product gate are verified, switch the

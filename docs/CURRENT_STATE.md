@@ -87,8 +87,9 @@ other secrets.
 - The public and private Storefront tokens are configured in ignored local
   environment storage. Their values are not documented or committed.
 - The authenticated Storefront API probe succeeds.
-- The Shopify catalogue currently contains zero products, so the public site
-  intentionally remains on its local fallback catalogue.
+- The Shopify catalogue currently contains zero saved products, so the public
+  site intentionally remains on its local fallback catalogue. Cycle at Dawn
+  Tee is being assembled in an unsaved Shopify Admin product form.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -101,23 +102,35 @@ other secrets.
 - The owner visually approved the final 230 GSM guide in Google Chrome.
 - The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
   earlier `XLL` entry was a typo.
-- The approved SKU structure is `DAWN-{STYLE}-{COLOUR}-{SIZE}`. Standard Black
-  uses `BLK`, so the first XS example is `DAWN-CAD-BLK-XS`.
+- The launch catalogue deliberately uses no manually assigned SKUs. Shopify's
+  automatic Product IDs and Variant IDs are the machine identifiers used by
+  the Storefront API, cart, checkout, orders and inventory relationships.
+- `DAWN-{STYLE}-{COLOUR}-{SIZE}` remains only a reserved future SKU format.
+  Standard Black would use `BLK`, but no SKU should be entered unless a future
+  warehouse, fulfilment, accounting, labelling or integration requirement
+  justifies the extra maintenance.
 - Standard Black is the initial color option for all five T-shirt Drafts.
   Additional colors can be added later through normal Shopify product editing.
-- SKUs can be edited during Draft/prototype work. After labels, orders, or
-  external integrations use them, changes require controlled reconciliation.
+- Do not substitute barcodes or metafields for SKUs. Barcodes are for genuine
+  GTIN/UPC/EAN values; metafields store additional content.
+- Shopify Admin's native bulk editor does not depend on the Headless
+  Storefront API `bulk operations` permissions. Those permissions remain
+  disabled.
 - The owner approved creating all five current T-shirt prototypes as Drafts
   for integration testing. The Grid Hoodie remains excluded.
-- `imports/shopify/dawn-tshirts-draft.csv` contains five unpublished Drafts,
-  explicit `Color = Black` and `Size` options, 30 unique (`BLK`) SKUs, zero
-  tracked inventory, and zero placeholder weight. It contains no media URLs or
-  secrets.
-- `imports/shopify/dawn-cycle-at-dawn-test.csv` contains only the six Cycle at
-  Dawn Black/size variants and is the required first import safety gate.
+- The files under `imports/shopify/` are retained only as reviewed recovery
+  artifacts. They contain the earlier optional SKU proposal and are not the
+  current product-creation workflow.
 - An initial upload reached Shopify's preview only. The preview described the
   30 variant rows as approximately 30 products, so the import was cancelled;
   no Shopify product was created.
+- A later one-product CSV preview described six variant rows as approximately
+  six products, so it was also cancelled. Product creation now uses the normal
+  Shopify Admin product form.
+- The unsaved Cycle at Dawn form currently contains its title, description,
+  five ordered media assets, T-shirt category, ₹1,699 price, Black colour and
+  six sizes (`XS` through `XXL`), with zero inventory. The open Edit SKUs modal
+  contains an unsaved first SKU entry and must be cancelled.
 - Draft products will not appear in Storefront API queries. Only after media
   and first-product verification should approved preview products become
   Active and be published to Headless only for Cloudflare testing.
@@ -184,12 +197,9 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-In Shopify Products, select **Import** and upload
-`imports/shopify/dawn-cycle-at-dawn-test.csv`. Keep **Publish new products to
-all sales channels** disabled and stop at Shopify's preview.
-
-Do not confirm the test import until the preview shows Cycle at Dawn Tee as a
-Draft and the user has reviewed it.
+In the open Shopify **Edit SKUs** modal, click **Cancel**. This discards only
+the unsaved SKU-modal entry and preserves the rest of the unsaved product form.
+Do not save the product yet; continue its field-by-field review next.
 
 ## Verification commands
 
