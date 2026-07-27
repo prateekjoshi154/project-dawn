@@ -74,7 +74,7 @@ export default function Storefront({ products }: { products: Product[] }) {
           <article data-reveal>
             <p>01 / THE GARMENT</p>
             <h2>WEIGHT YOU CAN FEEL.</h2>
-            <span>240 GSM compact cotton, dropped shoulders and an oversized shape designed to hold its line through everyday wear.</span>
+            <span>230 GSM compact cotton, dropped shoulders and an oversized shape designed to hold its line through everyday wear.</span>
           </article>
           <article data-reveal>
             <p>02 / THE IMAGE</p>

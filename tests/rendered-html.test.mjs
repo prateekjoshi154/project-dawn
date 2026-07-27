@@ -58,7 +58,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     "../public/images/editorial/studio-form.webp",
     "../public/images/editorial/studio-orbit.webp",
     "../public/images/editorial/studio-signal.webp",
-    "../public/images/product-guides/tee-240-gsm-size-guide.webp",
+    "../public/images/product-guides/tee-230-gsm-size-guide.webp",
     "../public/images/products/cycle-at-dawn/mockup-front-back.png",
     "../public/images/products/cycle-at-dawn/model-front.webp",
     "../public/images/products/cycle-at-dawn/model-back.webp",

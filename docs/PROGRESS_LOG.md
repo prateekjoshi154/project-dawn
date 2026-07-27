@@ -118,6 +118,32 @@ without opening the Codex in-app browser.
 - Did not edit catalogue code, create metaobject definitions, or create a
   Shopify product in this step.
 
+### 230 GSM storefront consistency
+
+Pages/files viewed:
+
+- The original local 240 GSM size-guide image was inspected directly.
+- The generated edit and final close-up were inspected directly.
+- The final local 230 GSM guide was opened in Google Chrome for owner review.
+- No Shopify Admin or Cloudflare page was visited.
+
+Operations performed:
+
+- Used the image-editing workflow to generate only the replacement numeral,
+  then composited it onto the original artwork rather than accepting a
+  regenerated full image.
+- Created `public/images/product-guides/tee-230-gsm-size-guide.webp` at the
+  original 2253 x 1024 dimensions.
+- Preserved the original 240 GSM asset and left it unreferenced.
+- Updated the homepage material statement, Studio page, five local T-shirt
+  records, size-guide path/label/alt text, and source-integrity test to 230 GSM.
+- Confirmed no active application, library, or test reference to 240 GSM
+  remains.
+- Production build, TypeScript and all four source-integrity tests pass.
+- Lint has zero errors and the same 15 known `<img>` optimization warnings.
+- No Shopify product, account setting, Cloudflare resource, deployment, or
+  secret was changed.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

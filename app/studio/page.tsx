@@ -65,11 +65,11 @@ export default function StudioPage() {
       </section>
 
       <section className="studio-material" data-reveal>
-        <div className="studio-material-image"><img src="/images/product-guides/tee-240-gsm-size-guide.webp" alt="DAWN 240 GSM cotton material and prototype size guide" loading="lazy" decoding="async" /></div>
+        <div className="studio-material-image"><img src="/images/product-guides/tee-230-gsm-size-guide.webp" alt="DAWN 230 GSM cotton material and prototype size guide" loading="lazy" decoding="async" /></div>
         <div className="studio-material-copy">
           <p className="eyebrow dark">02 / MATERIAL STANDARD</p>
           <h2>PREMIUM STARTS WITH THE CLOTH.</h2>
-          <p>The working baseline is 240 GSM compact cotton: substantial enough to hold an oversized silhouette, breathable enough for daily wear, and prepared for wash testing before final production.</p>
+          <p>The working baseline is 230 GSM compact cotton: substantial enough to hold an oversized silhouette, breathable enough for daily wear, and prepared for wash testing before final production.</p>
           <ul><li>Pre-shrunk compact cotton jersey</li><li>Reinforced rib neckline</li><li>Print and wash testing before release</li><li>Final measurements published after sampling</li></ul>
         </div>
       </section>

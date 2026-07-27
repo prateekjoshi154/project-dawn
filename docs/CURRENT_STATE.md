@@ -92,9 +92,12 @@ other secrets.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
-- The owner has specified `230 GSM` for the current T-shirt direction. Existing
-  local catalogue copy and the size-guide image still say `240 GSM`; both must
-  be updated together before publishing.
+- The owner has specified `230 GSM` for the current T-shirt direction. All
+  active homepage, Studio, catalogue, product-detail, alt-text and test
+  references now use 230 GSM.
+- A new 2253 x 1024 `tee-230-gsm-size-guide.webp` preserves the original size
+  table and XXL label while changing only the GSM heading. The original
+  unreferenced 240 GSM asset remains preserved locally.
 - The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
   earlier `XLL` entry was a typo.
 - The approved SKU structure is `DAWN-{STYLE}-{COLOUR}-{SIZE}`. Standard Black
@@ -166,12 +169,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Update the local T-shirt catalogue copy and the matching size-guide artwork
-from 240 GSM to the confirmed 230 GSM together, then visually verify both.
+Create only **Cycle at Dawn Tee** as an unpublished Shopify Draft using
+standard Black (`BLK`), six approved sizes, the approved SKU structure, zero
+inventory, and packed weight pending.
 
-After that local consistency check, create only **Cycle at Dawn Tee** as an
-unpublished Shopify Draft using standard Black (`BLK`), six approved sizes,
-zero inventory, and packed weight pending.
+Do not publish it or create the other prototype products until its complete
+eight-point verification gate passes.
 
 ## Verification commands
 

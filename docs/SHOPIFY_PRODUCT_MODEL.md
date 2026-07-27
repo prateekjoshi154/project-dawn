@@ -14,8 +14,9 @@ the presentation and animation of this data.
 - The repository currently contains design prototypes and local product
   presentation data. Shopify still contains zero products.
 - T-shirt fabric target: `230 GSM`. This owner-provided specification
-  supersedes the older `240 GSM` prototype copy currently present in the site
-  data and size-guide artwork.
+  supersedes the older `240 GSM` prototype. The active site data and
+  size-guide artwork now use `230 GSM`; the original unreferenced 240 GSM
+  asset remains preserved locally for recovery.
 - Colours and final artwork are still being developed. Use normal
   customer-facing colour names, but do not invent Shopify colour variants
   until the initial colour list is confirmed.

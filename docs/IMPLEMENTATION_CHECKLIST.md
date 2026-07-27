@@ -49,7 +49,7 @@ Verified permission set:
   code `BLK` for the first product.
 - [x] Confirm standard Black as the initial **Cycle at Dawn Tee** garment
   colour; add other colours only when physical colourways are defined.
-- [ ] Replace the older `240 GSM` local copy and size-guide artwork with the
+- [x] Replace the older `240 GSM` local copy and size-guide artwork with the
   confirmed `230 GSM` specification before publishing.
 - [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
