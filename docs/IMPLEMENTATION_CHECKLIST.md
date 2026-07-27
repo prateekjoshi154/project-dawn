@@ -44,7 +44,7 @@ Verified permission set:
   gate in `docs/SHOPIFY_PRODUCT_MODEL.md`.
 - [x] Record the provisional `230 GSM` T-shirt specification and zero-stock
   prototype status.
-- [ ] Confirm whether the final sixth T-shirt size is `XXL` or `XLL`.
+- [x] Confirm the final T-shirt size run as `XS`, `S`, `M`, `L`, `XL`, `XXL`.
 - [ ] Confirm the exact initial garment colour names; do not invent colour
   variants while the designs are still being developed.
 - [ ] Replace the older `240 GSM` local copy and size-guide artwork with the

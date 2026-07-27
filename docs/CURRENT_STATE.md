@@ -95,9 +95,8 @@ other secrets.
 - The owner has specified `230 GSM` for the current T-shirt direction. Existing
   local catalogue copy and the size-guide image still say `240 GSM`; both must
   be updated together before publishing.
-- The reported size run is `XS`, `S`, `M`, `L`, `XL`, `XLL`, while the existing
-  project and size-guide use `XXL`. This last label requires owner confirmation
-  before Shopify variants are created.
+- The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
+  earlier `XLL` entry was a typo.
 - `230 GSM` is fabric density and does not replace the still-pending packed
   shipping weight.
 - The store name is now **DAWN**.
@@ -161,9 +160,9 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Ask the owner to confirm whether the final size is `XXL` or `XLL` and to name
+Explain the proposed SKU structure, obtain owner approval for it, and confirm
 the exact starter garment colours. Do not create variants or alter the existing
-240 GSM artwork until those two points are confirmed.
+240 GSM artwork until the colour point is confirmed.
 
 After confirmation, update the local catalogue copy and size-guide artwork to
 230 GSM together. Then create only **Cycle at Dawn Tee** as an unpublished

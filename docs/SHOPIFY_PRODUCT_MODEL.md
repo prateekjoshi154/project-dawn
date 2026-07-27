@@ -23,9 +23,8 @@ the presentation and animation of this data.
   zero inventory until physical quantities are counted.
 - `230 GSM` is fabric density, not the packed garment weight required for
   shipping. Packed weight remains pending.
-- The existing project and size-guide artwork use `XXL`; the owner typed
-  `XLL` in the latest instruction. Confirm the intended final label before
-  creating Shopify variants.
+- The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
+  earlier `XLL` entry was a typo.
 
 ## Product defaults
 
@@ -50,8 +49,7 @@ the presentation and animation of this data.
 
 Option name: `Size`
 
-- T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL` (final `XXL` label awaiting
-  confirmation because the latest owner message used `XLL`)
+- T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL`
 - Hoodie: `S`, `M`, `L`, `XL`, `XXL`
 
 Every size is a separate Shopify variant with its own SKU and tracked

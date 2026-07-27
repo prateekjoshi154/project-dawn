@@ -90,6 +90,16 @@ for this step.
 - Did not change the storefront copy or raster artwork so they cannot become
   inconsistent with each other.
 
+### Size confirmation and SKU explanation
+
+No external page was visited and no Shopify or Cloudflare operation was
+performed for this step.
+
+- Confirmed the T-shirt size run as `XS`, `S`, `M`, `L`, `XL`, `XXL`.
+- Recorded that the earlier `XLL` entry was a typo.
+- Kept Shopify product creation paused until the internal SKU pattern and exact
+  starter colour names are understood and approved.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:
