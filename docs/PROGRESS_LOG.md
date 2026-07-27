@@ -100,6 +100,24 @@ performed for this step.
 - Kept Shopify product creation paused until the internal SKU pattern and exact
   starter colour names are understood and approved.
 
+### SKU and catalogue-extension approval
+
+No external account page was opened and no Shopify or Cloudflare data was
+changed for this step. Current official Shopify documentation was reviewed
+without opening the Codex in-app browser.
+
+- Approved `DAWN-{STYLE}-{COLOUR}-{SIZE}` as the internal SKU structure.
+- Approved standard Black with colour code `BLK` for the first product.
+- Recorded the first example as `DAWN-CAD-BLK-XS`.
+- Confirmed that Draft SKUs can be edited later, while changes after labels,
+  orders, or integrations exist require controlled reconciliation.
+- Confirmed that `lib/shopify/catalog.server.ts` can be extended with additional
+  native Storefront API fields, public-readable metafields, and metaobjects.
+- Documented that metafields extend existing Shopify resources, while
+  metaobjects store reusable structured content.
+- Did not edit catalogue code, create metaobject definitions, or create a
+  Shopify product in this step.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

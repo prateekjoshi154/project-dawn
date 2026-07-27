@@ -45,8 +45,10 @@ Verified permission set:
 - [x] Record the provisional `230 GSM` T-shirt specification and zero-stock
   prototype status.
 - [x] Confirm the final T-shirt size run as `XS`, `S`, `M`, `L`, `XL`, `XXL`.
-- [ ] Confirm the exact initial garment colour names; do not invent colour
-  variants while the designs are still being developed.
+- [x] Approve SKU structure `DAWN-{STYLE}-{COLOUR}-{SIZE}` and standard Black
+  code `BLK` for the first product.
+- [x] Confirm standard Black as the initial **Cycle at Dawn Tee** garment
+  colour; add other colours only when physical colourways are defined.
 - [ ] Replace the older `240 GSM` local copy and size-guide artwork with the
   confirmed `230 GSM` specification before publishing.
 - [ ] Obtain final production measurements and packed shipping weight.

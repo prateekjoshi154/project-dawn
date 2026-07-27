@@ -19,6 +19,8 @@ the presentation and animation of this data.
 - Colours and final artwork are still being developed. Use normal
   customer-facing colour names, but do not invent Shopify colour variants
   until the initial colour list is confirmed.
+- The initial **Cycle at Dawn Tee** base colour is standard `Black`, with
+  internal colour code `BLK`. Additional colours can be added later.
 - There is no confirmed sellable stock yet. Draft variants should remain at
   zero inventory until physical quantities are counted.
 - `230 GSM` is fabric density, not the packed garment weight required for
@@ -39,9 +41,9 @@ the presentation and animation of this data.
 - Currency: INR
 - T-shirt fabric density: `230 GSM` (provisional until the production sample
   is approved)
-- Colour: store the current single colour story as product content, not a
-  variant option. Add a `Color` variant option only when a product genuinely
-  has multiple purchasable colourways.
+- Colour: the initial **Cycle at Dawn Tee** uses standard `Black` (`BLK`).
+  Store it as product content while it is the only purchasable colour. Add a
+  `Color` variant option only when another physical colourway genuinely exists.
 - Weight: use the actual packed garment weight. Do not invent a value.
 - Country of origin, HSN/HS code and tax details: confirm before publishing.
 
@@ -55,18 +57,23 @@ Option name: `Size`
 Every size is a separate Shopify variant with its own SKU and tracked
 inventory. Initial quantities must come from the real physical stock count.
 
-Proposed SKU format:
+Approved SKU format:
 
 `DAWN-{STYLE}-{COLOUR}-{SIZE}`
 
 Examples:
 
-- `DAWN-CAD-WBK-XS`
+- `DAWN-CAD-BLK-XS`
 - `DAWN-MP-VCR-L`
 - `DAWN-GRID-WUM-XL`
 
-SKU abbreviations are internal operational identifiers and can be adjusted
-before the first product is created.
+For the first product, `DAWN-CAD-BLK-XS` means DAWN brand, Cycle at Dawn style,
+standard Black, size XS.
+
+SKUs are editable in Shopify. They can be changed safely during Draft/prototype
+work. After inventory labels, orders, fulfilment, accounting, or other
+integrations use them, changes must be planned and reconciled rather than made
+casually. Every active variant must keep a unique SKU.
 
 ## Catalogue mapping
 
@@ -110,6 +117,22 @@ DAWN product metafields under namespace `custom`:
 Metafield definitions should be created once in Shopify before the storefront
 depends on them. The Storefront API access setting must be enabled only for
 fields that the public product page reads.
+
+### Storefront query extension
+
+`lib/shopify/catalog.server.ts` is the typed server-side catalogue boundary.
+Its GraphQL selection can be extended with:
+
+- Additional native Shopify product and variant fields.
+- Explicit public-readable product or variant metafields.
+- Metaobject references stored in metafields.
+- Direct metaobject queries for reusable content such as size guides, material
+  stories, care instructions, feature blocks, and approved page sections.
+
+Metafields add custom fields to an existing Shopify resource. Metaobjects define
+reusable structured content with their own fields and validation. The
+Storefront API reads this published storefront data; Shopify Admin or a secured
+future Admin API integration creates and edits it.
 
 ## Media rules
 

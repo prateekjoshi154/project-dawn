@@ -97,6 +97,12 @@ other secrets.
   be updated together before publishing.
 - The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
   earlier `XLL` entry was a typo.
+- The approved SKU structure is `DAWN-{STYLE}-{COLOUR}-{SIZE}`. Standard Black
+  uses `BLK`, so the first XS example is `DAWN-CAD-BLK-XS`.
+- Standard Black is the initial **Cycle at Dawn Tee** base colour. Additional
+  colours remain optional and can be added when actual colourways are defined.
+- SKUs can be edited during Draft/prototype work. After labels, orders, or
+  external integrations use them, changes require controlled reconciliation.
 - `230 GSM` is fabric density and does not replace the still-pending packed
   shipping weight.
 - The store name is now **DAWN**.
@@ -160,13 +166,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Explain the proposed SKU structure, obtain owner approval for it, and confirm
-the exact starter garment colours. Do not create variants or alter the existing
-240 GSM artwork until the colour point is confirmed.
+Update the local T-shirt catalogue copy and the matching size-guide artwork
+from 240 GSM to the confirmed 230 GSM together, then visually verify both.
 
-After confirmation, update the local catalogue copy and size-guide artwork to
-230 GSM together. Then create only **Cycle at Dawn Tee** as an unpublished
-Shopify Draft with zero inventory and packed weight pending.
+After that local consistency check, create only **Cycle at Dawn Tee** as an
+unpublished Shopify Draft using standard Black (`BLK`), six approved sizes,
+zero inventory, and packed weight pending.
 
 ## Verification commands
 
