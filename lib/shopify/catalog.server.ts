@@ -1,0 +1,201 @@
+import { shopifyStorefrontRequest } from "./storefront.server";
+
+export type ShopifyMoney = {
+  amount: string;
+  currencyCode: string;
+};
+
+export type ShopifyImage = {
+  altText: string | null;
+  height: number | null;
+  id: string | null;
+  url: string;
+  width: number | null;
+};
+
+export type ShopifyProductVariant = {
+  availableForSale: boolean;
+  compareAtPrice: ShopifyMoney | null;
+  id: string;
+  image: ShopifyImage | null;
+  price: ShopifyMoney;
+  quantityAvailable: number | null;
+  selectedOptions: Array<{
+    name: string;
+    value: string;
+  }>;
+  title: string;
+};
+
+export type ShopifyCatalogProduct = {
+  availableForSale: boolean;
+  description: string;
+  descriptionHtml: string;
+  featuredImage: ShopifyImage | null;
+  handle: string;
+  id: string;
+  images: {
+    nodes: ShopifyImage[];
+  };
+  options: Array<{
+    name: string;
+    optionValues: Array<{
+      name: string;
+    }>;
+  }>;
+  productType: string;
+  seo: {
+    description: string | null;
+    title: string | null;
+  };
+  title: string;
+  variants: {
+    nodes: ShopifyProductVariant[];
+  };
+};
+
+export type ShopifyCatalogPage = {
+  products: {
+    nodes: ShopifyCatalogProduct[];
+    pageInfo: {
+      endCursor: string | null;
+      hasNextPage: boolean;
+    };
+  };
+};
+
+export type ShopifyConnectionSummary = {
+  products: {
+    nodes: Array<{
+      handle: string;
+      id: string;
+      title: string;
+    }>;
+  };
+  shop: {
+    name: string;
+    primaryDomain: {
+      host: string;
+    };
+  };
+};
+
+const CATALOG_PRODUCTS_QUERY = `#graphql
+  query DawnCatalogProducts($first: Int!, $after: String) {
+    products(first: $first, after: $after, sortKey: CREATED_AT, reverse: true) {
+      nodes {
+        id
+        handle
+        title
+        description
+        descriptionHtml
+        productType
+        availableForSale
+        featuredImage {
+          id
+          url
+          altText
+          width
+          height
+        }
+        images(first: 12) {
+          nodes {
+            id
+            url
+            altText
+            width
+            height
+          }
+        }
+        options {
+          name
+          optionValues {
+            name
+          }
+        }
+        seo {
+          title
+          description
+        }
+        variants(first: 50) {
+          nodes {
+            id
+            title
+            availableForSale
+            quantityAvailable
+            selectedOptions {
+              name
+              value
+            }
+            price {
+              amount
+              currencyCode
+            }
+            compareAtPrice {
+              amount
+              currencyCode
+            }
+            image {
+              id
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`;
+
+const CONNECTION_SUMMARY_QUERY = `#graphql
+  query DawnShopifyConnectionSummary {
+    shop {
+      name
+      primaryDomain {
+        host
+      }
+    }
+    products(first: 1) {
+      nodes {
+        id
+        handle
+        title
+      }
+    }
+  }
+`;
+
+export function getShopifyCatalogPage(first = 24, after?: string) {
+  return shopifyStorefrontRequest<
+    ShopifyCatalogPage,
+    { first: number; after: string | null }
+  >(
+    CATALOG_PRODUCTS_QUERY,
+    {
+      first,
+      after: after ?? null,
+    },
+    {
+      next: {
+        revalidate: 300,
+        tags: ["shopify-products"],
+      },
+    },
+  );
+}
+
+export function getShopifyConnectionSummary() {
+  return shopifyStorefrontRequest<ShopifyConnectionSummary>(
+    CONNECTION_SUMMARY_QUERY,
+    undefined,
+    {
+      cache: "no-store",
+    },
+  );
+}

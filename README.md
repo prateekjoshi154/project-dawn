@@ -24,6 +24,9 @@ content, with Cloudflare hosting the Next.js frontend through OpenNext.
 The project deliberately does not use Cloudflare D1, Zero Trust/Access,
 ImageKit, or a separately maintained commerce backend.
 
+For the exact current checkpoint and safe resume instructions, read
+`docs/CURRENT_STATE.md` first.
+
 ## Local development
 
 The project uses a verified portable Node.js runtime so it does not depend on
@@ -41,6 +44,7 @@ Useful checks:
 .\dawn.cmd npm run build
 .\dawn.cmd npm test
 .\dawn.cmd npm run lint
+.\dawn.cmd npm run shopify:verify
 ```
 
 `npm run preview` builds and previews the Cloudflare runtime through OpenNext.
@@ -56,6 +60,7 @@ Cloudflare's Linux build environment.
 - `source-assets/` — original editable source imagery
 - `docs/PRODUCTION_ARCHITECTURE.md` — final system boundaries and data flow
 - `docs/IMPLEMENTATION_CHECKLIST.md` — step-by-step delivery checklist
+- `docs/CURRENT_STATE.md` — crash-safe current checkpoint and exact next action
 - `BRAND_FOUNDATION.md` — DAWN brand and visual direction
 
 ## Secrets

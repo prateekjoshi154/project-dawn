@@ -88,7 +88,7 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
 
   assert.equal(packageManifest.scripts.dev, "next dev");
   assert.equal(packageManifest.scripts.build, "next build");
-  assert.equal(packageManifest.dependencies["@opennextjs/cloudflare"], "latest");
+  assert.equal(packageManifest.dependencies["@opennextjs/cloudflare"], "1.20.2");
   assert.equal(packageManifest.dependencies["drizzle-orm"], undefined);
   assert.equal(packageManifest.devDependencies.vinext, undefined);
   assert.equal(wrangler.main, ".open-next/worker.js");
@@ -115,6 +115,39 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   for (const path of retiredPaths) {
     await assert.rejects(access(new URL(path, import.meta.url)));
   }
+});
+
+test("uses a typed server-first Shopify Storefront client", async () => {
+  const [client, catalogue, verificationScript, packageSource] =
+    await Promise.all([
+      readFile(
+        new URL("../lib/shopify/storefront.server.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(
+        new URL("../lib/shopify/catalog.server.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(
+        new URL("../scripts/verify-shopify.mts", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("../package.json", import.meta.url), "utf8"),
+    ]);
+
+  const packageManifest = JSON.parse(packageSource);
+
+  assert.match(client, /Shopify-Storefront-Private-Token/);
+  assert.match(client, /X-Shopify-Storefront-Access-Token/);
+  assert.match(client, /SHOPIFY_STOREFRONT_API_VERSION/);
+  assert.match(catalogue, /quantityAvailable/);
+  assert.match(catalogue, /shopify-products/);
+  assert.match(verificationScript, /shopifyStorefrontRequest/);
+  assert.equal(
+    packageManifest.scripts["shopify:verify"],
+    "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",
+  );
+  assert.doesNotMatch(client, /shpat_|shpua_/);
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {

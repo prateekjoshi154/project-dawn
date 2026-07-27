@@ -14,13 +14,21 @@
 
 ## 2. Shopify foundation
 
-- [ ] Create or confirm the DAWN Shopify store and owner access.
-- [ ] Select the Shopify plan appropriate for launch.
-- [ ] Install the Headless sales channel.
-- [ ] Create the DAWN storefront and minimum required Storefront permissions.
-- [ ] Record the shop domain and public/private tokens securely.
+- [x] Create or confirm the DAWN Shopify store and owner access.
+- [x] Select and purchase the Shopify plan appropriate for launch.
+- [x] Install the official Headless sales channel.
+- [x] Create the `Dawn Website` storefront and save minimum Storefront permissions.
+- [x] Record the shop domain and public/private tokens securely in ignored
+  local environment storage.
 - [ ] Configure store currency, India market, address and policies.
 - [ ] Define product categories, options, variants and inventory locations.
+
+Verified permission set:
+
+- Enabled: product listings, product inventory, content, read/write checkout,
+  and metaobjects.
+- Disabled: product tags, pickup locations, customer read/write/tags, selling
+  plans, bulk read/write, bundles, and Shop Pay instalment pricing.
 
 ## 3. Product and content model
 
@@ -33,7 +41,8 @@
 
 ## 4. Storefront integration
 
-- [ ] Add a typed Shopify Storefront API client.
+- [x] Add a typed, server-first Shopify Storefront API client.
+- [x] Verify an authenticated, read-only live shop/catalogue query.
 - [ ] Replace local product data with cached Shopify product/collection queries.
 - [ ] Preserve every existing page, animation and responsive interaction.
 - [ ] Add static generation/ISR and explicit revalidation.
@@ -64,3 +73,10 @@
 - [ ] Test Cloudflare preview without using the in-app browser.
 - [ ] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
 - [ ] Complete end-to-end test orders before public launch.
+
+## Progress protocol
+
+- [x] Maintain `docs/CURRENT_STATE.md` as the crash/restart handoff.
+- [ ] Update `docs/CURRENT_STATE.md` after every completed external setup or
+  implementation milestone.
+- [ ] Keep secrets and customer/payment data out of documentation and Git.
