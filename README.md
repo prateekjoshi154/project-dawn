@@ -17,6 +17,18 @@ payments and the custom content panel remain disabled or clearly marked
 `Coming soon`. Commerce is enabled only after Shopify checkout and payment
 testing pass.
 
+Estimated remaining work is 6.5–10.5 focused working days:
+
+- 0.5–1 day: remaining products, catalogue verification, collections and menus
+- 1–1.5 days: Shopify Cart API and hosted checkout
+- 1–2 days: payments, shipping, taxes, policies and Zoho sender email
+- 0.5–1 day: Cloudflare preview, secrets and later domain connection
+- 1–2 days: mobile/desktop QA, SEO, performance and test orders
+- 2–3 days: custom-admin v1 for sections, pages, navigation, preview and auth
+
+The seven-day target is possible at the lower end if external payment/KYC and
+DNS work do not cause delays; 8–10 working days is the safer planning range.
+
 ## Architecture
 
 - **Frontend:** Next.js 16 and React 19

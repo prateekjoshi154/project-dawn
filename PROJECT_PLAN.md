@@ -60,3 +60,23 @@
 4. Build backend commerce services, admin-safe boundaries, order handling, and payment integration.
 5. Add SEO, accessibility, analytics, content, and performance improvements.
 6. Run security, payment, browser, failure-mode, and deployment validation before launch.
+
+## Current release roadmap
+
+The current production architecture uses Shopify for commerce and Cloudflare
+Workers for the preserved Next.js storefront. The agreed first release is a
+browse-only preview with cart, checkout, payments and orders marked
+`Coming soon`.
+
+| Remaining phase | Estimate |
+| --- | ---: |
+| Activate remaining products, verify catalogue, collections and menus | 0.5–1 day |
+| Shopify Cart API and hosted checkout | 1–1.5 days |
+| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
+| Cloudflare preview, environment secrets and domain connection | 0.5–1 day |
+| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
+| Custom admin v1: sections, pages, navigation, preview and authentication | 2–3 days |
+
+Seven focused working days is an aggressive lower-bound target. Plan for
+8–10 days unless payment-provider approval, KYC, DNS and external account
+configuration are already ready.

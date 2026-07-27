@@ -150,6 +150,23 @@ Verified permission set:
 
 ## 7. Agreed release sequence
 
+Planning estimate:
+
+| Remaining phase | Estimate |
+| --- | ---: |
+| Activate remaining products, verify catalogue, collections and menus | 0.5–1 day |
+| Shopify Cart API and hosted checkout | 1–1.5 days |
+| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
+| Cloudflare preview, environment secrets and domain connection | 0.5–1 day |
+| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
+| Custom admin v1: sections, pages, navigation, preview and authentication | 2–3 days |
+
+The current navigation is sufficient for the browse-only preview. Shopify- or
+custom-admin-managed menus follow in the content/admin phase. Domain connection
+follows a successful Cloudflare preview and must preserve Zoho DNS. The total
+range is approximately 6.5–10.5 focused working days; seven days is the
+aggressive lower-bound target and 8–10 days is safer.
+
 ### Browse-only soft launch - target: 28 July 2026
 
 - [ ] Activate Metro Pulse, Night Transit, Skyline Anime and Local Frequency

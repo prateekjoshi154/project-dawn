@@ -501,6 +501,40 @@ Exact stopping point:
   Dawn Website/Headless only and verify all five through the safe Storefront
   API command.
 
+### Remaining-roadmap documentation synchronization
+
+Files reviewed and updated:
+
+- Root `README.md`
+- `PROJECT_PLAN.md`
+- `docs/CURRENT_STATE.md`
+- `docs/IMPLEMENTATION_CHECKLIST.md`
+- `docs/PRODUCTION_ARCHITECTURE.md`
+- `docs/PROGRESS_LOG.md`
+
+Operations performed:
+
+- Added the complete 6.5–10.5-day estimate to the summary, roadmap, checklist
+  and crash-recovery handoff.
+- Recorded that seven focused working days is the aggressive lower bound and
+  8–10 days is the safer range.
+- Recorded that the existing navigation is sufficient for the browse-only
+  preview, while editable Shopify/custom-admin menus follow later.
+- Recorded that minimum mobile checks precede the preview, and that production
+  domain connection follows preview verification while preserving Zoho DNS.
+- Added the browse-only, transactional and domain release gates to the
+  production architecture.
+- No external page was visited. No Shopify, GitHub, Cloudflare, DNS, payment,
+  environment-variable or secret setting was changed.
+- No push or deployment occurred, and `tmp/` was not touched.
+
+Exact stopping point:
+
+- The roadmap and estimates are synchronized across every live project,
+  recovery and architecture document.
+- Next, activate the remaining four products for Dawn Website/Headless only
+  and verify the complete catalogue.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

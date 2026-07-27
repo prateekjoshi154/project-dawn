@@ -264,6 +264,28 @@ Future Cloudflare configuration classification:
   and future content-panel session secret.
 - Server-only access configuration: allowed admin emails.
 
+## Roadmap and timing checkpoint
+
+| Remaining phase | Estimate |
+| --- | ---: |
+| Remaining products, catalogue, collections and menus | 0.5–1 day |
+| Shopify Cart API and hosted checkout | 1–1.5 days |
+| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
+| Cloudflare preview, secrets and later domain connection | 0.5–1 day |
+| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
+| Custom-admin v1: sections, pages, navigation, preview and auth | 2–3 days |
+
+- Browse-only soft launch comes first, with no order-taking.
+- The existing navigation is sufficient for that preview; editable
+  Shopify/custom-admin menus are completed later.
+- Basic mobile smoke testing happens before the preview; deeper refinement
+  follows.
+- The production domain is connected only after the Cloudflare preview passes,
+  and all Zoho DNS records must be preserved.
+- The total estimate is 6.5–10.5 focused working days. Seven days is possible
+  at the lower bound if payment/KYC and DNS introduce no external delay;
+  8–10 days is the safer range.
+
 ## Exact next action
 
 Change Metro Pulse, Night Transit, Skyline Anime and Local Frequency from Draft

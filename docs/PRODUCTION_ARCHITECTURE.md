@@ -18,6 +18,18 @@
 There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
 ImageKit are not part of this architecture.
 
+## Release gates
+
+1. The browse-only release exposes the storefront and approved zero-stock
+   catalogue but does not expose working cart, checkout, payment or order
+   actions.
+2. The transactional release requires Shopify Cart API, hosted checkout,
+   payments, shipping, taxes, policies, notifications and completed test
+   orders.
+3. The custom content panel is not a browse-only or checkout dependency.
+4. The production domain is connected only after the Cloudflare preview passes
+   and every Zoho email DNS record has been preserved.
+
 ## Storefront data flow
 
 1. DAWN staff manage commerce in Shopify's native admin.
