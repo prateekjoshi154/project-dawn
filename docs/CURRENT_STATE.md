@@ -86,6 +86,12 @@ other secrets.
 - The authenticated Storefront API probe succeeds.
 - The Shopify catalogue currently contains zero products, so the public site
   intentionally remains on its local fallback catalogue.
+- The store name is now **DAWN**.
+- India is active; INR, metric units and an India-compatible time zone are
+  configured.
+- One active India inventory location exists.
+- The existing address was not printed or changed. Its legal/business details
+  still require owner confirmation before payment and tax setup.
 - Storefront permissions were saved and manually verified:
 
   - Enabled: product listings, product inventory, content, read checkout, write
@@ -141,13 +147,13 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Configure Shopify's basic store identity before creating products: confirm the
-store name, India/INR market and currency, business address, inventory
-location, and customer-facing contact details. Do not invent the legal
-business address; obtain it from the user if Shopify does not already have it.
+Review `docs/SHOPIFY_PRODUCT_MODEL.md`, confirm the proposed SKU convention,
+and obtain the actual packed weight and stock quantity per size for **Cycle at
+Dawn Tee**.
 
-After store identity is verified, define the DAWN product/variant model and
-create the first product in Shopify before replacing any local catalogue data.
+Then create only that product as a Shopify Draft and complete its eight-point
+verification gate before creating the other five products or replacing any
+local catalogue data.
 
 ## Verification commands
 

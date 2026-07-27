@@ -22,8 +22,13 @@
   local environment storage.
 - [x] Revalidate public and private Storefront tokens independently without
   displaying their values.
-- [ ] Configure store currency, India market, address and policies.
-- [ ] Define product categories, options, variants and inventory locations.
+- [x] Rename the Shopify store from the placeholder to `DAWN`.
+- [x] Verify India is active and INR, metric units and India time zone are set.
+- [x] Verify one active India inventory location exists.
+- [ ] Confirm the legal business name and existing address with the owner.
+- [ ] Configure customer-facing sender email and authenticate the Zoho domain.
+- [ ] Configure store policies before checkout testing.
+- [x] Document product categories, options, variants, SKU and inventory rules.
 
 Verified permission set:
 
@@ -34,7 +39,9 @@ Verified permission set:
 
 ## 3. Product and content model
 
-- [ ] Map the six prototype products to Shopify products and variants.
+- [x] Map the six prototype products to Shopify products and variants.
+- [x] Document the six-product Shopify mapping and first-product verification
+  gate in `docs/SHOPIFY_PRODUCT_MODEL.md`.
 - [ ] Upload approved product and campaign media to Shopify Files.
 - [ ] Define homepage/marketing metaobjects.
 - [ ] Define approved section types and validation rules.

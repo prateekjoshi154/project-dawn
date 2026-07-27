@@ -1,0 +1,118 @@
+# DAWN Shopify product model
+
+Status: approved implementation proposal; create the first product as **Draft**
+and verify it before creating the remaining catalogue.
+
+## Ownership
+
+Shopify owns products, variants, prices, inventory, availability, discounts,
+cart, checkout, customers, and orders. The Next.js storefront controls only
+the presentation and animation of this data.
+
+## Product defaults
+
+- Vendor: `DAWN`
+- Status during setup: `Draft`
+- Sales channel during setup: Headless only after verification
+- Physical product: yes
+- Track quantity: yes
+- Continue selling when out of stock: no
+- Inventory location: the existing active India location
+- Charge tax: yes, subject to the final tax/GST review
+- Currency: INR
+- Colour: store the current single colour story as product content, not a
+  variant option. Add a `Color` variant option only when a product genuinely
+  has multiple purchasable colourways.
+- Weight: use the actual packed garment weight. Do not invent a value.
+- Country of origin, HSN/HS code and tax details: confirm before publishing.
+
+## Variant structure
+
+Option name: `Size`
+
+- T-shirts: `XS`, `S`, `M`, `L`, `XL`, `XXL`
+- Hoodie: `S`, `M`, `L`, `XL`, `XXL`
+
+Every size is a separate Shopify variant with its own SKU and tracked
+inventory. Initial quantities must come from the real physical stock count.
+
+Proposed SKU format:
+
+`DAWN-{STYLE}-{COLOUR}-{SIZE}`
+
+Examples:
+
+- `DAWN-CAD-WBK-XS`
+- `DAWN-MP-VCR-L`
+- `DAWN-GRID-WUM-XL`
+
+SKU abbreviations are internal operational identifiers and can be adjusted
+before the first product is created.
+
+## Catalogue mapping
+
+| Handle | Shopify title | Type | Category direction | Price | Style code |
+| --- | --- | --- | --- | ---: | --- |
+| `cycle-at-dawn-oversized-tee` | Cycle at Dawn Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,699 | `CAD` |
+| `metro-pulse-oversized-tee` | Metro Pulse Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,799 | `MP` |
+| `night-transit-oversized-tee` | Night Transit Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,899 | `NT` |
+| `skyline-anime-oversized-tee` | Skyline Anime Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,899 | `SA` |
+| `local-frequency-oversized-tee` | Local Frequency Tee | Oversized T-shirt | Apparel > Shirts & Tops > T-shirts | ₹1,799 | `LF` |
+| `grid-heavyweight-hoodie` | Grid Hoodie | Hoodie | Apparel > Clothing > Hoodies & Sweatshirts | ₹3,299 | `GRID` |
+
+Use Shopify's current standard taxonomy picker and choose the closest exact
+category available in the admin rather than forcing the wording above.
+
+## Product content fields
+
+Native Shopify fields:
+
+- Title
+- Handle
+- Description
+- Product category
+- Product type
+- Vendor
+- Product media and alt text
+- Variant options, price, SKU, weight and inventory
+- SEO title and meta description
+
+DAWN product metafields under namespace `custom`:
+
+- `subtitle` — single-line text
+- `badge` — single-line text
+- `colour_story` — single-line text
+- `material` — multi-line text
+- `fit` — multi-line text
+- `care` — multi-line text
+- `detail_lines` — list of single-line text
+- `gallery_display_modes` — ordered list used by the existing gallery layout
+
+Metafield definitions should be created once in Shopify before the storefront
+depends on them. The Storefront API access setting must be enabled only for
+fields that the public product page reads.
+
+## Media rules
+
+- Upload approved product media to Shopify; do not use ImageKit.
+- Preserve the current image order and alt text.
+- Use the strongest model/product image as the featured image.
+- Keep original editable artwork in `source-assets/`; Shopify receives delivery
+  copies, not the only master files.
+- Do not remove local fallback images until every Shopify media asset and
+  product page has been verified.
+
+## First-product gate
+
+Create only **Cycle at Dawn Tee** first, as Draft, then verify:
+
+1. Correct title, handle, price, description and vendor.
+2. Six size variants with the agreed SKU pattern.
+3. Quantity tracking enabled and overselling disabled.
+4. Correct India inventory location.
+5. Actual weight and stock supplied by the user.
+6. Media order, alt text and featured image.
+7. Storefront API returns the product and every variant.
+8. Existing product-page design can render it without visual regression.
+
+Only after all eight checks pass should the other five products be created.
