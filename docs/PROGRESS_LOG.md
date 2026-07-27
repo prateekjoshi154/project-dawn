@@ -302,6 +302,48 @@ Exact stopping point:
 - Change the copied Black option to `Beige`, update Metro-specific SEO, verify
   no publishing channels, and stop before saving.
 
+### Five-product Shopify Draft catalogue completed
+
+Page visited in Google Chrome:
+
+- Shopify Admin > Products.
+
+Shopify operations performed:
+
+- Completed and saved Metro Pulse Tee, Night Transit Tee, Skyline Anime Tee,
+  and Local Frequency Tee using the verified Cycle at Dawn structure.
+- Kept Cycle at Dawn, Metro Pulse, Night Transit, Skyline Anime, and Local
+  Frequency as Drafts with zero publishing channels.
+- Used the approved standard garment colours: Black, Beige, Blue, Gray, and
+  Red respectively.
+- Kept six size variants per product (`XS` through `XXL`), blank manual SKUs
+  and zero provisional inventory.
+- Corrected Metro Pulse's connected Color option by selecting Shopify's
+  standard Beige entry. Shopify had safely rejected an attempted plain-text
+  rename because the copied option value remained linked to the Black category
+  metafield.
+- Shopify Admin's Products overview confirmed five Draft products, six
+  variants per product, zero inventory, category `T-Shirts`, product type
+  `Oversized T-shirt`, vendor `DAWN`, and zero channels.
+
+Local operations performed:
+
+- Updated the recovery handoff, implementation checklist, product model,
+  catalogue-entry guide, and this progress log.
+- Recorded the connected category-metafield colour workflow so future
+  duplicated products do not repeat the validation error.
+- No secret, customer, payment, tax, Cloudflare, DNS or environment setting
+  was viewed or changed.
+- No product was activated or published. No push or deployment occurred.
+- The Codex in-app browser was not used.
+
+Exact stopping point:
+
+- All five T-shirt prototypes are safely saved as unpublished Shopify Drafts.
+- Next, audit Cycle at Dawn for preview readiness. Do not change its status or
+  publishing channels until the owner explicitly approves the controlled
+  Headless-only Storefront API test.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -1,9 +1,8 @@
 # DAWN Shopify product model
 
-Status: approved implementation proposal; create the five current T-shirt
-prototypes as **Drafts** through the normal Shopify Admin product form. Keep
-**Cycle at Dawn Tee** as the complete verification gate before publishing any
-product.
+Status: all five current T-shirt prototypes have been created as unpublished
+**Drafts** through the normal Shopify Admin product form. Keep **Cycle at Dawn
+Tee** as the complete verification gate before publishing any product.
 
 ## Ownership
 
@@ -14,8 +13,8 @@ the presentation and animation of this data.
 ## Current prototype state
 
 - The repository contains design prototypes and local product presentation
-  data. Shopify now contains one saved, unpublished Draft: Cycle at Dawn Tee.
-  The remaining four T-shirt Drafts have not yet been created.
+  data. Shopify now contains five saved, unpublished T-shirt Drafts: Cycle at
+  Dawn, Metro Pulse, Night Transit, Skyline Anime, and Local Frequency.
 - T-shirt fabric target: `230 GSM`. This owner-provided specification
   supersedes the older `240 GSM` prototype. The active site data and
   size-guide artwork now use `230 GSM`; the original unreferenced 240 GSM
@@ -23,8 +22,9 @@ the presentation and animation of this data.
 - Colours and final artwork are still being developed. Use normal
   customer-facing colour names, but do not invent Shopify colour variants
   until the initial colour list is confirmed.
-- The initial **Cycle at Dawn Tee** base colour is standard `Black`, with
-  internal colour code `BLK`. Additional colours can be added later.
+- The initial standard garment colours are `Black` for Cycle at Dawn, `Beige`
+  for Metro Pulse, `Blue` for Night Transit, `Gray` for Skyline Anime, and
+  `Red` for Local Frequency. Additional physical colourways can be added later.
 - There is no confirmed sellable stock yet. Draft variants should remain at
   zero inventory until physical quantities are counted.
 - `230 GSM` is fabric density, not the packed garment weight required for
@@ -45,9 +45,9 @@ the presentation and animation of this data.
 - Currency: INR
 - T-shirt fabric density: `230 GSM` (provisional until the production sample
   is approved)
-- Colour: the five initial T-shirt Drafts use standard `Black` (`BLK`) as an
-  explicit `Color` option. This keeps the initial import aligned with the
-  normal Shopify workflow and makes future color additions predictable.
+- Colour: each initial T-shirt Draft uses one explicit standard Shopify
+  `Color` option: `Black`, `Beige`, `Blue`, `Gray`, or `Red` as mapped above.
+  This makes future colour additions and swatches predictable.
 - Weight: use the actual packed garment weight. Do not invent a value.
 - Country of origin, HSN/HS code and tax details: confirm before publishing.
 
@@ -55,7 +55,7 @@ the presentation and animation of this data.
 
 Option 1: `Color`
 
-- Initial value: `Black`
+- Initial value: the product-specific standard colour mapped above
 
 Option 2: `Size`
 
@@ -65,6 +65,12 @@ Option 2: `Size`
 Every color-and-size combination is a separate Shopify variant with its own
 Shopify-generated Variant ID and inventory relationship. Initial quantities
 must come from the real physical stock count.
+
+When a `Color` option is connected to Shopify's category metafield, select the
+new standard colour entry through the connected option-value picker. Do not
+rename a copied linked value as plain text. A manual rename leaves the original
+metafield reference attached and Shopify rejects the save with
+`Cannot set name for an option value linked to a metafield`.
 
 ## Identifier and SKU policy
 
@@ -200,9 +206,10 @@ Fully verify **Cycle at Dawn Tee** first:
 7. Storefront API returns the product and every variant.
 8. Existing product-page design can render it without visual regression.
 
-The remaining four T-shirt Drafts may exist for catalogue testing, but none may
-be published until all eight checks pass for Cycle at Dawn. Create and verify
-the hoodie separately later.
+The remaining four T-shirt Drafts now exist for catalogue testing, but none may
+be published until the Cycle at Dawn preview gate is approved. Final physical
+stock, packed weight, country of origin and tax/HSN details remain production
+launch blockers. Create and verify the hoodie separately later.
 
 Drafts are not returned by the Storefront API. After verification, approved
 preview products can be changed to Active and published to the **Headless**

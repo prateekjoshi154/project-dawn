@@ -23,6 +23,13 @@ For each new Draft, duplicate the verified Cycle at Dawn product with
 **Set as draft** selected. Replace all product-specific fields below before
 saving.
 
+The Color variant option is connected to Shopify's standard category
+metafield. After duplication, choose the replacement colour from the connected
+option-value picker. Do not type over or rename the copied Black value; Shopify
+will reject that inconsistent linked value. Category suggestions such as
+fabric, neckline, target gender and care can be added or bulk-reviewed later
+and are not required for cart or checkout.
+
 The five numbered files in each upload folder are already ordered as model
 front, model back, studio view, artwork and 230 GSM size guide.
 
@@ -146,4 +153,3 @@ Care: Cold wash inside out. Dry in shade. Do not iron directly on the print.
 4. SEO title, meta description and automatic handle describe the new product,
    not the duplicated source.
 5. Status is Draft and Shopify says the product is not published anywhere.
-

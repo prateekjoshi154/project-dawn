@@ -61,17 +61,20 @@ Verified permission set:
 - [x] Cancel both CSV previews without importing after Shopify ambiguously
   described variant rows as separate products; retain the files only as
   recovery artifacts.
-- [ ] Create the five T-shirt Drafts through the normal Shopify Admin product
+- [x] Create the five T-shirt Drafts through the normal Shopify Admin product
   form, without manually assigned SKUs.
 - [x] Create and save **Cycle at Dawn Tee** as the first Draft with five ordered
   media assets, Black/size variants, blank SKUs, zero inventory, reviewed SEO,
   and every publishing channel disabled.
 - [x] Prepare numbered five-file upload folders and a consolidated quick-entry
   guide for all five current T-shirts.
-- [ ] Complete and save the duplicated **Metro Pulse Tee** Draft.
-- [ ] Verify all five products are Draft and each has one approved standard
+- [x] Complete and save the duplicated **Metro Pulse Tee** Draft.
+- [x] Verify all five products are Draft and each has one approved standard
   garment colour plus six size variants, zero provisional inventory and no
   invented shipping weight.
+- [x] Record that connected Color option values must be selected from
+  Shopify's standard category-metafield entries rather than renamed as plain
+  text after duplication.
 - [ ] After media and first-product verification, publish approved preview
   products to Headless only; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.

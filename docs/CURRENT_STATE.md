@@ -87,10 +87,14 @@ other secrets.
 - The public and private Storefront tokens are configured in ignored local
   environment storage. Their values are not documented or committed.
 - The authenticated Storefront API probe succeeds.
-- The Shopify catalogue contains one saved product: **Cycle at Dawn Tee**. It
-  is a Draft, has no publishing channels, and therefore is not visible on any
-  storefront. The public site intentionally remains on its local fallback
-  catalogue.
+- The Shopify catalogue contains all five current T-shirt prototypes:
+  **Cycle at Dawn Tee**, **Metro Pulse Tee**, **Night Transit Tee**,
+  **Skyline Anime Tee**, and **Local Frequency Tee**.
+- Shopify Admin's Products overview confirms all five are Drafts, each has six
+  variants, zero inventory, category `T-Shirts`, product type
+  `Oversized T-shirt`, vendor `DAWN`, and zero publishing channels. They are
+  therefore not visible on any storefront. The public site intentionally
+  remains on its local fallback catalogue.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -110,8 +114,10 @@ other secrets.
   Standard Black would use `BLK`, but no SKU should be entered unless a future
   warehouse, fulfilment, accounting, labelling or integration requirement
   justifies the extra maintenance.
-- Standard Black is the initial color option for all five T-shirt Drafts.
-  Additional colors can be added later through normal Shopify product editing.
+- Each Draft has one standard Shopify garment-colour entry: Cycle at Dawn
+  `Black`, Metro Pulse `Beige`, Night Transit `Blue`, Skyline Anime `Gray`,
+  and Local Frequency `Red`. Additional physical colourways can be added later
+  through normal Shopify product editing.
 - Do not substitute barcodes or metafields for SKUs. Barcodes are for genuine
   GTIN/UPC/EAN values; metafields store additional content.
 - Shopify Admin's native bulk editor does not depend on the Headless
@@ -137,11 +143,15 @@ other secrets.
   T-shirt and original front-and-back street-photography artwork.
 - All Online Store, Point of Sale, Dawn Website/Headless and Agentic publishing
   assignments were turned off before the Draft was saved.
-- Metro Pulse Tee has been duplicated as a Draft with source media, inventory
-  quantities and translations excluded. Its five Metro-specific media assets
-  have been uploaded, its description has been replaced and its price has
-  been changed to ₹1,799. Its garment colour and SEO still need final review
-  before saving.
+- The other four products were created from the verified Cycle at Dawn
+  structure with product-specific titles, descriptions, prices, media,
+  standard garment colours and SEO. Each was saved as a Draft with no
+  publishing channels.
+- Shopify rejected the first attempted Metro Pulse save because the copied
+  `Black` option was manually renamed while still linked to the standard Color
+  category metafield. The safe workflow is to select the replacement standard
+  colour entry through the connected Color option; never rename a linked
+  option value as plain text. The corrected `Beige` entry saved successfully.
 - Numbered five-file upload folders now exist under
   `work/shopify-upload/` for all five T-shirts.
 - `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md` records every remaining title,
@@ -213,10 +223,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-On the unsaved **Metro Pulse Tee** form, change the duplicated `Black` garment
-colour to Shopify's standard `Beige`, then update its SEO from
-`docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md`. Keep every publishing channel off and
-stop before saving for a final check.
+Open the saved **Cycle at Dawn Tee** Draft and perform the final
+preview-readiness audit against `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md`. Do not
+change its Draft status or publishing channels yet. The next external change,
+only after explicit owner approval, will be a controlled test that makes this
+one zero-stock product Active and publishes it to **Dawn Website/Headless
+only** so the Storefront API integration can be verified.
 
 ## Verification commands
 
