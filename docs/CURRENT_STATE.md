@@ -94,6 +94,9 @@ other secrets.
   `http://localhost:3000/products/cycle-at-dawn-oversized-tee` returned HTTP
   200 and the rendered HTML contains Shopify CDN media, the Cycle title and
   ₹1,699 price.
+- The owner visually reviewed the Shopify-backed Cycle product page in Google
+  Chrome and confirmed it looks correct. The preserved page layout, gallery,
+  image framing, price, sizes and animations passed this first visual gate.
 
 ## Shopify checkpoint
 
@@ -260,10 +263,11 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Visually inspect the Shopify-backed Cycle page already open in Google Chrome.
-Confirm the gallery order, image framing, price, sizes, desktop layout and
-animations match the preserved design. Do not deploy, activate the other four
-products or implement cart mutations until this visual checkpoint passes.
+Obtain explicit owner approval to change Metro Pulse, Night Transit, Skyline
+Anime and Local Frequency from Draft to Active and assign them only to
+**Dawn Website/Headless**, retaining zero inventory and leaving Online Store,
+Point of Sale and Agentic off. Then verify all five through the safe Storefront
+API command before beginning Shopify Cart API work.
 
 ## Verification commands
 

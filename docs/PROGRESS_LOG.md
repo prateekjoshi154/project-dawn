@@ -444,6 +444,29 @@ Exact stopping point:
   confirmation is required before activating any other product or implementing
   Shopify Cart API mutations.
 
+### First Shopify-backed product visual gate passed
+
+Page reviewed in Google Chrome:
+
+- Local Cycle at Dawn product page at
+  `http://localhost:3000/products/cycle-at-dawn-oversized-tee`.
+
+Result:
+
+- The owner confirmed the Shopify-backed page looks correct.
+- The preserved layout, gallery, image framing, ₹1,699 price, six sizes and
+  animations passed the first visual checkpoint.
+- No Shopify field, publishing channel, inventory value, payment, Cloudflare
+  setting, DNS record or secret was changed during this visual review.
+- No push or deployment occurred. The Codex in-app browser was not used.
+
+Exact stopping point:
+
+- Cycle at Dawn has passed the Admin, Storefront API, runtime-mapping and local
+  visual gates.
+- Explicit approval is required before activating the remaining four products
+  on Dawn Website/Headless only.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

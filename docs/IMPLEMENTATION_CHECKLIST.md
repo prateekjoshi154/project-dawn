@@ -100,6 +100,8 @@ Verified permission set:
   shell through the shared runtime catalogue.
 - [x] Verify Cycle at Dawn maps to ₹1,699, six sizes, five gallery images and
   unavailable status without exposing credentials.
+- [x] Visually verify the Shopify-backed Cycle product page in Google Chrome
+  and confirm the preserved layout, gallery, price, sizes and animations.
 - [ ] Replace local product data with cached Shopify product/collection queries.
 - [ ] Preserve every existing page, animation and responsive interaction.
 - [x] Retain static generation with five-minute Shopify catalogue revalidation
