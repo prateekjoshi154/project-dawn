@@ -83,6 +83,8 @@ Cloudflare's Linux build environment.
 - `docs/CURRENT_STATE.md` — crash-safe current checkpoint and exact next action
 - `docs/PROGRESS_LOG.md` — pages visited and operations performed
 - `docs/SHOPIFY_PRODUCT_MODEL.md` — product, variant, SKU and inventory rules
+- `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md` — copy-ready fields and upload
+  folders for the five current T-shirt Drafts
 - `BRAND_FOUNDATION.md` — DAWN brand and visual direction
 
 ## Secrets

@@ -137,6 +137,16 @@ other secrets.
   T-shirt and original front-and-back street-photography artwork.
 - All Online Store, Point of Sale, Dawn Website/Headless and Agentic publishing
   assignments were turned off before the Draft was saved.
+- Metro Pulse Tee has been duplicated as a Draft with source media, inventory
+  quantities and translations excluded. Its five Metro-specific media assets
+  have been uploaded, its description has been replaced and its price has
+  been changed to ₹1,799. Its garment colour and SEO still need final review
+  before saving.
+- Numbered five-file upload folders now exist under
+  `work/shopify-upload/` for all five T-shirts.
+- `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md` records every remaining title,
+  description, price, standard garment colour, SEO value, expected handle and
+  upload folder.
 - Draft products will not appear in Storefront API queries. Only after media
   and first-product verification should approved preview products become
   Active and be published to Headless only for Cloudflare testing.
@@ -203,9 +213,10 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-On the saved **Cycle at Dawn Tee** Draft page, click **More actions** and select
-**Duplicate**. Stop at the duplicate-product dialog so its copy settings can
-be reviewed before creating Metro Pulse Tee.
+On the unsaved **Metro Pulse Tee** form, change the duplicated `Black` garment
+colour to Shopify's standard `Beige`, then update its SEO from
+`docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md`. Keep every publishing channel off and
+stop before saving for a final check.
 
 ## Verification commands
 

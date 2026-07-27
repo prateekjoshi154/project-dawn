@@ -66,8 +66,12 @@ Verified permission set:
 - [x] Create and save **Cycle at Dawn Tee** as the first Draft with five ordered
   media assets, Black/size variants, blank SKUs, zero inventory, reviewed SEO,
   and every publishing channel disabled.
-- [ ] Verify all five products are Draft and each has Black plus six size
-  variants, zero provisional inventory and no invented shipping weight.
+- [x] Prepare numbered five-file upload folders and a consolidated quick-entry
+  guide for all five current T-shirts.
+- [ ] Complete and save the duplicated **Metro Pulse Tee** Draft.
+- [ ] Verify all five products are Draft and each has one approved standard
+  garment colour plus six size variants, zero provisional inventory and no
+  invented shipping weight.
 - [ ] After media and first-product verification, publish approved preview
   products to Headless only; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.

@@ -270,6 +270,38 @@ Exact stopping point:
 - Next, open **More actions > Duplicate** and stop at the copy-settings dialog
   so the completed structure can seed Metro Pulse Tee with minimum effort.
 
+### Consolidated remaining-catalogue preparation
+
+Pages/files reviewed:
+
+- The existing local product records and gallery paths in `lib/catalog.ts`.
+- The product assets under `public/images/products/` and the approved 230 GSM
+  size guide.
+- The Metro Pulse Tee Draft in Shopify Admin, based on the owner's completion
+  updates.
+
+Operations performed:
+
+- Created numbered five-file upload folders under `work/shopify-upload/` for
+  Metro Pulse, Night Transit, Skyline Anime and Local Frequency; Cycle at Dawn
+  was already prepared.
+- Preserved the gallery sequence used by the existing website: model front,
+  model back, studio view, artwork and size guide.
+- Created `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md` with copy-ready titles,
+  descriptions, prices, standard Shopify garment colours, SEO values, handles
+  and upload paths.
+- Recorded `Beige` as the closest standard Shopify garment colour for Metro
+  Pulse because `Cream` was not available in the connected colour taxonomy.
+- No product was activated or published. No Cloudflare, DNS, payment, secret,
+  environment or customer setting was changed.
+- No push or deployment occurred.
+
+Exact stopping point:
+
+- Metro Pulse has its product-specific media, description and ₹1,799 price.
+- Change the copied Black option to `Beige`, update Metro-specific SEO, verify
+  no publishing channels, and stop before saving.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:
