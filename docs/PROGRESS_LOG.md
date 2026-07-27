@@ -141,6 +141,7 @@ Operations performed:
   remains.
 - Production build, TypeScript and all four source-integrity tests pass.
 - Lint has zero errors and the same 15 known `<img>` optimization warnings.
+- The owner visually approved the final 230 GSM guide in Google Chrome.
 - No Shopify product, account setting, Cloudflare resource, deployment, or
   secret was changed.
 

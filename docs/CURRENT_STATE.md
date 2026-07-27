@@ -98,6 +98,7 @@ other secrets.
 - A new 2253 x 1024 `tee-230-gsm-size-guide.webp` preserves the original size
   table and XXL label while changing only the GSM heading. The original
   unreferenced 240 GSM asset remains preserved locally.
+- The owner visually approved the final 230 GSM guide in Google Chrome.
 - The confirmed T-shirt size run is `XS`, `S`, `M`, `L`, `XL`, `XXL`. The
   earlier `XLL` entry was a typo.
 - The approved SKU structure is `DAWN-{STYLE}-{COLOUR}-{SIZE}`. Standard Black

@@ -51,6 +51,7 @@ Verified permission set:
   colour; add other colours only when physical colourways are defined.
 - [x] Replace the older `240 GSM` local copy and size-guide artwork with the
   confirmed `230 GSM` specification before publishing.
+- [x] Obtain owner visual approval for the final 230 GSM size-guide asset.
 - [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
 - [ ] Define homepage/marketing metaobjects.
