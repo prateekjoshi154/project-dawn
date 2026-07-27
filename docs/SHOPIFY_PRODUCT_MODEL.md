@@ -1,7 +1,8 @@
 # DAWN Shopify product model
 
-Status: approved implementation proposal; create the first product as **Draft**
-and verify it before creating the remaining catalogue.
+Status: approved implementation proposal; create the five current T-shirt
+prototypes as **Drafts** for integration testing. Keep **Cycle at Dawn Tee** as
+the complete verification gate before publishing any product.
 
 ## Ownership
 
@@ -145,9 +146,17 @@ future Admin API integration creates and edits it.
 - Do not remove local fallback images until every Shopify media asset and
   product page has been verified.
 
-## First-product gate
+## Draft import and first-product gate
 
-Create only **Cycle at Dawn Tee** first, as Draft, then verify:
+The owner approved creating all five current T-shirt prototypes as unpublished
+Drafts so the Shopify-to-Next.js-to-Cloudflare flow can be tested with a real
+catalogue. The hoodie remains excluded.
+
+Use `imports/shopify/dawn-tshirts-draft.csv` to create 30 size variants with
+zero inventory and zero placeholder weight. Media remains a separate step
+because Shopify CSV image fields require public URLs.
+
+Fully verify **Cycle at Dawn Tee** first:
 
 1. Correct title, handle, price, description and vendor.
 2. Six size variants with the agreed SKU pattern.
@@ -158,4 +167,11 @@ Create only **Cycle at Dawn Tee** first, as Draft, then verify:
 7. Storefront API returns the product and every variant.
 8. Existing product-page design can render it without visual regression.
 
-Only after all eight checks pass should the other five products be created.
+The remaining four T-shirt Drafts may exist for catalogue testing, but none may
+be published until all eight checks pass for Cycle at Dawn. Create and verify
+the hoodie separately later.
+
+Drafts are not returned by the Storefront API. After verification, approved
+preview products can be changed to Active and published to the **Headless**
+channel only so the Cloudflare preview can read them. Do not publish to All
+channels, and retain zero inventory until physical stock exists.

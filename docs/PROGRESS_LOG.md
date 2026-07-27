@@ -145,6 +145,27 @@ Operations performed:
 - No Shopify product, account setting, Cloudflare resource, deployment, or
   secret was changed.
 
+### Five-T-shirt Draft import preparation
+
+Pages visited:
+
+- Shopify Admin > Products > Add product in Google Chrome.
+- The form was inspected from the owner's screenshot only.
+
+Operations performed:
+
+- Identified that Shopify defaulted the blank product to Active and All
+  channels; instructed the owner not to save it.
+- Reviewed Shopify's current official CSV field documentation.
+- A direct download of Shopify's sample CSV was blocked by Shopify's connection
+  verification page. The attempt was stopped without retrying or bypassing it.
+- Prepared `imports/shopify/dawn-tshirts-draft.csv` using documented fields.
+- Included five T-shirt Drafts and 30 size variants with unique `BLK` SKUs,
+  zero tracked stock, denied overselling, zero placeholder weight, and no media.
+- Added an import safety guide and kept the Grid Hoodie excluded.
+- No import, product creation, Shopify save, publishing, Cloudflare operation,
+  deployment, or secret change occurred.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

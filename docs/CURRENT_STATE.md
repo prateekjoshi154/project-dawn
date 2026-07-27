@@ -107,6 +107,14 @@ other secrets.
   colours remain optional and can be added when actual colourways are defined.
 - SKUs can be edited during Draft/prototype work. After labels, orders, or
   external integrations use them, changes require controlled reconciliation.
+- The owner approved creating all five current T-shirt prototypes as Drafts
+  for integration testing. The Grid Hoodie remains excluded.
+- `imports/shopify/dawn-tshirts-draft.csv` contains five unpublished Drafts,
+  30 size variants, unique Black (`BLK`) SKUs, zero tracked inventory, and zero
+  placeholder weight. It contains no media URLs or secrets.
+- Draft products will not appear in Storefront API queries. Only after media
+  and first-product verification should approved preview products become
+  Active and be published to Headless only for Cloudflare testing.
 - `230 GSM` is fabric density and does not replace the still-pending packed
   shipping weight.
 - The store name is now **DAWN**.
@@ -170,12 +178,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Create only **Cycle at Dawn Tee** as an unpublished Shopify Draft using
-standard Black (`BLK`), six approved sizes, the approved SKU structure, zero
-inventory, and packed weight pending.
+Return from the unsaved Active product form to Shopify Products without saving.
+Select **Import**, upload `imports/shopify/dawn-tshirts-draft.csv`, keep
+publishing and overwrite disabled, and stop at Shopify's import preview.
 
-Do not publish it or create the other prototype products until its complete
-eight-point verification gate passes.
+Do not confirm the import until the preview shows exactly five new products and
+the user has reviewed it.
 
 ## Verification commands
 
