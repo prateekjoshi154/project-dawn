@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { chatGPTSignOutPath } from "../chatgpt-auth";
-import { requireAdmin } from "../../lib/admin-auth";
 import AdminShell from "./AdminShell";
 import "./admin.css";
 
@@ -21,12 +20,13 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const admin = await requireAdmin("/admin");
+  // The retired Cloudflare Access/D1 identity layer is intentionally gone.
+  // Until Shopify-backed sessions are implemented, fail closed in deployment.
+  if (process.env.NODE_ENV !== "development") notFound();
 
   return (
     <AdminShell
-      admin={admin}
-      signOutHref={chatGPTSignOutPath("/")}
+      admin={{ displayName: "DAWN local preview", role: "Content editor" }}
     >
       {children}
     </AdminShell>

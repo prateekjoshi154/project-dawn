@@ -1,88 +1,62 @@
 # DAWN production architecture
 
-## Objective
+## System ownership
 
-Build the storefront once, let the DAWN team manage normal commerce work through
-an admin dashboard, and keep sensitive operations on the server.
+| Capability | Owner |
+| --- | --- |
+| Storefront design, animation and rendering | Next.js |
+| Frontend hosting and Git builds | Cloudflare Workers via OpenNext |
+| Products, variants, prices and inventory | Shopify |
+| Cart, discounts, checkout and payments | Shopify |
+| Orders, customers, returns and fulfilment | Shopify native admin |
+| Product and marketing images/files | Shopify Files/CDN |
+| Homepage sections and promo blocks | Shopify metaobjects |
+| Editorial and landing pages | Shopify pages and metaobjects |
+| Header/footer navigation | Shopify menus |
+| Optional simplified content controls | DAWN `/admin` panel |
 
-## Source-of-truth boundaries
+There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
+ImageKit are not part of this architecture.
 
-| Concern | Source of truth | Rule |
-| --- | --- | --- |
-| Products, variants, stock, orders and editable page content | Relational database | The browser never writes directly to commerce tables. |
-| Product and campaign image files | ImageKit | The database stores ImageKit file IDs, delivery URLs, dimensions, alt text and focal points. |
-| Payments | Selected payment gateway | DAWN stores gateway references and verified status, never card numbers, CVV or UPI credentials. |
-| Shipping events | Selected fulfilment provider | DAWN stores shipment references and customer-visible tracking state. |
-| Code and database migrations | Private GitHub repository | Every production change is reviewed, tested and reversible. |
-| Secrets | Hosting environment | Private keys and webhook secrets never enter Git, browser bundles or database content. |
+## Storefront data flow
 
-## Application shape
+1. DAWN staff manage commerce in Shopify's native admin.
+2. Next.js retrieves products, collections, pages, menus and metaobjects from
+   Shopify's Storefront API.
+3. Product, collection and editorial routes are statically generated and
+   cached. Revalidation refreshes content without a code deployment.
+4. The browser uses Shopify's Cart API for live cart mutations.
+5. Checkout redirects to Shopify's hosted checkout and the configured payment
+   provider.
+6. Images are delivered from Shopify's CDN.
 
-```text
-Customer browser
-      |
-      v
-DAWN storefront and server routes
-      |          |             |
-      v          v             v
-Relational DB  ImageKit   Payment / shipping providers
-      ^
-      |
-Protected DAWN admin dashboard
-```
+## Custom content panel
 
-The current deployment uses a managed SQLite-compatible database binding through
-Drizzle. Business IDs are application-generated strings and service boundaries
-are kept small, making a later move to PostgreSQL or different hosting possible
-without rebuilding the storefront or dashboard.
+The `/admin` workspace is separate from commerce operations. It may create,
+edit, reorder, duplicate, hide, preview and publish approved section types;
+manage landing pages and SEO fields; and connect pages to Shopify navigation.
 
-## Database domains
+Section components, layouts and animation systems remain code-controlled in
+Next.js. Content values and composition are stored in Shopify. Creating a
+completely new component or animation still requires reviewed code.
 
-- **Catalogue:** products, variants, ImageKit media and homepage content blocks.
-- **Inventory:** current quantities, short-lived stock reservations and an
-  immutable movement ledger.
-- **Customers:** profiles and Indian delivery addresses.
-- **Checkout:** carts, price snapshots, orders and order items.
-- **Payments:** gateway references and signature-verified event records.
-- **Fulfilment:** shipment and tracking references.
-- **Administration:** roles and immutable audit logs.
+The panel will use an encrypted, `HttpOnly`, `Secure`, `SameSite` session
+cookie, CSRF protection, login throttling and server-side role checks. Shopify
+Admin API credentials remain server-only. Until that authentication is
+implemented, deployed `/admin` routes fail closed.
 
-Money is stored as integer paise. Order and address information is snapshotted so
-historical invoices do not change when a customer or product is edited later.
+## Secret boundaries
 
-## Homepage image workflow
+- `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is a public Storefront token intended
+  for browser access.
+- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` and `SHOPIFY_ADMIN_API_TOKEN` are
+  server-only secrets.
+- Payment credentials are configured inside Shopify, not this repository.
+- `.env.local` and `.dev.vars` remain ignored.
 
-1. An authorised admin requests a short-lived upload signature from the server.
-2. The browser uploads the file directly to ImageKit.
-3. The server records the returned ImageKit file ID and metadata.
-4. The admin previews desktop/mobile crops and selects a focal point.
-5. Publishing updates the relevant content block, such as `home.hero`.
-6. The previous asset remains available for rollback.
+## Hosting
 
-The ImageKit private key is never exposed to the browser. Replacing a live image
-requires an explicit publish action rather than silently overwriting a cached
-file.
-
-## Checkout security invariants
-
-- Prices, taxes, shipping and stock are recalculated on the server.
-- Each checkout request carries a unique idempotency key.
-- Stock is reserved for a short period while payment is in progress.
-- Orders become paid only after server-side signature or webhook verification.
-- Webhook event IDs are unique so retries cannot duplicate an action.
-- Raw payment credentials and full gateway payloads are not stored.
-- Refunds, stock adjustments and destructive admin actions are audited.
-
-## Delivery sequence
-
-1. Database schema and migrations.
-2. Read-only catalogue service with a safe fallback to the prototype catalogue.
-3. Protected admin authentication and role checks.
-4. ImageKit upload and homepage-content management.
-5. Product, variant and inventory management.
-6. Persistent cart and server-created order flow.
-7. Payment sandbox and verified webhooks.
-8. Shipping integration, customer notifications and launch hardening.
-
-No real customer or payment data should enter the system before authentication,
-backup, monitoring, rate limiting and recovery tests are complete.
+Full-stack Next.js is deployed to Cloudflare Workers through
+`@opennextjs/cloudflare`. The minimal `wrangler.jsonc` contains only the
+OpenNext entry point, static assets, compatibility settings and observability.
+It contains no D1 binding, Access policy, custom route or secret.

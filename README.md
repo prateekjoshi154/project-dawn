@@ -1,66 +1,66 @@
 # Project Dawn
 
 Private source repository for **DAWN**, a modern clothing and streetwear brand
-being developed for a pan-India launch at `dawnclothing.in`.
+being prepared for a pan-India launch at `dawnclothing.in`.
 
 ## Current status
 
-The repository contains the working storefront, responsive shopping pages,
-product-detail galleries, cart interactions, original product mockups and
-transparent print artwork. The production commerce schema is now defined;
-the protected admin shell and its first read-only catalogue view are in place.
-Catalogue editing, media, payments and fulfilment integrations are the next
-phase.
+The original Next.js storefront, responsive pages, product galleries,
+animations, mockups and artwork are intact. The retired D1, ImageKit,
+Cloudflare Access and custom commerce-admin foundations have been removed.
+The project is being migrated to Shopify Headless for commerce and structured
+content, with Cloudflare hosting the Next.js frontend through OpenNext.
+
+## Architecture
+
+- **Frontend:** Next.js 16 and React 19
+- **Hosting:** Cloudflare Workers through the official OpenNext adapter
+- **Commerce:** Shopify Storefront API, Cart API and hosted checkout
+- **Commerce admin:** Shopify native admin
+- **DAWN content panel:** `/admin`, limited to sections, pages and navigation
+- **Content storage:** Shopify metaobjects, pages, menus and Files
+- **Local product data:** temporary fallback until the Shopify catalogue is ready
+
+The project deliberately does not use Cloudflare D1, Zero Trust/Access,
+ImageKit, or a separately maintained commerce backend.
 
 ## Local development
 
-Requirements: Node.js `>=22.13.0`.
-
-```bash
-npm install
-npm run dev
-```
-
-On a Windows computer without administrator access, install the verified
-project-local runtime and run commands through the DAWN launcher:
+The project uses a verified portable Node.js runtime so it does not depend on
+machine-wide software.
 
 ```powershell
-.\setup-node.cmd
+.\dawn.cmd
+.\dawn.cmd npm install
 .\dawn.cmd npm run dev
 ```
 
-The portable runtime is stored in `.tools/` and is intentionally not committed.
-
 Useful checks:
 
-```bash
-npm run lint
-npm test
+```powershell
+.\dawn.cmd npm run build
+.\dawn.cmd npm test
+.\dawn.cmd npm run lint
 ```
+
+`npm run preview` builds and previews the Cloudflare runtime through OpenNext.
+Because OpenNext has limited Windows support, standard Next.js development and
+builds run locally; Cloudflare-specific production builds can run in
+Cloudflare's Linux build environment.
 
 ## Repository map
 
-- `app/` — storefront pages, protected admin workspace, styling and API routes
-- `lib/catalog.ts` — current prototype product catalogue
-- `public/images/` — website imagery, product mockups, and print-ready artwork
-- `db/` and `drizzle/` — database schema and migration foundation
-- `docs/PRODUCTION_ARCHITECTURE.md` — production data, media and security boundaries
-- `docs/IMPLEMENTATION_CHECKLIST.md` — master delivery checklist and owner self-service boundaries
-- `worker/` and `vite.config.ts` — current Cloudflare/vinext prototype runtime
-- `BRAND_FOUNDATION.md` — initial DAWN brand and visual direction
-- `PROJECT_PLAN.md` — product and implementation planning
+- `app/` — storefront, content-admin shell and route handlers
+- `lib/catalog.ts` — temporary product fallback data
+- `public/images/` — current website imagery and product artwork
+- `source-assets/` — original editable source imagery
+- `docs/PRODUCTION_ARCHITECTURE.md` — final system boundaries and data flow
+- `docs/IMPLEMENTATION_CHECKLIST.md` — step-by-step delivery checklist
+- `BRAND_FOUNDATION.md` — DAWN brand and visual direction
 
-## Security baseline
+## Secrets
 
-- Secrets and API keys must be supplied through environment variables.
-- `.env*`, dependencies, build outputs, local tooling data, and generated
-  working files are excluded from Git.
-- Payment-card data, CVV, and UPI credentials must never be stored by DAWN.
-- Production changes should use reviewed commits, staging, migrations, backups,
-  and server-side payment verification.
-
-## Production note
-
-This is currently a prototype. It must not be treated as a production commerce
-system until the backend, database, authentication, payment gateway, security
-controls, monitoring, and deployment pipeline are implemented and tested.
+Commit only placeholders from `.env.example`. Real Shopify tokens, admin
+credentials and payment keys must remain in ignored local files or the hosting
+platform's encrypted environment settings. Never expose a private Storefront
+token or Shopify Admin API token through `NEXT_PUBLIC_*`.

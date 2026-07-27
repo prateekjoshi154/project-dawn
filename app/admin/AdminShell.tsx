@@ -3,30 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import type { AdminSession } from "../../lib/admin-auth";
 
 const navigation = [
   { href: "/admin", label: "Overview" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/content", label: "Content" },
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/navigation", label: "Navigation" },
-  { href: "/admin/media", label: "Media" },
-  { href: "/admin/staff", label: "Staff" },
   { href: "/admin/settings", label: "Settings" },
 ];
+
+type ContentAdminSession = {
+  displayName: string;
+  role: string;
+};
 
 export default function AdminShell({
   admin,
   children,
-  signOutHref,
 }: {
-  admin: AdminSession;
+  admin: ContentAdminSession;
   children: ReactNode;
-  signOutHref: string;
 }) {
   const pathname = usePathname();
 
@@ -69,7 +65,6 @@ export default function AdminShell({
             <strong>{admin.displayName}</strong>
             <span>{admin.role}</span>
           </div>
-          <a href={signOutHref}>Sign out</a>
         </div>
       </aside>
 

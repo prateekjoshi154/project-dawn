@@ -1,11 +1,6 @@
 import Link from "next/link";
-import { getAdminOverview } from "../../lib/admin-dashboard-service";
 
-export default async function AdminOverviewPage() {
-  const overview = await getAdminOverview();
-  const catalogLabel =
-    overview.catalogSource === "database" ? "Live catalogue" : "Prototype";
-
+export default function AdminOverviewPage() {
   return (
     <>
       <div className="admin-page-heading">
@@ -14,35 +9,35 @@ export default async function AdminOverviewPage() {
           <h1>Good morning.</h1>
           <p>
             The essentials are here. More controls will appear only as each
-            store capability is safely connected.
+            Shopify content capability is safely connected.
           </p>
         </div>
         <span className="admin-status">
           <i aria-hidden="true" />
-          Foundation phase
+          Local preview
         </span>
       </div>
 
       <section className="admin-stat-grid" aria-label="Store summary">
         <AdminStat
-          label="Storefront products"
-          value={overview.catalogProducts}
-          note={catalogLabel}
+          label="Content areas"
+          value={3}
+          note="Sections, pages and menus"
         />
         <AdminStat
-          label="Orders"
-          value={overview.orders}
-          note={overview.databaseConnected ? "Database records" : "Not live yet"}
+          label="Commerce"
+          value="Shopify"
+          note="Products, orders and inventory"
         />
         <AdminStat
-          label="Inventory records"
-          value={overview.inventoryRecords}
-          note={overview.databaseConnected ? "Connected" : "Pending import"}
+          label="Content source"
+          value="Shopify"
+          note="Metaobjects, pages and menus"
         />
         <AdminStat
-          label="Editable sections"
-          value={overview.contentBlocks}
-          note={overview.databaseConnected ? "Database records" : "Coming next"}
+          label="Publishing"
+          value="Draft"
+          note="Connection comes next"
         />
       </section>
 
@@ -54,29 +49,29 @@ export default async function AdminOverviewPage() {
               <h2>Store setup</h2>
             </div>
             <span>
-              {overview.databaseConnected ? "Database ready" : "Setup required"}
+              Setup required
             </span>
           </div>
           <ol className="admin-task-list">
             <SetupTask
-              complete={overview.databaseConnected}
-              title="Connect the owner-controlled database"
-              description="Keep products, stock, customers and orders under DAWN ownership."
-            />
-            <SetupTask
-              complete={overview.databaseProducts > 0}
-              title="Import the first product catalogue"
-              description="Move approved product details from prototype files into D1."
+              complete={false}
+              title="Connect the Shopify Headless channel"
+              description="Use Shopify as the single source for commerce and editable content."
             />
             <SetupTask
               complete={false}
-              title="Connect the media library"
-              description="Upload customer-facing product and campaign images through ImageKit."
+              title="Import the first product catalogue"
+              description="Move approved product details and imagery into Shopify."
+            />
+            <SetupTask
+              complete={false}
+              title="Define editable marketing content"
+              description="Model sections and landing pages with Shopify metaobjects."
             />
             <SetupTask
               complete={false}
               title="Enable safe publishing"
-              description="Preview product, page and navigation changes before they go live."
+              description="Preview page and navigation changes before they go live."
             />
           </ol>
         </section>
@@ -89,11 +84,6 @@ export default async function AdminOverviewPage() {
             </div>
           </div>
           <div className="admin-quick-links">
-            <Link href="/admin/products">
-              <span>Products</span>
-              <small>Review the current catalogue</small>
-              <b aria-hidden="true">→</b>
-            </Link>
             <Link href="/admin/pages">
               <span>Pages</span>
               <small>Prepare future sections</small>
@@ -117,7 +107,7 @@ function AdminStat({
   note,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   note: string;
 }) {
   return (

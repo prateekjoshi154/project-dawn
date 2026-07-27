@@ -2,29 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "../../ProductDetail";
 import ProductCard from "../../ProductCard";
-import {
-  getStorefrontCatalog,
-  getStorefrontProductBySlug,
-} from "../../../lib/catalog-service";
+import { getProductBySlug, products } from "../../../lib/catalog";
 
-export async function generateStaticParams() {
-  const { products } = await getStorefrontCatalog();
+export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getStorefrontProductBySlug(slug);
+  const product = getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
   return { title: product.name, description: product.description, openGraph: { images: [product.image] } };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [{ products }, product] = await Promise.all([
-    getStorefrontCatalog(),
-    getStorefrontProductBySlug(slug),
-  ]);
+  const product = getProductBySlug(slug);
   if (!product) notFound();
   const related = products.filter((candidate) => candidate.id !== product.id).slice(0, 3);
   return (
