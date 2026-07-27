@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import AppShell from "./AppShell";
-import { products } from "../lib/catalog";
+import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const products = await getStorefrontProducts();
+
   return (
     <html lang="en-IN">
       <body><AppShell products={products}>{children}</AppShell></body>

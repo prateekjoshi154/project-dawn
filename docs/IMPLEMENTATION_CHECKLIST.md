@@ -78,8 +78,10 @@ Verified permission set:
 - [x] Complete a read-only Cycle at Dawn preview-readiness audit covering its
   Draft/unpublished state, core copy, media order, price, connected Black
   colour, six sizes, zero availability, handle and SEO.
-- [ ] After media and first-product verification, publish approved preview
-  products to Headless only; never use All channels for preview setup.
+- [x] Change only Cycle at Dawn to Active and publish it to
+  Dawn Website/Headless for the first controlled zero-stock API test.
+- [ ] Publish the remaining approved preview products to Headless only after
+  Cycle integration verification; never use All channels for preview setup.
 - [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
 - [ ] Define homepage/marketing metaobjects.
@@ -91,9 +93,17 @@ Verified permission set:
 
 - [x] Add a typed, server-first Shopify Storefront API client.
 - [x] Verify an authenticated, read-only live shop/catalogue query.
+- [x] Add a resilient server-side adapter that overlays active Shopify
+  commerce data on the preserved local presentation model and falls back
+  safely when Shopify is unavailable.
+- [x] Route the homepage, shop/category pages, product pages and root commerce
+  shell through the shared runtime catalogue.
+- [x] Verify Cycle at Dawn maps to ₹1,699, six sizes, five gallery images and
+  unavailable status without exposing credentials.
 - [ ] Replace local product data with cached Shopify product/collection queries.
 - [ ] Preserve every existing page, animation and responsive interaction.
-- [ ] Add static generation/ISR and explicit revalidation.
+- [x] Retain static generation with five-minute Shopify catalogue revalidation
+  and a tagged cache boundary.
 - [ ] Replace the prototype cart with Shopify Cart API operations.
 - [ ] Redirect checkout through the current Shopify `checkoutUrl`.
 - [ ] Add robust empty, loading, unavailable and API-error states.

@@ -378,6 +378,72 @@ Exact stopping point:
 - Explicit owner approval is required before changing this one zero-stock
   product to Active and publishing it to Dawn Website/Headless only.
 
+### First Headless-only product and runtime catalogue integration
+
+Pages visited in Google Chrome:
+
+- Shopify Admin > Products overview.
+
+Shopify operations performed:
+
+- With explicit owner approval, changed only Cycle at Dawn Tee to Active.
+- Assigned Cycle at Dawn to exactly one channel:
+  **Dawn Website/Headless**.
+- Kept Online Store, Point of Sale and Agentic off.
+- Kept all six Cycle variants at zero inventory.
+- Kept Metro Pulse, Night Transit, Skyline Anime and Local Frequency as Drafts
+  with zero channels.
+- Shopify Admin's overview confirmed Cycle as Active with one channel and the
+  other four products as Drafts with zero channels.
+
+Read-only verification performed:
+
+- Ran `npm run shopify:verify` without printing either Storefront token.
+- Confirmed the DAWN shop returns exactly one product through the Storefront
+  API: `cycle-at-dawn-tee`.
+- Confirmed six variants, five images and `availableForSale: false`.
+- Confirmed the new runtime mapping preserves the stable local Cycle URL while
+  applying Shopify's ₹1,699 price, six sizes, five gallery images and
+  unavailable status.
+
+Local implementation performed:
+
+- Added `lib/storefront-catalog.server.ts` as the resilient catalogue boundary.
+- Extended the existing product model with public Shopify product and variant
+  references needed for the later Cart API step.
+- Routed the root commerce shell, homepage, shop/category pages and product
+  pages through the shared server-side catalogue.
+- Preserved DAWN-specific presentation fields, local fallback products,
+  existing routes, gallery modes and animation components.
+- Added a generic presentation path for future Active Shopify products that do
+  not yet have a local prototype.
+- Enhanced the safe Shopify verifier to validate full product, variant, image
+  and runtime-mapping data without exposing credentials.
+
+Verification results:
+
+- `npm test` passed: production build plus all four source-integrity tests.
+- `npm run lint` passed with zero errors and only the already-documented
+  `<img>` performance warnings.
+- Started the normal local Next.js development server in a hidden background
+  process.
+- A direct request to the Cycle product route returned HTTP 200 and confirmed
+  the rendered HTML contains Shopify CDN media, the Cycle title and ₹1,699
+  price.
+- Opened the local Cycle product route in Google Chrome for owner visual
+  review. The Codex in-app browser was not used.
+- No checkout, payment, customer, tax, Cloudflare or DNS operation was
+  performed.
+- No push or deployment occurred. The Codex in-app browser was not used.
+
+Exact stopping point:
+
+- The first read-only Shopify catalogue integration is complete and running
+  locally.
+- The Shopify-backed Cycle page is open in Google Chrome. Owner visual
+  confirmation is required before activating any other product or implementing
+  Shopify Cart API mutations.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

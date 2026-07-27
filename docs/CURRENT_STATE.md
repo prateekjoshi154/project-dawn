@@ -76,6 +76,24 @@ other secrets.
 - A typed, server-first Shopify Storefront API client is implemented.
 - `npm run shopify:verify` passes against the live store without printing
   credentials.
+- `lib/storefront-catalog.server.ts` now merges active Shopify catalogue data
+  into the existing `Product` presentation model. Shopify supplies live title,
+  price, media, option values, SEO, product/variant IDs and availability;
+  DAWN-specific presentation fields and unpublished prototypes retain their
+  local fallback values.
+- Stable local URLs and cart IDs are preserved during this read-only phase.
+  New active Shopify products without a local prototype receive a safe generic
+  presentation rather than requiring an immediate code change.
+- Homepage, shop/category pages, root commerce shell and product routes now use
+  this resilient server-side catalogue. The Shopify query is cached for five
+  minutes and falls back locally if Shopify is temporarily unavailable.
+- The prototype checkout has not yet been replaced with Shopify Cart API
+  operations.
+- The standard local development server is running in a hidden background
+  process. A direct request to
+  `http://localhost:3000/products/cycle-at-dawn-oversized-tee` returned HTTP
+  200 and the rendered HTML contains Shopify CDN media, the Cycle title and
+  ₹1,699 price.
 
 ## Shopify checkpoint
 
@@ -90,11 +108,13 @@ other secrets.
 - The Shopify catalogue contains all five current T-shirt prototypes:
   **Cycle at Dawn Tee**, **Metro Pulse Tee**, **Night Transit Tee**,
   **Skyline Anime Tee**, and **Local Frequency Tee**.
-- Shopify Admin's Products overview confirms all five are Drafts, each has six
-  variants, zero inventory, category `T-Shirts`, product type
-  `Oversized T-shirt`, vendor `DAWN`, and zero publishing channels. They are
-  therefore not visible on any storefront. The public site intentionally
-  remains on its local fallback catalogue.
+- Shopify Admin's Products overview initially confirmed all five as Drafts,
+  each with six variants, zero inventory, category `T-Shirts`, product type
+  `Oversized T-shirt`, vendor `DAWN`, and zero publishing channels.
+- After the controlled preview checkpoint, **Cycle at Dawn Tee** is now Active
+  and assigned to exactly one channel: **Dawn Website/Headless**. It remains at
+  zero inventory. Metro Pulse, Night Transit, Skyline Anime and Local
+  Frequency remain Drafts with zero channels.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -114,7 +134,7 @@ other secrets.
   Standard Black would use `BLK`, but no SKU should be entered unless a future
   warehouse, fulfilment, accounting, labelling or integration requirement
   justifies the extra maintenance.
-- Each Draft has one standard Shopify garment-colour entry: Cycle at Dawn
+- Each product has one standard Shopify garment-colour entry: Cycle at Dawn
   `Black`, Metro Pulse `Beige`, Night Transit `Blue`, Skyline Anime `Gray`,
   and Local Frequency `Red`. Additional physical colourways can be added later
   through normal Shopify product editing.
@@ -143,16 +163,23 @@ other secrets.
   T-shirt and original front-and-back street-photography artwork.
 - All Online Store, Point of Sale, Dawn Website/Headless and Agentic publishing
   assignments were turned off before the Draft was saved.
-- A read-only Google Chrome audit reconfirmed Cycle at Dawn's Draft status,
-  unpublished state, title, description, five-item media order, vendor,
-  product type, Black connected Color entry, six sizes, ₹1,699 price, zero
-  availability, automatic handle and reviewed SEO.
+- Before activation, a read-only Google Chrome audit reconfirmed Cycle at
+  Dawn's Draft/unpublished state, title, description, five-item media order,
+  vendor, product type, Black connected Color entry, six sizes, ₹1,699 price,
+  zero availability, automatic handle and reviewed SEO.
 - Its optional category suggestions and custom product metafields remain blank.
   They are not required for the first Storefront API, cart or checkout test and
   can be completed in a later consolidated metadata pass.
 - A `Home page` collection association is visible in Shopify Admin. It was not
   changed during the audit. It does not publish a Draft or expose it through
   another channel; collections will be reviewed intentionally before launch.
+- With explicit owner approval, Cycle at Dawn was changed from Draft to Active
+  and assigned only to Dawn Website/Headless. Online Store, Point of Sale and
+  Agentic remain off. Shopify Admin's overview confirms Active, one channel,
+  six variants and zero inventory.
+- The safe read-only Storefront verifier returns exactly one product:
+  `cycle-at-dawn-tee`, with six variants, five images and
+  `availableForSale: false`. It did not print tokens or change Shopify data.
 - The other four products were created from the verified Cycle at Dawn
   structure with product-specific titles, descriptions, prices, media,
   standard garment colours and SEO. Each was saved as a Draft with no
@@ -233,11 +260,10 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Obtain explicit owner approval for the first controlled preview-publication
-test. After approval, change only **Cycle at Dawn Tee** from Draft to Active,
-keep inventory at zero, assign only **Dawn Website/Headless**, leave Online
-Store, Point of Sale and Agentic off, and stop before the final save for a
-screenshot check.
+Visually inspect the Shopify-backed Cycle page already open in Google Chrome.
+Confirm the gallery order, image framing, price, sizes, desktop layout and
+animations match the preserved design. Do not deploy, activate the other four
+products or implement cart mutations until this visual checkpoint passes.
 
 ## Verification commands
 

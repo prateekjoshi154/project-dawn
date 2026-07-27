@@ -5,6 +5,22 @@ export type ProductGalleryItem = {
   mode: "model" | "full" | "art" | "detail" | "guide";
 };
 
+export type ShopifyProductVariantReference = {
+  id: string;
+  size: string | null;
+  color: string | null;
+  availableForSale: boolean;
+  quantityAvailable: number | null;
+  pricePaise: number;
+};
+
+export type ShopifyProductReference = {
+  productId: string;
+  handle: string;
+  availableForSale: boolean;
+  variants: ShopifyProductVariantReference[];
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -23,6 +39,9 @@ export type Product = {
   fit: string;
   care: string;
   details: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  shopify?: ShopifyProductReference;
 };
 
 const teeSizes = ["XS", "S", "M", "L", "XL", "XXL"];

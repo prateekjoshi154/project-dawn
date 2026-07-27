@@ -1,4 +1,4 @@
-import { shopifyStorefrontRequest } from "./storefront.server";
+import { shopifyStorefrontRequest } from "./storefront.server.ts";
 
 export type ShopifyMoney = {
   amount: string;

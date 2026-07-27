@@ -14,6 +14,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     commerceShell,
     productPage,
     productDetail,
+    runtimeCatalogue,
     globalStyles,
   ] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
@@ -26,6 +27,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
@@ -42,6 +44,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(catalogue, /grid-heavyweight-hoodie/);
   assert.match(productPage, /generateStaticParams/);
   assert.match(productPage, /<ProductDetail product=\{product\}/);
+  assert.match(runtimeCatalogue, /getShopifyCatalogPage/);
+  assert.match(runtimeCatalogue, /fallbackProducts/);
+  assert.match(runtimeCatalogue, /mergeShopifyCatalog/);
+  assert.match(runtimeCatalogue, /Shopify catalogue unavailable; using the local fallback/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);
   assert.match(productDetail, /aria-label="Show next product photo"/);
   assert.match(globalStyles, /animation-timeline: view\(\)/);
@@ -145,7 +151,7 @@ test("uses a typed server-first Shopify Storefront client", async () => {
   assert.match(client, /SHOPIFY_STOREFRONT_API_VERSION/);
   assert.match(catalogue, /quantityAvailable/);
   assert.match(catalogue, /shopify-products/);
-  assert.match(verificationScript, /shopifyStorefrontRequest/);
+  assert.match(verificationScript, /getShopifyCatalogPage/);
   assert.equal(
     packageManifest.scripts["shopify:verify"],
     "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",

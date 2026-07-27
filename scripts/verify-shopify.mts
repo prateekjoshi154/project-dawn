@@ -1,53 +1,44 @@
-import { shopifyStorefrontRequest } from "../lib/shopify/storefront.server.ts";
-
-type ConnectionSummary = {
-  products: {
-    nodes: Array<{
-      handle: string;
-      id: string;
-      title: string;
-    }>;
-  };
-  shop: {
-    name: string;
-    primaryDomain: {
-      host: string;
-    };
-  };
-};
-
-const connectionSummaryQuery = `#graphql
-  query DawnShopifyConnectionSummary {
-    shop {
-      name
-      primaryDomain {
-        host
-      }
-    }
-    products(first: 1) {
-      nodes {
-        id
-        handle
-        title
-      }
-    }
-  }
-`;
+import {
+  getShopifyCatalogPage,
+  getShopifyConnectionSummary,
+} from "../lib/shopify/catalog.server.ts";
+import { mergeShopifyCatalog } from "../lib/storefront-catalog.server.ts";
 
 try {
-  const result = await shopifyStorefrontRequest<ConnectionSummary>(
-    connectionSummaryQuery,
-    undefined,
-    { cache: "no-store" },
+  const [connection, catalogue] = await Promise.all([
+    getShopifyConnectionSummary(),
+    getShopifyCatalogPage(),
+  ]);
+  const storefrontProducts = mergeShopifyCatalog(catalogue.products.nodes);
+  const shopifyBackedProducts = storefrontProducts.filter(
+    (product) => product.shopify,
   );
 
   console.log(
     JSON.stringify(
       {
         connected: true,
-        shop: result.shop.name,
-        primaryDomain: result.shop.primaryDomain.host,
-        productsReturned: result.products.nodes.length,
+        shop: connection.shop.name,
+        primaryDomain: connection.shop.primaryDomain.host,
+        productsReturned: catalogue.products.nodes.length,
+        products: catalogue.products.nodes.map((product) => ({
+          handle: product.handle,
+          title: product.title,
+          variants: product.variants.nodes.length,
+          images: product.images.nodes.length,
+          availableForSale: product.availableForSale,
+        })),
+        mappedStorefront: {
+          totalProducts: storefrontProducts.length,
+          shopifyBackedProducts: shopifyBackedProducts.map((product) => ({
+            slug: product.slug,
+            title: product.name,
+            pricePaise: product.pricePaise,
+            sizes: product.sizes,
+            galleryImages: product.gallery.length,
+            availableForSale: product.shopify?.availableForSale ?? false,
+          })),
+        },
       },
       null,
       2,

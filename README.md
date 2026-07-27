@@ -19,7 +19,8 @@ content, with Cloudflare hosting the Next.js frontend through OpenNext.
 - **Commerce admin:** Shopify native admin
 - **DAWN content panel:** `/admin`, limited to sections, pages and navigation
 - **Content storage:** Shopify metaobjects, pages, menus and Files
-- **Local product data:** temporary fallback until the Shopify catalogue is ready
+- **Catalogue runtime:** Shopify data merged server-side with a resilient local
+  design fallback during migration
 
 The project deliberately does not use Cloudflare D1, Zero Trust/Access,
 ImageKit, or a separately maintained commerce backend.
@@ -75,7 +76,8 @@ Cloudflare's Linux build environment.
 ## Repository map
 
 - `app/` — storefront, content-admin shell and route handlers
-- `lib/catalog.ts` — temporary product fallback data
+- `lib/catalog.ts` — stable local product presentation and recovery fallback
+- `lib/storefront-catalog.server.ts` — Shopify-to-existing-UI catalogue adapter
 - `public/images/` — current website imagery and product artwork
 - `source-assets/` — original editable source imagery
 - `docs/PRODUCTION_ARCHITECTURE.md` — final system boundaries and data flow

@@ -1,8 +1,9 @@
 # DAWN Shopify product model
 
-Status: all five current T-shirt prototypes have been created as unpublished
-**Drafts** through the normal Shopify Admin product form. Keep **Cycle at Dawn
-Tee** as the complete verification gate before publishing any product.
+Status: all five current T-shirt prototypes have been created through the
+normal Shopify Admin product form. **Cycle at Dawn Tee** is the only Active
+product and is assigned only to Dawn Website/Headless for a controlled
+zero-stock integration test. The other four remain unpublished Drafts.
 
 ## Ownership
 
@@ -13,8 +14,9 @@ the presentation and animation of this data.
 ## Current prototype state
 
 - The repository contains design prototypes and local product presentation
-  data. Shopify now contains five saved, unpublished T-shirt Drafts: Cycle at
-  Dawn, Metro Pulse, Night Transit, Skyline Anime, and Local Frequency.
+  data. Shopify now contains Cycle at Dawn as an Active Headless-only
+  zero-stock preview and four unpublished T-shirt Drafts: Metro Pulse, Night
+  Transit, Skyline Anime, and Local Frequency.
 - T-shirt fabric target: `230 GSM`. This owner-provided specification
   supersedes the older `240 GSM` prototype. The active site data and
   size-guide artwork now use `230 GSM`; the original unreferenced 240 GSM
@@ -206,10 +208,14 @@ Fully verify **Cycle at Dawn Tee** first:
 7. Storefront API returns the product and every variant.
 8. Existing product-page design can render it without visual regression.
 
-The remaining four T-shirt Drafts now exist for catalogue testing, but none may
-be published until the Cycle at Dawn preview gate is approved. Final physical
-stock, packed weight, country of origin and tax/HSN details remain production
-launch blockers. Create and verify the hoodie separately later.
+Cycle at Dawn passed the visible product audit and is now Active on
+Dawn Website/Headless only. The live Storefront query returns its handle, six
+variants and five images while correctly reporting it unavailable because
+inventory is zero. The remaining four T-shirt Drafts must stay unpublished
+until the Cycle page is visually verified through the local storefront.
+Final physical stock, packed weight, country of origin and tax/HSN details
+remain production launch blockers. Create and verify the hoodie separately
+later.
 
 Drafts are not returned by the Storefront API. After verification, approved
 preview products can be changed to Active and published to the **Headless**
