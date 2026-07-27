@@ -89,6 +89,10 @@ Verified permission set:
 ## Progress protocol
 
 - [x] Maintain `docs/CURRENT_STATE.md` as the crash/restart handoff.
+- [x] Maintain `docs/PROGRESS_LOG.md` with pages visited and operations
+  performed.
 - [ ] Update `docs/CURRENT_STATE.md` after every completed external setup or
   implementation milestone.
+- [ ] Append `docs/PROGRESS_LOG.md` after every completed checklist step.
+- [ ] Give the owner a brief step summary and one exact next action.
 - [ ] Keep secrets and customer/payment data out of documentation and Git.

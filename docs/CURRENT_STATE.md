@@ -26,6 +26,9 @@ other secrets.
   animations, artwork, and source assets.
 - Work one verified checklist step at a time and update this handoff after each
   completed milestone.
+- At the end of every step, update the checklist, this handoff and
+  `docs/PROGRESS_LOG.md`, then give the user a brief page/operation summary and
+  one exact next action.
 
 ## Git checkpoint
 

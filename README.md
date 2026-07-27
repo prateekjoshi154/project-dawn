@@ -61,6 +61,7 @@ Cloudflare's Linux build environment.
 - `docs/PRODUCTION_ARCHITECTURE.md` — final system boundaries and data flow
 - `docs/IMPLEMENTATION_CHECKLIST.md` — step-by-step delivery checklist
 - `docs/CURRENT_STATE.md` — crash-safe current checkpoint and exact next action
+- `docs/PROGRESS_LOG.md` — pages visited and operations performed
 - `docs/SHOPIFY_PRODUCT_MODEL.md` — product, variant, SKU and inventory rules
 - `BRAND_FOUNDATION.md` — DAWN brand and visual direction
 

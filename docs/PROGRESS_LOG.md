@@ -1,0 +1,83 @@
+# DAWN progress log
+
+This is the human-readable activity history. It records pages visited and
+operations performed without storing secrets, private addresses, customer
+data, or payment data.
+
+## 27 July 2026 - Shopify Headless foundation
+
+### Pages visited in Google Chrome
+
+- Shopify Admin home - confirmed store access and paid-plan setup.
+- Shopify Headless sales channel - confirmed the `Dawn Website` storefront.
+- Headless > Dawn Website > Storefront API - reviewed credentials and edited
+  Storefront API permissions.
+- Shopify Settings > General - reviewed store defaults and changed only the
+  public store name from the placeholder `My Store` to `DAWN`.
+- Shopify Settings > Locations - read-only review of active inventory
+  locations.
+- Shopify Markets - read-only review of the India market.
+
+The Codex in-app browser was not used.
+
+### Shopify operations performed
+
+- Saved the minimum Storefront API permission set.
+- Enabled product listings, product inventory, content, read/write checkout,
+  and metaobjects.
+- Disabled product tags, pickup locations, legacy customer read/write/tags,
+  selling plans, bulk operations, bundles, and Shop Pay instalment pricing.
+- Securely copied the public and private Storefront tokens directly into
+  ignored `.env.local`; neither value was printed or committed.
+- Independently validated both tokens with read-only shop identity queries.
+- Confirmed the live Shopify catalogue currently contains zero products.
+- Renamed the store to `DAWN`.
+- Confirmed India is active, INR is configured, units are metric, the time zone
+  is India-compatible, and one India inventory location is active.
+- Left contact details, legal/business details, the configured address,
+  payments, policies, tax settings, and product data unchanged.
+
+### Cloudflare operations performed
+
+- Used Wrangler read-only checks; no Cloudflare dashboard page was required.
+- Confirmed Wrangler authentication uses an encrypted OAuth credential
+  protected by Windows Credential Manager.
+- Confirmed no project-level Cloudflare API token or API key is configured.
+- Confirmed neither `dawn-clothing` nor `dawn-clothing-staging` currently
+  exists in the authorized account.
+- Confirmed the account has zero Cloudflare Pages projects.
+- Added a required-secret declaration so a future deployment fails safely if
+  `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` is missing.
+- Did not deploy, create a Worker, create a Pages project, configure a custom
+  domain, or change DNS.
+
+### Local project operations performed
+
+- Preserved the existing Next.js storefront, pages, animations and artwork.
+- Added a typed, server-first Shopify Storefront API client.
+- Added typed catalogue queries and a safe `npm run shopify:verify` command.
+- Added a secure local Shopify configuration helper that never prints copied
+  token values and clears the clipboard afterward.
+- Added the crash-safe current-state handoff, implementation checklist,
+  credential audit and Shopify product model.
+- Verified production build, TypeScript, lint and four source-integrity tests.
+- Created local recovery commits on
+  `codex/shopify-headless-migration`; nothing was pushed or deployed.
+
+### Current stopping point
+
+The next Shopify operation is to create **Cycle at Dawn Tee** as the first
+Draft product. It requires confirmation of the SKU convention plus actual
+packed weight and stock quantity per size. If those are not final, the product
+can remain unpublished with zero stock and weight pending.
+
+## Step-completion reporting format
+
+At the end of every future checklist step:
+
+1. Update `docs/IMPLEMENTATION_CHECKLIST.md`.
+2. Update `docs/CURRENT_STATE.md` with the exact stopping point.
+3. Append this log with pages visited and operations performed.
+4. Report verification results and anything deliberately left unchanged.
+5. State whether a local commit, push or deployment occurred.
+6. Give one exact next action.
