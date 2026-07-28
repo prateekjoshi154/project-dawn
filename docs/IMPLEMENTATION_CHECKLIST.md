@@ -115,10 +115,11 @@ Verified permission set:
 - [x] Fit the homepage Afterlight and sticky-story headlines within a 390px
   viewport and prevent intentional off-canvas animation/drawer elements from
   creating horizontal page scrolling.
-- [ ] Complete the owner visual check of the corrected homepage, Shop and one
+- [x] Complete the owner visual check of the corrected homepage, Shop and one
   product route at phone width in Google Chrome.
 - [ ] Replace local product data with cached Shopify product/collection queries.
-- [ ] Preserve every existing page, animation and responsive interaction.
+- [x] Preserve every existing page, animation and responsive interaction
+  through the browse-only desktop/mobile visual gate.
 - [x] Retain static generation with five-minute Shopify catalogue revalidation
   and a tagged cache boundary.
 - [ ] Replace the prototype cart with Shopify Cart API operations.
@@ -142,7 +143,7 @@ Verified permission set:
   and the custom content panel are ready.
 - [x] For the browse-only launch, make every cart/checkout/order action
   unavailable or clearly label it `Coming soon`; do not accept orders.
-- [ ] Complete a minimum phone-width smoke test before the browse-only launch;
+- [x] Complete a minimum phone-width smoke test before the browse-only launch;
   deeper responsive refinement remains part of the following build phase.
 - [ ] Connect the GitHub repository to Cloudflare Workers Builds only after the
   recovery branch is reviewed, pushed and selected intentionally.
@@ -186,11 +187,11 @@ aggressive lower-bound target and 8–10 days is safer.
 
 - [x] Activate Metro Pulse, Night Transit, Skyline Anime and Local Frequency
   with zero stock and publish only to Dawn Website/Headless.
-- [ ] Verify all five products and all 30 variants through the safe Storefront
+- [x] Verify all five products and all 30 variants through the safe Storefront
   API command.
-- [ ] Hide or replace unfinished cart, checkout and order interactions with a
+- [x] Hide or replace unfinished cart, checkout and order interactions with a
   clear `Coming soon` state.
-- [ ] Complete desktop and minimum phone-width smoke tests in Google Chrome.
+- [x] Complete desktop and minimum phone-width smoke tests in Google Chrome.
 - [ ] Review and push the recovery branch without `tmp/` or any secret files.
 - [ ] Connect GitHub to Cloudflare Workers Builds and create a preview.
 - [ ] Verify the public preview before any custom-domain or production

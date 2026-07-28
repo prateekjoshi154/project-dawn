@@ -669,6 +669,34 @@ Exact stopping point:
 - The mobile overflow correction passes its automated geometry gate.
 - Next, complete the owner visual check in a fresh mobile Chrome window.
 
+### Final desktop and mobile visual approval
+
+- Opened the latest localhost storefront in a normal desktop Google Chrome
+  window and a separate 430x900 Google Chrome app window.
+- Confirmed the rendered product page contains live Shopify CDN media, the
+  active Shopify product title, approved price and browse-only `Coming soon`
+  safeguard.
+- The owner reviewed the corrected homepage, Shop and product flow and gave
+  final desktop/mobile approval.
+- No in-app browser was used.
+- No Shopify, GitHub, Cloudflare, DNS, payment or secret setting was changed;
+  no push or deployment occurred and `tmp/` was not touched.
+
+Phase 1 remaining high-level steps:
+
+1. Final production build/tests plus Git and secret-safety audit.
+2. Push the reviewed recovery branch to GitHub without `tmp/` or secrets.
+3. Connect the selected GitHub branch to Cloudflare Workers Builds and
+   configure the preview build/environment safely.
+4. Verify the public Cloudflare preview before any custom-domain or production
+   automatic-deploy decision.
+
+Exact stopping point:
+
+- The local Shopify-backed browse-only storefront passes catalogue and owner
+  visual gates.
+- Next, complete the final production and Git/secrets audit.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

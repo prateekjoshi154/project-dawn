@@ -114,7 +114,8 @@ other secrets.
   Intentional marquees and off-canvas drawers are clipped at the document
   root. A 390px Chrome geometry audit now reports equal viewport, client and
   document widths, with the Afterlight title fitting its 354px content column.
-  Final owner confirmation in Google Chrome is pending.
+  The owner completed the final desktop and mobile Google Chrome review and
+  approved the browse-only storefront.
 
 ## Shopify checkpoint
 
@@ -306,12 +307,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-In the fresh 430x900 Google Chrome app window, inspect the corrected homepage,
-Shop page and one product page. Confirm there is no horizontal scrollbar or
-clipped headline and that a clicked product starts at the top. Do not use the
-in-app browser. After owner approval, run the production build with the dev
-server stopped, restart localhost cleanly, close Phase 1 in the documents, and
-perform the Git/secrets audit before any push or Cloudflare preview.
+Stop only the verified Project Dawn dev server, run the final production build
+and test suite, then restart localhost from a fresh generated cache. After
+those checks pass, perform the Git/secrets audit: confirm only intended files
+are tracked, real environment files remain ignored, no token patterns are in
+tracked content, and `tmp/` remains untouched. Do not push or configure
+Cloudflare until that audit is reported.
 
 ## Verification commands
 
