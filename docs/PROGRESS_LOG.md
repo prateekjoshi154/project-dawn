@@ -746,6 +746,41 @@ Exact stopping point:
 - Next, with explicit owner approval, push only the reviewed recovery branch
   and verify it remotely; stop before any Cloudflare configuration.
 
+### Reviewed recovery branch published to GitHub
+
+Pages and services checked:
+
+- No GitHub dashboard, Cloudflare dashboard or other external webpage was
+  opened. The Codex in-app browser was not used.
+- Used the existing GitHub `origin` and configured Git Credential Manager from
+  the terminal only.
+
+Operations performed:
+
+- Reconfirmed the intended scope before pushing: no staged files,
+  `.env.local` untracked, no tracked `tmp/` files, and the only working-tree
+  item was the untouched untracked `tmp/` folder.
+- Pushed only `codex/shopify-headless-migration` and set its upstream to
+  `origin/codex/shopify-headless-migration`.
+- Performed a read-only remote verification and confirmed the local and remote
+  branch heads matched exactly with zero commits ahead or behind.
+- Did not create a pull request, merge to `main`, pull, fetch, change the
+  remote, deploy, configure Cloudflare, change DNS, or touch any payment or
+  secret setting.
+
+Phase 1 remaining high-level steps:
+
+1. Connect the selected GitHub branch to Cloudflare Workers Builds and
+   configure the preview environment safely.
+2. Verify the public Cloudflare preview before any custom-domain or production
+   automatic-deploy decision.
+
+Exact stopping point:
+
+- The reviewed recovery branch is safely available on GitHub.
+- Next, with explicit owner approval, configure a Cloudflare preview from that
+  branch while keeping production deployment and the custom domain disabled.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -195,7 +195,7 @@ aggressive lower-bound target and 8–10 days is safer.
 - [x] Complete the final production build, tests, lint and tracked-file
   secret-safety audit; confirm `.env.local` remains ignored and `tmp/` remains
   untracked and untouched.
-- [ ] Push the reviewed recovery branch without `tmp/` or any secret files.
+- [x] Push the reviewed recovery branch without `tmp/` or any secret files.
 - [ ] Connect GitHub to Cloudflare Workers Builds and create a preview.
 - [ ] Verify the public preview before any custom-domain or production
   automatic-deploy decision.

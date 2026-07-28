@@ -324,18 +324,20 @@ Future Cloudflare configuration classification:
 - Nothing is staged. `tmp/` remains untracked, is not present in Git's tracked
   file list, and was not touched.
 - GitHub `main` still matches the local `origin/main` reference. The reviewed
-  recovery branch contains the complete migration work and has not been pushed.
+  recovery branch containing the complete migration work is pushed to
+  `origin/codex/shopify-headless-migration` and tracks that branch.
 - Generated `.next` validation caches were preserved outside the repository in
   Windows temporary storage so they cannot be mistaken for source or interfere
   with TypeScript.
 
 ## Exact next action
 
-After explicit owner approval, push only
-`codex/shopify-headless-migration` to the existing GitHub `origin`. Do not
-stage, commit or push `tmp/`, `.env.local`, generated caches, or any secret.
-Verify the remote branch after the push, then stop and report before opening or
-configuring Cloudflare Workers Builds.
+After explicit owner approval, begin the Cloudflare preview step. Read the
+Cloudflare, Wrangler and Workers best-practices instructions first. Use the
+existing GitHub branch `codex/shopify-headless-migration`; do not merge it into
+`main`. Configure only the preview build and its required environment values,
+keep the custom domain and production automatic deployment disabled, and stop
+for owner review before any public-production decision.
 
 ## Verification commands
 
