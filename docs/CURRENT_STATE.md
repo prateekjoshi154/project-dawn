@@ -102,6 +102,12 @@ other secrets.
 - The owner visually reviewed the Shopify-backed Cycle product page in Google
   Chrome and confirmed it looks correct. The preserved page layout, gallery,
   image framing, price, sizes and animations passed this first visual gate.
+- During the final visual gate, the owner found that client-side navigation to
+  a product opened partway down the page. The cause was the first gallery
+  thumbnail calling `scrollIntoView()` on mount. `ProductDetail` now scrolls
+  only the horizontal thumbnail container, so it cannot move the document
+  vertically. The production build, TypeScript and all four tests pass; final
+  owner confirmation in Google Chrome is pending.
 
 ## Shopify checkpoint
 
@@ -293,12 +299,11 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Open the local browse-only storefront in Google Chrome and complete the final
-owner visual gate on the homepage and at least one product page at desktop and
-phone width. Confirm that the five products, preserved animations and
-`Coming soon` commerce messaging look correct. Do not use the in-app browser.
-After approval, perform the Git/secrets audit before pushing the recovery
-branch or configuring the Cloudflare preview.
+In Google Chrome, open the local Shop page, scroll down and click any product
+card. Confirm that its product page now starts at the top instead of the
+thumbnail/size area; repeat once at phone width. Do not use the in-app browser.
+After that visual approval, complete the remaining storefront visual gate and
+perform the Git/secrets audit before any push or Cloudflare preview.
 
 ## Verification commands
 

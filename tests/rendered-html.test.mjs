@@ -54,6 +54,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(runtimeCatalogue, /Shopify catalogue unavailable; using the local fallback/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);
   assert.match(productDetail, /aria-label="Show next product photo"/);
+  assert.match(productDetail, /photoScrollerRef/);
+  assert.match(productDetail, /scroller\.scrollTo/);
+  assert.doesNotMatch(productDetail, /scrollIntoView/);
   assert.match(globalStyles, /animation-timeline: view\(\)/);
   assert.match(globalStyles, /prefers-reduced-motion: reduce/);
   assert.match(globalStyles, /announcement-marquee/);

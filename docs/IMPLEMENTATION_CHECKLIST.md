@@ -108,6 +108,10 @@ Verified permission set:
   unavailable status without exposing credentials.
 - [x] Visually verify the Shopify-backed Cycle product page in Google Chrome
   and confirm the preserved layout, gallery, price, sizes and animations.
+- [x] Prevent the product thumbnail gallery from scrolling the whole document
+  down when a product route opens; keep thumbnail movement horizontal-only.
+- [ ] Confirm in Google Chrome that clicking a product card now opens its
+  product page at the top on desktop and phone width.
 - [ ] Replace local product data with cached Shopify product/collection queries.
 - [ ] Preserve every existing page, animation and responsive interaction.
 - [x] Retain static generation with five-minute Shopify catalogue revalidation

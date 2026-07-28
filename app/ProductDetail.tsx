@@ -9,16 +9,19 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const photoScrollerRef = useRef<HTMLDivElement | null>(null);
   const galleryItem = product.gallery[activeImage];
 
   useEffect(() => {
     const thumbnail = thumbnailRefs.current[activeImage];
-    if (!thumbnail) return;
+    const scroller = photoScrollerRef.current;
+    if (!thumbnail || !scroller) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    thumbnail.scrollIntoView({
+    const centeredThumbnail =
+      thumbnail.offsetLeft - (scroller.clientWidth - thumbnail.clientWidth) / 2;
+    scroller.scrollTo({
+      left: Math.max(0, centeredThumbnail),
       behavior: reducedMotion ? "auto" : "smooth",
-      block: "nearest",
-      inline: "nearest",
     });
   }, [activeImage]);
 
@@ -57,7 +60,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           <span className="gallery-hint">ARROW KEYS / SELECT A VIEW</span>
         </div>
 
-        <div className="product-photo-scroller" role="tablist" aria-label={`${product.name} photos`}>
+        <div ref={photoScrollerRef} className="product-photo-scroller" role="tablist" aria-label={`${product.name} photos`}>
           {product.gallery.map((item, index) => (
             <button ref={(node) => { thumbnailRefs.current[index] = node; }} className={index === activeImage ? "is-active" : ""} type="button" role="tab" aria-selected={index === activeImage} aria-controls="active-product-image" aria-label={`Show ${item.label.toLowerCase()} view`} onClick={() => setActiveImage(index)} key={`${item.label}-${item.src}`}>
               <span className={`gallery-media mode-${item.mode}`}><img src={item.src} alt="" loading="lazy" /></span>

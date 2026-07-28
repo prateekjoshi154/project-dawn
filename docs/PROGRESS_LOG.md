@@ -605,6 +605,34 @@ Exact stopping point:
 - Next, complete the owner visual gate in Google Chrome, then perform the
   Git/secrets audit before any push or Cloudflare preview.
 
+### Product navigation scroll correction
+
+Issue and correction:
+
+- During the Google Chrome visual gate, the owner observed that clicking a
+  product card opened the product page partway down.
+- Traced the behaviour to the product gallery's first thumbnail calling
+  `scrollIntoView()` when `ProductDetail` mounted.
+- Replaced document-affecting thumbnail scrolling with horizontal-only
+  `scrollTo()` on the thumbnail container.
+- Added a source-integrity regression check that requires the horizontal
+  scroller and rejects reintroduction of `scrollIntoView()`.
+
+Verification results:
+
+- Targeted ESLint passed with zero errors and two existing `<img>` warnings.
+- Production build and TypeScript passed.
+- All four source-integrity tests passed.
+- No Shopify, GitHub, Cloudflare, DNS, payment or secret setting was changed.
+- No in-app browser was used, no push/deployment occurred, and `tmp/` was not
+  touched.
+
+Exact stopping point:
+
+- The code-level scroll correction is complete.
+- Next, reproduce the original click flow in Google Chrome at desktop and
+  phone width and confirm that the product page starts at the top.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:
