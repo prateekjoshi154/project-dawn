@@ -42,9 +42,12 @@ other secrets.
   - `93dc81a` — `Connect secure Shopify Storefront foundation`
 
 - This branch is pushed to `origin/codex/shopify-headless-migration`.
-- The active `dawn-clothing` Worker was bootstrapped from this reviewed branch
-  before Git integration so the existing Worker could be connected safely.
-- `main` remains unchanged.
+- The automatic non-production build from this branch passed public and owner
+  visual review.
+- Reviewed runtime commit `849e01c` was promoted by a normal fast-forward to
+  GitHub `main`; no force push or merge commit was used.
+- Cloudflare automatically built and deployed that `main` commit to the active
+  `dawn-clothing` Worker.
 - `tmp/` is an existing untracked transferred preview folder. Do not delete,
   clean, add, or commit it without a separate review.
 
@@ -303,9 +306,14 @@ Last verified: 28 July 2026 (IST)
   testable Worker version without replacing the active production deployment.
 - Build variables contain the public site URL, Shopify store domain and
   Storefront API version `2026-07`. The private Storefront token is encrypted.
-- Connecting Git does not retroactively build an already-pushed commit. A new
-  documentation checkpoint commit on the recovery branch will trigger the
-  first non-production build.
+- The first automatic non-production build completed successfully and exposed
+  a branch preview for owner review.
+- After owner approval, the normal fast-forward to `main` created Worker
+  version `c52968b1-71d9-4df6-9663-d1108f2ea55b` and deployment
+  `027d0fde-5921-4714-96bb-166bf078d7fc`, serving 100% of production traffic.
+- Public smoke checks pass for the homepage and Cycle product route. Checkout
+  correctly remains closed with HTTP 503.
+- The custom domain and DNS remain unchanged.
 
 Future Cloudflare configuration classification:
 
@@ -355,19 +363,20 @@ Future Cloudflare configuration classification:
   is the safe placeholder file `.env.example`.
 - Nothing is staged. `tmp/` remains untracked, is not present in Git's tracked
   file list, and was not touched.
-- GitHub `main` still matches the local `origin/main` reference. The reviewed
-  recovery branch containing the complete migration work is pushed to
-  `origin/codex/shopify-headless-migration` and tracks that branch.
+- The reviewed runtime commit is on GitHub `main` and Cloudflare has verified
+  its automatic production deployment. The recovery branch remains pushed and
+  tracked as a separate recovery checkpoint.
 - Generated `.next` validation caches were preserved outside the repository in
   Windows temporary storage so they cannot be mistaken for source or interfere
   with TypeScript.
 
 ## Exact next action
 
-Commit and push only this documentation checkpoint on
-`codex/shopify-headless-migration` to trigger the first non-production
-Cloudflare build. Verify the build log and preview URL without using the
-in-app browser. Do not merge to `main`, connect the custom domain or alter DNS.
+Perform a read-only inventory of every current Hostinger DNS record, including
+all Zoho MX, SPF, verification, DKIM and DMARC records. Compare that inventory
+with the public DNS audit before adding the active Cloudflare zone or changing
+nameservers. Do not change DNS, attach the custom domain or alter Zoho until
+the owner has reviewed the complete record-by-record migration plan.
 
 ## Verification commands
 

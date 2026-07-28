@@ -819,6 +819,48 @@ Exact stopping point:
   `codex/shopify-headless-migration`, inspect the resulting Cloudflare build,
   and verify its preview before any production decision.
 
+### Cloudflare preview approval and main production promotion
+
+Pages and services checked:
+
+- Reviewed the automatic non-production Worker preview in Google Chrome; the
+  Codex in-app browser was not used.
+- Checked GitHub `main` remotely before promotion and confirmed it still
+  matched the expected base commit.
+- Inspected Cloudflare Worker versions and deployments through read-only
+  Wrangler commands.
+- Smoke-tested the public `dawn-clothing.dawnclothing.workers.dev` homepage,
+  Cycle product route and intentionally disabled checkout endpoint.
+
+Operations performed:
+
+- Confirmed the recovery branch was 30 commits ahead of and zero commits
+  behind `main`, with a clean diff and only the untouched untracked `tmp/`
+  folder.
+- Ran the final production build, TypeScript, all four source-integrity tests
+  and full lint. All passed; lint retained only the 14 documented `<img>`
+  performance warnings.
+- Fast-forwarded the exact owner-reviewed runtime commit `849e01c` to GitHub
+  `main` using a normal non-force push.
+- Confirmed Cloudflare's Git build created Worker version
+  `c52968b1-71d9-4df6-9663-d1108f2ea55b` and deployed it through deployment
+  `027d0fde-5921-4714-96bb-166bf078d7fc` at 100% production traffic.
+- Confirmed HTTP 200 for the homepage and Shopify-backed Cycle product route.
+  Confirmed `/api/checkout` still fails closed with the intended HTTP 503.
+- No custom domain, Hostinger or Cloudflare DNS record, Zoho email record,
+  Shopify product, payment setting, secret value or remote configuration was
+  changed. `tmp/` was not touched.
+
+Exact stopping point:
+
+- GitHub `main` and the active Cloudflare Worker now contain the reviewed
+  browse-only release.
+- The site is production-ready at its Worker hostname, but
+  `dawnclothing.in` remains deliberately unchanged.
+- Next, perform a read-only Hostinger DNS inventory and prepare a
+  record-by-record Cloudflare migration plan that preserves all Zoho email
+  records before any domain or nameserver change.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

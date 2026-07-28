@@ -68,6 +68,11 @@ Workers for the preserved Next.js storefront. The agreed first release is a
 browse-only preview with cart, checkout, payments and orders marked
 `Coming soon`.
 
+The automatic recovery-branch preview has passed owner review. The reviewed
+runtime is now on GitHub `main` and Cloudflare has automatically deployed it to
+the production Worker. The custom domain remains deliberately unchanged until
+the Hostinger DNS inventory and all Zoho email records are copied and checked.
+
 | Remaining phase | Estimate |
 | --- | ---: |
 | Activate remaining products, verify catalogue, collections and menus | 0.5–1 day |

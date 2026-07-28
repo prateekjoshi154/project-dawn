@@ -30,6 +30,11 @@ ImageKit are not part of this architecture.
 4. The production domain is connected only after the Cloudflare preview passes
    and every Zoho email DNS record has been preserved.
 
+Current gate status: the automatic non-production preview passed owner review,
+the reviewed runtime was fast-forwarded to GitHub `main`, and Cloudflare
+automatically deployed that commit to the existing production Worker. The
+custom domain and DNS have not been changed.
+
 ## Storefront data flow
 
 1. DAWN staff manage commerce in Shopify's native admin.

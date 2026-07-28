@@ -21,11 +21,13 @@ The five-product Shopify catalogue gate currently passes: 5 products,
 30 variants, approved INR prices, 5 images per product and zero-stock
 unavailability. Final desktop/mobile owner review, the production build and
 tests, lint, and the tracked-file secret-safety audit all pass. The reviewed
-recovery branch is safely published to GitHub. The existing `dawn-clothing`
-Worker is connected to that repository with `main` reserved for production and
-non-production branch builds enabled. The next release gate is the first
-automatic preview build from `codex/shopify-headless-migration`; it must pass
-before any merge to `main` or custom-domain change.
+recovery branch is safely published to GitHub. Its automatic non-production
+Cloudflare preview passed owner review, and the exact reviewed runtime commit
+was fast-forwarded to `main`. Cloudflare then built and deployed that `main`
+commit automatically to 100% of the existing `dawn-clothing` Worker. Public
+home and product routes pass, while checkout remains intentionally closed with
+HTTP 503. The next release gate is the custom-domain/DNS step, which must copy
+and preserve every Zoho email record before `dawnclothing.in` is changed.
 
 Estimated remaining work is 6.5–10.5 focused working days:
 

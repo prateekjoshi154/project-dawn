@@ -160,7 +160,9 @@ Verified permission set:
 - [x] Confirm no existing DAWN Worker/Pages deployment or remote variables need
   to be migrated.
 - [x] Declare the private Storefront token as a required Cloudflare secret.
-- [ ] Test Cloudflare preview without using the in-app browser.
+- [x] Test Cloudflare preview without using the in-app browser.
+- [x] Promote the owner-approved browse-only release to `main` by normal
+  fast-forward and verify Cloudflare's automatic production deployment.
 - [ ] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
 - [ ] Complete end-to-end test orders before public launch.
 
@@ -198,10 +200,12 @@ aggressive lower-bound target and 8–10 days is safer.
 - [x] Push the reviewed recovery branch without `tmp/` or any secret files.
 - [x] Connect GitHub to the existing `dawn-clothing` Worker with `main`
   reserved as production and non-production builds enabled.
-- [ ] Trigger and verify the first non-production preview build from
+- [x] Trigger and verify the first non-production preview build from
   `codex/shopify-headless-migration`.
-- [ ] Verify the public preview before any custom-domain or production
+- [x] Verify the public preview before any custom-domain or production
   automatic-deploy decision.
+- [x] Fast-forward the exact reviewed release to `main` and verify the
+  Git-triggered Worker version is serving 100% of production traffic.
 
 ### Transactional launch - following two focused days
 
