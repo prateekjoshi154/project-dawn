@@ -781,6 +781,44 @@ Exact stopping point:
 - Next, with explicit owner approval, configure a Cloudflare preview from that
   branch while keeping production deployment and the custom domain disabled.
 
+### Cloudflare Worker bootstrap and GitHub Builds connection
+
+Pages and services checked:
+
+- Used Google Chrome for the Cloudflare dashboard and GitHub authorization;
+  the Codex in-app browser was not used.
+- Opened the existing `dawn-clothing` Worker's Settings > Build connection
+  panel and selected `prateekjoshi154/project-dawn`.
+- Used Wrangler and GitHub only for value-safe, read-only verification; no
+  token value was displayed.
+
+Operations performed:
+
+- Built and validated the OpenNext Worker locally, including Wrangler dry-run
+  and startup checks.
+- Bootstrapped the existing `dawn-clothing` Worker from the reviewed recovery
+  branch and configured its private Shopify Storefront token as a secret.
+- Verified HTTP 200 for the public homepage and one Shopify-backed product
+  route. Verified `/api/checkout` remains intentionally closed with HTTP 503.
+- Authorized the Cloudflare GitHub app only for `project-dawn`.
+- Connected the existing Worker to the repository with `main` as production,
+  non-production builds enabled, root `/`, the reviewed OpenNext
+  build/deploy/upload commands, three public build variables and the encrypted
+  private Storefront token.
+- Confirmed `.env.local` is still ignored, only `.env.example` is tracked, and
+  the remote Worker exposes only the required secret name.
+- Confirmed the already-pushed branch commit received no retroactive build;
+  the next recovery-branch push will safely trigger the first preview upload.
+- No merge to `main`, custom-domain or DNS change, payment operation, D1
+  resource, Pages project or Access policy occurred. `tmp/` was not touched.
+
+Exact stopping point:
+
+- GitHub Builds is connected and configured.
+- Next, push this documentation checkpoint on
+  `codex/shopify-headless-migration`, inspect the resulting Cloudflare build,
+  and verify its preview before any production decision.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

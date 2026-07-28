@@ -145,18 +145,18 @@ Verified permission set:
   unavailable or clearly label it `Coming soon`; do not accept orders.
 - [x] Complete a minimum phone-width smoke test before the browse-only launch;
   deeper responsive refinement remains part of the following build phase.
-- [ ] Connect the GitHub repository to Cloudflare Workers Builds only after the
+- [x] Connect the GitHub repository to Cloudflare Workers Builds only after the
   recovery branch is reviewed, pushed and selected intentionally.
-- [ ] Configure the connected branch, build/deploy commands, root directory,
-  environment values and encrypted secrets; verify a preview before enabling
-  production automatic deployment.
+- [x] Configure production branch `main`, non-production branch builds, the
+  reviewed OpenNext build/deploy/upload commands, root directory, public build
+  values and encrypted private Storefront token.
 - [ ] Configure Shopify payment provider for India.
 - [ ] Keep COD disabled for launch.
 - [ ] Configure shipping rates, taxes, returns and notifications in Shopify.
 - [ ] Add legal, privacy, shipping, return and contact pages.
 - [ ] Add sitemap, robots, canonical URLs and product structured data.
 - [ ] Validate accessibility, mobile performance and reduced-motion behaviour.
-- [ ] Configure Cloudflare Git builds and preview/production variables.
+- [x] Configure Cloudflare Git builds and preview/production variables.
 - [x] Confirm no existing DAWN Worker/Pages deployment or remote variables need
   to be migrated.
 - [x] Declare the private Storefront token as a required Cloudflare secret.
@@ -196,7 +196,10 @@ aggressive lower-bound target and 8–10 days is safer.
   secret-safety audit; confirm `.env.local` remains ignored and `tmp/` remains
   untracked and untouched.
 - [x] Push the reviewed recovery branch without `tmp/` or any secret files.
-- [ ] Connect GitHub to Cloudflare Workers Builds and create a preview.
+- [x] Connect GitHub to the existing `dawn-clothing` Worker with `main`
+  reserved as production and non-production builds enabled.
+- [ ] Trigger and verify the first non-production preview build from
+  `codex/shopify-headless-migration`.
 - [ ] Verify the public preview before any custom-domain or production
   automatic-deploy decision.
 

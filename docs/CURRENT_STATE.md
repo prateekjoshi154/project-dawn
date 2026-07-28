@@ -41,7 +41,9 @@ other secrets.
   - `1098f32` — `Migrate storefront foundation to Shopify headless architecture`
   - `93dc81a` — `Connect secure Shopify Storefront foundation`
 
-- This branch has not been pushed or deployed.
+- This branch is pushed to `origin/codex/shopify-headless-migration`.
+- The active `dawn-clothing` Worker was bootstrapped from this reviewed branch
+  before Git integration so the existing Worker could be connected safely.
 - `main` remains unchanged.
 - `tmp/` is an existing untracked transferred preview folder. Do not delete,
   clean, add, or commit it without a separate review.
@@ -74,8 +76,8 @@ other secrets.
 - Source-integrity tests pass.
 - Lint passes with no errors; the remaining image warnings are documented and
   intentional until Shopify CDN image handling is connected.
-- OpenNext and Wrangler are installed and configured, but this branch has not
-  been deployed.
+- OpenNext and Wrangler are installed and configured. The reviewed branch
+  passed the OpenNext build, Wrangler dry-run and startup checks.
 - A typed, server-first Shopify Storefront API client is implemented.
 - `npm run shopify:verify` passes against the live store without printing
   credentials.
@@ -254,7 +256,7 @@ permissions.
 
 ## Credential and environment audit
 
-Last verified: 27 July 2026 (IST)
+Last verified: 28 July 2026 (IST)
 
 - The public Storefront token passes a separate read-only Shopify query.
 - The private Storefront token passes a separate read-only Shopify query.
@@ -268,12 +270,42 @@ Last verified: 27 July 2026 (IST)
 - Wrangler is authenticated through an encrypted OAuth credential protected by
   Windows Credential Manager. No `CLOUDFLARE_API_TOKEN`, API key, or account ID
   is stored in the project environment.
-- Neither `dawn-clothing` nor the retired `dawn-clothing-staging` Worker exists
-  in the authorized Cloudflare account.
+- The existing `dawn-clothing` Worker now exists and serves the reviewed
+  browse-only build at its `workers.dev` hostname. The retired
+  `dawn-clothing-staging` Worker does not exist.
 - The Cloudflare account currently has zero Pages projects. Therefore there are
-  no remote DAWN Worker/Pages variables or secrets to copy or reconcile yet.
+  no Pages variables or deployments to reconcile.
 - `wrangler.jsonc` declares `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` as a required
-  production secret, so a future deploy will fail safely if it is missing.
+  production secret. A read-only Wrangler check confirms that secret name is
+  present on the remote Worker; its value was never displayed.
+
+## Cloudflare Worker and Git-build checkpoint
+
+- Existing Worker: `dawn-clothing`.
+- The current `workers.dev` deployment returns HTTP 200 for the homepage and a
+  Shopify-backed product page. `/api/checkout` returns the intended HTTP 503
+  browse-only safeguard.
+- No custom domain, route, DNS record, D1 database, Pages project, payment
+  setting or Cloudflare Access policy was created or changed.
+- A transferred local `.wrangler/deploy/config.json` still referenced the
+  retired backend and redirected Wrangler incorrectly. It was moved intact to
+  Windows temporary storage, not deleted. Current deployments use the tracked
+  root `wrangler.jsonc`.
+- The Cloudflare GitHub app is authorized only for
+  `prateekjoshi154/project-dawn`.
+- The existing Worker is connected to that repository through Workers Builds.
+- Production branch: `main`.
+- Non-production branch builds: enabled.
+- Root directory: `/`.
+- Build command: `npm run build:cloudflare`.
+- Production deploy command: `npm run deploy:cloudflare`.
+- Non-production deploy command: `npm run upload:cloudflare`. This uploads a
+  testable Worker version without replacing the active production deployment.
+- Build variables contain the public site URL, Shopify store domain and
+  Storefront API version `2026-07`. The private Storefront token is encrypted.
+- Connecting Git does not retroactively build an already-pushed commit. A new
+  documentation checkpoint commit on the recovery branch will trigger the
+  first non-production build.
 
 Future Cloudflare configuration classification:
 
@@ -332,12 +364,10 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-After explicit owner approval, begin the Cloudflare preview step. Read the
-Cloudflare, Wrangler and Workers best-practices instructions first. Use the
-existing GitHub branch `codex/shopify-headless-migration`; do not merge it into
-`main`. Configure only the preview build and its required environment values,
-keep the custom domain and production automatic deployment disabled, and stop
-for owner review before any public-production decision.
+Commit and push only this documentation checkpoint on
+`codex/shopify-headless-migration` to trigger the first non-production
+Cloudflare build. Verify the build log and preview URL without using the
+in-app browser. Do not merge to `main`, connect the custom domain or alter DNS.
 
 ## Verification commands
 
