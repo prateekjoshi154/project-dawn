@@ -308,9 +308,12 @@ Last verified: 28 July 2026 (IST)
   Storefront API version `2026-07`. The private Storefront token is encrypted.
 - The first automatic non-production build completed successfully and exposed
   a branch preview for owner review.
-- After owner approval, the normal fast-forward to `main` created Worker
-  version `c52968b1-71d9-4df6-9663-d1108f2ea55b` and deployment
-  `027d0fde-5921-4714-96bb-166bf078d7fc`, serving 100% of production traffic.
+- After owner approval, the normal fast-forward to `main` created the first
+  Git-triggered production version and deployed it to 100% of traffic.
+- The later documentation synchronization also completed through the same
+  Git-to-Cloudflare automation. Cloudflare version/deployment UUIDs are
+  transient audit records; use `wrangler deployments list` to identify the
+  active deployment rather than treating a recorded UUID as permanent.
 - Public smoke checks pass for the homepage and Cycle product route. Checkout
   correctly remains closed with HTTP 503.
 - The custom domain and DNS remain unchanged.
