@@ -305,14 +305,37 @@ Future Cloudflare configuration classification:
   at the lower bound if payment/KYC and DNS introduce no external delay;
   8–10 days is the safer range.
 
+## Final Phase 1 local release gate
+
+- Final `npm test` passes: the optimized Next.js production build, TypeScript
+  and all four source-integrity tests complete successfully.
+- Full lint completes with zero errors. Fourteen existing `<img>` optimization
+  warnings remain as a later performance task; they do not block this
+  browse-only preview.
+- The live read-only Shopify verifier passes with five connected products,
+  30 variants, five images per product, approved pricing and no available
+  inventory.
+- The local storefront was restarted from a clean generated cache and returns
+  HTTP 200.
+- A value-safe scanner checked all 97 tracked files and found no GitHub,
+  Shopify, AWS, JWT-like, private-key, or non-placeholder secret assignments.
+- `.env.local` is ignored and untracked. The only tracked environment filename
+  is the safe placeholder file `.env.example`.
+- Nothing is staged. `tmp/` remains untracked, is not present in Git's tracked
+  file list, and was not touched.
+- GitHub `main` still matches the local `origin/main` reference. The reviewed
+  recovery branch contains the complete migration work and has not been pushed.
+- Generated `.next` validation caches were preserved outside the repository in
+  Windows temporary storage so they cannot be mistaken for source or interfere
+  with TypeScript.
+
 ## Exact next action
 
-Stop only the verified Project Dawn dev server, run the final production build
-and test suite, then restart localhost from a fresh generated cache. After
-those checks pass, perform the Git/secrets audit: confirm only intended files
-are tracked, real environment files remain ignored, no token patterns are in
-tracked content, and `tmp/` remains untouched. Do not push or configure
-Cloudflare until that audit is reported.
+After explicit owner approval, push only
+`codex/shopify-headless-migration` to the existing GitHub `origin`. Do not
+stage, commit or push `tmp/`, `.env.local`, generated caches, or any secret.
+Verify the remote branch after the push, then stop and report before opening or
+configuring Cloudflare Workers Builds.
 
 ## Verification commands
 

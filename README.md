@@ -19,8 +19,10 @@ testing pass.
 
 The five-product Shopify catalogue gate currently passes: 5 products,
 30 variants, approved INR prices, 5 images per product and zero-stock
-unavailability. The next release gate is final owner visual approval in Google
-Chrome, followed by a Git/secrets audit and a Cloudflare preview deployment.
+unavailability. Final desktop/mobile owner review, the production build and
+tests, lint, and the tracked-file secret-safety audit all pass. The next release
+gate is an intentional push of the reviewed recovery branch, followed by a
+Cloudflare preview deployment.
 
 Estimated remaining work is 6.5–10.5 focused working days:
 

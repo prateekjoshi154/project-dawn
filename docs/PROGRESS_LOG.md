@@ -697,6 +697,55 @@ Exact stopping point:
   visual gates.
 - Next, complete the final production and Git/secrets audit.
 
+### Final production and Git/secrets release gate
+
+Pages and services checked:
+
+- No external dashboard page was opened and the Codex in-app browser was not
+  used.
+- Checked the local homepage over HTTP after a clean development-server
+  restart; it returned HTTP 200 and contained the DAWN storefront.
+- Queried Shopify only through the read-only Storefront verification command.
+- Queried GitHub only with read-only `ls-remote` for `main`; no fetch, pull,
+  push, merge or remote change occurred.
+
+Operations performed:
+
+- Stopped only the verified Project Dawn localhost processes before the final
+  production build.
+- Preserved two generated `.next` cache folders in Windows temporary storage
+  outside the repository. These are generated caches, not project source.
+- Ran the optimized production build, TypeScript and all four source-integrity
+  tests successfully.
+- Ran full lint successfully with zero errors and 14 known `<img>`
+  optimization warnings retained for later performance work.
+- Restarted localhost from a clean development cache and confirmed HTTP 200.
+- Re-ran the safe Shopify catalogue verifier: five products, 30 variants, five
+  images per product, approved prices and a passing catalogue gate.
+- Scanned all 97 tracked files without printing matched values; no secret
+  patterns or non-placeholder secret assignments were found.
+- Confirmed `.env.local` is ignored and untracked, `.env.example` is the only
+  tracked environment filename, nothing is staged, and no `tmp/` file is
+  tracked.
+- Confirmed GitHub `main` matches local `origin/main`; the reviewed recovery
+  branch contains the complete migration work and remains unpushed.
+- No push, deployment, Cloudflare configuration, DNS change, payment action or
+  secret change occurred. `tmp/` was not touched.
+
+Phase 1 remaining high-level steps:
+
+1. Push the reviewed recovery branch to GitHub without `tmp/` or secrets.
+2. Connect that selected GitHub branch to Cloudflare Workers Builds and
+   configure the preview environment safely.
+3. Verify the public Cloudflare preview before any custom-domain or production
+   automatic-deploy decision.
+
+Exact stopping point:
+
+- The complete local release gate now passes.
+- Next, with explicit owner approval, push only the reviewed recovery branch
+  and verify it remotely; stop before any Cloudflare configuration.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:
