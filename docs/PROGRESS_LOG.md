@@ -583,6 +583,28 @@ Exact stopping point:
 - Correct the two Shopify prices and remove the three duplicate media sets,
   then rerun the catalogue gate before GitHub and Cloudflare work.
 
+### Catalogue corrections and final Shopify gate
+
+Shopify verification performed:
+
+- The owner corrected Metro Pulse and Local Frequency to their approved
+  ₹1,799 prices across all six variants.
+- The owner removed the exact duplicate second set of five media entries from
+  Night Transit, Skyline Anime and Local Frequency.
+- Ran the safe read-only Storefront verifier with no token values displayed.
+- Confirmed five products, 30 variants, exactly five gallery images per
+  product, all approved INR prices and zero-stock unavailability.
+- Confirmed `catalogueGate.passed` is `true` with no issues.
+- No product, customer, payment, DNS, GitHub or Cloudflare record was changed
+  by the verifier.
+- No push or deployment occurred, and `tmp/` was not touched.
+
+Exact stopping point:
+
+- Shopify catalogue Phase 1 is complete and its automated release gate passes.
+- Next, complete the owner visual gate in Google Chrome, then perform the
+  Git/secrets audit before any push or Cloudflare preview.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

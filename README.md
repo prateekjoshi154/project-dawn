@@ -17,6 +17,11 @@ payments and the custom content panel remain disabled or clearly marked
 `Coming soon`. Commerce is enabled only after Shopify checkout and payment
 testing pass.
 
+The five-product Shopify catalogue gate currently passes: 5 products,
+30 variants, approved INR prices, 5 images per product and zero-stock
+unavailability. The next release gate is final owner visual approval in Google
+Chrome, followed by a Git/secrets audit and a Cloudflare preview deployment.
+
 Estimated remaining work is 6.5–10.5 focused working days:
 
 - 0.5–1 day: remaining products, catalogue verification, collections and menus

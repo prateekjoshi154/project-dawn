@@ -122,16 +122,10 @@ other secrets.
 - The owner activated all five products for the Headless preview. The
   Storefront API now returns all five products and 30 variants, all
   unavailable for sale at zero stock.
-- The expanded catalogue gate found two correctable Shopify Admin issues before
-  deployment:
-
-  - Metro Pulse is currently ₹1,699 and must be corrected to the approved
-    ₹1,799 across all six variants.
-  - Local Frequency is currently ₹1,899 and must be corrected to the approved
-    ₹1,799 across all six variants.
-  - Night Transit, Skyline Anime and Local Frequency each contain ten media
-    entries. A read-only CDN hash comparison confirmed positions 6–10 are exact
-    duplicates of positions 1–5; each product must retain only five.
+- The owner corrected the two price mismatches and removed the exact duplicate
+  media sets. The safe Storefront verifier now passes its fail-closed catalogue
+  gate with five products, 30 variants, exactly five images per product,
+  approved INR prices and zero-stock unavailability.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -299,12 +293,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-In Shopify Admin, set Metro Pulse and Local Frequency to ₹1,799 for all six
-variants. On Night Transit, Skyline Anime and Local Frequency, delete the
-duplicate media entries in positions 6–10 so each retains its first five
-images. Keep zero inventory and Headless-only publication unchanged. Then run
-the safe Storefront verifier again; its `catalogueGate.passed` value must be
-`true` before the GitHub or Cloudflare steps.
+Open the local browse-only storefront in Google Chrome and complete the final
+owner visual gate on the homepage and at least one product page at desktop and
+phone width. Confirm that the five products, preserved animations and
+`Coming soon` commerce messaging look correct. Do not use the in-app browser.
+After approval, perform the Git/secrets audit before pushing the recovery
+branch or configuring the Cloudflare preview.
 
 ## Verification commands
 

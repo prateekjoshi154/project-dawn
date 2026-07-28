@@ -82,11 +82,11 @@ Verified permission set:
   Dawn Website/Headless for the first controlled zero-stock API test.
 - [x] Publish the remaining approved preview products to Headless only after
   Cycle integration verification; never use All channels for preview setup.
-- [ ] Correct Metro Pulse and Local Frequency to their approved ₹1,799 prices
+- [x] Correct Metro Pulse and Local Frequency to their approved ₹1,799 prices
   across all six variants.
-- [ ] Remove the exact duplicate second set of five media entries from Night
+- [x] Remove the exact duplicate second set of five media entries from Night
   Transit, Skyline Anime and Local Frequency.
-- [ ] Pass the expanded catalogue gate: five products, 30 variants, five
+- [x] Pass the expanded catalogue gate: five products, 30 variants, five
   images per product, approved INR prices and zero-stock unavailability.
 - [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
