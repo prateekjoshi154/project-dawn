@@ -110,8 +110,13 @@ Verified permission set:
   and confirm the preserved layout, gallery, price, sizes and animations.
 - [x] Prevent the product thumbnail gallery from scrolling the whole document
   down when a product route opens; keep thumbnail movement horizontal-only.
-- [ ] Confirm in Google Chrome that clicking a product card now opens its
-  product page at the top on desktop and phone width.
+- [x] Confirm in Google Chrome that clicking a product card now opens its
+  product page at the top on desktop.
+- [x] Fit the homepage Afterlight and sticky-story headlines within a 390px
+  viewport and prevent intentional off-canvas animation/drawer elements from
+  creating horizontal page scrolling.
+- [ ] Complete the owner visual check of the corrected homepage, Shop and one
+  product route at phone width in Google Chrome.
 - [ ] Replace local product data with cached Shopify product/collection queries.
 - [ ] Preserve every existing page, animation and responsive interaction.
 - [x] Retain static generation with five-minute Shopify catalogue revalidation

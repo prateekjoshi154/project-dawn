@@ -633,6 +633,42 @@ Exact stopping point:
 - Next, reproduce the original click flow in Google Chrome at desktop and
   phone width and confirm that the product page starts at the top.
 
+### Mobile-width overflow correction
+
+Visual issue and root causes:
+
+- The owner confirmed the product navigation scroll correction on desktop.
+- Opened an isolated 430x900 Google Chrome app window for the responsive check;
+  no in-app browser was used.
+- The owner observed that the homepage Afterlight title was clipped and a
+  horizontal page scrollbar appeared.
+- A read-only 390px Chrome geometry audit found the unbroken `AFTERLIGHT`
+  title forcing its grid track wider than the viewport.
+- The audit also found the long `NEW ATMOSPHERES` sticky-story line slightly
+  wider than its mobile content area.
+
+Corrections and verification:
+
+- Made the Afterlight grid track shrinkable, constrained its copy width and
+  fitted the mobile headline without changing the desktop design.
+- Fitted the long sticky-story headline at phone width.
+- Applied document-root horizontal clipping for intentional marquees and
+  off-canvas drawers, without creating a new scrolling container.
+- Moved the stale generated `.next` cache to the recoverable
+  `work/next-cache-before-mobile-fix-20260728` backup and restarted only the
+  verified Project Dawn dev-server process tree.
+- Confirmed localhost serves the new stylesheet.
+- Final Chrome geometry: 390px viewport, 390px client width, 390px document
+  width; Afterlight content/title width 354px; no real page-content overflow.
+- All four source-integrity tests pass and `git diff --check` passes.
+- No Shopify, GitHub, Cloudflare, DNS, payment or secret setting was changed;
+  no push/deployment occurred and `tmp/` was not touched.
+
+Exact stopping point:
+
+- The mobile overflow correction passes its automated geometry gate.
+- Next, complete the owner visual check in a fresh mobile Chrome window.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

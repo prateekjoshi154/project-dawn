@@ -60,6 +60,12 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /animation-timeline: view\(\)/);
   assert.match(globalStyles, /prefers-reduced-motion: reduce/);
   assert.match(globalStyles, /announcement-marquee/);
+  assert.match(globalStyles, /html \{ overflow-x: clip;/);
+  assert.match(globalStyles, /body \{ min-width: 0;[^}]*overflow-x: clip;/);
+  assert.match(globalStyles, /\.afterlight-teaser \{[^}]*grid-template-columns: minmax\(0,1fr\)/);
+  assert.match(globalStyles, /\.afterlight-teaser-copy \{[^}]*min-width: 0;[^}]*max-width: 100%/);
+  assert.match(globalStyles, /\.afterlight-teaser-copy h2 \{ font-size: clamp\(48px,15\.5vw,68px\)/);
+  assert.match(globalStyles, /\.takeover-chapters h2 \{ min-width: 0; max-width: 100%; font-size: clamp\(38px,11\.8vw,50px\)/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /href="\/collections\/afterlight">AFTERLIGHT/);
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);

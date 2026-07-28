@@ -106,8 +106,15 @@ other secrets.
   a product opened partway down the page. The cause was the first gallery
   thumbnail calling `scrollIntoView()` on mount. `ProductDetail` now scrolls
   only the horizontal thumbnail container, so it cannot move the document
-  vertically. The production build, TypeScript and all four tests pass; final
-  owner confirmation in Google Chrome is pending.
+  vertically. The owner confirmed this correction on desktop.
+- The first forced mobile-width visual check exposed a clipped Afterlight
+  headline and horizontal page scrollbar. The Afterlight grid now uses a
+  shrinkable track, its copy has explicit width constraints, its mobile title
+  scales to fit, and the long sticky-story headline also scales safely.
+  Intentional marquees and off-canvas drawers are clipped at the document
+  root. A 390px Chrome geometry audit now reports equal viewport, client and
+  document widths, with the Afterlight title fitting its 354px content column.
+  Final owner confirmation in Google Chrome is pending.
 
 ## Shopify checkpoint
 
@@ -299,10 +306,11 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-In Google Chrome, open the local Shop page, scroll down and click any product
-card. Confirm that its product page now starts at the top instead of the
-thumbnail/size area; repeat once at phone width. Do not use the in-app browser.
-After that visual approval, complete the remaining storefront visual gate and
+In the fresh 430x900 Google Chrome app window, inspect the corrected homepage,
+Shop page and one product page. Confirm there is no horizontal scrollbar or
+clipped headline and that a clicked product starts at the top. Do not use the
+in-app browser. After owner approval, run the production build with the dev
+server stopped, restart localhost cleanly, close Phase 1 in the documents, and
 perform the Git/secrets audit before any push or Cloudflare preview.
 
 ## Verification commands
