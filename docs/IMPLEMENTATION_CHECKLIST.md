@@ -80,8 +80,14 @@ Verified permission set:
   colour, six sizes, zero availability, handle and SEO.
 - [x] Change only Cycle at Dawn to Active and publish it to
   Dawn Website/Headless for the first controlled zero-stock API test.
-- [ ] Publish the remaining approved preview products to Headless only after
+- [x] Publish the remaining approved preview products to Headless only after
   Cycle integration verification; never use All channels for preview setup.
+- [ ] Correct Metro Pulse and Local Frequency to their approved ₹1,799 prices
+  across all six variants.
+- [ ] Remove the exact duplicate second set of five media entries from Night
+  Transit, Skyline Anime and Local Frequency.
+- [ ] Pass the expanded catalogue gate: five products, 30 variants, five
+  images per product, approved INR prices and zero-stock unavailability.
 - [ ] Obtain final production measurements and packed shipping weight.
 - [ ] Upload approved product and campaign media to Shopify Files.
 - [ ] Define homepage/marketing metaobjects.
@@ -125,7 +131,7 @@ Verified permission set:
 
 - [x] Approve a browse-only soft-launch phase before cart, checkout, payments
   and the custom content panel are ready.
-- [ ] For the browse-only launch, make every cart/checkout/order action
+- [x] For the browse-only launch, make every cart/checkout/order action
   unavailable or clearly label it `Coming soon`; do not accept orders.
 - [ ] Complete a minimum phone-width smoke test before the browse-only launch;
   deeper responsive refinement remains part of the following build phase.
@@ -169,7 +175,7 @@ aggressive lower-bound target and 8–10 days is safer.
 
 ### Browse-only soft launch - target: 28 July 2026
 
-- [ ] Activate Metro Pulse, Night Transit, Skyline Anime and Local Frequency
+- [x] Activate Metro Pulse, Night Transit, Skyline Anime and Local Frequency
   with zero stock and publish only to Dawn Website/Headless.
 - [ ] Verify all five products and all 30 variants through the safe Storefront
   API command.

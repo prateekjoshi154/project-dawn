@@ -14,6 +14,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     commerceShell,
     productPage,
     productDetail,
+    productCard,
+    checkoutRoute,
     runtimeCatalogue,
     globalStyles,
   ] = await Promise.all([
@@ -27,6 +29,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
@@ -55,6 +59,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /announcement-marquee/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /href="\/collections\/afterlight">AFTERLIGHT/);
+  assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
+  assert.match(productCard, /ORDERS OPENING SOON/);
+  assert.match(productDetail, /PREVIEW ONLY/);
+  assert.match(checkoutRoute, /status: 503/);
+  assert.doesNotMatch(commerceShell, /fetch\("\/api\/checkout"/);
   assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
   assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
 
@@ -152,6 +161,9 @@ test("uses a typed server-first Shopify Storefront client", async () => {
   assert.match(catalogue, /quantityAvailable/);
   assert.match(catalogue, /shopify-products/);
   assert.match(verificationScript, /getShopifyCatalogPage/);
+  assert.match(verificationScript, /catalogueGate/);
+  assert.match(verificationScript, /Expected \$\{expectedProducts\.size\} Headless products/);
+  assert.match(verificationScript, /exactly five gallery images/);
   assert.equal(
     packageManifest.scripts["shopify:verify"],
     "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",

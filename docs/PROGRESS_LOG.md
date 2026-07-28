@@ -535,6 +535,54 @@ Exact stopping point:
 - Next, activate the remaining four products for Dawn Website/Headless only
   and verify the complete catalogue.
 
+### Five-product activation audit and browse-only commerce gate
+
+Shopify verification performed:
+
+- Ran the safe read-only Storefront verifier after the owner activated all five
+  products.
+- Confirmed five Headless products, 30 variants and zero sellable inventory.
+- Confirmed no Shopify token was printed and no Shopify record was changed by
+  the verifier.
+- Found Metro Pulse at ₹1,699 instead of ₹1,799 and Local Frequency at ₹1,899
+  instead of ₹1,799.
+- Found ten media entries on Night Transit, Skyline Anime and Local Frequency.
+  A read-only Shopify CDN hash comparison confirmed each product's second set
+  of five is an exact duplicate of its first set.
+- Expanded `npm run shopify:verify` with a fail-closed catalogue gate covering
+  the five expected handles, approved prices, INR, six variants, five images
+  and zero-stock unavailability.
+
+Local implementation performed:
+
+- Removed the prototype cart from the browse-only storefront.
+- Changed product-card and product-detail purchase actions to
+  `ORDERS OPENING SOON`.
+- Changed the bag into a preview notice explaining that no orders are accepted.
+- Changed `/api/checkout` to return HTTP 503 with `Cache-Control: no-store`.
+- Updated the announcement content so it makes no unconfigured shipping,
+  payment or return promise.
+
+Verification results:
+
+- Production build passed.
+- All four source-integrity tests passed.
+- Targeted ESLint passed with zero errors and four known `<img>` warnings.
+- Homepage, shop, all five product routes, Story, Studio and size guide returned
+  HTTP 200 and contained the browse-only messaging.
+- `/api/checkout` returned HTTP 503.
+- Google Chrome desktop and phone-width screenshots were captured for the
+  homepage and Cycle product page; no in-app browser was used.
+- No GitHub push, Cloudflare deployment, DNS, payment, customer or secret
+  operation occurred.
+- `tmp/` was not touched.
+
+Exact stopping point:
+
+- The local storefront is safely browse-only and validated.
+- Correct the two Shopify prices and remove the three duplicate media sets,
+  then rerun the catalogue gate before GitHub and Cloudflare work.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

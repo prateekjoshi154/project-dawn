@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
-import { useCart } from "./CommerceShell";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const { addToCart } = useCart();
   const galleryItem = product.gallery[activeImage];
 
   useEffect(() => {
@@ -86,14 +84,14 @@ export default function ProductDetail({ product }: { product: Product }) {
           <div className="size-options">{product.sizes.map((productSize) => <button type="button" className={size === productSize ? "is-selected" : ""} aria-pressed={size === productSize} onClick={() => setSize(productSize)} key={productSize}>{productSize}</button>)}</div>
         </div>
 
-        <button className="product-add-button" type="button" onClick={() => addToCart(product, size)}><span>ADD TO BAG</span><span>{formatInr(product.pricePaise)}</span></button>
-        <p className="delivery-note">Free shipping above &#8377;1,499 / Secure online payment only at checkout.</p>
+        <button className="product-add-button" type="button" disabled><span>ORDERS OPENING SOON</span><span>PREVIEW ONLY</span></button>
+        <p className="delivery-note">Browse the first drop now / Cart and secure Shopify checkout are coming soon.</p>
 
         <div className="product-accordions">
           <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
           <details><summary>MATERIAL &amp; FIT <span>+</span></summary><p>{product.material}. {product.fit}.</p></details>
           <details><summary>CARE <span>+</span></summary><p>{product.care}</p></details>
-          <details><summary>DELIVERY &amp; RETURNS <span>+</span></summary><p>Prototype policy: trackable Pan-India delivery and a clear seven-day return window. Final timings will depend on the fulfilment partner and serviceable PIN code.</p></details>
+          <details><summary>DELIVERY &amp; RETURNS <span>+</span></summary><p>Final Pan-India delivery timings and the launch return policy will be published before ordering opens.</p></details>
         </div>
       </div>
     </section>

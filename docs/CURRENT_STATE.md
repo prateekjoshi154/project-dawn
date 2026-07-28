@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 27 July 2026 (IST)
+Last updated: 28 July 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -90,8 +90,10 @@ other secrets.
 - Homepage, shop/category pages, root commerce shell and product routes now use
   this resilient server-side catalogue. The Shopify query is cached for five
   minutes and falls back locally if Shopify is temporarily unavailable.
-- The prototype checkout has not yet been replaced with Shopify Cart API
-  operations.
+- The prototype cart has been removed from the browse-only release. Product
+  cards and product pages show `ORDERS OPENING SOON`, the bag opens an
+  explanatory preview panel, and `/api/checkout` fails closed with HTTP 503.
+  Shopify Cart API and hosted checkout remain the next transactional phase.
 - The standard local development server is running in a hidden background
   process. A direct request to
   `http://localhost:3000/products/cycle-at-dawn-oversized-tee` returned HTTP
@@ -117,10 +119,19 @@ other secrets.
 - Shopify Admin's Products overview initially confirmed all five as Drafts,
   each with six variants, zero inventory, category `T-Shirts`, product type
   `Oversized T-shirt`, vendor `DAWN`, and zero publishing channels.
-- After the controlled preview checkpoint, **Cycle at Dawn Tee** is now Active
-  and assigned to exactly one channel: **Dawn Website/Headless**. It remains at
-  zero inventory. Metro Pulse, Night Transit, Skyline Anime and Local
-  Frequency remain Drafts with zero channels.
+- The owner activated all five products for the Headless preview. The
+  Storefront API now returns all five products and 30 variants, all
+  unavailable for sale at zero stock.
+- The expanded catalogue gate found two correctable Shopify Admin issues before
+  deployment:
+
+  - Metro Pulse is currently ₹1,699 and must be corrected to the approved
+    ₹1,799 across all six variants.
+  - Local Frequency is currently ₹1,899 and must be corrected to the approved
+    ₹1,799 across all six variants.
+  - Night Transit, Skyline Anime and Local Frequency each contain ten media
+    entries. A read-only CDN hash comparison confirmed positions 6–10 are exact
+    duplicates of positions 1–5; each product must retain only five.
 - The current repository assets are design prototypes. Colours and final
   artwork are still being developed, and there is no confirmed sellable
   inventory yet.
@@ -288,11 +299,12 @@ Future Cloudflare configuration classification:
 
 ## Exact next action
 
-Change Metro Pulse, Night Transit, Skyline Anime and Local Frequency from Draft
-to Active and assign them only to **Dawn Website/Headless**, retaining zero
-inventory and leaving Online Store, Point of Sale and Agentic off. Then verify
-all five through the safe Storefront API command. Do not expose cart, checkout
-or order-taking in the browse-only release.
+In Shopify Admin, set Metro Pulse and Local Frequency to ₹1,799 for all six
+variants. On Night Transit, Skyline Anime and Local Frequency, delete the
+duplicate media entries in positions 6–10 so each retains its first five
+images. Keep zero inventory and Headless-only publication unchanged. Then run
+the safe Storefront verifier again; its `catalogueGate.passed` value must be
+`true` before the GitHub or Cloudflare steps.
 
 ## Verification commands
 
