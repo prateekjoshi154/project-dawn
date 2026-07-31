@@ -4,8 +4,21 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
+import { useCart } from "./cart-context";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+  const cart = useCart();
+  const availableVariants = product.shopify?.variants.filter((variant) => variant.availableForSale) ?? [];
+  const quickAddVariant =
+    availableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? availableVariants[0];
+  const quickAddEnabled = cart.featureStatus === "enabled" && Boolean(quickAddVariant?.id) && !cart.busy;
+
+  let quickAddLabel = "CURRENTLY UNAVAILABLE";
+  if (cart.featureStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
+  if (cart.featureStatus === "disabled") quickAddLabel = "ORDERS OPENING SOON";
+  if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
+  if (cart.busy === "add") quickAddLabel = "ADDING...";
+
   return (
     <article className="product-card" data-reveal style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
       <div className="product-image-wrap">
@@ -14,7 +27,16 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           <span className="product-view">VIEW PIECE <span aria-hidden="true">&#8599;</span></span>
         </Link>
         <span className="product-badge">{product.badge}</span>
-        <button type="button" className="quick-add" disabled>ORDERS OPENING SOON</button>
+        <button
+          type="button"
+          className="quick-add"
+          disabled={!quickAddEnabled}
+          onClick={() => {
+            if (quickAddVariant?.id) void cart.addItem(quickAddVariant.id, 1);
+          }}
+        >
+          {quickAddLabel}
+        </button>
       </div>
       <div className="product-info">
         <Link href={`/products/${product.slug}`}>
