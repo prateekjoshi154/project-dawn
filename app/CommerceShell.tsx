@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
+import { CartProvider, useCart } from "./cart-context";
 
 const storeBenefits = [
   "DAWN DROP 001 / PREVIEW",
@@ -14,12 +15,38 @@ const storeBenefits = [
 
 export default function CommerceShell({
   children,
+  products,
+}: {
+  products: Product[];
+  children: ReactNode;
+}) {
+  return (
+    <CartProvider>
+      <CommerceShellContent products={products}>{children}</CommerceShellContent>
+    </CartProvider>
+  );
+}
+
+function CommerceShellContent({
+  children,
 }: {
   products: Product[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [commerceNoticeOpen, setCommerceNoticeOpen] = useState(false);
+  const {
+    cart,
+    cartOpen,
+    error: cartError,
+    featureStatus,
+    busy: cartBusy,
+    openCart,
+    closeCart,
+    updateLine,
+    removeLine,
+    startCheckout,
+  } = useCart();
+  const isCartBusy = Boolean(cartBusy);
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
@@ -34,7 +61,7 @@ export default function CommerceShell({
       if (
         currentY < 80 ||
         difference < -5 ||
-        commerceNoticeOpen ||
+        cartOpen ||
         menuOpen
       ) {
         setHeaderHidden(false);
@@ -53,16 +80,16 @@ export default function CommerceShell({
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [commerceNoticeOpen, menuOpen]);
+  }, [cartOpen, menuOpen]);
 
   useEffect(() => {
     document.body.classList.toggle(
       "no-scroll",
-      commerceNoticeOpen || menuOpen,
+      cartOpen || menuOpen,
     );
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setCommerceNoticeOpen(false);
+        closeCart();
         setMenuOpen(false);
       }
     };
@@ -71,7 +98,7 @@ export default function CommerceShell({
       document.body.classList.remove("no-scroll");
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [commerceNoticeOpen, menuOpen]);
+  }, [cartOpen, closeCart, menuOpen]);
 
   useEffect(() => {
     const closeMenuFrame = window.requestAnimationFrame(() =>
@@ -157,11 +184,22 @@ export default function CommerceShell({
           <button
             type="button"
             className="cart-trigger"
-            aria-label="Ordering opens soon"
-            aria-expanded={commerceNoticeOpen}
-            onClick={() => setCommerceNoticeOpen(true)}
+            aria-label={
+              featureStatus === "enabled"
+                ? `Open bag with ${cart?.totalQuantity ?? 0} items`
+                : "Ordering opens soon"
+            }
+            aria-expanded={cartOpen}
+            onClick={openCart}
           >
-            BAG <span>(SOON)</span>
+            BAG{" "}
+            <span>
+              {featureStatus === "enabled"
+                ? `(${cart?.totalQuantity ?? 0})`
+                : featureStatus === "checking"
+                  ? "(...)"
+                  : "(SOON)"}
+            </span>
           </button>
         </div>
       </header>
@@ -208,47 +246,154 @@ export default function CommerceShell({
 
       <div
         className={`drawer-backdrop ${
-          commerceNoticeOpen || menuOpen ? "is-open" : ""
+          cartOpen || menuOpen ? "is-open" : ""
         }`}
         onClick={() => {
-          setCommerceNoticeOpen(false);
+          closeCart();
           setMenuOpen(false);
         }}
         aria-hidden="true"
       />
 
       <aside
-        className={`cart-drawer ${commerceNoticeOpen ? "is-open" : ""}`}
-        aria-hidden={!commerceNoticeOpen}
-        aria-label="Ordering coming soon"
+        className={`cart-drawer ${cartOpen ? "is-open" : ""}`}
+        aria-hidden={!cartOpen}
+        aria-label={featureStatus === "enabled" ? "Shopping bag" : "Ordering coming soon"}
       >
         <div className="drawer-header">
-          <h2>DROP 001 / PREVIEW</h2>
+          <h2>
+            {featureStatus === "enabled"
+              ? `YOUR BAG / ${cart?.totalQuantity ?? 0}`
+              : "DROP 001 / PREVIEW"}
+          </h2>
           <button
             type="button"
-            onClick={() => setCommerceNoticeOpen(false)}
-            aria-label="Close ordering notice"
+            onClick={closeCart}
+            aria-label="Close bag"
           >
             CLOSE
           </button>
         </div>
-        <div className="cart-lines launch-notice">
-          <p className="eyebrow dark">BROWSE NOW / ORDER SOON</p>
-          <h3>The first DAWN drop is available to preview.</h3>
-          <p>
-            Cart, secure Shopify checkout and online payments are being
-            completed. No orders are accepted during this preview.
-          </p>
-        </div>
-        <div className="drawer-footer">
-          <p>
-            Final inventory, delivery, returns and payment details will be
-            confirmed before ordering opens.
-          </p>
-          <button className="checkout-button" type="button" disabled>
-            CART &amp; CHECKOUT COMING SOON
-          </button>
-        </div>
+        {featureStatus === "enabled" ? (
+          <>
+            <div className="cart-lines">
+              {cartError ? (
+                <p className="checkout-message error" role="alert">
+                  {cartError}
+                </p>
+              ) : null}
+              {!cart || cart.lines.length === 0 ? (
+                <div className="empty-cart">
+                  <p className="eyebrow dark">YOUR BAG IS EMPTY</p>
+                  <h3>Choose a piece from Drop 001.</h3>
+                  <Link href="/shop" onClick={closeCart}>
+                    SHOP THE DROP
+                  </Link>
+                </div>
+              ) : (
+                cart.lines.map((line) => (
+                  <article className="cart-line" key={line.id}>
+                    {line.image ? (
+                      <img
+                        src={line.image.url}
+                        alt={line.image.altText ?? line.title}
+                        width={line.image.width ?? 240}
+                        height={line.image.height ?? 240}
+                      />
+                    ) : (
+                      <div aria-hidden="true" />
+                    )}
+                    <div>
+                      <Link href={`/products/${line.handle}`} onClick={closeCart}>
+                        <h3>{line.title}</h3>
+                      </Link>
+                      <p>{line.variantTitle}</p>
+                      <p>{formatCartMoney(line.unitPrice)}</p>
+                      <div className="quantity" aria-label={`Quantity for ${line.title}`}>
+                        <button
+                          type="button"
+                                disabled={isCartBusy}
+                          aria-label={`Decrease ${line.title} quantity`}
+                          onClick={() =>
+                            line.quantity === 1
+                              ? void removeLine(line.id)
+                              : void updateLine(line.id, line.quantity - 1)
+                          }
+                        >
+                          -
+                        </button>
+                        <span>{line.quantity}</span>
+                        <button
+                          type="button"
+                          disabled={
+                                  isCartBusy ||
+                            (line.quantityAvailable !== null &&
+                              line.quantity >= line.quantityAvailable)
+                          }
+                          aria-label={`Increase ${line.title} quantity`}
+                          onClick={() => void updateLine(line.id, line.quantity + 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                                disabled={isCartBusy}
+                        onClick={() => void removeLine(line.id)}
+                      >
+                        REMOVE
+                      </button>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+            <div className="drawer-footer">
+              <div className="subtotal">
+                <span>SUBTOTAL</span>
+                <strong>{formatCartMoney(cart?.subtotal)}</strong>
+              </div>
+              <p>Taxes and delivery are calculated during secure Shopify checkout.</p>
+              <button
+                className="checkout-button"
+                type="button"
+                          disabled={
+                            isCartBusy || !cart || cart.lines.length === 0
+                          }
+                onClick={() => void startCheckout()}
+              >
+                          {isCartBusy
+                            ? "UPDATING..."
+                            : "CONTINUE TO SECURE CHECKOUT"}
+              </button>
+            </div>
+          </>
+        ) : featureStatus === "checking" ? (
+          <div className="cart-lines launch-notice">
+            <p className="eyebrow dark">CHECKING CART</p>
+            <h3>One moment.</h3>
+          </div>
+        ) : (
+          <>
+            <div className="cart-lines launch-notice">
+              <p className="eyebrow dark">BROWSE NOW / ORDER SOON</p>
+              <h3>The first DAWN drop is available to preview.</h3>
+              <p>
+                Cart, secure Shopify checkout and online payments are being
+                completed. No orders are accepted during this preview.
+              </p>
+            </div>
+            <div className="drawer-footer">
+              <p>
+                Final inventory, delivery, returns and payment details will be
+                confirmed before ordering opens.
+              </p>
+              <button className="checkout-button" type="button" disabled>
+                CART &amp; CHECKOUT COMING SOON
+              </button>
+            </div>
+          </>
+        )}
       </aside>
 
       <aside
@@ -288,4 +433,16 @@ export default function CommerceShell({
       </aside>
     </>
   );
+}
+
+function formatCartMoney(
+  money: { amount: string; currencyCode: string } | null | undefined,
+) {
+  if (!money) return "—";
+
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: money.currencyCode,
+    maximumFractionDigits: 0,
+  }).format(Number(money.amount));
 }

@@ -1,15 +1,74 @@
-export async function POST() {
-  return Response.json(
-    {
-      error:
-        "Ordering is not available during the browse-only preview. Cart and secure Shopify checkout are coming soon.",
-    },
-    {
-      status: 503,
-      headers: {
-        "Cache-Control": "no-store",
-        "Retry-After": "86400",
+import { NextRequest, NextResponse } from "next/server";
+import { CART_COOKIE_NAME } from "../../../lib/cart-cookie.server";
+import { getCommerceFeatureFlags } from "../../../lib/commerce-flags.server";
+import { getShopifyCart } from "../../../lib/shopify/cart.server";
+
+export const runtime = "nodejs";
+
+export async function POST(request: NextRequest) {
+  const { cartEnabled, checkoutEnabled } =
+    getCommerceFeatureFlags(request);
+  if (!cartEnabled || !checkoutEnabled) {
+    return json(
+      {
+        error:
+          "Secure checkout is not open yet. Please continue browsing the preview.",
       },
-    },
+      503,
+    );
+  }
+
+  if (!isSameOrigin(request)) {
+    return json({ error: "Invalid checkout request." }, 403);
+  }
+
+  const cartId = request.cookies.get(CART_COOKIE_NAME)?.value;
+  if (!cartId) {
+    return json({ error: "Your bag is empty." }, 400);
+  }
+
+  try {
+    const cart = await getShopifyCart(cartId, getBuyerIp(request));
+    if (!cart || cart.lines.nodes.length === 0) {
+      return json({ error: "Your bag is empty." }, 400);
+    }
+
+    const checkoutUrl = new URL(cart.checkoutUrl);
+    if (checkoutUrl.protocol !== "https:") {
+      throw new Error("Shopify returned an invalid checkout URL.");
+    }
+
+    return json({ checkoutUrl: checkoutUrl.toString() });
+  } catch {
+    return json(
+      { error: "Secure checkout could not be opened. Please try again." },
+      502,
+    );
+  }
+}
+
+function isSameOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+
+  try {
+    return new URL(origin).host === request.nextUrl.host;
+  } catch {
+    return false;
+  }
+}
+
+function getBuyerIp(request: NextRequest) {
+  return (
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    undefined
   );
+}
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }

@@ -1,0 +1,34 @@
+export type CartMoney = {
+  amount: string;
+  currencyCode: string;
+};
+
+export type CartLineView = {
+  id: string;
+  quantity: number;
+  merchandiseId: string;
+  title: string;
+  variantTitle: string;
+  handle: string;
+  availableForSale: boolean;
+  quantityAvailable: number | null;
+  selectedOptions: Array<{
+    name: string;
+    value: string;
+  }>;
+  image: {
+    url: string;
+    altText: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+  unitPrice: CartMoney;
+  total: CartMoney;
+};
+
+export type CartView = {
+  totalQuantity: number;
+  lines: CartLineView[];
+  subtotal: CartMoney;
+  total: CartMoney;
+};

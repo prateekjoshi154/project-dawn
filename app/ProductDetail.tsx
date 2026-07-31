@@ -4,13 +4,23 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
+import { useCart } from "./cart-context";
 
 export default function ProductDetail({ product }: { product: Product }) {
+  const cart = useCart();
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
   const galleryItem = product.gallery[activeImage];
+  const selectedVariant = product.shopify?.variants.find(
+    (variant) => (variant.size ?? "").toUpperCase() === size.toUpperCase(),
+  );
+  const canAddToCart =
+    cart.featureStatus === "enabled" &&
+    Boolean(selectedVariant?.id) &&
+    Boolean(selectedVariant?.availableForSale) &&
+    !cart.busy;
 
   useEffect(() => {
     const thumbnail = thumbnailRefs.current[activeImage];
@@ -87,8 +97,36 @@ export default function ProductDetail({ product }: { product: Product }) {
           <div className="size-options">{product.sizes.map((productSize) => <button type="button" className={size === productSize ? "is-selected" : ""} aria-pressed={size === productSize} onClick={() => setSize(productSize)} key={productSize}>{productSize}</button>)}</div>
         </div>
 
-        <button className="product-add-button" type="button" disabled><span>ORDERS OPENING SOON</span><span>PREVIEW ONLY</span></button>
-        <p className="delivery-note">Browse the first drop now / Cart and secure Shopify checkout are coming soon.</p>
+        <button
+          className="product-add-button"
+          type="button"
+          disabled={!canAddToCart}
+          onClick={() => {
+            if (selectedVariant) void cart.addItem(selectedVariant.id, 1);
+          }}
+        >
+          <span>
+            {cart.featureStatus === "checking"
+              ? "CHECKING CART"
+              : cart.featureStatus === "disabled"
+                ? "ORDERS OPENING SOON"
+                : cart.busy
+                  ? "ADDING..."
+                  : selectedVariant?.availableForSale
+                    ? "ADD TO BAG"
+                    : "CURRENTLY UNAVAILABLE"}
+          </span>
+          <span>
+            {cart.featureStatus === "enabled" && selectedVariant?.availableForSale
+              ? formatInr(selectedVariant.pricePaise)
+              : "PREVIEW ONLY"}
+          </span>
+        </button>
+        <p className="delivery-note">
+          {cart.featureStatus === "enabled"
+            ? "Secure checkout is handled by Shopify."
+            : "Browse the first drop now / Cart and secure Shopify checkout are coming soon."}
+        </p>
 
         <div className="product-accordions">
           <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
