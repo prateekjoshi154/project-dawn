@@ -223,8 +223,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartServer, /MERCHANDISE_OUT_OF_STOCK/);
   assert.match(cartServer, /MERCHANDISE_NOT_ENOUGH_STOCK/);
   assert.match(cartServer, /\.filter\(\(line\) => line\.quantity > 0\)/);
+  assert.match(cartServer, /getUnavailableShopifyCartLineIds/);
+  assert.match(cartServer, /removeShopifyCartLines/);
+  assert.match(cartServer, /allowAvailabilityWarnings: true/);
   assert.match(cartRoute, /ShopifyCartAvailabilityError/);
   assert.match(cartRoute, /status: 409/);
+  assert.match(cartRoute, /getUnavailableShopifyCartLineIds\(cart\)/);
+  assert.match(cartRoute, /removeShopifyCartLines/);
   assert.match(cartCompatibilityRoute, /redirect\("\/\?bag=open"\)/);
   assert.match(checkoutRoute, /cartView\.totalQuantity <= 0/);
   assert.match(checkoutRoute, /!line\.merchandise\.availableForSale/);

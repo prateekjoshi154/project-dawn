@@ -231,12 +231,16 @@ const CART_LINES_REMOVE_MUTATION = `
   }
 `;
 
-function requireCart(payload: CartMutationPayload): ShopifyCart {
+function requireCart(
+  payload: CartMutationPayload,
+  options: { allowAvailabilityWarnings?: boolean } = {},
+): ShopifyCart {
   if (payload.userErrors.length > 0) {
     throw new Error(payload.userErrors[0]?.message || "Shopify rejected the cart update.");
   }
 
   if (
+    !options.allowAvailabilityWarnings &&
     payload.warnings.some((warning) =>
       AVAILABILITY_WARNING_CODES.has(warning.code),
     )
@@ -341,6 +345,14 @@ export async function removeShopifyCartLine(
   lineId: string,
   buyerIp?: string,
 ): Promise<ShopifyCart> {
+  return removeShopifyCartLines(cartId, [lineId], buyerIp);
+}
+
+export async function removeShopifyCartLines(
+  cartId: string,
+  lineIds: string[],
+  buyerIp?: string,
+): Promise<ShopifyCart> {
   const data = await shopifyStorefrontRequest<
     { cartLinesRemove: CartMutationPayload },
     { cartId: string; lineIds: string[] }
@@ -348,12 +360,26 @@ export async function removeShopifyCartLine(
     CART_LINES_REMOVE_MUTATION,
     {
       cartId,
-      lineIds: [lineId],
+      lineIds,
     },
     { buyerIp, cache: "no-store" },
   );
 
-  return requireCart(data.cartLinesRemove);
+  // Removing invalid lines is itself the recovery action. Shopify warnings are
+  // non-blocking, so the returned cart is authoritative when userErrors is empty.
+  return requireCart(data.cartLinesRemove, { allowAvailabilityWarnings: true });
+}
+
+export function getUnavailableShopifyCartLineIds(cart: ShopifyCart): string[] {
+  return cart.lines.nodes
+    .filter(
+      (line) =>
+        line.quantity <= 0 ||
+        !line.merchandise.availableForSale ||
+        (line.merchandise.quantityAvailable !== null &&
+          line.quantity > line.merchandise.quantityAvailable),
+    )
+    .map((line) => line.id);
 }
 
 export function toCartView(cart: ShopifyCart): CartView {

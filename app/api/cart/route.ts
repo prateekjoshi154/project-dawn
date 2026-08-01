@@ -9,8 +9,10 @@ import { getCommerceFeatureFlags } from "@/lib/commerce-flags.server";
 import {
   addShopifyCartLine,
   createShopifyCart,
+  getUnavailableShopifyCartLineIds,
   getShopifyCart,
   removeShopifyCartLine,
+  removeShopifyCartLines,
   ShopifyCartAvailabilityError,
   toCartView,
   updateShopifyCartLine,
@@ -119,23 +121,33 @@ export async function POST(request: NextRequest) {
       return json({ error: "Invalid cart item." }, { status: 400 });
     }
 
+    const requestBuyerIp = buyerIp(request);
     const existingCartId = request.cookies.get(CART_COOKIE_NAME)?.value;
     let cart = existingCartId
-      ? await getShopifyCart(existingCartId, buyerIp(request))
+      ? await getShopifyCart(existingCartId, requestBuyerIp)
       : null;
 
     if (cart) {
+      const unavailableLineIds = getUnavailableShopifyCartLineIds(cart);
+      if (unavailableLineIds.length > 0) {
+        cart = await removeShopifyCartLines(
+          cart.id,
+          unavailableLineIds,
+          requestBuyerIp,
+        );
+      }
+
       cart = await addShopifyCartLine(
         cart.id,
         body.merchandiseId,
         quantity,
-        buyerIp(request),
+        requestBuyerIp,
       );
     } else {
       cart = await createShopifyCart(
         body.merchandiseId,
         quantity,
-        buyerIp(request),
+        requestBuyerIp,
       );
     }
 
@@ -171,11 +183,37 @@ export async function PATCH(request: NextRequest) {
       return json({ error: "Invalid cart update." }, { status: 400 });
     }
 
-    const cart = await updateShopifyCartLine(
-      cartId,
+    const requestBuyerIp = buyerIp(request);
+    let cart = await getShopifyCart(cartId, requestBuyerIp);
+    if (!cart) {
+      return json({ error: "Cart not found." }, { status: 404 });
+    }
+
+    const unavailableLineIds = getUnavailableShopifyCartLineIds(cart);
+    if (unavailableLineIds.includes(body.lineId)) {
+      return json(
+        {
+          error:
+            "This item is no longer available. Remove it before updating your bag.",
+          cart: toCartView(cart),
+        },
+        { status: 409 },
+      );
+    }
+
+    if (unavailableLineIds.length > 0) {
+      cart = await removeShopifyCartLines(
+        cart.id,
+        unavailableLineIds,
+        requestBuyerIp,
+      );
+    }
+
+    cart = await updateShopifyCartLine(
+      cart.id,
       body.lineId,
       body.quantity,
-      buyerIp(request),
+      requestBuyerIp,
     );
     return json({ cart: toCartView(cart) });
   } catch (error) {
@@ -203,11 +241,18 @@ export async function DELETE(request: NextRequest) {
       return json({ error: "Invalid cart item." }, { status: 400 });
     }
 
-    const cart = await removeShopifyCartLine(
-      cartId,
-      body.lineId,
-      buyerIp(request),
+    const requestBuyerIp = buyerIp(request);
+    const existingCart = await getShopifyCart(cartId, requestBuyerIp);
+    const unavailableLineIds = existingCart
+      ? getUnavailableShopifyCartLineIds(existingCart)
+      : [];
+    const lineIds = Array.from(
+      new Set([body.lineId, ...unavailableLineIds]),
     );
+    const cart =
+      lineIds.length === 1
+        ? await removeShopifyCartLine(cartId, body.lineId, requestBuyerIp)
+        : await removeShopifyCartLines(cartId, lineIds, requestBuyerIp);
     return json({ cart: toCartView(cart) });
   } catch (error) {
     return errorResponse(error);
