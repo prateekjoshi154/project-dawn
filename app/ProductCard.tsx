@@ -8,13 +8,27 @@ import { useCart } from "./cart-context";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const cart = useCart();
-  const availableVariants =
-    product.shopify?.variants.filter((variant) => {
-      const liveAvailability = cart.variantAvailability[variant.id];
-      return liveAvailability?.availableForSale ?? variant.availableForSale;
-    }) ?? [];
+  const liveVariants =
+    product.shopify?.variants.map((variant) => ({
+      ...variant,
+      ...(cart.variantAvailability[variant.id] ?? {}),
+    })) ?? [];
+  const availableVariants = liveVariants.filter(
+    (variant) => variant.availableForSale,
+  );
+  const addableVariants = availableVariants.filter((variant) => {
+    const quantityInBag =
+      cart.cart?.lines.find((line) => line.merchandiseId === variant.id)
+        ?.quantity ?? 0;
+    return (
+      variant.quantityAvailable === null ||
+      quantityInBag < variant.quantityAvailable
+    );
+  });
   const quickAddVariant =
-    availableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? availableVariants[0];
+    addableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? addableVariants[0];
+  const allAvailableVariantsAtCartLimit =
+    availableVariants.length > 0 && addableVariants.length === 0;
   const quickAddEnabled =
     cart.featureStatus === "enabled" &&
     cart.availabilityStatus === "ready" &&
@@ -22,6 +36,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     !cart.busy;
 
   let quickAddLabel = "CURRENTLY UNAVAILABLE";
+  if (allAvailableVariantsAtCartLimit) quickAddLabel = "MAXIMUM IN BAG";
   if (cart.featureStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
   if (cart.featureStatus === "disabled") quickAddLabel = "ORDERS OPENING SOON";
   if (cart.availabilityStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";

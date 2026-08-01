@@ -242,6 +242,11 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartContext, /setTimeout\(\(\) => setError\(null\), 6000\)/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
+  assert.match(productCard, /addableVariants/);
+  assert.match(productCard, /allAvailableVariantsAtCartLimit/);
+  assert.match(productCard, /MAXIMUM IN BAG/);
+  assert.match(productDetail, /selectedVariantAtCartLimit/);
+  assert.match(productDetail, /MAXIMUM IN BAG/);
   assert.match(commerceShell, /maximum available quantity for this size/);
   assert.match(commerceShell, /className="cart-delete"/);
   assert.match(commerceShell, /className=\{`cart-line \$\{lineUnavailable/);

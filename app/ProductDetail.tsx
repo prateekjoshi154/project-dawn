@@ -22,11 +22,22 @@ export default function ProductDetail({ product }: { product: Product }) {
         ...(cart.variantAvailability[baseSelectedVariant.id] ?? {}),
       }
     : undefined;
+  const selectedQuantityInBag = selectedVariant
+    ? (cart.cart?.lines.find(
+        (line) => line.merchandiseId === selectedVariant.id,
+      )?.quantity ?? 0)
+    : 0;
+  const selectedVariantAtCartLimit = Boolean(
+    selectedVariant?.availableForSale &&
+      selectedVariant.quantityAvailable !== null &&
+      selectedQuantityInBag >= selectedVariant.quantityAvailable,
+  );
   const canAddToCart =
     cart.featureStatus === "enabled" &&
     cart.availabilityStatus === "ready" &&
     Boolean(selectedVariant?.id) &&
     Boolean(selectedVariant?.availableForSale) &&
+    !selectedVariantAtCartLimit &&
     !cart.busy;
 
   useEffect(() => {
@@ -122,9 +133,11 @@ export default function ProductDetail({ product }: { product: Product }) {
                   ? "AVAILABILITY UNAVAILABLE"
                   : cart.busy
                     ? "ADDING..."
-                    : selectedVariant?.availableForSale
-                      ? "ADD TO BAG"
-                      : "CURRENTLY UNAVAILABLE"}
+                    : selectedVariantAtCartLimit
+                      ? "MAXIMUM IN BAG"
+                      : selectedVariant?.availableForSale
+                        ? "ADD TO BAG"
+                        : "CURRENTLY UNAVAILABLE"}
           </span>
           <span>
             {cart.featureStatus === "enabled" &&
