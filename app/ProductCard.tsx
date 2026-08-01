@@ -8,14 +8,24 @@ import { useCart } from "./cart-context";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const cart = useCart();
-  const availableVariants = product.shopify?.variants.filter((variant) => variant.availableForSale) ?? [];
+  const availableVariants =
+    product.shopify?.variants.filter((variant) => {
+      const liveAvailability = cart.variantAvailability[variant.id];
+      return liveAvailability?.availableForSale ?? variant.availableForSale;
+    }) ?? [];
   const quickAddVariant =
     availableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? availableVariants[0];
-  const quickAddEnabled = cart.featureStatus === "enabled" && Boolean(quickAddVariant?.id) && !cart.busy;
+  const quickAddEnabled =
+    cart.featureStatus === "enabled" &&
+    cart.availabilityStatus === "ready" &&
+    Boolean(quickAddVariant?.id) &&
+    !cart.busy;
 
   let quickAddLabel = "CURRENTLY UNAVAILABLE";
   if (cart.featureStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
   if (cart.featureStatus === "disabled") quickAddLabel = "ORDERS OPENING SOON";
+  if (cart.availabilityStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
+  if (cart.availabilityStatus === "error") quickAddLabel = "AVAILABILITY UNAVAILABLE";
   if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
   if (cart.busy === "add") quickAddLabel = "ADDING...";
 

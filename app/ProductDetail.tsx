@@ -13,11 +13,18 @@ export default function ProductDetail({ product }: { product: Product }) {
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
   const galleryItem = product.gallery[activeImage];
-  const selectedVariant = product.shopify?.variants.find(
+  const baseSelectedVariant = product.shopify?.variants.find(
     (variant) => (variant.size ?? "").toUpperCase() === size.toUpperCase(),
   );
+  const selectedVariant = baseSelectedVariant
+    ? {
+        ...baseSelectedVariant,
+        ...(cart.variantAvailability[baseSelectedVariant.id] ?? {}),
+      }
+    : undefined;
   const canAddToCart =
     cart.featureStatus === "enabled" &&
+    cart.availabilityStatus === "ready" &&
     Boolean(selectedVariant?.id) &&
     Boolean(selectedVariant?.availableForSale) &&
     !cart.busy;
@@ -106,18 +113,23 @@ export default function ProductDetail({ product }: { product: Product }) {
           }}
         >
           <span>
-            {cart.featureStatus === "checking"
+            {cart.featureStatus === "checking" ||
+            cart.availabilityStatus === "checking"
               ? "CHECKING CART"
               : cart.featureStatus === "disabled"
                 ? "ORDERS OPENING SOON"
-                : cart.busy
-                  ? "ADDING..."
-                  : selectedVariant?.availableForSale
-                    ? "ADD TO BAG"
-                    : "CURRENTLY UNAVAILABLE"}
+                : cart.availabilityStatus === "error"
+                  ? "AVAILABILITY UNAVAILABLE"
+                  : cart.busy
+                    ? "ADDING..."
+                    : selectedVariant?.availableForSale
+                      ? "ADD TO BAG"
+                      : "CURRENTLY UNAVAILABLE"}
           </span>
           <span>
-            {cart.featureStatus === "enabled" && selectedVariant?.availableForSale
+            {cart.featureStatus === "enabled" &&
+            cart.availabilityStatus === "ready" &&
+            selectedVariant?.availableForSale
               ? formatInr(selectedVariant.pricePaise)
               : "PREVIEW ONLY"}
           </span>

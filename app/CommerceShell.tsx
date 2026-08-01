@@ -21,7 +21,7 @@ export default function CommerceShell({
   children: ReactNode;
 }) {
   return (
-    <CartProvider>
+    <CartProvider products={products}>
       <CommerceShellContent products={products}>{children}</CommerceShellContent>
     </CartProvider>
   );
@@ -44,6 +44,7 @@ function CommerceShellContent({
     closeCart,
     updateLine,
     removeLine,
+    reportError,
     startCheckout,
   } = useCart();
   const isCartBusy = Boolean(cartBusy);
@@ -322,8 +323,20 @@ function CommerceShellContent({
                   </Link>
                 </div>
               ) : (
-                cart.lines.map((line) => (
-                  <article className="cart-line" key={line.id}>
+                cart.lines.map((line) => {
+                  const lineUnavailable =
+                    !line.availableForSale ||
+                    (line.quantityAvailable !== null &&
+                      line.quantity > line.quantityAvailable);
+                  const atStockLimit =
+                    line.quantityAvailable !== null &&
+                    line.quantity >= line.quantityAvailable;
+
+                  return (
+                  <article
+                    className={`cart-line ${lineUnavailable ? "is-unavailable" : ""}`}
+                    key={line.id}
+                  >
                     {line.image ? (
                       <img
                         src={line.image.url}
@@ -334,50 +347,73 @@ function CommerceShellContent({
                     ) : (
                       <div aria-hidden="true" />
                     )}
-                    <div>
+                    <div className="cart-line-content">
                       <Link href={`/products/${line.handle}`} onClick={closeCart}>
                         <h3>{line.title}</h3>
                       </Link>
                       <p>{line.variantTitle}</p>
                       <p>{formatCartMoney(line.unitPrice)}</p>
-                      <div className="quantity" aria-label={`Quantity for ${line.title}`}>
+                      {lineUnavailable ? (
+                        <p className="line-availability">CURRENTLY UNAVAILABLE</p>
+                      ) : null}
+                      <div className="cart-line-actions">
+                        <div
+                          className={`quantity ${lineUnavailable ? "is-disabled" : ""}`}
+                          aria-label={`Quantity for ${line.title}`}
+                          aria-disabled={lineUnavailable}
+                        >
+                          <button
+                            type="button"
+                            disabled={isCartBusy || lineUnavailable}
+                            aria-label={`Decrease ${line.title} quantity`}
+                            onClick={() =>
+                              line.quantity === 1
+                                ? void removeLine(line.id)
+                                : void updateLine(line.id, line.quantity - 1)
+                            }
+                          >
+                            -
+                          </button>
+                          <span>{line.quantity}</span>
+                          <button
+                            type="button"
+                            disabled={isCartBusy || lineUnavailable}
+                            aria-label={`Increase ${line.title} quantity`}
+                            onClick={() => {
+                              if (atStockLimit) {
+                                reportError(
+                                  "You already have the maximum available quantity for this size.",
+                                );
+                                return;
+                              }
+                              void updateLine(line.id, line.quantity + 1);
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
                         <button
                           type="button"
+                          className="cart-delete"
                           disabled={isCartBusy}
-                          aria-label={`Decrease ${line.title} quantity`}
-                          onClick={() =>
-                            line.quantity === 1
-                              ? void removeLine(line.id)
-                              : void updateLine(line.id, line.quantity - 1)
-                          }
+                          aria-label={`Delete ${line.title} ${line.variantTitle} from bag`}
+                          title="Delete item"
+                          onClick={() => void removeLine(line.id)}
                         >
-                          -
-                        </button>
-                        <span>{line.quantity}</span>
-                        <button
-                          type="button"
-                          disabled={
-                            isCartBusy ||
-                            !line.availableForSale ||
-                            (line.quantityAvailable !== null &&
-                              line.quantity >= line.quantityAvailable)
-                          }
-                          aria-label={`Increase ${line.title} quantity`}
-                          onClick={() => void updateLine(line.id, line.quantity + 1)}
-                        >
-                          +
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                          >
+                            <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+                          </svg>
                         </button>
                       </div>
-                      <button
-                        type="button"
-                        disabled={isCartBusy}
-                        onClick={() => void removeLine(line.id)}
-                      >
-                        REMOVE
-                      </button>
                     </div>
                   </article>
-                ))
+                  );
+                })
               )}
             </div>
             <div className="drawer-footer">

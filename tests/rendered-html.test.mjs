@@ -190,6 +190,9 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
     checkoutRoute,
     cartContext,
     commerceShell,
+    availabilityRoute,
+    productCard,
+    productDetail,
   ] =
     await Promise.all([
       readFile(
@@ -208,6 +211,12 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
       ),
       readFile(new URL("../app/cart-context.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("../app/api/catalog/availability/route.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
     ]);
 
   assert.match(catalogue, /cache: "no-store"/);
@@ -225,6 +234,17 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(commerceShell, /disabled=\{isCartBusy \|\| !cartCanCheckout\}/);
   assert.match(commerceShell, /url\.searchParams\.get\("bag"\) !== "open"/);
   assert.match(commerceShell, /openCart\(\)/);
+  assert.match(availabilityRoute, /getShopifyCatalogPage/);
+  assert.match(availabilityRoute, /Cache-Control", "no-store"/);
+  assert.match(cartContext, /visibilitychange/);
+  assert.match(cartContext, /pageshow/);
+  assert.match(cartContext, /response\.status === 409/);
+  assert.match(cartContext, /setTimeout\(\(\) => setError\(null\), 6000\)/);
+  assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
+  assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
+  assert.match(commerceShell, /maximum available quantity for this size/);
+  assert.match(commerceShell, /className="cart-delete"/);
+  assert.match(commerceShell, /className=\{`cart-line \$\{lineUnavailable/);
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {

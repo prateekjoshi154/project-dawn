@@ -406,11 +406,21 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
 .launch-notice > p:last-child { max-width: 38ch; color: rgba(16,16,15,.62); line-height: 1.55; }
 .cart-line { padding: 16px 22px; display: grid; grid-template-columns: 120px 1fr; gap: 18px; border-bottom: 1px solid var(--line); }
 .cart-line img { width: 120px; aspect-ratio: 1; object-fit: cover; }
+.cart-line-content { min-width: 0; }
 .cart-line h3 { margin: 0 0 10px; font-size: 16px; }
 .cart-line p { margin: 3px 0; font: 10px/1.2 "Courier New", monospace; color: rgba(16,16,15,.62); }
-.quantity { margin-top: 14px; width: 90px; height: 30px; display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.cart-line.is-unavailable img { filter: grayscale(1); opacity: .42; }
+.cart-line.is-unavailable h3, .cart-line.is-unavailable .cart-line-content > p:not(.line-availability), .cart-line.is-unavailable .quantity { opacity: .42; }
+.cart-line .line-availability { margin-top: 9px; color: #9f3232; font-weight: 700; letter-spacing: .03em; }
+.cart-line-actions { margin-top: 14px; display: flex; align-items: center; gap: 10px; }
+.quantity { width: 90px; height: 30px; display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .quantity button { border: 0; background: transparent; cursor: pointer; }
+.quantity button:disabled, .quantity.is-disabled { cursor: not-allowed; }
 .quantity span { display: grid; place-items: center; font-size: 11px; }
+.cart-delete { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.cart-delete:hover, .cart-delete:focus-visible { background: rgba(16,16,15,.08); color: #9f3232; }
+.cart-delete:disabled { opacity: .35; cursor: wait; }
+.cart-delete svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .drawer-footer { padding: 22px; border-top: 1px solid var(--line); }
 .subtotal { display: flex; justify-content: space-between; font: 12px/1 "Courier New", monospace; }
 .drawer-footer > p { font-size: 11px; color: rgba(16,16,15,.58); line-height: 1.4; }
