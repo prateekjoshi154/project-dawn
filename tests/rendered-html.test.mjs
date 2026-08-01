@@ -71,7 +71,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
   assert.match(productCard, /ORDERS OPENING SOON/);
   assert.match(productDetail, /PREVIEW ONLY/);
-  assert.match(checkoutRoute, /status: 503/);
+  assert.match(checkoutRoute, /Secure checkout is not open yet/);
+  assert.match(checkoutRoute, /\n\s+503,\n/);
   assert.doesNotMatch(commerceShell, /fetch\("\/api\/checkout"/);
   assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
   assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
@@ -168,7 +169,7 @@ test("uses a typed server-first Shopify Storefront client", async () => {
   assert.match(client, /X-Shopify-Storefront-Access-Token/);
   assert.match(client, /SHOPIFY_STOREFRONT_API_VERSION/);
   assert.match(catalogue, /quantityAvailable/);
-  assert.match(catalogue, /shopify-products/);
+  assert.match(catalogue, /cache: "no-store"/);
   assert.match(verificationScript, /getShopifyCatalogPage/);
   assert.match(verificationScript, /catalogueGate/);
   assert.match(verificationScript, /Expected \$\{expectedProducts\.size\} Headless products/);
@@ -178,6 +179,52 @@ test("uses a typed server-first Shopify Storefront client", async () => {
     "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",
   );
   assert.doesNotMatch(client, /shpat_|shpua_/);
+});
+
+test("blocks stale and unavailable merchandise from cart checkout", async () => {
+  const [
+    catalogue,
+    cartServer,
+    cartRoute,
+    cartCompatibilityRoute,
+    checkoutRoute,
+    cartContext,
+    commerceShell,
+  ] =
+    await Promise.all([
+      readFile(
+        new URL("../lib/shopify/catalog.server.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(
+        new URL("../lib/shopify/cart.server.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("../app/api/cart/route.ts", import.meta.url), "utf8"),
+      readFile(new URL("../app/cart/page.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("../app/api/checkout/route.ts", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("../app/cart-context.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
+    ]);
+
+  assert.match(catalogue, /cache: "no-store"/);
+  assert.match(cartServer, /MERCHANDISE_OUT_OF_STOCK/);
+  assert.match(cartServer, /MERCHANDISE_NOT_ENOUGH_STOCK/);
+  assert.match(cartServer, /\.filter\(\(line\) => line\.quantity > 0\)/);
+  assert.match(cartRoute, /ShopifyCartAvailabilityError/);
+  assert.match(cartRoute, /status: 409/);
+  assert.match(cartCompatibilityRoute, /redirect\("\/\?bag=open"\)/);
+  assert.match(checkoutRoute, /cartView\.totalQuantity <= 0/);
+  assert.match(checkoutRoute, /!line\.merchandise\.availableForSale/);
+  assert.match(checkoutRoute, /cart: cartView/);
+  assert.match(cartContext, /"cart" in payload/);
+  assert.match(commerceShell, /cartCanCheckout/);
+  assert.match(commerceShell, /disabled=\{isCartBusy \|\| !cartCanCheckout\}/);
+  assert.match(commerceShell, /url\.searchParams\.get\("bag"\) !== "open"/);
+  assert.match(commerceShell, /openCart\(\)/);
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {

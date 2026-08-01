@@ -66,6 +66,22 @@ type CartMutationPayload = {
   }>;
 };
 
+const AVAILABILITY_WARNING_CODES = new Set([
+  "MERCHANDISE_NOT_ENOUGH_STOCK",
+  "MERCHANDISE_OUT_OF_STOCK",
+  "PRODUCT_UNAVAILABLE_IN_BUYER_LOCATION",
+]);
+
+export class ShopifyCartAvailabilityError extends Error {
+  readonly cart: ShopifyCart | null;
+
+  constructor(cart: ShopifyCart | null) {
+    super("This item is currently unavailable. Please choose another size or product.");
+    this.name = "ShopifyCartAvailabilityError";
+    this.cart = cart;
+  }
+}
+
 const CART_FIELDS = `
   fragment DawnCart on Cart {
     id
@@ -220,6 +236,14 @@ function requireCart(payload: CartMutationPayload): ShopifyCart {
     throw new Error(payload.userErrors[0]?.message || "Shopify rejected the cart update.");
   }
 
+  if (
+    payload.warnings.some((warning) =>
+      AVAILABILITY_WARNING_CODES.has(warning.code),
+    )
+  ) {
+    throw new ShopifyCartAvailabilityError(payload.cart);
+  }
+
   if (!payload.cart) {
     throw new Error("Shopify did not return an updated cart.");
   }
@@ -333,23 +357,25 @@ export async function removeShopifyCartLine(
 }
 
 export function toCartView(cart: ShopifyCart): CartView {
-  const lines: CartLineView[] = cart.lines.nodes.map((line) => ({
-    id: line.id,
-    quantity: line.quantity,
-    merchandiseId: line.merchandise.id,
-    title: line.merchandise.product.title,
-    variantTitle: line.merchandise.title,
-    handle: line.merchandise.product.handle,
-    availableForSale: line.merchandise.availableForSale,
-    quantityAvailable: line.merchandise.quantityAvailable,
-    selectedOptions: line.merchandise.selectedOptions,
-    image: line.merchandise.image,
-    unitPrice: line.merchandise.price,
-    total: line.cost.totalAmount,
-  }));
+  const lines: CartLineView[] = cart.lines.nodes
+    .filter((line) => line.quantity > 0)
+    .map((line) => ({
+      id: line.id,
+      quantity: line.quantity,
+      merchandiseId: line.merchandise.id,
+      title: line.merchandise.product.title,
+      variantTitle: line.merchandise.title,
+      handle: line.merchandise.product.handle,
+      availableForSale: line.merchandise.availableForSale,
+      quantityAvailable: line.merchandise.quantityAvailable,
+      selectedOptions: line.merchandise.selectedOptions,
+      image: line.merchandise.image,
+      unitPrice: line.merchandise.price,
+      total: line.cost.totalAmount,
+    }));
 
   return {
-    totalQuantity: cart.totalQuantity,
+    totalQuantity: lines.reduce((total, line) => total + line.quantity, 0),
     lines,
     subtotal: cart.cost.subtotalAmount,
     total: cart.cost.totalAmount,

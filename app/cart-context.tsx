@@ -104,6 +104,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       const payload = await readJson(response);
       if (!response.ok) {
+        if (payload && typeof payload === "object" && "cart" in payload) {
+          setCart(payload.cart ?? null);
+        }
         throw new Error(responseError(payload, "The bag could not be updated."));
       }
       setCart(payload.cart ?? null);
@@ -154,6 +157,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       const payload = await readJson(response);
       if (!response.ok) {
+        if (payload && typeof payload === "object" && "cart" in payload) {
+          setCart(payload.cart ?? null);
+        }
         throw new Error(
           responseError(payload, "Secure checkout is not available yet."),
         );

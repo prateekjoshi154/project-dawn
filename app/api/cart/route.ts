@@ -11,6 +11,7 @@ import {
   createShopifyCart,
   getShopifyCart,
   removeShopifyCartLine,
+  ShopifyCartAvailabilityError,
   toCartView,
   updateShopifyCartLine,
 } from "@/lib/shopify/cart.server";
@@ -57,6 +58,16 @@ function isShopifyId(value: unknown): value is string {
 }
 
 function errorResponse(error: unknown) {
+  if (error instanceof ShopifyCartAvailabilityError) {
+    return json(
+      {
+        error: error.message,
+        cart: error.cart ? toCartView(error.cart) : null,
+      },
+      { status: 409 },
+    );
+  }
+
   console.error("Shopify cart request failed", error);
   return json(
     { error: "The cart could not be updated. Please try again." },

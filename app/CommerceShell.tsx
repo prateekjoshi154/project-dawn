@@ -47,10 +47,35 @@ function CommerceShellContent({
     startCheckout,
   } = useCart();
   const isCartBusy = Boolean(cartBusy);
+  const cartCanCheckout = Boolean(
+    cart &&
+      cart.totalQuantity > 0 &&
+      cart.lines.length > 0 &&
+      cart.lines.every(
+        (line) =>
+          line.quantity > 0 &&
+          line.availableForSale &&
+          (line.quantityAvailable === null ||
+            line.quantity <= line.quantityAvailable),
+      ),
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
   const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("bag") !== "open") return;
+
+    url.searchParams.delete("bag");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+    openCart();
+  }, [openCart, pathname]);
 
   useEffect(() => {
     let frame = 0;
@@ -282,6 +307,12 @@ function CommerceShellContent({
                   {cartError}
                 </p>
               ) : null}
+              {!cartError && cart && cart.lines.length > 0 && !cartCanCheckout ? (
+                <p className="checkout-message error" role="alert">
+                  An item in your bag is no longer available. Remove it before
+                  continuing to checkout.
+                </p>
+              ) : null}
               {!cart || cart.lines.length === 0 ? (
                 <div className="empty-cart">
                   <p className="eyebrow dark">YOUR BAG IS EMPTY</p>
@@ -312,7 +343,7 @@ function CommerceShellContent({
                       <div className="quantity" aria-label={`Quantity for ${line.title}`}>
                         <button
                           type="button"
-                                disabled={isCartBusy}
+                          disabled={isCartBusy}
                           aria-label={`Decrease ${line.title} quantity`}
                           onClick={() =>
                             line.quantity === 1
@@ -326,7 +357,8 @@ function CommerceShellContent({
                         <button
                           type="button"
                           disabled={
-                                  isCartBusy ||
+                            isCartBusy ||
+                            !line.availableForSale ||
                             (line.quantityAvailable !== null &&
                               line.quantity >= line.quantityAvailable)
                           }
@@ -338,7 +370,7 @@ function CommerceShellContent({
                       </div>
                       <button
                         type="button"
-                                disabled={isCartBusy}
+                        disabled={isCartBusy}
                         onClick={() => void removeLine(line.id)}
                       >
                         REMOVE
@@ -357,14 +389,12 @@ function CommerceShellContent({
               <button
                 className="checkout-button"
                 type="button"
-                          disabled={
-                            isCartBusy || !cart || cart.lines.length === 0
-                          }
+                disabled={isCartBusy || !cartCanCheckout}
                 onClick={() => void startCheckout()}
               >
-                          {isCartBusy
-                            ? "UPDATING..."
-                            : "CONTINUE TO SECURE CHECKOUT"}
+                {isCartBusy
+                  ? "UPDATING..."
+                  : "CONTINUE TO SECURE CHECKOUT"}
               </button>
             </div>
           </>

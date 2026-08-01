@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CART_COOKIE_NAME } from "../../../lib/cart-cookie.server";
 import { getCommerceFeatureFlags } from "../../../lib/commerce-flags.server";
-import { getShopifyCart } from "../../../lib/shopify/cart.server";
+import {
+  getShopifyCart,
+  toCartView,
+} from "../../../lib/shopify/cart.server";
 
 export const runtime = "nodejs";
 
@@ -29,8 +32,31 @@ export async function POST(request: NextRequest) {
 
   try {
     const cart = await getShopifyCart(cartId, getBuyerIp(request));
-    if (!cart || cart.lines.nodes.length === 0) {
-      return json({ error: "Your bag is empty." }, 400);
+    if (!cart) {
+      return json({ error: "Your bag is empty.", cart: null }, 400);
+    }
+
+    const cartView = toCartView(cart);
+    if (cartView.totalQuantity <= 0 || cartView.lines.length === 0) {
+      return json({ error: "Your bag is empty.", cart: cartView }, 400);
+    }
+
+    const hasUnavailableLine = cart.lines.nodes.some(
+      (line) =>
+        line.quantity <= 0 ||
+        !line.merchandise.availableForSale ||
+        (line.merchandise.quantityAvailable !== null &&
+          line.quantity > line.merchandise.quantityAvailable),
+    );
+    if (hasUnavailableLine) {
+      return json(
+        {
+          error:
+            "An item in your bag is no longer available. Please update your bag before checkout.",
+          cart: cartView,
+        },
+        409,
+      );
     }
 
     const checkoutUrl = new URL(cart.checkoutUrl);

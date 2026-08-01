@@ -182,10 +182,7 @@ export function getShopifyCatalogPage(first = 24, after?: string) {
       after: after ?? null,
     },
     {
-      next: {
-        revalidate: 300,
-        tags: ["shopify-products"],
-      },
+      cache: "no-store",
     },
   );
 }
