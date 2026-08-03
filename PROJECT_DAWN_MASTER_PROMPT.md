@@ -390,6 +390,16 @@ mutation ran. Configure/test only after owner approval using
 optional `ADMIN_VIEWER_EMAILS` in addition to the already documented Admin
 token/session/allowlist variables.
 
+Preview QA then exposed a reveal-animation regression rather than catalogue
+removal: a live availability re-render could overwrite the DOM-added
+`is-visible` class and return product cards to zero opacity. Code commit
+`d7604bd` uses a persistent `data-revealed` marker instead and slightly increases
+the fully sold-out listing-card grey treatment. Product-page presentation and
+all Shopify catalogue, per-size availability, M-first fallback,
+maximum-in-BAG, cart and checkout logic remain unchanged. TypeScript, five
+source safeguards and optimized build pass. Retest on the latest test-branch
+deployment; keep `main` frozen.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

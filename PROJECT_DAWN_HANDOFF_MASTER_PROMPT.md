@@ -652,3 +652,18 @@ Exact next action: owner tests zero-inventory grey cards and repeats the prior
 live-availability, maximum-in-BAG, M-size fallback, product page, BAG and
 checkout scenarios on the branch preview. After storefront confirmation,
 provide the complete admin setup and QA sequence. Do not touch `main`.
+
+### Follow-up storefront regression fix — 3 August 2026
+
+Preview QA found that live availability re-renders could make cards fade away.
+Products were still present: React's sold-out `className` update discarded the
+reveal effect's imperatively added `is-visible` class and returned the element to
+zero opacity. Code commit `d7604bd` changes reveal completion to an independent
+`data-revealed` marker, covering Home, New Drop, T-shirts and all shared reveal
+elements. It also makes truly sold-out listing cards only slightly greyer.
+
+No product filtering, inventory API, per-size availability, M-first fallback,
+maximum-in-BAG, cart, checkout or product-page logic changed. TypeScript, five
+source safeguards and optimized build pass. The exact next action is owner QA on
+the latest test-branch deployment, including tab resume and the existing
+commerce regression set. Keep `main` frozen.

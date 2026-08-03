@@ -74,7 +74,7 @@ the vendor, physical samples, artwork and colourways are finalized.
 | Phase 2A — Pre-inventory commerce build and testing | Shopify Cart API, persistent cart UX, hosted checkout handoff, stock/error handling and controlled checkout QA | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
 | Phase 2B — Legal and store operations | Shopify configuration, vendor/return operations, GST/legal fields and matching policies | External-input dependent | Non-blocked Admin configuration complete |
 | Phase 2C — Real-payment setup | Razorpay approval, All-in-one integration, settlement review and controlled real-payment QA | External provider dependent | Video KYC submitted; approval pending |
-| Phase 3A — Pre-launch hardening and custom content admin | Content-only custom-admin v1, desktop/mobile refinement, accessibility, reduced motion, performance, SEO templates, structured data and analytics validation | 3–4 focused days | Content-admin v1 on test preview; storefront regression, external setup and admin QA pending |
+| Phase 3A — Pre-launch hardening and custom content admin | Content-only custom-admin v1, desktop/mobile refinement, accessibility, reduced motion, performance, SEO templates, structured data and analytics validation | 3–4 focused days | Content-admin v1 on test preview; card reveal regression fixed in `d7604bd`; owner retest, external setup and admin QA pending |
 | Official-launch gate — Vendor and commerce finalization | Final catalogue/media/colours, real inventory and weights, shipping, taxes, policies, payment/KYC, notifications, repeat checkout testing and one small real payment/refund | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 The seven canonical remaining topics are: (1) Phase 2A production commerce-fix
@@ -86,6 +86,12 @@ the test preview and awaits owner storefront regression, admin configuration/
 bootstrap and admin QA; topic (5) can follow. Topics (3) and (2) wait for GST/Razorpay. Topic (6) final
 catalogue/operations precedes the combined topic (1) production promotion and
 topic (7) final QA/release pass.
+
+The first owner preview pass found a shared reveal-state bug: live availability
+re-renders could visually hide listing cards without removing products. Commit
+`d7604bd` makes revealed state survive those updates and slightly strengthens
+the truly sold-out card-only grey treatment. Commerce and product-page logic are
+unchanged; the owner repeats the storefront matrix on the refreshed preview.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

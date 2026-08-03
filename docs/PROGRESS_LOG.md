@@ -2076,6 +2076,34 @@ Exact stopping point:
   BAG and checkout scenarios. After confirmation, provide the full admin setup
   and test sequence.
 
+## 3 August 2026 — Product-card disappearance regression fixed
+
+- Investigated the owner's preview report that unavailable products faded away
+  after inventory refreshes or merely leaving and returning to the browser tab.
+- Confirmed products were neither filtered nor removed. The shared reveal effect
+  added `is-visible` directly to the DOM, while a live availability re-render
+  rewrote the product card's React-managed `className`; that discarded
+  `is-visible` and restored the reveal CSS's zero-opacity state.
+- Replaced the reveal class mutation with a `data-revealed="true"` marker that
+  survives sold-out class updates. The shared fix applies to Home, New Drop,
+  T-shirts and all other reveal elements.
+- Increased sold-out listing-card greying by a small amount. Product pages,
+  listing clickability and existing availability text remain unchanged.
+- Verified that physical sold-out state still requires live ready state plus
+  zero available variants. **MAXIMUM IN BAG** remains a separate cart-limit
+  state and does not grey the card. No Shopify catalogue, availability, cart,
+  BAG or checkout logic was modified.
+- Added regression safeguards against restoring the fragile `is-visible` class
+  mutation. TypeScript, all five source safeguards and optimized `next build`
+  passed. Local build-time Shopify requests used the existing fallback when the
+  sandbox could not reach Shopify.
+- Committed the code fix as `d7604bd` (`Keep product cards visible after stock
+  refresh`) for the test branch. Unrelated modified/untracked workspace files
+  remain unstaged and untouched; production `main` remains frozen.
+- Exact next action: once the latest test-branch Cloudflare deployment is active,
+  owner repeats tab-switch/page-return and the full sold-out/maximum-in-BAG/
+  M-fallback/product/BAG/checkout regression set.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

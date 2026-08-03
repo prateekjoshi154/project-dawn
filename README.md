@@ -66,6 +66,13 @@ Shopify model initialization, preview admin secrets/scopes and admin QA have not
 run. Phase 2B/2C still wait for GST and Razorpay; the Phase 2A production
 promotion remains combined with final catalogue/operations and real-payment QA.
 
+Owner preview testing found a presentation-only listing regression: live stock
+refreshes could overwrite the reveal class and return cards to zero opacity.
+Commit `d7604bd` preserves reveal state across page/tab resume and availability
+updates, and makes truly sold-out listing cards slightly greyer. It does not
+change catalogue filtering, per-size availability, M-first fallback,
+maximum-in-BAG, product pages, cart or checkout behavior.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

@@ -793,6 +793,31 @@ availability, M-size fallback, maximum-in-BAG, product page, BAG and checkout
 scenarios on the branch preview. After the owner confirms storefront QA, provide
 the complete admin configuration and test sequence. Keep `main` frozen.
 
+## Product-card visibility regression fix — 3 August 2026
+
+Owner preview testing exposed a presentation regression: when live availability
+refreshed on initial load, `pageshow` or tab resume, a product card re-render
+could replace the CSS class list and discard the reveal system's imperatively
+added `is-visible` class. The product remained in the catalogue and DOM, but the
+base reveal CSS returned it to zero opacity, making it look as though Shopify had
+removed the product.
+
+Code commit `d7604bd` replaces that fragile class mutation with an independent
+`data-revealed` marker that React's sold-out `className` updates do not overwrite.
+The shared correction covers Home, New Drop, T-shirts and every other
+`data-reveal` listing. Fully sold-out listing cards also receive a very small
+increase in grey intensity. Product pages are unchanged.
+
+No catalogue filtering, live availability request, per-size inventory rule,
+M-first/next-stocked quick add, maximum-in-BAG rule, Shopify cart mutation,
+stale-line recovery or checkout gate changed. TypeScript, all five source
+safeguards and the optimized production build pass.
+
+Exact next action: after the branch deployment for `d7604bd` is active, the
+owner repeats tab-switch/page-return testing and the all-sizes-zero,
+maximum-in-BAG, M-size fallback, product-page, BAG and checkout regression cases.
+Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

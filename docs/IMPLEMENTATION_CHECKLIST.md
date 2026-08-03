@@ -248,10 +248,11 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** owner runs the all-sizes-zero grey-card test and repeats
-the prior live-availability, maximum-in-BAG, M-size fallback, product, BAG and
-checkout cases on Cloudflare version `780e0c39-360a-49ad-af62-1704bae2b29c`.
-After storefront confirmation, provide and execute the admin setup/QA sequence.
+**Exact next action:** after the branch deployment containing `d7604bd` is
+active, owner repeats tab-switch/page-return testing and the all-sizes-zero,
+live-availability, maximum-in-BAG, M-size fallback, product, BAG and checkout
+cases. After storefront confirmation, provide and execute the admin setup/QA
+sequence.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -478,6 +479,10 @@ feature-flagged off. The remaining implementation range is approximately
 
 ### Phase 3A — Pre-launch hardening and custom content admin
 
+- [x] Fix the listing-card reveal regression found during live-inventory QA:
+  availability re-renders now preserve revealed state across initial checks,
+  `pageshow` and tab resume. Slightly strengthen the sold-out card-only grey
+  treatment without changing product pages or commerce logic.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.
