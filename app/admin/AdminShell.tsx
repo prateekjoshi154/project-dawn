@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 const navigation = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/content", label: "Content" },
+  { href: "/admin/product-cards", label: "Product cards" },
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/navigation", label: "Navigation" },
   { href: "/admin/settings", label: "Settings" },
@@ -20,9 +21,11 @@ type ContentAdminSession = {
 export default function AdminShell({
   admin,
   children,
+  logoutAction,
 }: {
   admin: ContentAdminSession;
   children: ReactNode;
+  logoutAction: () => Promise<void>;
 }) {
   const pathname = usePathname();
 
@@ -65,6 +68,9 @@ export default function AdminShell({
             <strong>{admin.displayName}</strong>
             <span>{admin.role}</span>
           </div>
+          <form action={logoutAction}>
+            <button type="submit">Sign out</button>
+          </form>
         </div>
       </aside>
 

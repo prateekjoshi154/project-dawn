@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
+import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -32,11 +33,14 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const products = await getStorefrontProducts();
+  const [products, navigation] = await Promise.all([
+    getStorefrontProducts(),
+    getStorefrontNavigation(),
+  ]);
 
   return (
     <html lang="en-IN">
-      <body><AppShell products={products}>{children}</AppShell></body>
+      <body><AppShell products={products} navigation={navigation}>{children}</AppShell></body>
     </html>
   );
 }

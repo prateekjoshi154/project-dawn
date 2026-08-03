@@ -11,35 +11,71 @@ Cloudflare Access and custom commerce-admin foundations have been removed.
 The project is being migrated to Shopify Headless for commerce and structured
 content, with Cloudflare hosting the Next.js frontend through OpenNext.
 
-The agreed first release is a **browse-only soft launch**. Products and the
-preserved storefront will be live for continuous review, while cart, checkout,
-payments and the custom content panel remain disabled or clearly marked
-`Coming soon`. Commerce is enabled only after Shopify checkout and payment
-testing pass.
+The **browse-only soft launch** is live. The next transactional storefront is
+implemented and tested on `codex/shopify-headless-migration`: Shopify Cart API,
+persistent BAG UX, hosted checkout, failure/offline/unavailable states,
+inventory limits, stale-cart recovery and checkout inventory races have passed
+controlled preview QA. The verified `/cart` compatibility behavior has not yet
+been promoted to production, and real payments remain gated.
 
-The five-product Shopify catalogue gate currently passes: 5 products,
-30 variants, approved INR prices, 5 images per product and zero-stock
-unavailability. Final desktop/mobile owner review, the production build and
-tests, lint, and the tracked-file secret-safety audit all pass. The reviewed
-recovery branch is safely published to GitHub. Its automatic non-production
-Cloudflare preview passed owner review, and the exact reviewed runtime commit
-was fast-forwarded to `main`. Cloudflare then built and deployed that `main`
-commit automatically to 100% of the existing `dawn-clothing` Worker. Public
-home and product routes pass, while checkout remains intentionally closed with
-HTTP 503. The next release gate is the custom-domain/DNS step, which must copy
-and preserve every Zoho email record before `dawnclothing.in` is changed.
+The provisional Shopify catalogue has five products, 30 variants and zero
+current stock. Overselling remains disabled. A successful Bogus Gateway order,
+declined/failure cases, cancellation/restocking, free shipping, cart recovery
+and final stock cleanup all passed. Shopify's India market, taxes, checkout,
+customer accounts, Gurugram fulfilment location, shipping and authenticated
+Zoho/Shopify notification setup have also been reviewed. Native Buy again and
+self-serve returns/cancellations remain off for the supported headless and
+replacement-by-support flow.
 
-Estimated remaining work is 6.5–10.5 focused working days:
+The DNS migration is complete: Hostinger now delegates DNS to Cloudflare, all
+Zoho MX/SPF/DKIM/DMARC records were preserved, and the two-way Zoho mail smoke
+test passed. The obsolete apex A record for the former Hostinger destination
+was removed only after it blocked the Worker mapping. `dawnclothing.in` is now
+attached to the production `dawn-clothing` Worker, and public DNS resolves to
+Cloudflare edge addresses. The owner verified in Chrome that the apex HTTPS
+site loads without a certificate warning and that all reviewed storefront
+pages and product routes work normally. The `www` CNAME is proxied, and the
+permanent `www`-to-apex redirect was independently verified on 29 July 2026:
+it returns HTTP 301 while preserving the requested path and query string. The
+browse-only domain, DNS and canonicalization phase is complete; checkout
+remains intentionally disabled.
 
-- 0.5–1 day: remaining products, catalogue verification, collections and menus
-- 1–1.5 days: Shopify Cart API and hosted checkout
-- 1–2 days: payments, shipping, taxes, policies and Zoho sender email
-- 0.5–1 day: Cloudflare preview, secrets and later domain connection
-- 1–2 days: mobile/desktop QA, SEO, performance and test orders
-- 2–3 days: custom-admin v1 for sections, pages, navigation, preview and auth
+Razorpay unregistered-business onboarding and Video KYC are submitted; provider
+approval is pending. The internal customer-policy pack is drafted but must not
+be published until its confirmed legal/GST/return-address fields are complete.
+The non-blocked Shopify-admin portion of Phase 2B is complete.
 
-The seven-day target is possible at the lower end if external payment/KYC and
-DNS work do not cause delays; 8–10 working days is the safer planning range.
+The seven canonical remaining topics are:
+
+1. Phase 2A production promotion of the verified `/cart` commerce fix.
+2. Phase 2C Razorpay integration and controlled real-payment/refund QA.
+3. Phase 2B legal, GST, vendor/courier and policy finalization.
+4. Phase 3A secure content-only admin and Shopify content integration.
+5. Phase 3A responsive UX, accessibility, performance, SEO and analytics.
+6. Official-launch final catalogue, inventory and operational configuration.
+7. Final transactional QA, production release and marketing enablement.
+
+Phase 3A content-admin v1 is now implemented locally for owner review. It adds
+secure allowlisted sessions and roles, approved banner/section management with
+Shopify Files and metaobjects, product-card image selection from existing
+Shopify media, Shopify Pages, navigation/collection linking, authenticated
+preview and rollback. Products, variants, pricing, inventory and orders remain
+Shopify-only. External Shopify model initialization, preview secrets/scopes and
+preview QA have not run, and nothing from this milestone has been pushed or
+deployed. Phase 2B/2C still wait for GST and Razorpay; the Phase 2A production
+promotion remains combined with final catalogue/operations and real-payment QA.
+
+Development/release policy: keep `main` frozen and perform all remaining work
+and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
+the complete preview, provider and final-catalogue gates pass, promote the one
+exact reviewed commit to `main`. Production is smoke-tested with commerce
+flags off; both cart and checkout flags are then enabled for one controlled
+real order/refund. Any failed gate disables those flags and returns the fix to
+the test branch.
+
+The current zero-stock catalogue remains provisional. Any future temporary QA
+inventory must again be reset to zero afterward; `Continue selling when out of
+stock` stays disabled.
 
 ## Architecture
 
@@ -47,7 +83,8 @@ DNS work do not cause delays; 8–10 working days is the safer planning range.
 - **Hosting:** Cloudflare Workers through the official OpenNext adapter
 - **Commerce:** Shopify Storefront API, Cart API and hosted checkout
 - **Commerce admin:** Shopify native admin
-- **DAWN content panel:** `/admin`, limited to sections, pages and navigation
+- **DAWN content panel:** `/admin`, limited to sections, product-card imagery,
+  pages and navigation
 - **Content storage:** Shopify metaobjects, pages, menus and Files
 - **Catalogue runtime:** Shopify data merged server-side with a resilient local
   design fallback during migration
@@ -108,12 +145,23 @@ Cloudflare's Linux build environment.
 - `app/` — storefront, content-admin shell and route handlers
 - `lib/catalog.ts` — stable local product presentation and recovery fallback
 - `lib/storefront-catalog.server.ts` — Shopify-to-existing-UI catalogue adapter
+- `lib/shopify/admin-content.server.ts` — content-only Shopify Admin operations
+- `lib/admin/auth.server.ts` — signed admin sessions, roles and request guards
 - `public/images/` — current website imagery and product artwork
 - `source-assets/` — original editable source imagery
 - `docs/PRODUCTION_ARCHITECTURE.md` — final system boundaries and data flow
+- `docs/ADMIN_CONTENT_PLATFORM.md` — admin setup, roles, scopes and QA guide
+- `docs/DNS_MIGRATION_PLAN.md` — record-by-record Hostinger-to-Cloudflare DNS
+  cutover, verification and rollback plan
 - `docs/IMPLEMENTATION_CHECKLIST.md` — step-by-step delivery checklist
 - `docs/CURRENT_STATE.md` — crash-safe current checkpoint and exact next action
 - `docs/PROGRESS_LOG.md` — pages visited and operations performed
+- `docs/PARTNER_CHECKLIST.md` — concise partner-facing status source
+- `output/pdf/project-dawn-partner-checklist.pdf` — rendered partner checklist
+- `PROJECT_DAWN_HANDOFF_MASTER_PROMPT.md` — portable master handoff for a new
+  Codex task or machine
+- `PROJECT_DAWN_MASTER_PROMPT.md` — canonical migration/recovery prompt kept in
+  sync with the portable handoff
 - `docs/SHOPIFY_PRODUCT_MODEL.md` — product, variant, SKU and inventory rules
 - `docs/SHOPIFY_CATALOGUE_ENTRY_GUIDE.md` — copy-ready fields and upload
   folders for the five current T-shirt Drafts

@@ -861,6 +861,1196 @@ Exact stopping point:
   record-by-record Cloudflare migration plan that preserves all Zoho email
   records before any domain or nameserver change.
 
+### Hostinger DNS inventory and Cloudflare migration plan
+
+Pages and files reviewed:
+
+- Opened Hostinger's `dawnclothing.in` DNS / Nameservers page in Google Chrome;
+  the Codex in-app browser was not used.
+- Exported and read the complete Hostinger BIND zone file.
+- Queried the authoritative Hostinger nameserver and the parent DNS for
+  record-count and DNSSEC comparison.
+- Reviewed the current official Cloudflare primary-zone, DNS-import and Worker
+  Custom Domain documentation.
+
+Results and local operations:
+
+- Confirmed 12 source records: one Hostinger SOA, two Hostinger apex NS and
+  nine transferable website/Zoho records.
+- Confirmed the nine transferable records cover the apex website A record,
+  all three Zoho MX records, SPF, Zoho verification, DMARC, `www` and Zoho
+  DKIM.
+- Confirmed the live authoritative DNS answer counts match the export and
+  that no parent DS record is active.
+- Found that the current DMARC aggregate/forensic reporting addresses use
+  `dawnclothin.in`, missing the `g` from `dawnclothing.in`.
+- Created `docs/DNS_MIGRATION_PLAN.md` with the no-downtime execution,
+  verification and rollback order.
+- Created an import-ready nine-record BIND file under ignored `work/dns/`.
+  It excludes provider-generated SOA/NS records and will not be committed.
+- No DNS record, nameserver, Cloudflare zone/domain, Worker route, Zoho
+  setting, Shopify setting, payment setting or secret was changed.
+- No commit, push, build or deployment occurred. The existing untracked
+  `tmp/` folder was not touched.
+
+Exact stopping point:
+
+- The read-only DNS inventory and migration plan are complete.
+- Next, the owner must review the plan and confirm the intended working DMARC
+  mailbox before an inactive Cloudflare zone is added. Nameservers remain
+  unchanged until a later explicit approval.
+
+### Zoho DMARC correction and Cloudflare import refresh
+
+Pages and files reviewed:
+
+- The owner reviewed the Zoho mailbox aliases and confirmed
+  `dmarc@dawnclothing.in` exists.
+- The owner regenerated DMARC in Zoho, replaced the existing Hostinger record
+  and exported the refreshed Hostinger BIND zone.
+- Read the refreshed export without exposing the Zoho verification value or
+  full DKIM public key.
+- Queried authoritative public DNS for the live `_dmarc` TXT record.
+- Reviewed current official Cloudflare primary-zone and BIND-import guidance.
+- The Codex in-app browser was not used.
+
+Verification and local operations:
+
+- Confirmed the refreshed export and live DNS each contain one corrected
+  DMARC record using `dmarc@dawnclothing.in`.
+- Confirmed the old `dawnclothin.in` typo is absent and the safe monitoring
+  policy remains `p=none` with `pct=100`.
+- Compared the original and refreshed exports value-safely. The corrected
+  DMARC address is the only transferable-record change; the SOA serial changed
+  normally.
+- Updated the ignored Cloudflare BIND import artifact to the corrected DMARC
+  value.
+- Verified the import artifact contains exactly the nine transferable records,
+  matches the refreshed export and contains no Hostinger SOA or apex NS record.
+- No Hostinger nameserver, Cloudflare zone/domain, Worker route, Shopify
+  setting, payment setting, secret, commit, push, build or deployment changed.
+  The existing untracked `tmp/` folder was not touched.
+
+Exact stopping point:
+
+- The live Hostinger zone and the Cloudflare import artifact are now aligned.
+- Next, add `dawnclothing.in` as an inactive Cloudflare primary zone and import
+  the nine records with imported-record proxying disabled. Stop for comparison
+  before changing Hostinger nameservers.
+
+### Cloudflare pending-zone import and pre-cutover review
+
+Pages visited in Google Chrome:
+
+- Cloudflare > Add a site > Connect a domain.
+- Cloudflare > DNS file upload.
+- Cloudflare > Confirm uploaded records.
+- Cloudflare > Nameserver directions.
+- The Codex in-app browser was not used.
+
+Cloudflare operations performed:
+
+- Added `dawnclothing.in` as a pending Free-plan primary zone.
+- Uploaded the ignored, reviewed BIND import artifact.
+- Confirmed exactly nine transferable records: one apex A, one `www` CNAME,
+  three Zoho MX and four TXT records.
+- Set the apex A and `www` CNAME to DNS-only. MX and TXT records remain
+  DNS-only.
+- Verified the MX priorities are 10, 20 and 50 and the imported record set
+  matches the approved migration inventory.
+- Recorded Cloudflare's assigned nameservers:
+  `melinda.ns.cloudflare.com` and `michael.ns.cloudflare.com`.
+
+Deliberately unchanged:
+
+- Hostinger still delegates to `lunar.dns-parking.com` and
+  `solar.dns-parking.com`; public DNS and Zoho mail therefore remain
+  unchanged.
+- No Worker Custom Domain, route, Shopify setting, payment setting, secret,
+  commit, push, build or deployment changed. `tmp/` was not touched.
+
+Exact stopping point:
+
+- The Cloudflare record import and pre-cutover comparison are complete.
+- Next, replace only the two Hostinger nameservers with the two assigned
+  Cloudflare nameservers, save, and ask Cloudflare to check activation.
+
+### Hostinger nameserver cutover started
+
+Pages visited in Google Chrome:
+
+- Hostinger > `dawnclothing.in` > DNS / Nameservers.
+- Cloudflare > `dawnclothing.in` > Overview.
+- The Codex in-app browser was not used.
+
+Operations and verification:
+
+- The owner replaced the two Hostinger nameservers with
+  `melinda.ns.cloudflare.com` and `michael.ns.cloudflare.com`.
+- Hostinger now correctly states that DNS is managed at another provider.
+- Cloudflare is waiting for registrar propagation.
+- A read-only public-resolver check still returned the former Hostinger
+  delegation immediately after the change, which is expected during
+  propagation.
+- Direct queries to the assigned Cloudflare nameserver returned three MX
+  records at priorities 10/20/50, two apex TXT records, one DMARC and one DKIM
+  record.
+
+Deliberately unchanged:
+
+- No Cloudflare record, proxy state, Worker Custom Domain, Worker route, Zoho
+  setting, Shopify setting, payment setting or secret changed after the
+  nameserver save.
+- No commit, push, build or deployment occurred. `tmp/` was not touched.
+
+Exact stopping point:
+
+- Registrar propagation and Cloudflare zone activation are pending.
+- Next, ask Cloudflare to check the nameservers and wait for **Active** status;
+  do not mutate DNS during propagation.
+
+### Cloudflare zone activated and public DNS verified
+
+Pages reviewed in Google Chrome:
+
+- Cloudflare > `dawnclothing.in` > Overview.
+- The owner confirmed that Cloudflare reports the domain as active and
+  protected.
+- The in-app browser was not used.
+
+Read-only verification:
+
+- Queried Cloudflare's `1.1.1.1` and Google's `8.8.8.8` public resolvers.
+- Both return the assigned Cloudflare nameservers, all three Zoho MX records
+  at priorities 10/20/50, SPF, DMARC and Zoho DKIM.
+- The apex A and `www` CNAME are intentionally DNS-only before the Worker
+  Custom Domain cutover; the yellow proxy reminder is expected.
+
+Deliberately unchanged:
+
+- No AI bot, Precursor, Under Attack Mode, Development Mode, client-side
+  security, Bot Fight Mode or leaked-credentials toggle was changed.
+- No DNS record, proxy status, Worker route, Custom Domain, Zoho, Shopify,
+  payment or secret setting was changed.
+- No commit, push, build or deployment was performed, and `tmp/` was not
+  touched.
+
+Exact stopping point:
+
+- Cloudflare activation and public DNS verification are complete.
+- Next, complete a two-way Zoho mail smoke test before attaching the
+  `dawn-clothing` Worker Custom Domain.
+
+### Two-way Zoho mail continuity test passed
+
+Page reviewed in Google Chrome:
+
+- Zoho Mail > All messages for the `dawnadmin@dawnclothing.in` mailbox.
+
+Operations confirmed by the owner:
+
+- Sent a message from `dawnadmin@dawnclothing.in` to an external personal
+  mailbox.
+- Replied from the external mailbox.
+- The reply arrived back in Zoho, confirming both outbound and inbound mail
+  after the Cloudflare nameserver cutover.
+
+Deliberately unchanged:
+
+- No Cloudflare DNS record, proxy status, Worker route, Custom Domain or
+  security toggle was changed.
+- No Zoho, Shopify, payment or secret setting was changed.
+- No commit, push, build or deployment was performed, and `tmp/` was not
+  touched.
+
+Exact stopping point:
+
+- Cloudflare DNS activation, public DNS verification and Zoho mail continuity
+  are complete.
+- Next, begin adding `dawnclothing.in` to the existing `dawn-clothing` Worker
+  as a Custom Domain and pause before the final confirmation.
+
+### Apex Worker Custom Domain attached
+
+Pages reviewed in Google Chrome:
+
+- Cloudflare **DNS > Records**
+- Cloudflare **Workers & Pages > dawn-clothing > Domains**
+- The Codex in-app browser was not used.
+
+Operations completed:
+
+- Stopped the first root-domain attempt at the DNS conflict instead of
+  overriding records blindly.
+- Removed only the obsolete apex A record that pointed to `2.57.91.91`.
+- Added `dawnclothing.in` as a Custom Domain for the Production environment of
+  the existing `dawn-clothing` Worker.
+- The final Domains screen now lists `dawnclothing.in`, environment
+  `Production`, zone `dawnclothing.in`.
+
+Verification and preserved state:
+
+- Public apex DNS resolves to Cloudflare edge addresses.
+- Zoho MX/SPF/DKIM/DMARC records remain in Cloudflare, and the two-way mail
+  test passed before this cutover.
+- `www` remains deliberately unchanged and DNS-only until the apex HTTPS and
+  product-route check passes.
+- No Shopify, payment, secret, application-code, Git, build or deploy setting
+  changed in this domain-mapping step. Untracked `tmp/` remains untouched.
+
+Exact stopping point:
+
+- In Google Chrome, open `https://dawnclothing.in`, hard-refresh with
+  `Ctrl+F5`, verify the homepage and open one product route.
+- Do not configure `www` until this check passes.
+
+### Production apex HTTPS and storefront route verification passed
+
+Pages reviewed in Google Chrome:
+
+- `https://dawnclothing.in`
+- All owner-reviewed storefront pages and product routes
+- The Codex in-app browser was not used.
+
+Operations and verification completed:
+
+- The production apex domain was hard-refreshed with `Ctrl+F5`.
+- No certificate warning appeared; the brief blink was a normal page reload.
+- The owner confirmed that all reviewed pages work normally.
+- No Cloudflare configuration, DNS, Shopify, secret, application-code, Git,
+  build or deployment setting changed during this verification.
+
+Exact stopping point:
+
+- The production apex domain, HTTPS and reviewed storefront routes are healthy.
+- Next, configure and verify the permanent `www`-to-apex redirect while
+  preserving paths and query strings and leaving all Zoho mail DNS records
+  unchanged.
+
+### Permanent WWW-to-apex redirect deployed and verified
+
+Pages reviewed in Google Chrome (owner screenshot):
+
+- Cloudflare **Rules > Redirect Rules > Overview**
+- Codex in-app browser was not used.
+
+Operations completed:
+
+- The owner deployed the reviewed HTTP 301 `www`-to-apex redirect.
+- The existing proxied `www` CNAME and apex Worker route remain in place.
+- No Zoho MX or TXT record was changed.
+
+Read-only verification:
+
+- `https://www.dawnclothing.in/products/cycle-at-dawn-tee?source=redirect-check`
+  returned HTTP 301 with `Location:
+  https://dawnclothing.in/products/cycle-at-dawn-tee?source=redirect-check`.
+- The Cloudflare response confirmed path and query-string preservation.
+
+Deliberately unchanged:
+
+- No Shopify, payment, secret, application-code, Git, build or deployment
+  setting was changed.
+- Only local documentation was updated; no commit, push or deployment was
+  performed, and `tmp/` was untouched.
+
+Exact stopping point:
+
+- The browse-only custom-domain launch and DNS/redirect phase is complete.
+- Next: implement Shopify Cart API and hosted checkout behind the current
+  Coming Soon UI; keep public checkout disabled until all payment, shipping,
+  tax, policy and test-order gates pass.
+
+### Roadmap revised with a dedicated storefront-refinement phase
+
+Pages and documents reviewed:
+
+- Local project plan, README, implementation checklist, current-state handoff
+  and progress log.
+
+Operations performed:
+
+- Marked Phase 1 browse-only launch and infrastructure as complete.
+- Consolidated cart, checkout and commerce configuration into Phase 2.
+- Added Phase 3 immediately after transactional commerce for desktop
+  refinement, complete mobile flows, and hero/banner/editorial layout, crop and
+  safe-zone review.
+- Kept custom content admin as Phase 4 and final launch hardening as Phase 5.
+- Updated the remaining estimate to approximately 5.5–9 focused working days,
+  excluding external payment-provider or KYC waiting time.
+
+Deliberately unchanged:
+
+- No storefront code, Shopify data, Cloudflare settings, DNS, Git branches,
+  deployments, environment files or secrets were changed.
+
+Exact stopping point:
+
+- Phase 1 is complete and the live browse-only site remains available.
+- Phase 2 is next: Shopify Cart API, cart UX, hosted checkout and transactional
+  configuration behind the current `Coming soon` state.
+- Phase 3 will follow Phase 2 and includes the requested site, mobile-flow and
+  banner/layout refinement.
+
+## 29 July 2026 — Provisional-catalogue commerce roadmap refined
+
+- Reviewed Shopify's official Cart API, test-order and out-of-stock guidance.
+- Confirmed that cart creation, line operations, persistent cart UX and hosted
+  checkout handoff can be implemented with the current provisional catalogue.
+- Split remaining work into Phase 2A pre-inventory commerce, Phase 3A
+  hardening/custom content admin and a vendor-dependent official-launch gate.
+- Documented the controlled QA policy: keep inventory at zero during cart
+  development, add a small temporary quantity only after preview QA, use
+  Shopify test mode, reset quantities to zero afterward and never enable
+  `Continue selling when out of stock`.
+- Kept production checkout feature-flagged off until final products, real
+  inventory, fulfilment, tax, policy, payment/KYC and final order tests pass.
+- Updated `README.md`, `PROJECT_PLAN.md`, `docs/CURRENT_STATE.md`,
+  `docs/IMPLEMENTATION_CHECKLIST.md`, `docs/PRODUCTION_ARCHITECTURE.md` and the
+  Shopify catalogue guide.
+- No Shopify, Cloudflare, DNS, payment, secret, source-code or Git state was
+  changed during this planning step.
+- Exact next action: implement Cart API creation/read/add/update/remove and
+  persistent cart UX on the recovery branch behind the production checkout
+  feature flag, while leaving current stock at zero.
+
+## 1 August 2026 — Checkout return-flow fix prepared
+
+- Confirmed from current official Shopify documentation that an external
+  custom storefront should keep its Shopify checkout subdomain pointed to
+  Shopify and use Shopify's official Hydrogen Redirect Theme as the Online
+  Store fallback redirect layer.
+- Accepted the owner's confirmation that `shop.dawnclothing.in` is working.
+- Downloaded the untouched official theme ZIP to the ignored local `work/`
+  folder and reviewed its redirect logic. SHA-256:
+  `3D917AD2C693854804A9C9D8722CD878366DA686EB0F7874FA7EA0AD889CE651`.
+- Confirmed the theme preserves paths and query strings, supports discount
+  links, and excludes Shopify checkpoint, queue and challenge routes.
+- No Shopify setting, theme, source code, Git branch, build, deployment,
+  payment configuration, inventory, DNS or secret was changed. Nothing was
+  committed or pushed.
+- Exact next action: upload the reviewed ZIP to Shopify's Online Store theme
+  library and stop before configuration or publication.
+
+## 1 August 2026 — Branded Shopify domain configuration verified
+
+- Reviewed the owner's Shopify Admin domain screenshot in the supplied Google
+  Chrome capture; the Codex in-app browser was not used.
+- Confirmed `shop.dawnclothing.in` is Connected, its DNS points to Shopify, it
+  is live in all reported regions, and Shopify has provisioned TLS.
+- Confirmed the domain Target is `Online Store` and its Type is
+  `Primary domain`, matching the required hosted-checkout configuration.
+- No Shopify, Cloudflare, DNS, theme, code, payment, inventory, secret, Git,
+  build or deployment setting was changed.
+- Exact next action: open Online Store > Themes and upload the reviewed
+  official redirect-theme ZIP without publishing it.
+
+## 1 August 2026 — Official redirect theme uploaded
+
+- The owner uploaded Shopify's official Hydrogen Redirect Theme to the Online
+  Store theme library and opened its preview in Google Chrome.
+- The preview displayed `Redirect URL not set`, confirming the theme is
+  installed but its required storefront hostname has not been configured.
+- The theme was not published. No domain, DNS, code, payment, inventory,
+  secret, Git, build or deployment setting changed.
+- Exact next action: set **Theme settings > Storefront > Storefront hostname**
+  to `dawnclothing.in`, save, and stop before publication.
+
+## 1 August 2026 — Redirect-theme preview passed
+
+- The owner set **Storefront hostname** to `dawnclothing.in`, saved the
+  uploaded redirect theme, and opened its preview in Google Chrome.
+- The preview successfully redirected to the custom DAWN storefront.
+- Custom redirects remain blank and customer-account integration remains off.
+- The redirect theme has not been published; Horizon remains the active theme
+  and is retained as the rollback option.
+- No domain, DNS, code, payment, inventory, secret, Git, build or deployment
+  setting changed.
+- Exact next action: publish the configured redirect theme, then perform one
+  focused Shopify-hosted return-flow test.
+
+## 1 August 2026 — Redirect theme published
+
+- The owner published the configured Shopify Hydrogen Redirect Theme.
+- Horizon was not deleted and remains available in the theme library for
+  rollback.
+- No domain, DNS, storefront code, payment, inventory, secret, Git, build or
+  Cloudflare deployment setting changed.
+- Exact next action: open one representative `shop.dawnclothing.in` product
+  path with a query string in Google Chrome and confirm the published theme
+  redirects to the same path and query on `dawnclothing.in`.
+
+## 1 August 2026 — Published return fallback probed
+
+- Opened the published Shopify Online Store fallback URL for the Cycle product
+  with `?source=return-test` in Google Chrome.
+- The final URL was `https://dawnclothing.in/?source=return-test`.
+- A read-only request confirmed Shopify served the `shop.` product path as an
+  Online Store 404 because the product is published to Headless rather than
+  Online Store. The product-path probe therefore was not a valid preservation
+  test.
+- The published redirect did return to the correct custom-storefront host and
+  preserved the query marker, which is the required root fallback behavior for
+  **Continue shopping**.
+- No Shopify configuration, theme, domain, DNS, code, payment, inventory,
+  secret, Git, build or deployment setting changed during this check.
+- Exact next action: use existing test order `#1001` to click **Continue
+  shopping** once and verify it lands on `dawnclothing.in`; do not create a new
+  order.
+
+## 1 August 2026 — Native Buy again incompatibility confirmed
+
+- Reviewed the owner-supplied Google Chrome screenshots of Shopify customer
+  account order `#1001` and the resulting DAWN page.
+- Shopify's native **Buy again** action now returns to the correct custom host,
+  but it targets `https://dawnclothing.in/cart`.
+- The custom storefront currently uses a cart drawer and does not implement a
+  `/cart` route or Shopify cart-permalink ingestion, so the result is a DAWN
+  404 page.
+- The smallest supported Phase 2 fix is to turn off Shopify's native **Buy
+  again** control. A custom headless reorder flow can be considered later.
+- No Shopify configuration, code, payment, inventory, secret, Git, build or
+  deployment setting changed during this diagnostic step.
+- Exact next action: turn off **Buy again** in the active checkout and accounts
+  configuration, save, and change nothing else.
+
+## 1 August 2026 — Customer-account home navigation verified
+
+- From Shopify customer account order `#1001`, the owner clicked the DAWN logo
+  in Google Chrome.
+- It returned successfully to `https://dawnclothing.in/?country=IN`.
+- The `country=IN` parameter is expected Shopify market context; the custom
+  storefront loaded successfully.
+- No additional account-menu link is required for basic return navigation.
+  The remaining issue is the native **Buy again** action targeting `/cart`.
+- No Shopify setting, code, domain, DNS, payment, inventory, secret, Git, build
+  or deployment state changed.
+- Exact next action: turn off **Buy again** in the active checkout and accounts
+  configuration and save without changing other settings.
+
+## 1 August 2026 — Buy again disabled; negative gateway testing resumed
+
+- The owner turned off Shopify's native **Buy again** control and saved the
+  active checkout/accounts configuration.
+- Customer return navigation remains available through the DAWN logo, which
+  was already verified to reach the custom storefront.
+- Reviewed Shopify's current contact-method guidance and kept **Email**
+  selected. Phone-only contact can limit notifications, account sign-in, Shop
+  Pay and abandoned-checkout recovery; the shipping phone requirement will be
+  reviewed later with carrier operations.
+- No storefront code, domain, DNS, payment provider, inventory, secret, Git,
+  build or deployment setting changed.
+- Exact next action: run the Bogus Gateway declined-payment scenario using
+  card input `2` and stop at the resulting error screen.
+
+## 1 August 2026 — Delivery phone required
+
+- Kept **Email** as the required checkout contact method.
+- The owner set **Shipping address phone number** to **Required** for delivery
+  operations and saved the checkout configuration.
+- Customer sign-in remains optional. This collects both email and a delivery
+  phone without relying on limited phone-only Shopify notifications.
+- No storefront code, domain, DNS, payment provider, inventory, secret, Git,
+  build or deployment setting changed.
+- Exact next action: run the Bogus Gateway declined-payment scenario using
+  card input `2` and stop at the resulting error screen.
+
+## 1 August 2026 — Declined payment and inventory reservation verified
+
+- Confirmed that the commerce flow under test originates from Cloudflare's
+  non-production preview for `codex/shopify-headless-migration`. Shopify hosts
+  the shared branded checkout at `shop.dawnclothing.in`; no preview code was
+  promoted to `main`.
+- Bogus Gateway card input `2` displayed a clear recoverable payment error:
+  `There was an issue processing your payment. Try again or use a different
+  payment method.`
+- The Shopify Admin Orders badge remained at one order. The Inventory screen's
+  committed quantities match successful test order `#1001`: Night Transit XS
+  1, S 1 and L 2, plus Skyline Anime XS 2.
+- Confirmed the intended Shopify-native workflow: placed unfulfilled orders
+  automatically move units from Available to Committed; payment status is
+  gateway-driven. Fulfillment/tracking is manual for self-shipping or automatic
+  when a connected fulfillment/carrier service supplies updates.
+- Physical stock receipts, damage/quality holds, corrections and return
+  restocking remain operational actions. DAWN must not manually adjust
+  Committed to account for ordinary orders.
+- No Shopify configuration, inventory quantity, order, payment provider,
+  storefront code, domain, DNS, secret, Git, build or deployment state was
+  changed during this verification.
+- Exact next action: submit Bogus Gateway card input `3` once on the existing
+  preview checkout and stop at the resulting error screen.
+
+## 1 August 2026 — Gateway failure UI passed
+
+- Bogus Gateway card input `3` produced Shopify's safe recoverable payment
+  message: `There was an issue processing your payment. Try again or use a
+  different payment method.`
+- Shopify displayed the same customer-facing copy for the simulated decline
+  and provider failure. Distinct wording is not required; both states prevent
+  checkout completion and offer a retry path.
+- No setting, order, inventory quantity, code, domain, DNS, payment provider,
+  secret, Git, build or deployment state was changed during this UI check.
+- Exact next action: refresh Shopify Admin **Orders** and verify `#1001`
+  remains the only order and no `#1002` was created.
+
+## 1 August 2026 — Negative payment gate complete
+
+- Shopify Admin confirmed that successful test order `#1001` remains the only
+  order and no `#1002` was created after Bogus Gateway inputs `2` and `3`.
+- Both failed scenarios created no payment and no new committed inventory. A
+  failed attempt may remain as an abandoned checkout, but it is not an order.
+- The Bogus Gateway decline and provider-failure gate is complete.
+- No Shopify setting, order, inventory quantity, code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed during the final
+  verification.
+- Exact next action: return to the Cloudflare branch preview and confirm the
+  same browser's DAWN bag retained the Local Frequency S and M lines and their
+  quantities; do not modify the bag yet.
+
+## 1 August 2026 — Cart persisted across failed checkout
+
+- Returned to the Cloudflare branch preview in the same Google Chrome browser
+  after both failed Bogus Gateway tests.
+- The DAWN bag retained both Local Frequency S and M lines with their previous
+  quantities; no item was added, removed or changed by checkout failure.
+- No Shopify setting, order, inventory quantity, code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed.
+- Exact next action: increase the Local Frequency S line from quantity 1 to 2
+  and confirm its quantity and the subtotal update; stop after that change.
+
+## 1 August 2026 — Cart quantity increase passed
+
+- On the Cloudflare branch preview, increased Local Frequency size S from
+  quantity 1 to 2.
+- The cart line quantity and bag subtotal both updated correctly.
+- No Shopify setting, order, inventory quantity, code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed.
+- Exact next action: decrease the same line from quantity 2 back to 1 and
+  confirm its quantity and the subtotal update.
+
+## 1 August 2026 — Cart decrease, removal and multi-product add passed
+
+- Decreased Local Frequency size S from quantity 2 back to 1; its quantity and
+  the bag subtotal updated correctly.
+- Verified removal of a cart line and adding different products on the
+  Cloudflare branch preview.
+- No Shopify setting, order, inventory quantity, code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed.
+- Exact next action: remove all remaining bag lines and verify the empty-bag
+  message, zero item count and unavailable checkout action; stop before adding
+  another product.
+
+## 1 August 2026 — Empty-bag state passed
+
+- Removed every remaining cart line on the Cloudflare branch preview.
+- The correct empty-bag message appeared, the item count became zero, and
+  secure checkout could not be started.
+- No Shopify setting, order, inventory quantity, code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed.
+- Exact next action: select a non-default available size on a product detail
+  page, add it to the empty bag, and verify one line with that size and
+  quantity 1.
+
+## 1 August 2026 — Cart resilience gate complete
+
+- On the Cloudflare non-production preview for
+  `codex/shopify-headless-migration`, verified a non-default size add, a
+  different-product quick add and cart persistence after refresh.
+- Chrome DevTools Network Offline mode caused the expected cart request failure
+  with `(failed) net::ERR_INTERNET_DISCONNECTED`; the visible error state
+  appeared and the requested quantity change was not applied.
+- Restored **No throttling**, repeated the update successfully and confirmed
+  the error cleared. Together with the already-passed quantity increase,
+  decrease, removal and empty-bag checks, cart resilience is complete.
+- No Shopify setting, order, inventory quantity, source code, domain, DNS,
+  payment provider, secret, Git, build or deployment state changed during this
+  verification.
+- Exact next action: cancel Shopify test order `#1001` individually with
+  inventory restocking enabled and customer notification disabled; do not
+  delete it until the returned inventory is verified.
+
+## 1 August 2026 — Test order canceled and inventory released
+
+- The owner canceled Bogus Gateway test order `#1001` with inventory
+  restocking enabled.
+- Shopify released all six committed units. **Products > Inventory** now shows
+  Available `10` again for every T-shirt variant, confirming cancellation and
+  restocking behaved correctly.
+- Test order `#1001` was not deleted. No source code, domain, DNS, payment
+  provider, secret, Git, build or deployment state changed.
+- Exact next action: bulk-set every temporary QA Available quantity from `10`
+  to `0`, while keeping inventory tracking enabled and **Continue selling when
+  out of stock** disabled.
+
+## 1 August 2026 — Temporary QA inventory reset to zero
+
+- In Shopify's bulk variant editor, the owner set **DAWN Fulfilment — On hand**
+  from `10` to `0` for all 30 provisional catalogue variants and saved.
+- Shopify correspondingly changed Available to `0`. Inventory tracking remains
+  enabled, and **Continue selling when out of stock** remains disabled.
+- The temporary QA inventory cleanup checklist item is complete.
+- Recorded the intended post-delivery replacement/exchange-only model. Because
+  Shopify native self-service cannot expose exchange-only requests, it remains
+  off for now; requests will be reviewed by support and processed in Admin.
+- No source code, domain, DNS, payment provider, secret, Git, build or
+  deployment state changed.
+- Exact next action: hard-refresh a product-listing page on the Cloudflare
+  branch preview and verify a representative card shows **CURRENTLY
+  UNAVAILABLE** with quick add disabled.
+
+## 1 August 2026 — Zero-stock probe exposed and fixed stale-cart safeguards
+
+- The owner refreshed the existing Cloudflare branch preview after all 30
+  provisional variants were set to zero. The bag initially retained its old
+  total, and a product page still exposed **Add to bag** from cached catalogue
+  availability.
+- Shopify correctly rejected the stale add using cart warnings and returned
+  quantity-`0` lines. The drawer rendered two zero-quantity ghost lines, showed
+  a zero subtotal and incorrectly left secure checkout enabled.
+- Updated the branch locally to fetch catalogue availability with `no-store`,
+  handle Shopify out-of-stock/not-enough-stock/location warnings as a clear
+  customer error, normalize zero-quantity lines out of the cart view, and
+  block empty or unavailable carts in both the drawer and checkout API.
+- The owner also confirmed Shopify's sold-out checkout **Return to store** link
+  targets `https://dawnclothing.in/cart`. Added the supported headless
+  compatibility route so `/cart` returns to the DAWN homepage and opens the BAG
+  drawer instead of displaying a 404.
+- Repaired missing local dependency links from the existing offline npm cache;
+  `package.json` and `package-lock.json` did not change.
+- Verification: Next.js production build passed; five source tests passed;
+  ESLint completed with zero errors and 16 existing warnings.
+- After explicit owner approval, committed the eight scoped application/test
+  files as `c8be7fa` (`Guard sold-out carts and restore cart returns`) and
+  pushed `codex/shopify-headless-migration` successfully.
+- Cloudflare's branch integration created non-production version
+  `7a612dee-3a00-4e60-97ae-16769a846e51`. A direct read-only check returned
+  HTTP 200 for the preview homepage and HTTP 307 with `Location: /?bag=open`
+  for `/cart`.
+- Production `main`, the production deployment and production traffic were not
+  changed.
+- Exact next action: use only two controlled variants for the refreshed and
+  not-refreshed zero-stock cart tests on the new preview, then reset both
+  variants to On hand `0`.
+
+## 1 August 2026 — First deployed stock-race retest and local BAG UX follow-up
+
+- The new preview passed empty-BAG cleanup, normal in-stock cart behavior,
+  valid Shopify checkout handoff, the checkout API's no-refresh stale-stock
+  block and `/cart` return compatibility.
+- The owner confirmed all controlled Shopify quantities were reset to zero.
+  The BAG still retained unavailable lines, which is valid cart state but
+  needed a clearer unavailable presentation.
+- The pass exposed follow-up UX gaps: the visible `+` control gave no feedback
+  at the available-stock ceiling; product and quick-add availability could look
+  stale after checkout/back; unavailable lines still looked interactive; text
+  REMOVE controls were less clear than a standard trash icon; and an operation
+  error could remain over an empty BAG.
+- Added a no-store `/api/catalog/availability` route backed directly by the
+  Storefront catalogue query. The client refreshes live variant availability
+  on initial load, page return, tab resume and cart/checkout 409 responses.
+  Product cards and product details now use the live map and fail closed if the
+  refresh itself fails.
+- Added deterministic maximum-quantity feedback for BAG `+` clicks. Unavailable
+  lines are greyed, marked **CURRENTLY UNAVAILABLE**, and have both quantity
+  controls locked while retaining a per-size trash control. Replaced REMOVE
+  text with an accessible trash icon beside the quantity control.
+- Cart operation errors now expire after six seconds; successful cart actions
+  still clear them immediately. Persistent unavailable-line guidance remains
+  until the unavailable line is deleted, which is intentional.
+- Verification: production build passed; all five source tests passed; ESLint
+  completed with zero errors and 15 existing image warnings. The package and
+  lock files were unchanged.
+- After explicit owner approval, staged only the seven scoped application/test
+  files and committed them as `595667b` (`Refresh live stock and refine bag
+  states`). All unrelated working-tree and documentation changes remained
+  excluded from the commit.
+- Pushed `codex/shopify-headless-migration` successfully. No pull request or
+  production merge was created.
+- Cloudflare created non-production version
+  `23800ebe-9156-463d-85b1-3bb7f17373ae`. Read-only checks returned HTTP 200
+  for the homepage and `/api/catalog/availability`, and HTTP 307 with
+  `Location: /?bag=open` for `/cart`. The expected secret name and public
+  bindings are present; no secret value was read.
+- Production `main`, production traffic, DNS, payment and inventory were not
+  changed by this publish step.
+- Exact next action: run the focused UI retest on the new preview, including a
+  Shopify-hosted checkout inventory race with Bogus Gateway input `1`, then
+  reset all controlled inventory to zero and confirm no new order exists.
+
+## 1 August 2026 — BAG-aware quick-add refinement published
+
+- Preserved the validated listing-card behavior that prefers M when stocked and
+  automatically falls through to another stocked size when M is unavailable.
+- Added BAG awareness: a maxed M is skipped in favour of another stocked size.
+  Listing cards show **MAXIMUM IN BAG** only when every stocked size has reached
+  the customer's BAG limit; physically sold-out products still show
+  **CURRENTLY UNAVAILABLE**.
+- Product details now disable their add action and show **MAXIMUM IN BAG** when
+  the selected variant has reached its live available quantity in that BAG.
+- Verification: production build passed, all five source tests passed and
+  ESLint completed with zero errors and 15 existing image warnings.
+- Staged only `app/ProductCard.tsx`, `app/ProductDetail.tsx` and
+  `tests/rendered-html.test.mjs`; committed as `c65adef` (`Refine quick add
+  around cart limits`) and pushed the existing test branch. No PR or production
+  merge was created.
+- Cloudflare created non-production version
+  `35a78afb-b05d-4fbe-8213-44fc067f555b`. Its homepage and live-availability
+  endpoint both return HTTP 200 with the expected Shopify bindings.
+- Exact next action: run the complete final commerce test on this newest
+  preview, including the hosted-checkout inventory race with Bogus Gateway `1`.
+
+## 1 August 2026 â€” Stale Shopify cart recovery published
+
+- The focused preview pass confirmed stock-limit and unavailable-line styling,
+  then exposed a serious recovery edge case: an old unavailable Shopify cart
+  line could survive an inventory restore and cause later valid adds/checkouts
+  to report the same availability error, including for a different product.
+- Added server-side reconciliation before add/update operations and batched
+  stale-line cleanup during deletion. Shopify's documented non-blocking
+  availability warnings are accepted only when line removal is the recovery
+  operation; create/add/update stock protections remain active.
+- Added a display-content caret guard for the browser's site-wide browsing
+  cursor and preserved normal typing carets for input, textarea and editable
+  fields.
+- Verification: TypeScript passed, all five source tests passed, the production
+  build passed and ESLint completed with zero errors and 15 existing image
+  warnings.
+- Staged only four scoped code/test files, committed as `1df3663` (`Reconcile
+  stale Shopify cart lines`) and pushed the existing test branch. No PR,
+  production merge, DNS, payment or inventory change occurred.
+- Cloudflare Workers Builds completed successfully and created non-production
+  version `af95c88e-f92f-43b6-a19e-e69737d7c055`, with branch preview alias
+  `https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev`.
+  Read-only checks returned HTTP 200 for the homepage, live availability and
+  cart APIs, and HTTP 307 with `Location: /?bag=open` for `/cart`.
+- Exact next action: re-test a controlled variant through in-stock, zero-stock
+  and restored-stock states; add a different stocked product and verify clean
+  checkout. Then run the hosted-checkout zero-stock race with Bogus Gateway
+  input `1` and reset all QA inventory to zero.
+
+## 2 August 2026 â€” Focused stale-cart recovery retest passed
+
+- The owner confirmed every focused case passed on Cloudflare version
+  `af95c88e-f92f-43b6-a19e-e69737d7c055`: restored-stock recovery, adding a
+  different stocked product, clean checkout access and removal of the visible
+  browsing caret.
+- No additional code, commit, push, production deployment, DNS, payment or
+  inventory operation was performed by Codex for this confirmation.
+- Exact next action: run the final hosted-checkout stock race with Bogus
+  Gateway input `1`, confirm Shopify creates no new order, inspect Available and
+  Committed, then clear the BAG and reset every controlled QA variant to zero.
+
+## 2 August 2026 â€” Hosted-checkout stock race functionally passed
+
+- The owner opened Shopify checkout with Night Transit L in stock, changed its
+  inventory to zero before payment and submitted Bogus Gateway input `1`.
+- Shopify displayed the **Out of stock** blocking dialog and removed the sold-
+  out line from the shared cart. The DAWN BAG was consequently empty on return;
+  this is expected Shopify cart synchronization.
+- Shopify's **Return to store** button targeted
+  `https://dawnclothing.in/cart`, which still returned 404 because production
+  has not received the already-tested `/cart` compatibility route from the
+  preview branch. No Shopify domain/theme change is needed for this observation.
+- No code, commit, push, production deployment, DNS, payment or inventory
+  operation was performed by Codex.
+- Exact next action: confirm no new Shopify order and zero Committed/Available/
+  On hand for the controlled variant, reset every QA variant to zero, and then
+  choose the approved production-promotion point for the reviewed branch.
+
+## 2 August 2026 — Remaining phase order changed
+
+- The owner chose to complete Phase 2C real-payment setup next, followed by
+  Phase 2B store operations and Phase 3A hardening/admin.
+- Current official Razorpay guidance identifies **All-in-one Razorpay Payment
+  Gateway** as the full Shopify integration for UPI, cards, wallets and
+  netbanking. Razorpay Direct/Cards Onsite is card-only and is not the intended
+  DAWN configuration.
+- Legal identity, address, bank and KYC details may be completed early only as
+  required for provider activation; the remaining shipping, tax and policy
+  work stays in Phase 2B.
+- No payment app, account, provider, checkout or production setting was changed
+  by Codex in this planning step.
+- Exact next action: establish whether the Razorpay owner account is already
+  activated, under review or not yet created before changing Shopify Payments.
+
+## 2 August 2026 — Phase 2C paused for proprietor documentation
+
+- The intended proprietor will obtain the GST/business documentation selected
+  for Razorpay onboarding; the expected wait is one to two days.
+- Official Razorpay onboarding supports registered and unregistered business
+  paths, and the precise GST/document requirement depends on the selected
+  business type. The owner will follow their chosen compliant structure and
+  will not submit temporary or mismatched KYC details.
+- Revised execution order during the wait: complete non-dependent Phase 2B
+  shipping, policy-draft and Zoho-notification work, then begin Phase 3A on the
+  non-production preview. Resume Phase 2C when the legal/KYC documents are
+  ready, and finalize Shopify legal/tax details before launch.
+- No Razorpay KYC, GST, Shopify legal, payment-provider or production setting
+  was changed by Codex.
+- Exact next action: close the Razorpay signup without submitting KYC, confirm
+  the final Phase 2A Admin cleanup, and start the Shopify shipping-zone review.
+
+## 2 August 2026 — Razorpay Video KYC submitted
+
+- Created the Razorpay merchant under `dawnadmin@dawnclothing.in` using the
+  intended proprietor's matching legal name, PAN, address and settlement bank
+  details.
+- Completed the supported unregistered-business onboarding and Video KYC.
+  Razorpay provider approval is pending; no Shopify payment provider has been
+  connected yet.
+- Confirmed the intended future path: the same proprietor and PAN will receive
+  GSTIN, the certificate will be added to the existing MID, and Razorpay
+  Support will be asked to change the entity type to registered sole
+  proprietorship. A second MID is only a provider-directed fallback.
+- No source code, Shopify setting, payment provider, Bogus Gateway, inventory,
+  domain, DNS, secret, Git commit, push or deployment was changed.
+- Exact next action: perform a read-only review of Shopify **Settings > Shipping
+  and delivery**, then report the active general profile, zones, `Dawn
+  Delivery` rate and delivery estimate before editing.
+
+## 2 August 2026 — Fulfilment origin moved to Gurugram
+
+- Updated the existing sole default Shopify location `DAWN Fulfilment` from
+  the proprietor's residential address to the vendor's Gurugram dispatch
+  address, matching the physical inventory, packing and shipping origin.
+- Confirmed Shipping is enabled. Physical-store visibility, local delivery and
+  pickup in store remain disabled.
+- The proprietor's Udaipur legal/business/KYC address was not changed. No
+  inventory quantity, payment provider, tax, policy, source code, domain, DNS,
+  secret, Git commit, push or deployment was changed.
+- Exact next action: return to the General shipping profile and confirm the
+  Gurugram location, Domestic India zone, ₹99 `Dawn Delivery` rate and 3–5
+  business-day estimate after the address update.
+
+## 2 August 2026 — Phase 2B shipping configuration confirmed
+
+- Rechecked the General shipping profile after the fulfilment-address update.
+- `DAWN Fulfilment` remains the sole default origin and now points to the
+  vendor's Gurugram dispatch location.
+- Domestic India continues to offer `Dawn Delivery` at ₹99 with a 3–5
+  business-day estimate. The international zone remains inactive.
+- Phase 2B shipping configuration is complete for the current India-only
+  launch plan. No inventory quantity, payment provider, policy, tax, source
+  code, domain, DNS, secret, Git commit, push or deployment was changed.
+- Exact next action: finalize the four customer-policy decisions needed for
+  policy drafting while Razorpay approval is pending.
+
+## 2 August 2026 — Core customer-policy inputs recorded
+
+- Confirmed customer care at `dawncares@dawnclothing.in`, already created in
+  Zoho.
+- Confirmed a five-calendar-day post-delivery replacement-request window, no
+  customer cancellation after dispatch, and replacement/exchange as the
+  primary remedy. Refund wording will preserve mandatory consumer-law rights
+  and cover cases where an eligible replacement/exchange cannot be supplied.
+- Reviewed the official Consumer Protection (E-Commerce) Rules, 2020. The
+  proposed ₹49 pre-dispatch cancellation deduction cannot be one-sided; a
+  similar charge must be borne by DAWN when DAWN unilaterally cancels a
+  confirmed order.
+- No Shopify setting, policy, Zoho setting, payment provider, inventory,
+  source code, domain, DNS, secret, Git commit, push or deployment was changed.
+- Exact next action: decide size-exchange return-shipping responsibility and
+  whether to remove the ₹49 cancellation deduction or implement the required
+  reciprocal DAWN-side charge, then draft the Shopify policy text.
+
+## 2 August 2026 — Complete Shopify policy pack drafted
+
+- Approved the recommended launch defaults: no pre-dispatch cancellation fee;
+  customer-paid tracked reverse shipping for a voluntary size exchange; one
+  DAWN-paid replacement shipment within India; and DAWN-paid reasonable,
+  pre-approved return shipping for wrong, damaged or defective items.
+- Created `docs/SHOPIFY_POLICY_DRAFTS.md` with customer-facing drafts for
+  return/replacement/exchange/refund, cancellation, shipping, privacy, terms,
+  contact and grievance redressal, and legal notice.
+- Preserved statutory consumer remedies and marked all unpublished legal,
+  phone, grievance-officer, return-address, jurisdiction and GST fields as
+  placeholders. The draft includes an internal Shopify publication map and
+  official Government of India, MeitY and Shopify source references.
+- Recorded that the headless storefront needs matching policy/contact routes
+  before policy links are activated; otherwise Shopify's redirected policy
+  paths could land on missing main-site routes.
+- No policy was published. No Shopify, Zoho, payment, inventory, source-code,
+  domain, DNS, secret, Git commit, push or deployment setting was changed.
+- Exact next action: complete and verify every bracketed publication field in
+  the draft, then obtain final review before entering the text in Shopify or
+  exposing it on the headless storefront.
+
+## 2 August 2026 — Policy effective date confirmed
+
+- Set every customer-facing policy effective date to the unambiguous format
+  `3 August 2026`, corresponding to the owner's `03/08/2026` instruction.
+- No policy was published. No Shopify, Zoho, payment, inventory, source-code,
+  domain, DNS, secret, Git commit, push or deployment setting was changed.
+- Exact next action: complete the remaining legal/contact/grievance/return-
+  address placeholders in `docs/SHOPIFY_POLICY_DRAFTS.md`.
+
+## 2 August 2026 — Partial policy contact fields reviewed
+
+- Carried the owner's confirmed DAWN CLOTHING trade name, two public customer-
+  care mobile numbers and 10:00 AM–6:00 PM IST hours through the internal
+  policy draft. Customer-care service days remain open.
+- Removed the chosen-jurisdiction placeholder and omitted GSTIN until it is
+  issued and applicable. No PAN or bank detail is included.
+- Kept the vendor-approved return address marked TBD. Confirmed that the legal
+  proprietor's name/principal geographic address and a named Grievance Officer
+  with designation/contact cannot be skipped before publication under the
+  applicable Indian e-commerce disclosure and grievance rules.
+- No policy was published. No Shopify, Zoho, payment, inventory, source-code,
+  domain, DNS, secret, Git commit, push or deployment setting was changed.
+- Exact next action: identify the Grievance Officer and complete the legal
+  proprietor/principal-address fields; confirm customer-care service days.
+
+## 2 August 2026 — Policy address, hours and grievance contact updated
+
+- Set the public principal address to Sector-4, Hiran Magri, Udaipur,
+  Rajasthan 313002, India, subject to final completeness/accuracy review.
+- Set customer-care hours to Monday–Friday, 10:00 AM–5:00 PM IST and reused
+  the two confirmed public customer-care mobiles for the Grievance Officer.
+- Kept the individual Grievance Officer name and legal e-commerce entity name
+  as required pre-publication blockers instead of removing required statutory
+  disclosures. DAWN CLOTHING remains the customer-facing trade name.
+- Added explicit checklist gates for the vendor-approved return address,
+  cross-system fulfilment/dispatch-address verification and later GSTIN updates
+  across policies, Shopify tax/invoice configuration and the existing Razorpay
+  MID.
+- No policy was published. No Shopify, Zoho, payment, inventory, source-code,
+  domain, DNS, secret, Git commit, push or deployment setting was changed.
+- Exact next action: provide the legal e-commerce entity name and individual
+  Grievance Officer name, then finalize and review the policy pack.
+
+## 2 August 2026 — Unregistered-stage disclosure requirements re-audited
+
+- Rechecked the current Consumer Protection (E-Commerce) Rules, including the
+  2021 Rule 4(1) amendment, official PIB explanations, official GST materials
+  and Shopify's current store-details guidance.
+- Confirmed that Razorpay's `Unregistered` onboarding category does not exempt
+  DAWN's own inventory storefront from public legal-name, principal-address or
+  Grievance Officer disclosure duties. Simplified the draft so legal-operator
+  and Grievance Officer identity appears only on Contact/Legal Notice rather
+  than being repeated throughout every policy.
+- Confirmed that a sole proprietorship is not legally separate from its owner;
+  Government GST material treats the proprietor's PAN name as the legal name
+  and the brand as a distinct trade name. GST registration does not itself
+  turn DAWN CLOTHING into a separate legal entity.
+- GSTIN remains omitted during testing. Added a launch gate for written CA/GST-
+  practitioner confirmation because official GST sources identify inter-State
+  taxable supplies as a compulsory-registration trigger and DAWN plans pan-
+  India shipping from the Gurugram fulfilment arrangement.
+- The vendor return address remains deferred until finalized. No policy was
+  published, and no Shopify, Zoho, Razorpay, inventory, source-code, domain,
+  DNS, secret, Git commit, push or deployment setting was changed.
+- Exact next action: inspect Shopify Settings > Notifications and report the
+  current sender-email/domain-authentication state before editing.
+
+## 2 August 2026 — Preview-stage policy scope minimized
+
+- Reconfirmed from official sources that Razorpay's `Unregistered` merchant
+  option is an onboarding/KYC category, not an exemption from consumer or GST
+  requirements.
+- Limited the current preview-stage public details to the DAWN CLOTHING brand,
+  confirmed customer-care email/numbers and support hours.
+- Deferred the unconfirmed return address and nonexistent GSTIN, and kept all
+  placeholder-bearing policies unpublished.
+- Preserved separate pre-live gates for the actual legal operator, named
+  Grievance Officer, return address and professional GST review.
+
+## 3 August 2026 — Final stock cleanup confirmed; notification authentication opened
+
+- The owner confirmed the final Shopify Admin/order and zero-inventory cleanup
+  passed: no new order was created by the hosted-checkout stock-race test and
+  the controlled inventory state is clear.
+- Opened Shopify **Settings > Notifications > Email domain authentication**.
+  Shopify reports `Needs setup` and presents six additive CNAME records plus
+  its supported Cloudflare **Authenticate automatically** path.
+- No DNS record, notification template, sender address, Shopify payment method,
+  policy, source code, commit, push or deployment was changed in this step.
+- Exact next action: use Shopify's Cloudflare automatic authentication, wait
+  for its DNS recheck, then confirm the domain status before testing emails.
+
+## 3 August 2026 — Shopify sender-domain DNS authentication installed
+
+- Completed Shopify's supported Cloudflare automatic email-domain
+  authentication. Shopify now reports `Propagating` for
+  `dawncares@dawnclothing.in`.
+- Read-only public DNS checks through `1.1.1.1` confirmed all six requested
+  Shopify CNAME records resolve to the exact Shopify targets.
+- Confirmed the existing single DMARC record remains published with `p=none`,
+  `adkim=r` and `aspf=r`; no duplicate DMARC record was created and Zoho email
+  records were not intentionally changed.
+- Customer and staff notification settings were reviewed. No notification
+  template, fulfillment-service email or webhook was created or edited.
+- Exact next action: apply the minimal staff/email-branding settings, wait for
+  Shopify to report `Authenticated`, then send test customer notifications.
+
+## 3 August 2026 — Shopify sender authentication and staff alerts confirmed
+
+- The owner confirmed Shopify now reports the sender domain authenticated for
+  `dawncares@dawnclothing.in`.
+- Confirmed the five recommended staff-notification settings, with
+  `dawnadmin@dawnclothing.in` retained as the sole internal order recipient.
+- No fulfillment-request notification or webhook was configured.
+- Exact next action: send and verify four customer-template tests plus the
+  staff New order test.
+
+## 3 August 2026 — Order-confirmation email delivery passed
+
+- The Shopify sample Order confirmation reached
+  `dawnadmin@dawnclothing.in` through Zoho.
+- Zoho displayed its external-image blocking banner and consequently hid both
+  the DAWN email logo and Shopify Shop icon. The Shopify preview renders the
+  DAWN logo correctly, so the 140 px setting is retained pending a recheck
+  after allowing images.
+- Added final real-order checks for View your order, Track order with Shop and
+  Visit our store; sample order `#9999` is not treated as authoritative link
+  validation.
+- Exact next action: allow external images from the authenticated DAWN sender,
+  recheck the logo, then send the remaining customer and staff template tests.
+
+## 3 August 2026 — Shopify Notifications pass completed
+
+- Sent and verified Order confirmation, Shipping confirmation, Order cancelled,
+  Order refund and staff New order test emails.
+- The sample order `#9999` View your order link reached Shopify's expected
+  nonexistent-checkout page because no real order exists. This is not a DAWN
+  return-flow defect. Visit our store correctly returned to
+  `dawnclothing.in`.
+- Retained View your order and Track order with Shop as final real-order tests.
+- Fulfillment request notification and Webhooks remain unused and unchanged.
+- Exact next action: close the Settings panel, open **Markets** from Shopify's
+  main admin navigation (or `Ctrl+K` search), and confirm India is the only
+  active market.
+
+## 3 August 2026 — Markets, taxes and core checkout review passed
+
+- Confirmed India is the sole active Shopify market. The United States and
+  United Kingdom entries are creation suggestions, not active markets.
+- The owner confirmed the current Taxes and duties page and core Checkout
+  settings are correct.
+- Located the remaining account controls in Shopify's current interface:
+  **Self-serve returns and cancellations** is under Settings > Customer
+  accounts; **Buy again** is under Settings > Checkout > active configuration
+  > Customize > Settings icon.
+- Exact next action: confirm both account actions remain off for DAWN's
+  replacement-by-support policy and headless `/cart` compatibility.
+
+## 3 August 2026 — Customer accounts and shipping/location review passed
+
+- Reconfirmed self-serve returns/cancellations and Buy again are off.
+- Kept Store credit enabled. It creates no balance automatically and affects
+  checkout only after DAWN deliberately issues credit; transaction fees and
+  mandatory-refund obligations must be considered before using it.
+- Confirmed one General shipping profile covers all products through one active
+  `DAWN Fulfilment` location in Gurugram. The two zones remain Domestic India
+  plus inactive International; the custom 3–5-business-day estimate remains.
+- Confirmed one package, no carrier account, and local delivery/pickup off.
+  Shopify's separate estimated delivery date feature remains off.
+- Exact next action: begin Phase 3A preview-only hardening while Razorpay
+  approval, the vendor return address and GST advice remain pending.
+
+## 3 August 2026 — Remaining roadmap and portable handoff synchronized
+
+- Consolidated all remaining work into seven owner-selectable topics covering
+  the Phase 2A production commerce-fix release, Phase 2C Razorpay, Phase 2B
+  legal/vendor/policies, two Phase 3A workstreams, final catalogue/operations,
+  and final QA/release/marketing.
+- Corrected stale statements that still described Cart API, hosted checkout,
+  negative gateway cases or stock-race testing as future work.
+- Synchronized `README.md`, `PROJECT_PLAN.md`, both project master prompts,
+  `docs/PRODUCTION_ARCHITECTURE.md`, `docs/IMPLEMENTATION_CHECKLIST.md` and
+  `docs/CURRENT_STATE.md` for a fresh Codex task or machine handoff.
+- Recorded that the documentation synchronization is local only and that the
+  dirty worktree and existing untracked `tmp/`/other files must be preserved.
+- No commit, push, Shopify/Cloudflare change or deployment occurred.
+- Exact next action: wait for the owner to select canonical topic `1`–`7`, then
+  execute only its first bounded step.
+
+## 3 August 2026 — Phase order approved and partner checklist created
+
+- The owner selected Phase 3A secure admin/content platform as the immediate
+  next workstream and will provide requirements before implementation starts.
+- Phase 3A storefront hardening remains the next non-blocked stream. Phase 2B
+  legal/GST/vendor/policy work and Phase 2C Razorpay activation wait for their
+  external inputs.
+- The official launch now groups final catalogue/operations first, followed by
+  the Phase 2A production promotion and the complete real-payment/end-to-end
+  release matrix. DAWN implementation concludes after this gate passes.
+- Added `docs/PARTNER_CHECKLIST.md` and generated the visually verified one-page
+  `output/pdf/project-dawn-partner-checklist.pdf` with explicit DONE and TO BE
+  DONE tags.
+- PDF metadata and one-page A4 geometry were checked with Poppler; the rendered
+  PNG was inspected and the footer was corrected to remove overlap.
+- Synchronized the implementation checklist, current-state handoff, both master
+  prompts, project plan and README with the approved order.
+- No commit, push, Shopify/Cloudflare change or deployment occurred.
+- Exact next action: receive the owner's Phase 3A admin-panel requirements.
+
+## 3 August 2026 — Final frozen-main release workflow approved
+
+- Approved one canonical release path: keep production branch `main` frozen
+  while all remaining development and QA continue on
+  `codex/shopify-headless-migration` and its Cloudflare branch preview.
+- This includes Phase 3A, supported Razorpay test/dummy flows, final catalogue
+  and operations work, and the complete preview regression matrix.
+- After the test branch passes, promote its exact reviewed commit to `main`
+  once so production receives the same code without parallel or conflicting
+  commits.
+- First smoke-test production with commerce flags off. Then deliberately set
+  `SHOPIFY_CART_ENABLED=true` and `SHOPIFY_CHECKOUT_ENABLED=true` for the
+  controlled low-value real order, payment, notification, inventory,
+  fulfilment, cancellation/refund and return-flow checks.
+- If production validation fails, turn the commerce flags off, fix and retest
+  on the test branch, then repeat the controlled promotion. If it passes,
+  proceed to official launch and marketing.
+- Read-only Git verification recorded test-branch HEAD `1df3663`, matching its
+  upstream at `0 0`; `origin/main` is `ba4cfcc` and is an ancestor six commits
+  behind. Local `main` is stale at `eb100c4` and must not be treated as the
+  remote production state.
+- Synchronized the canonical checklist, current state, project plan, README,
+  production architecture, partner checklist source and both master handoff
+  prompts. Per the owner's instruction, the existing partner PDF was not
+  regenerated in this step.
+- No source implementation, commit, push, deployment or external Shopify,
+  Cloudflare, Razorpay or DNS setting was changed.
+- Exact next action: begin a fresh task, audit the project and Git state, then
+  receive and structure the owner's Phase 3A admin-panel requirements before
+  any implementation.
+
+## 3 August 2026 — Phase 3A content-admin v1 implemented locally
+
+- Re-verified branch `codex/shopify-headless-migration` at `1df3663` with its
+  upstream at `0 ahead / 0 behind`; `origin/main` remains `ba4cfcc`, six commits
+  behind, and local `main` remains stale at `eb100c4`.
+- Preserved the pre-existing modified and untracked workspace files. No reset,
+  clean, pull, merge, stage, commit, push or deployment was performed.
+- Removed the local-only Grid Hoodie and made successful Shopify catalogue
+  responses authoritative. Added subtle sold-out listing-card treatment while
+  retaining clickable product pages and existing availability text.
+- Did not modify the live availability endpoint, product-page size logic,
+  M-first/next-stocked quick add, Shopify cart mutations, stale-cart recovery or
+  checkout validation.
+- Added a server-only Shopify Admin client and content operations for Files,
+  approved section/revision metaobjects, the presentation-only
+  `dawn.card_image` metafield, Pages, menus and collection lookup. There are no
+  product, inventory, order or payment mutations.
+- Replaced the local-only admin shell with signed allowlisted sessions,
+  owner/editor/viewer roles, CSRF/origin enforcement, secure cookies, login
+  throttling and private security headers.
+- Added lightweight content, product-card image, page, navigation and settings
+  workspaces, plus authenticated preview, duplicate/hide/restore and rollback.
+- Connected cached Shopify content, menu and page reads to the existing Home,
+  Studio and Afterlight structures with repository fallbacks. Added generic
+  Shopify collection and editorial page routes.
+- Added `docs/ADMIN_CONTENT_PLATFORM.md` with secrets, scopes, storage,
+  bootstrap, role and test instructions.
+- Verification passed: optimized `next build`; all five source safeguard tests;
+  ESLint with zero errors and image-element warnings only.
+- No Shopify Admin mutation or other external operation was run. Required Admin
+  token/session/password configuration, Shopify scopes, one-time model bootstrap
+  and Cloudflare preview QA remain pending owner review.
+- Exact next action: owner reviews the local milestone, then approves preview
+  configuration/bootstrap and the zero-inventory plus admin QA pass before any
+  push or deployment.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

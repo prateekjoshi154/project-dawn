@@ -1,0 +1,50 @@
+import { requireAdminSession } from "@/lib/admin/auth.server";
+import type { ProductCardPresentation } from "@/lib/admin/content-model";
+import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getAdminProductCardPresentations } from "@/lib/shopify/admin-content.server";
+import { setProductCardImageAction } from "../actions";
+import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
+
+export default async function ProductCardsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
+  const configured = getShopifyAdminConfigurationStatus().tokenConfigured;
+  let products: ProductCardPresentation[] = [];
+  let loadError = "";
+  if (configured) {
+    try { products = await getAdminProductCardPresentations(); }
+    catch { loadError = "Shopify product media could not be loaded. Confirm product and metafield read/write scopes."; }
+  }
+  const canEdit = session.role !== "viewer";
+
+  return (
+    <>
+      <AdminPageHeading eyebrow="PRESENTATION ONLY" title="Product cards.">
+        Choose one existing Shopify product image for listing cards. Product data and inventory are never edited here.
+      </AdminPageHeading>
+      <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
+      <div className="admin-editor-list">
+        {products.map((product) => (
+          <form action={setProductCardImageAction} className="admin-panel admin-product-media" key={product.id}>
+            <CsrfField token={session.csrf} />
+            <input type="hidden" name="productId" value={product.id} />
+            <div className="admin-panel-heading"><div><p className="admin-kicker">/{product.handle}</p><h2>{product.title}</h2></div><span>Shopify media</span></div>
+            <div className="admin-media-grid">
+              {product.media.map((media) => (
+                <label key={media.id}>
+                  <input name="mediaId" type="radio" value={media.id} defaultChecked={product.selectedMediaId === media.id || (!product.selectedMediaId && product.featuredImage?.id === media.image.id)} required />
+                  <img src={media.image.url} alt={media.image.altText ?? product.title} loading="lazy" />
+                  <span>Use this image</span>
+                </label>
+              ))}
+            </div>
+            <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit || product.media.length === 0}>Save card image</button></div>
+          </form>
+        ))}
+      </div>
+    </>
+  );
+}

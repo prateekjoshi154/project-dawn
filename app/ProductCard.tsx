@@ -29,6 +29,10 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     addableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? addableVariants[0];
   const allAvailableVariantsAtCartLimit =
     availableVariants.length > 0 && addableVariants.length === 0;
+  const soldOut =
+    cart.availabilityStatus === "ready" &&
+    liveVariants.length > 0 &&
+    availableVariants.length === 0;
   const quickAddEnabled =
     cart.featureStatus === "enabled" &&
     cart.availabilityStatus === "ready" &&
@@ -45,7 +49,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   if (cart.busy === "add") quickAddLabel = "ADDING...";
 
   return (
-    <article className="product-card" data-reveal style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
+    <article className={`product-card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
       <div className="product-image-wrap">
         <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
           <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={product.image} alt={`${product.name} in ${product.color}`} loading="lazy" />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
+import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
 import { CartProvider, useCart } from "./cart-context";
 
 const storeBenefits = [
@@ -16,22 +17,26 @@ const storeBenefits = [
 export default function CommerceShell({
   children,
   products,
+  navigation,
 }: {
   products: Product[];
+  navigation: StorefrontNavigationItem[];
   children: ReactNode;
 }) {
   return (
     <CartProvider products={products}>
-      <CommerceShellContent products={products}>{children}</CommerceShellContent>
+      <CommerceShellContent products={products} navigation={navigation}>{children}</CommerceShellContent>
     </CartProvider>
   );
 }
 
 function CommerceShellContent({
   children,
+  navigation,
 }: {
   products: Product[];
   children: ReactNode;
+  navigation: StorefrontNavigationItem[];
 }) {
   const pathname = usePathname();
   const {
@@ -187,12 +192,9 @@ function CommerceShellContent({
           MENU
         </button>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          <Link href="/shop">NEW DROP</Link>
-          <Link href="/shop/t-shirts">T-SHIRTS</Link>
-          <Link href="/shop/hoodies">HOODIES</Link>
-          <Link href="/studio">STUDIO</Link>
-          <Link href="/collections/afterlight">AFTERLIGHT</Link>
-          <Link href="/story">STORY</Link>
+          {navigation
+            .filter((item) => item.title.toUpperCase() !== "SIZE GUIDE")
+            .map((item) => <Link href={item.url} key={`${item.title}-${item.url}`}>{item.title}</Link>)}
         </nav>
         <Link className="brand-logo" href="/" aria-label="DAWN home">
           <img
@@ -474,27 +476,11 @@ function CommerceShellContent({
           </button>
         </div>
         <nav>
-          <Link href="/shop">
-            NEW DROP <span>01</span>
-          </Link>
-          <Link href="/shop/t-shirts">
-            T-SHIRTS <span>02</span>
-          </Link>
-          <Link href="/shop/hoodies">
-            HOODIES <span>03</span>
-          </Link>
-          <Link href="/studio">
-            STUDIO <span>04</span>
-          </Link>
-          <Link href="/collections/afterlight">
-            AFTERLIGHT <span>05</span>
-          </Link>
-          <Link href="/story">
-            STORY <span>06</span>
-          </Link>
-          <Link href="/help/size-guide">
-            SIZE GUIDE <span>07</span>
-          </Link>
+          {navigation.map((item, index) => (
+            <Link href={item.url} key={`${item.title}-${item.url}`}>
+              {item.title} <span>{String(index + 1).padStart(2, "0")}</span>
+            </Link>
+          ))}
         </nav>
       </aside>
     </>

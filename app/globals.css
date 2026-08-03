@@ -79,6 +79,9 @@ img { display: block; max-width: 100%; }
 .product-image-wrap .product-card-image.is-model { object-position: 50% 50%; transform: scale(1.36); transform-origin: 50% 14%; }
 .product-card:hover .product-image-wrap .product-card-image.is-model { transform: scale(1.41); }
 .product-card:hover .product-image-wrap::after { transform: translateX(130%); }
+.product-card.is-sold-out .product-image-wrap img { filter: grayscale(.28); opacity: .78; }
+.product-card.is-sold-out .product-info { color: rgba(16,16,15,.72); }
+.product-card.is-sold-out:hover .product-image-wrap img { opacity: .84; }
 .product-badge { position: absolute; top: 12px; left: 12px; padding: 6px 9px; border-radius: 999px; background: rgba(245,242,234,.88); backdrop-filter: blur(8px); font: 10px/1 "Courier New", monospace; text-transform: uppercase; }
 .product-view { position: absolute; z-index: 2; top: 14px; right: 14px; display: flex; align-items: center; gap: 8px; color: var(--ink); font: 9px/1 "Courier New", monospace; opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .45s var(--ease-editorial); }
 .product-card:hover .product-view, .product-image-wrap a:focus-visible .product-view { opacity: 1; transform: translateY(0); }

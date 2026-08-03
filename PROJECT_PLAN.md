@@ -63,25 +63,44 @@
 
 ## Current release roadmap
 
-The current production architecture uses Shopify for commerce and Cloudflare
-Workers for the preserved Next.js storefront. The agreed first release is a
-browse-only preview with cart, checkout, payments and orders marked
-`Coming soon`.
+The browse-only storefront, Shopify catalogue connection, Cloudflare production
+deployment, custom domain, DNS migration, Zoho mail continuity and canonical
+`www` redirect are complete. The current Shopify catalogue is provisional while
+the vendor, physical samples, artwork and colourways are finalized.
 
-The automatic recovery-branch preview has passed owner review. The reviewed
-runtime is now on GitHub `main` and Cloudflare has automatically deployed it to
-the production Worker. The custom domain remains deliberately unchanged until
-the Hostinger DNS inventory and all Zoho email records are copied and checked.
+| Phase | Scope | Estimate | Status |
+| --- | --- | ---: | --- |
+| Phase 1 — Browse-only soft launch and infrastructure | Shopify catalogue, Cloudflare Git deployment, production domain, DNS, Zoho mail and canonical redirect | Complete | Complete |
+| Phase 2A — Pre-inventory commerce build and testing | Shopify Cart API, persistent cart UX, hosted checkout handoff, stock/error handling and controlled checkout QA | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
+| Phase 2B — Legal and store operations | Shopify configuration, vendor/return operations, GST/legal fields and matching policies | External-input dependent | Non-blocked Admin configuration complete |
+| Phase 2C — Real-payment setup | Razorpay approval, All-in-one integration, settlement review and controlled real-payment QA | External provider dependent | Video KYC submitted; approval pending |
+| Phase 3A — Pre-launch hardening and custom content admin | Content-only custom-admin v1, desktop/mobile refinement, accessibility, reduced motion, performance, SEO templates, structured data and analytics validation | 3–4 focused days | Content-admin v1 implemented locally; external setup and QA pending |
+| Official-launch gate — Vendor and commerce finalization | Final catalogue/media/colours, real inventory and weights, shipping, taxes, policies, payment/KYC, notifications, repeat checkout testing and one small real payment/refund | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
-| Remaining phase | Estimate |
-| --- | ---: |
-| Activate remaining products, verify catalogue, collections and menus | 0.5–1 day |
-| Shopify Cart API and hosted checkout | 1–1.5 days |
-| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
-| Cloudflare preview, environment secrets and domain connection | 0.5–1 day |
-| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
-| Custom admin v1: sections, pages, navigation, preview and authentication | 2–3 days |
+The seven canonical remaining topics are: (1) Phase 2A production commerce-fix
+release, (2) Phase 2C Razorpay/real payments, (3) Phase 2B legal/GST/vendor/
+policies, (4) Phase 3A secure content platform, (5) Phase 3A storefront quality
+and measurement, (6) final catalogue/operations, and (7) final end-to-end QA,
+release and marketing. Topic (4), Phase 3A secure content platform, is now
+implemented locally and awaits owner review, preview configuration/bootstrap
+and external QA; topic (5) can follow. Topics (3) and (2) wait for GST/Razorpay. Topic (6) final
+catalogue/operations precedes the combined topic (1) production promotion and
+topic (7) final QA/release pass.
 
-Seven focused working days is an aggressive lower-bound target. Plan for
-8–10 days unless payment-provider approval, KYC, DNS and external account
-configuration are already ready.
+All remaining development and QA stays on
+`codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
+entire preview checklist, supported Razorpay test/dummy flow and final
+catalogue/operations are complete, promote the exact reviewed test-branch
+commit to `main` once. Smoke-test production with commerce flags off, then
+enable cart and checkout for one controlled real order/refund before launch.
+Fix any failure on the test branch rather than creating separate main-only
+implementation commits.
+
+Controlled provisional-catalogue checkout QA is complete and all temporary
+stock is back at zero. `Continue selling when out of stock` remains disabled.
+
+Public production checkout stays behind its release gate until the final
+catalogue, real inventory, fulfilment, tax, policy, payment, notification and
+end-to-end order gates pass. The estimated implementation effort is
+approximately 5.5–8 focused working days; provider approval or KYC can add
+calendar time.

@@ -1,0 +1,122 @@
+import {
+  contentPages,
+  sectionTypes,
+  type DawnContentSection,
+  type DawnContentRevision,
+} from "@/lib/admin/content-model";
+import { requireAdminSession } from "@/lib/admin/auth.server";
+import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getAdminContentRevisions, getAdminContentSections } from "@/lib/shopify/admin-content.server";
+import Link from "next/link";
+import {
+  archiveContentSectionAction,
+  duplicateContentSectionAction,
+  restoreContentRevisionAction,
+  saveContentSectionAction,
+} from "../actions";
+import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
+
+export default async function AdminContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
+  const configured = getShopifyAdminConfigurationStatus().tokenConfigured;
+  let sections: DawnContentSection[] = [];
+  let revisions: DawnContentRevision[] = [];
+  let loadError = "";
+  if (configured) {
+    try { [sections, revisions] = await Promise.all([getAdminContentSections(), getAdminContentRevisions()]); }
+    catch { loadError = "Shopify content could not be loaded. Confirm the Admin API scopes and content models."; }
+  }
+  const canEdit = session.role !== "viewer";
+
+  return (
+    <>
+      <AdminPageHeading eyebrow="STOREFRONT CONTENT" title="Sections.">
+        Upload banners to Shopify Files and edit approved DAWN content blocks without changing code or redeploying.
+      </AdminPageHeading>
+      <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
+      <nav className="admin-preview-links" aria-label="Content previews">
+        <Link href="/?dawn-preview=1">Preview Home</Link>
+        <Link href="/studio?dawn-preview=1">Preview Studio</Link>
+        <Link href="/collections/afterlight?dawn-preview=1">Preview Afterlight</Link>
+      </nav>
+      <section className="admin-panel admin-editor-panel">
+        <div className="admin-panel-heading"><div><p className="admin-kicker">NEW BLOCK</p><h2>Add an approved section</h2></div></div>
+        <ContentForm csrf={session.csrf} canEdit={canEdit} />
+      </section>
+      <div className="admin-editor-list">
+        {sections.map((section) => (
+          <section className="admin-panel admin-editor-panel" key={section.id}>
+            <div className="admin-panel-heading">
+              <div><p className="admin-kicker">{section.page} / {section.sectionType}</p><h2>{section.title}</h2></div>
+              <span>{section.visible && section.status === "ACTIVE" ? "Live" : "Hidden"}</span>
+            </div>
+            <ContentForm section={section} csrf={session.csrf} canEdit={canEdit} />
+            {canEdit ? (
+              <div className="admin-section-secondary-actions">
+                <form action={duplicateContentSectionAction}>
+                  <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
+                  <button type="submit">Duplicate as draft</button>
+                </form>
+                <form action={archiveContentSectionAction} className="admin-inline-danger">
+                  <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
+                  <button type="submit">Hide section and retain rollback snapshot</button>
+                </form>
+              </div>
+            ) : null}
+          </section>
+        ))}
+      </div>
+      {revisions.length ? (
+        <section className="admin-panel admin-revisions">
+          <div className="admin-panel-heading"><div><p className="admin-kicker">ROLLBACK</p><h2>Recent saved versions</h2></div><span>Private Shopify records</span></div>
+          <ul>
+            {revisions.map((revision) => (
+              <li key={revision.id}>
+                <div><strong>{revision.snapshot.title}</strong><span>{revision.createdAt ? new Date(revision.createdAt).toLocaleString("en-IN") : revision.label}{revision.actor ? ` / ${revision.actor}` : ""}</span></div>
+                {canEdit ? <form action={restoreContentRevisionAction}><CsrfField token={session.csrf} /><input type="hidden" name="revisionId" value={revision.id} /><button type="submit">Restore</button></form> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+function ContentForm({
+  section,
+  csrf,
+  canEdit,
+}: {
+  section?: DawnContentSection;
+  csrf: string;
+  canEdit: boolean;
+}) {
+  return (
+    <form action={saveContentSectionAction} className="admin-form-grid">
+      <CsrfField token={csrf} />
+      <input type="hidden" name="id" value={section?.id ?? ""} />
+      <input type="hidden" name="imageId" value={section?.image?.id ?? ""} />
+      <input type="hidden" name="mobileImageId" value={section?.mobileImage?.id ?? ""} />
+      <label>Page<select name="page" defaultValue={section?.page ?? "home"}>{contentPages.map((page) => <option key={page}>{page}</option>)}</select></label>
+      <label>Block type<select name="sectionType" defaultValue={section?.sectionType ?? "hero"}>{sectionTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
+      <label>Handle<input name="handle" defaultValue={section?.handle ?? ""} placeholder="home-hero" required /></label>
+      <label>Sort order<input name="sortOrder" type="number" defaultValue={section?.sortOrder ?? 0} /></label>
+      <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
+      <label className="admin-field-wide">Eyebrow<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
+      <label className="admin-field-wide">Body<textarea name="body" defaultValue={section?.body ?? ""} rows={4} maxLength={5000} /></label>
+      <label>CTA label<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} /></label>
+      <label>CTA path<input name="ctaUrl" defaultValue={section?.ctaUrl ?? ""} placeholder="/shop" /></label>
+      <label className="admin-field-wide">Image alt text<input name="altText" defaultValue={section?.altText ?? ""} maxLength={300} /></label>
+      <label>Desktop image<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+      <label>Mobile image<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+      {section?.image ? <img className="admin-content-thumbnail" src={section.image.url} alt={section.altText || section.title} /> : null}
+      <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked={section?.visible ?? true} /> Published and visible</label>
+      <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{section ? "Save changes" : "Create section"}</button></div>
+    </form>
+  );
+}

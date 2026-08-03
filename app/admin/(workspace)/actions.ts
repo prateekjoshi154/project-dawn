@@ -1,0 +1,193 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdminAction } from "@/lib/admin/auth.server";
+import {
+  archiveAdminContentSection,
+  duplicateAdminContentSection,
+  ensureDawnContentModels,
+  saveAdminContentSection,
+  saveAdminNavigation,
+  saveAdminPage,
+  restoreAdminContentRevision,
+  setAdminProductCardImage,
+  uploadAdminImage,
+} from "@/lib/shopify/admin-content.server";
+import { ShopifyAdminError } from "@/lib/shopify/admin.server";
+
+function value(formData: FormData, key: string) {
+  return String(formData.get(key) ?? "");
+}
+
+function publicError(cause: unknown) {
+  if (cause instanceof ShopifyAdminError && cause.status < 500) return cause.message;
+  if (cause instanceof Error && /session|role|security|configured|cross-site/i.test(cause.message)) {
+    return cause.message;
+  }
+  return "The change could not be saved. Check Shopify configuration and try again.";
+}
+
+function destination(path: string, key: "saved" | "error", message: string) {
+  return `${path}?${key}=${encodeURIComponent(message)}`;
+}
+
+export async function bootstrapContentModelsAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData, "owner");
+    await ensureDawnContentModels();
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/settings", "error", error)
+    : destination("/admin/settings", "saved", "Shopify content models are ready."));
+}
+
+export async function saveContentSectionAction(formData: FormData) {
+  let error = "";
+  try {
+    const session = await requireAdminAction(formData);
+    const altText = value(formData, "altText");
+    const desktopFile = formData.get("image");
+    const mobileFile = formData.get("mobileImage");
+    let imageId = value(formData, "imageId") || null;
+    let mobileImageId = value(formData, "mobileImageId") || null;
+    if (desktopFile instanceof File && desktopFile.size > 0) {
+      imageId = (await uploadAdminImage(desktopFile, altText)).id;
+    }
+    if (mobileFile instanceof File && mobileFile.size > 0) {
+      mobileImageId = (await uploadAdminImage(mobileFile, altText)).id;
+    }
+    await saveAdminContentSection({
+      id: value(formData, "id") || undefined,
+      handle: value(formData, "handle"),
+      page: value(formData, "page"),
+      sectionType: value(formData, "sectionType"),
+      title: value(formData, "title"),
+      eyebrow: value(formData, "eyebrow"),
+      body: value(formData, "body"),
+      altText,
+      ctaLabel: value(formData, "ctaLabel"),
+      ctaUrl: value(formData, "ctaUrl"),
+      sortOrder: Number(value(formData, "sortOrder")),
+      visible: formData.get("visible") === "on",
+      imageId,
+      mobileImageId,
+      actor: session.email,
+    });
+    revalidatePath("/");
+    revalidatePath("/studio");
+    revalidatePath("/collections/afterlight");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/content", "error", error)
+    : destination("/admin/content", "saved", "Content saved."));
+}
+
+export async function archiveContentSectionAction(formData: FormData) {
+  let error = "";
+  try {
+    const session = await requireAdminAction(formData);
+    await archiveAdminContentSection(value(formData, "id"), session.email);
+    revalidatePath("/");
+    revalidatePath("/studio");
+    revalidatePath("/collections/afterlight");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/content", "error", error)
+    : destination("/admin/content", "saved", "Section hidden; its previous version was retained."));
+}
+
+export async function duplicateContentSectionAction(formData: FormData) {
+  let error = "";
+  try {
+    const session = await requireAdminAction(formData);
+    await duplicateAdminContentSection(value(formData, "id"), session.email);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/content", "error", error)
+    : destination("/admin/content", "saved", "Draft copy created."));
+}
+
+export async function restoreContentRevisionAction(formData: FormData) {
+  let error = "";
+  try {
+    const session = await requireAdminAction(formData);
+    await restoreAdminContentRevision(value(formData, "revisionId"), session.email);
+    revalidatePath("/");
+    revalidatePath("/studio");
+    revalidatePath("/collections/afterlight");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/content", "error", error)
+    : destination("/admin/content", "saved", "Previous content version restored."));
+}
+
+export async function setProductCardImageAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData);
+    await setAdminProductCardImage(value(formData, "productId"), value(formData, "mediaId"));
+    revalidatePath("/");
+    revalidatePath("/shop");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/product-cards", "error", error)
+    : destination("/admin/product-cards", "saved", "Product card image updated."));
+}
+
+export async function savePageAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData);
+    const handle = value(formData, "handle");
+    await saveAdminPage({
+      id: value(formData, "id") || undefined,
+      title: value(formData, "title"),
+      handle,
+      body: value(formData, "body"),
+      seoTitle: value(formData, "seoTitle"),
+      seoDescription: value(formData, "seoDescription"),
+      isPublished: formData.get("isPublished") === "on",
+    });
+    if (handle) revalidatePath(`/pages/${handle}`);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/pages", "error", error)
+    : destination("/admin/pages", "saved", "Page saved."));
+}
+
+export async function saveNavigationAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData);
+    const items = value(formData, "items")
+      .split(/\r?\n/)
+      .map((line) => {
+        const [title, ...urlParts] = line.split("|");
+        return { title: title?.trim() ?? "", url: urlParts.join("|").trim() };
+      })
+      .filter((item) => item.title && item.url);
+    await saveAdminNavigation(items);
+    revalidatePath("/", "layout");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/navigation", "error", error)
+    : destination("/admin/navigation", "saved", "Navigation saved."));
+}

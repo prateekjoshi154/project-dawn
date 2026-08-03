@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 28 July 2026 (IST)
+Last updated: 2 August 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -42,6 +42,11 @@ other secrets.
   - `93dc81a` — `Connect secure Shopify Storefront foundation`
 
 - This branch is pushed to `origin/codex/shopify-headless-migration`.
+- Verified on 3 August 2026: committed `HEAD` and its upstream both point to
+  `1df3663` (`Reconcile stale Shopify cart lines`), with ahead/behind `0/0`.
+- `origin/main` points to `ba4cfcc` and is an ancestor six commits behind the
+  test branch. The local `main` ref is older (`eb100c4`); do not use it as the
+  final merge base without fetching/verifying `origin/main` first.
 - The automatic non-production build from this branch passed public and owner
   visual review.
 - Reviewed runtime commit `849e01c` was promoted by a normal fast-forward to
@@ -50,6 +55,10 @@ other secrets.
   `dawn-clothing` Worker.
 - `tmp/` is an existing untracked transferred preview folder. Do not delete,
   clean, add, or commit it without a separate review.
+- The 3 August 2026 roadmap/handoff synchronization is local documentation
+  work only and has not been committed, pushed or deployed. The worktree also
+  contains pre-existing modified/untracked files; a fresh task must run
+  `git status --short`, preserve unrelated work and never bulk-stage it.
 
 ## Architecture checkpoint
 
@@ -98,7 +107,10 @@ other secrets.
 - The prototype cart has been removed from the browse-only release. Product
   cards and product pages show `ORDERS OPENING SOON`, the bag opens an
   explanatory preview panel, and `/api/checkout` fails closed with HTTP 503.
-  Shopify Cart API and hosted checkout remain the next transactional phase.
+  This describes the currently deployed browse-only production baseline. The
+  Shopify Cart API and hosted-checkout implementation is now complete and
+  tested on `codex/shopify-headless-migration`; its production promotion is a
+  separate owner-selectable roadmap topic.
 - The standard local development server is running in a hidden background
   process. A direct request to
   `http://localhost:3000/products/cycle-at-dawn-oversized-tee` returned HTTP
@@ -316,7 +328,69 @@ Last verified: 28 July 2026 (IST)
   active deployment rather than treating a recorded UUID as permanent.
 - Public smoke checks pass for the homepage and Cycle product route. Checkout
   correctly remains closed with HTTP 503.
-- The custom domain and DNS remain unchanged.
+- At that deployment checkpoint, the custom domain and DNS had not yet
+  changed; the later domain checkpoint below supersedes this historical
+  state.
+
+## Hostinger DNS and DMARC checkpoint
+
+- The owner exported the complete Hostinger BIND zone file for
+  `dawnclothing.in`.
+- The export contains 12 records: one Hostinger SOA, two Hostinger apex NS
+  records and nine transferable website/Zoho records.
+- The nine transferable records are one apex A, three Zoho MX, two apex TXT
+  records for SPF and Zoho verification, one DMARC TXT, one `www` CNAME and
+  one Zoho DKIM TXT.
+- Authoritative public DNS answer counts match the export for all transferable
+  record names.
+- No parent DS record is published, so DNSSEC is not currently active at the
+  registry. No AAAA or CAA record appears in the export.
+- The owner confirmed `dmarc@dawnclothing.in` is a valid Zoho alias,
+  regenerated DMARC in Zoho and replaced the existing Hostinger `_dmarc`
+  record.
+- The refreshed Hostinger export and authoritative public DNS both show one
+  corrected DMARC record, retain the safe `p=none` policy and no longer contain
+  the `dawnclothin.in` typo.
+- A value-safe comparison found no unrelated transferable-record change.
+- `docs/DNS_MIGRATION_PLAN.md` records the exact handling and cutover order.
+- The ignored nine-record Cloudflare BIND import file has been updated to the
+  corrected live DMARC value. It matches all nine transferable records in the
+  refreshed export and contains no Hostinger SOA/NS records.
+- `dawnclothing.in` has been added to Cloudflare as the active primary zone.
+- Cloudflare accepted all nine transferable records. Their types, names,
+  record counts and MX priorities match the reviewed import. The obsolete
+  apex A record and the original `www` CNAME were initially kept DNS-only for
+  the cutover; the apex is now attached to the Worker and `www` is proxied for
+  the permanent redirect.
+- Cloudflare assigned `melinda.ns.cloudflare.com` and
+  `michael.ns.cloudflare.com`.
+- The owner replaced the Hostinger nameservers with the two assigned
+  Cloudflare nameservers. Hostinger correctly reports that DNS is now managed
+  by another provider.
+- Cloudflare now reports that the domain is active and protected.
+- Read-only checks through Cloudflare's `1.1.1.1` and Google's `8.8.8.8`
+  resolvers both return the assigned Cloudflare nameservers, three Zoho MX
+  records at priorities 10/20/50, SPF, DMARC and Zoho DKIM.
+- The first apex Custom Domain attempt was stopped safely when Cloudflare
+  reported a conflict with the obsolete A record. Only the old apex website
+  record pointing to `2.57.91.91` was removed; no Zoho record changed.
+- The latest Cloudflare Domains screen confirms `dawnclothing.in` is attached
+  to the Production environment of the existing `dawn-clothing` Worker.
+- Public apex DNS resolves to Cloudflare edge addresses.
+- The owner verified in Chrome that apex HTTPS loads without a certificate
+  warning and all reviewed storefront pages and product routes work normally.
+- The `www` CNAME is proxied and the permanent `www`-to-apex redirect is
+  active.
+- A read-only live check on 29 July 2026 verified that
+  `https://www.dawnclothing.in/products/cycle-at-dawn-tee?source=redirect-check`
+  returns HTTP `301` with
+  `Location: https://dawnclothing.in/products/cycle-at-dawn-tee?source=redirect-check`.
+  The product path and query string are preserved.
+- All Zoho MX and TXT records remain DNS-only and unchanged.
+- The browse-only production-domain, DNS and canonicalization gate is
+  complete. Public checkout remains intentionally disabled.
+- No Shopify, payment, secret, application-code, Git, build or deploy setting
+  changed in this domain-mapping step.
 
 Future Cloudflare configuration classification:
 
@@ -328,25 +402,33 @@ Future Cloudflare configuration classification:
 
 ## Roadmap and timing checkpoint
 
-| Remaining phase | Estimate |
-| --- | ---: |
-| Remaining products, catalogue, collections and menus | 0.5–1 day |
-| Shopify Cart API and hosted checkout | 1–1.5 days |
-| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
-| Cloudflare preview, secrets and later domain connection | 0.5–1 day |
-| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
-| Custom-admin v1: sections, pages, navigation, preview and auth | 2–3 days |
+| Phase | Estimate | Status |
+| --- | ---: | --- |
+| Phase 1 — Browse-only soft launch and infrastructure | Complete | Complete |
+| Phase 2A — Pre-inventory commerce build and testing | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
+| Phase 2B — Legal and store operations | External-input dependent | Non-blocked Shopify-admin configuration complete |
+| Phase 2C — Real-payment setup | External provider dependent | Razorpay Video KYC submitted; approval pending |
+| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Planned |
+| Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
-- Browse-only soft launch comes first, with no order-taking.
-- The existing navigation is sufficient for that preview; editable
-  Shopify/custom-admin menus are completed later.
-- Basic mobile smoke testing happens before the preview; deeper refinement
-  follows.
-- The production domain is connected only after the Cloudflare preview passes,
-  and all Zoho DNS records must be preserved.
-- The total estimate is 6.5–10.5 focused working days. Seven days is possible
-  at the lower bound if payment/KYC and DNS introduce no external delay;
-  8–10 days is the safer range.
+- Phase 2A Cart API, persistent BAG UX, hosted checkout, loading/unavailable/
+  failure states and controlled stock-race QA are complete on the preview
+  branch. Only the approved production promotion of the `/cart` compatibility
+  behavior remains.
+- Controlled checkout testing uses Shopify test mode and a small temporary QA
+  quantity only after cart preview QA. Temporary quantities are reset to zero
+  afterward, and overselling remains disabled.
+- Phase 3A delivers the content-only custom admin, desktop and mobile
+  refinement, accessibility, reduced motion, performance, SEO templates,
+  product structured data and analytics validation.
+- The official-launch gate replaces provisional artwork, colours and data with
+  the finalized vendor catalogue; configures real stock, weights, shipping,
+  taxes, policies, payments/KYC, Zoho notifications; and repeats cross-device
+  checkout tests before one small real payment and refund.
+- The production domain and Zoho DNS preservation are already complete and are
+  no longer remaining launch work.
+- Payment-provider approval, vendor information and professional GST/legal
+  confirmation may add external calendar delay.
 
 ## Final Phase 1 local release gate
 
@@ -373,13 +455,340 @@ Future Cloudflare configuration classification:
   Windows temporary storage so they cannot be mistaken for source or interfere
   with TypeScript.
 
+## Failsafe handoff — exact resume point
+
+- Phase 1 is complete and browse-only production remains live.
+- Phase 2 Cart API operations, persistent cart UX, Shopify hosted-checkout
+  handoff, one successful bogus-gateway order and the automatic free-shipping
+  test are complete.
+- `shop.dawnclothing.in` is connected, globally live, TLS-enabled, targeted to
+  Online Store and set as its Primary domain.
+- All 30 provisional catalogue variants are back to zero stock. Inventory
+  tracking remains enabled and overselling remains disabled.
+- Phase 2 return-flow configuration is complete. Shopify's
+  official Hydrogen Redirect Theme has been uploaded and configured with
+  `dawnclothing.in`; its preview successfully redirected to the custom DAWN
+  storefront. The owner has now published it; Horizon remains in the theme
+  library for rollback.
+- Native **Buy again** is disabled because it targeted the unsupported `/cart`
+  route. No storefront source-code or deployment change was required.
+- From customer account order `#1001`, the DAWN logo successfully returns to
+  `https://dawnclothing.in/?country=IN`. Native **Buy again** remains disabled.
+- Test order `#1001` has been canceled with inventory restocking enabled. Its
+  six committed units were released and every T-shirt variant returned to
+  Available `10`. The test order has not been deleted.
+- The owner then bulk-set **DAWN Fulfilment — On hand** to `0` for all 30
+  provisional variants. Shopify automatically changed Available to `0`; the
+  temporary QA inventory cleanup is complete.
+- DAWN intends to offer replacement/exchange only after delivery. Native
+  Shopify self-service cannot be limited to exchange-only requests, so it
+  remains off for now; support will review requests and create exchanges in
+  Admin. Pre-dispatch cancellation is allowed without a fee at launch; it is
+  unavailable after dispatch.
+
 ## Exact next action
 
-Perform a read-only inventory of every current Hostinger DNS record, including
-all Zoho MX, SPF, verification, DKIM and DMARC records. Compare that inventory
-with the public DNS audit before adding the active Cloudflare zone or changing
-nameservers. Do not change DNS, attach the custom domain or alter Zoho until
-the owner has reviewed the complete record-by-record migration plan.
+Markets, Taxes and duties, Checkout, Customer accounts, Shipping and delivery,
+and Locations have now passed the current Shopify-admin review. India is the
+sole active market. **Self-serve returns and cancellations** and **Buy again**
+are off. Store credit remains on; it creates no balance automatically and can
+be used only after DAWN deliberately issues credit. The General shipping
+profile covers all products through the sole active `DAWN Fulfilment`
+Gurugram location. The custom 3–5-business-day checkout estimate remains in
+place; Shopify's separate estimated-date feature, carrier accounts, local
+delivery and pickup remain off. No further change is needed in these settings.
+
+The non-blocked Shopify-admin portion of Phase 2B is complete. The seven
+canonical topics remain:
+
+1. **Phase 2A:** promote and smoke-test the verified `/cart` compatibility fix.
+2. **Phase 2C:** complete Razorpay integration and controlled payment/refund QA.
+3. **Phase 2B:** finalize legal/GST/vendor/courier inputs and publish policies.
+4. **Phase 3A:** build the secure content-only admin and Shopify content model.
+5. **Phase 3A:** finish responsive UX, accessibility, performance, SEO and
+   analytics/tracking.
+6. **Launch gate:** replace provisional data with the final catalogue,
+   inventory and operational configuration.
+7. **Launch gate:** run final end-to-end QA, promote the approved release and
+   enable checkout/marketing only after every gate passes.
+
+The owner selected this execution order on 3 August 2026:
+
+1. Start topic `4`, **Phase 3A secure content platform**, now. Wait for the
+   owner's admin-panel requirements before implementation.
+2. Continue topic `5`, **Phase 3A storefront quality and measurement**, as the
+   next non-blocked hardening stream.
+3. Defer topic `3` Phase 2B and topic `2` Phase 2C until GST and Razorpay are
+   ready.
+4. During the official-launch gate, complete topic `6` final catalogue and
+   operations, then combine topic `1` production promotion with topic `7`
+   final real-payment/end-to-end QA and release.
+
+**Exact next action:** receive and structure the owner's Phase 3A admin-panel
+requirements. Do not start code changes until those requirements are provided.
+Do not activate live payments, publish placeholder-bearing policies or promote
+production without explicit approval.
+
+The concise partner summary is `docs/PARTNER_CHECKLIST.md`, with its verified
+one-page PDF at `output/pdf/project-dawn-partner-checklist.pdf`.
+
+Approved Git/release flow: keep `main` frozen and do all Phase 3A, Razorpay
+supported test/dummy flows and final pre-launch regression work on
+`codex/shopify-headless-migration`. Push focused commits to that branch and use
+its Cloudflare preview. After every dependency and the final catalogue/
+operations gate is complete, freeze one exact verified commit and fast-forward/
+merge it into `main` once. Verify production first with commerce flags off,
+then enable both `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` for the
+controlled low-value live order/refund. Any failure turns the flags back off;
+the fix returns to the test branch. Do not develop a separate implementation
+history on `main`.
+
+The Notifications pass is complete: sender-domain authentication, staff
+settings and all five test emails passed. The sample `#9999` View order link
+correctly reached Shopify's missing-checkout page because the sample order does
+not exist; Visit our store returned to `dawnclothing.in`. View order and Track
+with Shop remain final real-order checks. Fulfillment request notification and
+Webhooks remain unchanged.
+
+For the current preview/testing stage, only the public `DAWN CLOTHING` brand,
+`dawncares@dawnclothing.in`, the two confirmed customer-care numbers and
+Monday–Friday 10:00 AM–5:00 PM IST support hours are needed. Do not publish a
+GSTIN or return address that does not yet exist, and do not publish the policy
+drafts while pre-live placeholders remain. Razorpay's `Unregistered` category
+is a KYC/onboarding classification, not a consumer-disclosure or GST exemption.
+
+Checkout contact configuration now requires an email address and separately
+requires the shipping-address phone number for delivery operations. Customer
+sign-in remains optional.
+
+Commerce testing originates from the Cloudflare non-production preview built
+from `codex/shopify-headless-migration`; the branded `shop.dawnclothing.in`
+checkout is Shopify-hosted and shared. No preview code has been promoted to
+`main` in this phase.
+
+Bogus Gateway input `2` produced Shopify's recoverable payment-processing
+error. The Orders badge remained at one order, and the displayed inventory
+commitments correspond to successful test order `#1001`.
+
+Bogus Gateway input `3` produced the same safe recoverable customer-facing
+message. A distinct error sentence is not required. Shopify Admin confirmed
+that `#1001` remains the only order and no `#1002` was created; the negative
+payment gate is complete.
+
+Returning to the Cloudflare branch preview confirmed the same browser's DAWN
+bag retained both Local Frequency lines and their prior quantities after both
+failed payment attempts. Cart persistence across checkout failure passed.
+
+Increasing Local Frequency size S from quantity 1 to 2 updated both the line
+quantity and bag subtotal correctly.
+
+Decreasing the line restored the quantity and subtotal correctly. Removing a
+line and adding different products also worked on the branch preview.
+
+Removing all remaining lines produced the correct empty-bag message, zero item
+count and unavailable checkout action.
+
+The grouped final cart pass also passed: non-default size add,
+different-product quick add, refresh persistence, network failure and retry.
+Chrome Offline mode produced `net::ERR_INTERNET_DISCONNECTED`; the quantity
+remained unchanged. Restoring **No throttling** and retrying succeeded and
+cleared the error. Cart resilience is complete.
+
+The subsequent zero-stock preview probe found a stale-availability edge case.
+The catalogue query still cached `availableForSale` for five minutes, allowing
+a stale add attempt. Shopify returned its out-of-stock warning and quantity-`0`
+lines, but the app ignored the warning, rendered those ghost lines and enabled
+checkout based only on line-array length.
+
+The local branch now uses uncached catalogue availability, handles Shopify
+`MERCHANDISE_OUT_OF_STOCK`, `MERCHANDISE_NOT_ENOUGH_STOCK` and buyer-location
+warnings, filters zero-quantity lines, and blocks checkout for empty or
+unavailable carts in the UI and API. A new `/cart` compatibility route redirects
+to the DAWN homepage and automatically opens the BAG drawer, covering Shopify
+checkout **Return to store/cart** links without a 404. `npm run build` passed;
+five source tests passed; full lint completed with zero errors and 16
+pre-existing image/Hook warnings. Commit `c8be7fa` was pushed to
+`codex/shopify-headless-migration`, and Cloudflare created non-production
+version `7a612dee-3a00-4e60-97ae-16769a846e51`. The new preview homepage
+returns HTTP 200 and `/cart` redirects with HTTP 307 to `/?bag=open`.
+Production `main` and production traffic remain unchanged.
+
+The first retest on that preview passed normal stock/checkout, the stale-stock
+checkout API gate and `/cart` return compatibility. It also exposed five UI
+follow-ups: no feedback at the cart stock ceiling, stale product availability
+after checkout/back, active-looking controls on unavailable lines, text REMOVE
+controls and a failed-add message that could remain over an empty BAG.
+
+The local follow-up adds a no-store live-availability endpoint and refreshes it
+on initial load, page return, tab resume and cart/checkout 409 responses.
+Product cards and details use that live state. Unavailable BAG lines are greyed
+and their quantity controls are locked; only a per-size trash icon remains.
+Clicking `+` at the stock ceiling now shows a clear message. Operation errors
+expire after six seconds and successful mutations clear them immediately.
+Production build and all five source tests pass; ESLint has zero errors and 15
+existing image warnings. Commit `595667b` was pushed to
+`codex/shopify-headless-migration`; Cloudflare created non-production version
+`23800ebe-9156-463d-85b1-3bb7f17373ae`. Its homepage and availability endpoint
+return HTTP 200 and `/cart` redirects with HTTP 307 to `/?bag=open`. Production
+traffic remains unchanged.
+
+The final quick-add refinement keeps M preferred, selects another stocked size
+when M is already maxed in the customer's BAG, and shows **MAXIMUM IN BAG** on
+the selected product-detail size. Listing cards show **MAXIMUM IN BAG** only
+when every stocked size is maxed; a truly sold-out product remains **CURRENTLY
+UNAVAILABLE**. Commit `c65adef` was pushed and Cloudflare version
+`35a78afb-b05d-4fbe-8213-44fc067f555b` returns HTTP 200 for both the homepage
+and availability endpoint. Production remains unchanged.
+
+The subsequent manual pass found a stale-cart recovery defect: after a BAG
+line became unavailable and inventory was restored, that old line could cause
+later valid adds and checkout attempts to receive Shopify's availability
+warning, even for a different newly stocked product. The fix now removes stale
+unavailable lines before new add/update mutations and batches cleanup during
+deletion. Shopify availability warnings are accepted only for the explicit
+removal recovery action; normal create/add/update availability safeguards stay
+active. A CSS caret guard hides the browser's site-wide browsing caret while
+retaining normal input, textarea and editable-field carets.
+
+Production build, TypeScript, five source tests and lint passed; lint reports
+only 15 existing image warnings. Commit `1df3663` was pushed to
+`codex/shopify-headless-migration`. Cloudflare non-production version
+`af95c88e-f92f-43b6-a19e-e69737d7c055` and branch preview alias
+`https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev`
+are live. The homepage, availability API and cart API return HTTP 200; `/cart`
+returns HTTP 307 to `/?bag=open`. Production remains unchanged. The exact next
+action is the restored-stock/different-product add and checkout retest on this
+preview, followed by the hosted-checkout inventory race with Bogus Gateway
+input `1`.
+
+The owner subsequently completed that focused preview retest: stale-line recovery after an
+inventory restore, adding a different stocked product, clean checkout access
+and the site-wide caret fix all passed. The Shopify-hosted checkout inventory
+race, Orders/inventory verification and reset of all controlled QA inventory
+to zero were then also completed.
+
+The hosted-checkout inventory race also passed functionally. With the checkout
+already open, the controlled Night Transit L variant was set to zero and Bogus
+Gateway input `1` was submitted. Shopify displayed its **Out of stock** gate
+and stated that the unavailable line would be removed from the cart. Returning
+to the DAWN preview then showed an empty BAG because Shopify had already
+removed that line from the shared cart; this is correct behavior, not a BAG
+defect.
+
+Shopify's **Return to store** button still opened
+`https://dawnclothing.in/cart`, where the older production build returned 404.
+The `/cart` compatibility redirect is already implemented and verified on
+`codex/shopify-headless-migration`, but it has not been promoted to production;
+the Redirect Theme should continue targeting `dawnclothing.in`. Final Admin
+order/inventory confirmation and QA cleanup have since passed. Production was
+not changed; only the reviewed `/cart` production promotion remains.
+
+The owner previously chose Phase 2C real-payment setup, followed by Phase 2B
+store operations and Phase 3A; that ordering is now superseded by the current
+seven-topic owner-selection checkpoint. Razorpay onboarding may
+require the legal identity, address, bank and KYC details that otherwise belong
+to Phase 2B, so only those mandatory inputs will be completed early. The target
+Shopify integration is Razorpay's current **All-in-one Razorpay Payment
+Gateway**, not the card-only Razorpay Direct/Cards Onsite option. Bogus Gateway
+testing is complete and it must be deactivated before live payment acceptance.
+
+The Razorpay merchant was created under the DAWN admin email using the intended
+proprietor's matching legal name, PAN, address and settlement bank details. The
+supported unregistered-business onboarding and Video KYC are complete; Razorpay
+approval is pending. No Razorpay provider has been connected to Shopify yet.
+
+GST registration will use the same proprietor and PAN. After the certificate
+is issued, add it to this existing MID and ask Razorpay Support to change the
+entity type from unregistered individual to registered sole proprietorship.
+Creating a second MID is only a fallback if Razorpay explicitly requires it.
+During provider review, proceed with Phase 2B shipping, policy-draft and Zoho
+notification work, then Phase 3A preview-only hardening. Do not activate a live
+provider or deactivate Bogus Gateway until the controlled provider checkpoint.
+
+The sole default Shopify fulfilment location `DAWN Fulfilment` now uses the
+vendor's Gurugram dispatch address, matching where inventory will physically be
+stored, packed and shipped. Shipping is enabled; physical-store visibility,
+local delivery and pickup are disabled. The proprietor's Udaipur legal/KYC
+address was not changed. The General profile was reconfirmed after the update:
+Domestic India still offers `Dawn Delivery` at ₹99 with a 3–5 business-day
+estimate. The international zone is inactive. Phase 2B shipping configuration
+is complete for the current launch plan.
+
+Phase 2B policy inputs now confirmed are customer care at
+`dawncares@dawnclothing.in` (already created in Zoho), replacement requests
+within five calendar days after delivery, no customer cancellation after
+dispatch, and replacement/exchange as the primary post-delivery remedy. A
+refund remains available when an eligible replacement/exchange cannot be
+supplied and wherever applicable law requires one. The requested ₹49
+pre-dispatch cancellation deduction cannot be drafted as a one-sided fee:
+Consumer Protection (E-Commerce) Rules, 2020 require a similar charge to be
+borne by the e-commerce entity when it cancels a confirmed order unilaterally.
+The owner therefore removed the fee from the launch policy and may revisit it
+later only with compliant reciprocal treatment and review.
+
+The owner approved the recommended launch defaults: no pre-dispatch
+cancellation fee; the customer pays tracked reverse shipping for a voluntary
+size exchange; DAWN provides one replacement shipment within India; and DAWN
+bears the reasonable pre-approved return cost for a wrong, damaged or
+defective item. The full internal Shopify-ready policy pack is now drafted in
+`docs/SHOPIFY_POLICY_DRAFTS.md`, covering return/replacement/exchange/refund,
+cancellation, shipping, privacy, terms, contact/grievance redressal and legal
+notice. It is not published and contains clearly marked legal, contact, return-
+address and GST placeholders. Because the active Shopify theme redirects to
+the headless storefront, matching policy/contact routes must be added to
+`dawnclothing.in` before customer-facing policy links are activated.
+
+Official-source review on 2 August 2026 confirmed that Razorpay's
+`Unregistered` merchant category does not remove Consumer Protection
+(E-Commerce) Rule 4 duties. The legal e-commerce-entity name, principal
+geographic address and Grievance Officer name/designation/contact must be
+displayed on the platform before live commerce; the operator and officer may
+be shown once in a clear Contact/Legal Notice rather than repeated in every
+policy. For a sole proprietorship, Government sources distinguish the
+proprietor's legal name from the DAWN CLOTHING trade name. GSTIN is not inserted
+before issuance, but official GST material identifies inter-State taxable
+supplies as a compulsory-registration trigger; the Gurugram fulfilment and
+pan-India plan therefore require professional GST confirmation before launch.
+
+## Phase 3A local implementation checkpoint — 3 August 2026
+
+The approved storefront cleanup and content-admin v1 are implemented locally on
+`codex/shopify-headless-migration` but have not been staged, committed, pushed,
+deployed or initialized against Shopify.
+
+Storefront changes are deliberately narrow: the retired local Grid Hoodie was
+removed; a successful Shopify catalogue is now authoritative; and a product
+whose live variants are all unavailable receives a subtle grey treatment only
+on listing cards. The card remains clickable and the product page is unchanged.
+The existing live availability endpoint, M-first/next-stocked quick add, BAG
+limits, stale-line recovery and checkout gates were not modified.
+
+The content-only `/admin` implementation now includes allowlisted signed
+sessions, owner/editor/viewer roles, secure cookies, CSRF/origin enforcement,
+login throttling and private response headers. Content images upload to Shopify
+Files/CDN; Home, Studio and Afterlight records use approved publishable
+metaobjects; revisions use private metaobjects; product-card selection writes
+only `dawn.card_image`; pages use Shopify Pages; and navigation uses the
+`dawn-main-menu` menu. Draft storefront preview, duplicate/hide/restore and
+rollback are present. The admin module has no product, variant, price,
+inventory, order, customer, fulfilment or payment mutations.
+
+Normal storefront content/menu/page reads are cached with repository fallbacks.
+Generic `/collections/[handle]` routes resolve Shopify collections for Polos,
+DAWN Original and DAWN Street once those collections are assigned in Shopify.
+Generic `/pages/[handle]` routes render safe text from Shopify pages.
+
+Local verification passed: production `next build`, five source safeguards and
+ESLint with zero errors (image-element warnings only). External Admin API
+operations were intentionally not run because the server-only token, admin
+session/password secrets, scopes and content definitions are not yet configured
+for this milestone. Setup and QA are documented in
+`docs/ADMIN_CONTENT_PLATFORM.md`.
+
+Exact next action: owner reviews the local changes. After approval, configure
+the test-branch preview secrets and minimum Shopify scopes, run the owner-only
+content-model bootstrap, and execute the zero-inventory and admin QA matrices.
+Keep `main` frozen and do not push/deploy until the owner approves.
 
 ## Verification commands
 

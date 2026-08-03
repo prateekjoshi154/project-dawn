@@ -5,6 +5,7 @@ import {
 } from "./catalog.ts";
 import {
   getShopifyCatalogPage,
+  getShopifyCollection,
   type ShopifyCatalogProduct,
   type ShopifyImage,
 } from "./shopify/catalog.server.ts";
@@ -79,7 +80,7 @@ function categoryFromProductType(productType: string): Product["category"] {
   return /hoodie|sweatshirt/i.test(productType) ? "hoodies" : "t-shirts";
 }
 
-function mapShopifyProduct(
+export function mapShopifyProduct(
   product: ShopifyCatalogProduct,
   fallback?: Product,
 ): Product {
@@ -94,6 +95,7 @@ function mapShopifyProduct(
     : 0;
   const cardImageIndex = fallbackCardImageIndex >= 0 ? fallbackCardImageIndex : 0;
   const cardImage =
+    product.cardImage?.reference?.image ??
     product.images.nodes[cardImageIndex] ??
     product.featuredImage ??
     product.images.nodes[0];
@@ -180,9 +182,10 @@ export function mergeShopifyCatalog(
   }
 
   return [
-    ...fallbackProducts.map(
-      (fallback) => mappedByFallbackId.get(fallback.id) ?? fallback,
-    ),
+    ...fallbackProducts.flatMap((fallback) => {
+      const mapped = mappedByFallbackId.get(fallback.id);
+      return mapped ? [mapped] : [];
+    }),
     ...unmatchedShopifyProducts.map((product) => mapShopifyProduct(product)),
   ];
 }
@@ -204,4 +207,13 @@ export async function getStorefrontProductBySlug(slug: string) {
       product.slug === slug ||
       product.shopify?.handle === slug,
   );
+}
+
+export async function getStorefrontCollection(handle: string) {
+  const data = await getShopifyCollection(handle);
+  if (!data.collection) return null;
+  return {
+    ...data.collection,
+    products: mergeShopifyCatalog(data.collection.products.nodes),
+  };
 }

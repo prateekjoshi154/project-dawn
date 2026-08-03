@@ -178,29 +178,6 @@ export const products: Product[] = [
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
     details: ["Hand-drawn visual language", "Front print with blank back", "Garment-washed finish", "Original DAWN artwork"],
   },
-  {
-    id: "dawn-grid-hoodie",
-    slug: "grid-heavyweight-hoodie",
-    category: "hoodies",
-    name: "Grid Hoodie",
-    subtitle: "420 GSM / Relaxed / Unisex",
-    pricePaise: 329900,
-    image: "/images/product-grid-hoodie.png",
-    gallery: [
-      { label: "Front", src: "/images/product-grid-hoodie.png", alt: "Front view of the Grid heavyweight hoodie", mode: "full" },
-      { label: "Fit", src: "/images/product-grid-hoodie.png", alt: "Relaxed fit view of the Grid heavyweight hoodie", mode: "detail" },
-      { label: "Fabric", src: "/images/product-grid-hoodie.png", alt: "Close view of the washed hoodie fabric", mode: "detail" },
-      { label: "Artwork", src: "/images/product-grid-hoodie.png", alt: "Close view of the Grid hoodie chest artwork", mode: "detail" },
-    ],
-    color: "Washed umber / Bone",
-    badge: "Studio Piece",
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    description: "A dense, structured layer with a washed surface and measured grid artwork built for late-night movement.",
-    material: "420 GSM brushed cotton fleece",
-    fit: "Relaxed body, dropped shoulder and substantial ribbed finishes",
-    care: "Cold wash inside out on a gentle cycle. Dry flat in shade.",
-    details: ["Double-layer hood", "Brushed interior", "Heavy rib cuffs and hem", "Original grid artwork"],
-  },
 ];
 
 export function getProductBySlug(slug: string) {

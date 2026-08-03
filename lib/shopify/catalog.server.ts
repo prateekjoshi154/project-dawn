@@ -29,6 +29,12 @@ export type ShopifyProductVariant = {
 
 export type ShopifyCatalogProduct = {
   availableForSale: boolean;
+  cardImage: {
+    reference: {
+      id: string;
+      image: ShopifyImage | null;
+    } | null;
+  } | null;
   description: string;
   descriptionHtml: string;
   featuredImage: ShopifyImage | null;
@@ -80,6 +86,17 @@ export type ShopifyConnectionSummary = {
   };
 };
 
+export type ShopifyCollectionPage = {
+  collection: {
+    id: string;
+    title: string;
+    handle: string;
+    description: string;
+    seo: { title: string | null; description: string | null };
+    products: { nodes: ShopifyCatalogProduct[] };
+  } | null;
+};
+
 const CATALOG_PRODUCTS_QUERY = `#graphql
   query DawnCatalogProducts($first: Int!, $after: String) {
     products(first: $first, after: $after, sortKey: CREATED_AT, reverse: true) {
@@ -91,6 +108,14 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
         descriptionHtml
         productType
         availableForSale
+        cardImage: metafield(namespace: "dawn", key: "card_image") {
+          reference {
+            ... on MediaImage {
+              id
+              image { id url altText width height }
+            }
+          }
+        }
         featuredImage {
           id
           url
@@ -171,6 +196,36 @@ const CONNECTION_SUMMARY_QUERY = `#graphql
   }
 `;
 
+const COLLECTION_QUERY = `#graphql
+  query DawnCollection($handle: String!) {
+    collection(handle: $handle) {
+      id title handle description
+      seo { title description }
+      products(first: 100) {
+        nodes {
+          id handle title description descriptionHtml productType availableForSale
+          cardImage: metafield(namespace: "dawn", key: "card_image") {
+            reference { ... on MediaImage { id image { id url altText width height } } }
+          }
+          featuredImage { id url altText width height }
+          images(first: 12) { nodes { id url altText width height } }
+          options { name optionValues { name } }
+          seo { title description }
+          variants(first: 50) {
+            nodes {
+              id title availableForSale quantityAvailable
+              selectedOptions { name value }
+              price { amount currencyCode }
+              compareAtPrice { amount currencyCode }
+              image { id url altText width height }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 export function getShopifyCatalogPage(first = 24, after?: string) {
   return shopifyStorefrontRequest<
     ShopifyCatalogPage,
@@ -194,5 +249,13 @@ export function getShopifyConnectionSummary() {
     {
       cache: "no-store",
     },
+  );
+}
+
+export function getShopifyCollection(handle: string) {
+  return shopifyStorefrontRequest<ShopifyCollectionPage, { handle: string }>(
+    COLLECTION_QUERY,
+    { handle },
+    { cache: "no-store" },
   );
 }

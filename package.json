@@ -16,6 +16,7 @@
     "deploy": "npm run build:cloudflare && npm run deploy:cloudflare",
     "cf-typegen": "wrangler types",
     "shopify:verify": "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",
+    "admin:hash-password": "node --experimental-strip-types scripts/hash-admin-password.mts",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint app lib tests next.config.ts open-next.config.ts eslint.config.mjs"
   },

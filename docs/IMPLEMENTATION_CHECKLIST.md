@@ -26,8 +26,12 @@
 - [x] Verify India is active and INR, metric units and India time zone are set.
 - [x] Verify one active India inventory location exists.
 - [ ] Confirm the legal business name and existing address with the owner.
-- [ ] Configure customer-facing sender email and authenticate the Zoho domain.
-- [ ] Configure store policies before checkout testing.
+- [x] Configure customer-facing sender email and authenticate the Zoho domain.
+  `dawncares@dawnclothing.in` is authenticated and the recommended customer
+  and staff notification tests passed.
+- [x] Draft store policies before live checkout. The internal policy pack is
+  complete, but publication remains blocked by the final legal, GST and return-
+  address fields listed under Phase 2B.
 - [x] Document product categories, options, variants, SKU and inventory rules.
 
 Verified permission set:
@@ -122,20 +126,27 @@ Verified permission set:
   through the browse-only desktop/mobile visual gate.
 - [x] Retain static generation with five-minute Shopify catalogue revalidation
   and a tagged cache boundary.
-- [ ] Replace the prototype cart with Shopify Cart API operations.
-- [ ] Redirect checkout through the current Shopify `checkoutUrl`.
-- [ ] Add robust empty, loading, unavailable and API-error states.
+- [x] Replace the prototype cart with Shopify Cart API operations.
+- [x] Redirect checkout through the current Shopify `checkoutUrl`.
+- [x] Add robust empty, loading, unavailable and API-error states.
 
 ## 5. Custom content admin
 
-- [ ] Implement session authentication and role checks without Zero Trust.
-- [ ] Add CSRF protection, rate limiting and secure cookie settings.
-- [ ] Create, reorder, duplicate, hide and publish approved sections.
-- [ ] Create landing/editorial pages from approved templates.
-- [ ] Edit SEO title, description, handle and social image.
-- [ ] Add/remove pages from Shopify navigation.
-- [ ] Add draft preview and safe rollback/version behaviour.
-- [ ] Ensure the panel cannot modify products, inventory, orders or payments.
+- [x] Implement signed session authentication and server-side owner/editor/viewer
+  role checks without Zero Trust; missing secrets fail closed.
+- [x] Add CSRF and same-origin checks, login throttling, secure `HttpOnly` /
+  `SameSite=Strict` cookies and private admin response headers.
+- [x] Create, reorder, duplicate, hide, restore and publish approved sections.
+- [x] Create landing/editorial pages from an approved text template.
+- [x] Edit page SEO title, description and handle. Social-image selection remains
+  a later presentation enhancement rather than a blocker for content-admin v1.
+- [x] Add, remove and reorder page/collection links in Shopify navigation.
+- [x] Add authenticated storefront preview and Shopify-backed rollback snapshots.
+- [x] Ensure the panel cannot modify products, variants, prices, inventory,
+  orders, customers, fulfilment or payments.
+- [ ] Configure the server-only production/preview secrets, grant the documented
+  Shopify Admin and Storefront content scopes, run the owner-only model bootstrap
+  and complete external preview QA. No external Shopify mutation has run yet.
 
 ## 6. Launch configuration
 
@@ -151,8 +162,10 @@ Verified permission set:
   reviewed OpenNext build/deploy/upload commands, root directory, public build
   values and encrypted private Storefront token.
 - [ ] Configure Shopify payment provider for India.
-- [ ] Keep COD disabled for launch.
-- [ ] Configure shipping rates, taxes, returns and notifications in Shopify.
+- [x] Keep COD disabled for launch.
+- [x] Configure the current India-only shipping rates, taxes, customer-account
+  controls and notifications in Shopify. Final GST/policy fields remain part
+  of the official launch gate.
 - [ ] Add legal, privacy, shipping, return and contact pages.
 - [ ] Add sitemap, robots, canonical URLs and product structured data.
 - [ ] Validate accessibility, mobile performance and reduced-motion behaviour.
@@ -163,27 +176,115 @@ Verified permission set:
 - [x] Test Cloudflare preview without using the in-app browser.
 - [x] Promote the owner-approved browse-only release to `main` by normal
   fast-forward and verify Cloudflare's automatic production deployment.
-- [ ] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
+- [x] Export and inventory the complete Hostinger zone without changing DNS.
+- [x] Compare the Hostinger export with authoritative public DNS and prepare
+  the record-by-record Cloudflare migration plan.
+- [x] Obtain owner approval for the migration plan and the DMARC reporting
+  address correction.
+- [x] Add the inactive Cloudflare zone and import/review the nine transferable
+  records before changing nameservers.
+- [x] Change the Hostinger nameservers only after the Cloudflare zone and every
+  Zoho record pass the pre-cutover comparison.
+- [x] Verify Cloudflare zone activation, public delegation and the copied Zoho
+  MX/SPF/DKIM/DMARC records through Cloudflare and Google public resolvers.
+- [x] Complete a two-way Zoho send/receive smoke test before replacing the
+  existing website records.
+- [x] Attach the apex Worker Custom Domain.
+- [x] Verify apex HTTPS, homepage and storefront/product routes in Chrome.
+- [x] Configure and verify the reviewed permanent `www`-to-apex redirect,
+  preserving paths and query strings.
+- [x] Verify the live redirect returns HTTP 301 through Cloudflare and
+  preserves a nested product path and query string.
+- [x] Connect `dawnclothing.in` while preserving all Zoho email DNS records.
 - [ ] Complete end-to-end test orders before public launch.
 
 ## 7. Agreed release sequence
 
 Planning estimate:
 
-| Remaining phase | Estimate |
-| --- | ---: |
-| Activate remaining products, verify catalogue, collections and menus | 0.5–1 day |
-| Shopify Cart API and hosted checkout | 1–1.5 days |
-| Payments, shipping, taxes, policies and Zoho sender email | 1–2 days |
-| Cloudflare preview, environment secrets and domain connection | 0.5–1 day |
-| Mobile/desktop QA, SEO, performance and test orders | 1–2 days |
-| Custom admin v1: sections, pages, navigation, preview and authentication | 2–3 days |
+| Phase | Estimate | Status |
+| --- | ---: | --- |
+| Phase 1 — Browse-only soft launch and infrastructure | Complete | Complete |
+| Phase 2A — Pre-inventory commerce build and testing | Final release step only | Cart/checkout and stock-race QA complete; `/cart` production promotion pending |
+| Phase 2B — Legal and store operations | External-input dependent | Shopify-admin configuration complete; legal/GST/return-address publication fields pending |
+| Phase 2C — Real-payment setup | External provider dependent | Razorpay onboarding and Video KYC submitted; approval pending |
+| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 implemented locally; configuration and preview QA pending |
+| Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
-The current navigation is sufficient for the browse-only preview. Shopify- or
-custom-admin-managed menus follow in the content/admin phase. Domain connection
-follows a successful Cloudflare preview and must preserve Zoho DNS. The total
-range is approximately 6.5–10.5 focused working days; seven days is the
-aggressive lower-bound target and 8–10 days is safer.
+Canonical remaining roadmap, consolidated into seven owner-selectable topics:
+
+1. **Phase 2A — Production commerce-fix release:** promote the already tested
+   `/cart` compatibility behavior to production and smoke-test the exact build.
+2. **Phase 2C — Razorpay and real payments:** finish provider approval,
+   integrate the All-in-one gateway, verify methods/fees/settlements, retire
+   Bogus Gateway at the correct time, and run controlled payment/refund QA.
+3. **Phase 2B — Legal, GST, vendor and policies:** finalize professional GST
+   advice, legal/invoice fields, vendor return/courier details and matching
+   Shopify/headless policy publication.
+4. **Phase 3A — Secure content platform:** complete the content-only admin,
+   approved Shopify content models, pages, menus, SEO controls, preview and
+   rollback while preserving the Shopify commerce boundary.
+5. **Phase 3A — Storefront quality and measurement:** finish responsive UX,
+   accessibility, reduced motion, performance, technical SEO and analytics/
+   marketing tracking in test mode.
+6. **Official-launch gate — Final catalogue and operations:** replace all
+   provisional product/media data and enter confirmed inventory, weights,
+   measurements, origin/HSN, fulfilment, shipping, tax and policy data.
+7. **Official-launch gate — End-to-end QA, release and marketing:** repeat the
+   full transactional matrix on desktop/mobile, verify real-order links and
+   notifications, complete one small real payment/refund, promote the approved
+   build and only then enable checkout and official campaigns.
+
+Approved execution order as of 3 August 2026:
+
+1. Start canonical topic `4`, **Phase 3A secure content platform**, immediately
+   after the owner provides the admin-panel requirements.
+2. Continue topic `5`, **Phase 3A storefront quality and measurement**, as the
+   next non-blocked hardening stream.
+3. Defer topics `3` and `2`, **Phase 2B legal/GST/vendor/policies** and **Phase
+   2C Razorpay/real payments**, until the GST and Razorpay inputs are ready.
+4. At the official-launch gate, complete topic `6` final catalogue/operations,
+   then topic `1` Phase 2A production promotion and the topic `7` end-to-end
+   real-payment/release matrix together. DAWN's implementation work concludes
+   after those gates pass and production checkout/marketing can be enabled.
+
+**Exact next action:** owner review of the local Phase 3A content-admin changes,
+then configure preview secrets/scopes, initialize the Shopify content models and
+run the zero-inventory plus admin preview matrix before any push or deployment.
+
+Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
+`output/pdf/project-dawn-partner-checklist.pdf`.
+
+Canonical branch and release workflow approved on 3 August 2026:
+
+- [x] Use `codex/shopify-headless-migration` as the single development and QA
+  branch. Its Cloudflare branch preview is the primary environment for Phase
+  3A, Razorpay supported test/dummy flows and all pre-launch regression work.
+- [x] Keep GitHub `main` frozen during this work. Do not create parallel or
+  duplicate implementation commits directly on `main`.
+- [ ] Commit and push focused milestones only to the test branch after local
+  checks; never include secrets, `.pnpm-store/`, existing `tmp/` or unrelated
+  user-owned work.
+- [ ] If `origin/main` changes, integrate it into the test branch before the
+  final QA freeze and repeat preview verification. Never overwrite either side.
+- [ ] After Phase 3A, Phase 2B/2C dependencies, final catalogue/operations and
+  supported provider test flows are complete, freeze and verify one exact test-
+  branch commit.
+- [ ] Fast-forward/merge that exact reviewed commit into `main` once so main
+  and the test branch contain identical release code. Push `main` only after
+  explicit owner approval and verify Cloudflare's production deployment.
+- [ ] Keep production commerce flags off during the first production smoke
+  test. Then explicitly enable both `SHOPIFY_CART_ENABLED=true` and
+  `SHOPIFY_CHECKOUT_ENABLED=true` for the controlled live flow.
+- [ ] Immediately run one low-value real production order/refund plus inventory,
+  order, email and tracking verification. Disable the production flags and fix
+  on the test branch if any gate fails; otherwise proceed to launch/marketing.
+
+The current zero-stock catalogue is provisional. Cart and content hardening can
+proceed now; controlled checkout tests may use a small temporary QA quantity
+only after preview QA and must reset it to zero afterward. Public checkout stays
+feature-flagged off. The remaining implementation range is approximately
+5.5–8 focused working days; provider approval or KYC may add calendar delay.
 
 ### Browse-only soft launch - target: 28 July 2026
 
@@ -207,22 +308,215 @@ aggressive lower-bound target and 8–10 days is safer.
 - [x] Fast-forward the exact reviewed release to `main` and verify the
   Git-triggered Worker version is serving 100% of production traffic.
 
-### Transactional launch - following two focused days
+### Phase 2A — Pre-inventory commerce build and testing
 
-- [ ] Implement Shopify Cart API operations and redirect to hosted checkout.
-- [ ] Complete payment-provider, shipping, tax, policy and notification setup.
-- [ ] Test successful, failed, cancelled and unavailable-product checkout
-  paths before accepting orders.
+- [x] Implement Shopify Cart API creation/read plus add, update and remove line
+  operations.
+- [x] Build persistent cart UI, quantity controls, loading, empty, error and
+  unavailable-product states.
+- [x] Redirect safely to Shopify hosted checkout through Shopify's current
+  `checkoutUrl`.
+- [x] Publish Shopify's official Hydrogen Redirect Theme with
+  `storefront_hostname` set to `dawnclothing.in`, then verify post-purchase
+  `Continue shopping` returns to the custom storefront.
+- [x] Verify customer-account navigation back to the custom storefront and
+  disable Shopify's native `Buy again` button if it continues to enter the
+  fallback theme/cart instead of the DAWN cart.
+- [x] Keep production checkout behind a feature flag and retain the public
+  `Coming soon` state.
+- [x] Validate cart and checkout handoff before changing inventory.
+- [x] Verify `shop.dawnclothing.in` is connected, globally live, TLS-enabled,
+  targeted to Online Store and set as its Primary domain.
+- [x] Assign a small temporary QA quantity only to controlled test variants
+  after cart QA; do not enable `Continue selling when out of stock`.
+- [x] Place one successful Shopify bogus-gateway test order and verify the
+  automatic free-shipping discount.
+- [x] Test Bogus Gateway card input `2`; verify a clear recoverable decline and
+  no second paid order.
+- [x] Test Bogus Gateway card input `3`; verify a safe recoverable failure and
+  confirm Shopify created no second order.
+- [x] Revalidate cart resilience on local or non-production preview, including
+  offline failure, unchanged quantity and successful retry after recovery.
+- [x] Reset all temporary QA quantities to zero after controlled checkout
+  testing.
+- [x] Push the validated sold-out safeguards and obtain a new Cloudflare
+  non-production version without changing production traffic; verify the
+  homepage and `/cart` compatibility redirect over HTTP.
+- [x] Run the first deployed stock-race pass: verify normal checkout,
+  server-side stale-stock blocking, inventory cleanup and `/cart` return
+  compatibility; capture the remaining BAG/availability UX issues.
+- [x] Review and push the local live-availability refresh, stock-limit feedback,
+  unavailable-line lock/greying, trash control and transient-error cleanup to a
+  new non-production version.
+- [x] Refine BAG-aware quick add: prefer M, fall through to another stocked
+  size, and show **MAXIMUM IN BAG** only when the selected/all stocked variants
+  have reached the customer's BAG limit.
+- [x] Reconcile stale unavailable Shopify cart lines before later valid cart
+  mutations and hide the browser browsing caret without affecting form input.
+- [x] Revalidate the focused UX fixes on the new preview, including restored
+  stock, different-product add, clean checkout and browsing-caret removal.
+- [x] Enter hosted Shopify checkout with one controlled item, zero its inventory
+  before payment and submit Bogus Gateway input `1`; Shopify displayed its
+  sold-out gate and removed the unavailable line from the shared cart.
+- [x] Confirm Shopify Admin created no new order and shows On hand, Available
+  and Committed at zero for the controlled variant; the final stock-race Admin
+  cleanup was confirmed by the owner on 3 August 2026.
+- [ ] Deactivate the Bogus Gateway only when Razorpay is approved and the
+  controlled real-provider test is ready; do not remove the test gateway yet.
+- [ ] Promote the reviewed `/cart` compatibility route with the approved
+  storefront release so Shopify's production **Return to store** link no longer
+  reaches the older production 404.
 
-### Official-launch hardening - following four focused days
+### Phase 2C — Real-payment setup — provider approval pending
 
-- [ ] Build the first secure custom content-admin release.
-- [ ] Complete responsive/mobile refinement, accessibility, performance, SEO,
-  analytics and cross-device testing.
-- [ ] Connect the production domain while preserving every Zoho email DNS
+- [x] Create the Razorpay merchant under `dawnadmin@dawnclothing.in` using the
+  intended proprietor's matching legal name, PAN, address and settlement bank
+  details; submit the supported unregistered-business onboarding without using
+  temporary or mismatched identity details.
+- [ ] Complete Razorpay approval. Identity, bank and business details were
+  submitted and Video KYC was completed on 2 August 2026; provider review is
+  pending.
+- [ ] After the same proprietor receives GSTIN, add the GST certificate to the
+  existing MID and ask Razorpay Support to change the entity type from
+  unregistered individual to registered sole proprietorship. Keep the same PAN
+  and do not create a replacement MID unless Razorpay explicitly requires it.
+- [ ] Install and connect **All-in-one Razorpay Payment Gateway** for full UPI,
+  card, wallet and netbanking support; do not use the card-only Direct/Cards
+  Onsite integration.
+- [ ] Verify enabled payment methods, fees, settlement settings and payment
+  reconciliation in Razorpay and Shopify.
+- [ ] Deactivate Bogus Gateway before live payment acceptance.
+- [ ] Use provider-supported testing if available, then perform one explicitly
+  approved low-value real payment and refund.
+- [ ] After payment integration, finalize any deferred legal/tax fields and run
+  the controlled provider test before the launch gate.
+
+### Phase 2B — Non-blocked store operations — proceed during KYC wait
+
+- [x] Confirm India is the sole active Shopify market. The United States and
+  United Kingdom rows are only creation suggestions and remain uncreated.
+- [x] Review the current Taxes and duties page and core Checkout settings; the
+  owner confirmed both are correct on 3 August 2026. Deferred GST/legal fields
+  remain governed by the separate pre-launch gates below.
+- [x] Confirm shipping zones, rates and customer-facing delivery estimates.
+  The sole default fulfilment location uses the vendor's Gurugram dispatch
+  address; Shipping is enabled while physical-store display, local delivery
+  and pickup remain disabled. Domestic India offers `Dawn Delivery` at ₹99
+  with a 3–5 business-day estimate. The international zone remains inactive.
+  The final settings review also confirmed one General profile covering all
+  products, one active fulfilment location, two configured zones, one default
+  package, no carrier account, and local delivery/pickup off. Shopify's
+  separate estimated-delivery-date feature remains off because the custom
+  transit estimate is already displayed at checkout.
+- [x] Draft replacement/exchange, cancellation, shipping, privacy, terms and
+  contact policies; insert final legal identity/tax details only when confirmed.
+  Confirmed inputs: customer care is `dawncares@dawnclothing.in`; replacement
+  requests must be made within five calendar days after delivery;
+  customer-requested cancellation is unavailable after dispatch; and
+  replacement/exchange is the primary post-delivery remedy. Refund wording
+  must preserve mandatory consumer-law remedies and allow a refund when an
+  eligible replacement/exchange cannot be supplied. The proposed ₹49
+  pre-dispatch cancellation deduction requires an equivalent DAWN-side charge
+  when DAWN cancels a confirmed order, plus clear disclosure. Launch defaults
+  now remove the cancellation deduction, make the customer
+  responsible for reverse shipping on a voluntary size exchange, include one
+  free DAWN replacement shipment, and make DAWN responsible for wrong/damaged/
+  defective-item return shipping. The complete internal draft is in
+  `docs/SHOPIFY_POLICY_DRAFTS.md`; the legal operator and individual Grievance
+  Officer need appear only in the Contact/Legal Notice disclosures, not every
+  policy, but cannot be omitted before live publication. The return address and
+  applicable GST fields must also be resolved before the corresponding launch
+  gates.
+- [x] Keep the preview/testing-stage public setup minimal: `DAWN CLOTHING`,
+  `dawncares@dawnclothing.in`, the two confirmed customer-care numbers and
+  Monday–Friday 10:00 AM–5:00 PM IST. Do not add a nonexistent GSTIN or an
+  unconfirmed return address, and do not publish placeholder-bearing policies.
+- [ ] Before live policy publication/orders, add the actual legal e-commerce
+  operator and a named Grievance Officer (the same customer-care email and
+  numbers may be used) on one clear Contact/Legal Notice disclosure. They do
+  not need to be repeated in every policy. Razorpay's `Unregistered` merchant
+  category is not an exemption from these disclosure duties.
+- [ ] Confirm the vendor-approved Gurugram return address and verify the full
+  vendor fulfilment/dispatch address in Shopify Locations, the General shipping
+  profile, the policy pack and the eventual courier account before launch.
+- [ ] After GSTIN is issued for the finalized proprietor structure, add it to
+  the policy/legal notice, Shopify tax/invoice settings and the existing
+  Razorpay MID through the supported provider-review path.
+- [ ] Before accepting live pan-India orders, obtain written CA/GST-practitioner
+  confirmation of the required GST registration and correct State/place-of-
+  business treatment for inventory dispatched by the Gurugram vendor. Treat
+  inter-State taxable clothing shipments as blocked until this is resolved;
+  Razorpay's unregistered-merchant approval is not a GST exemption.
+- [ ] Add matching customer-facing policy/contact routes to the headless
+  storefront and link them in the footer after the final text is approved.
+  Shopify checkout policies and `dawnclothing.in` must show the same text;
+  never publish bracketed placeholders.
+- [x] Configure the Zoho sender/order-notification address and verify test-mail
+  delivery without exposing credentials. Shopify email-domain authentication
+  is now complete for `dawncares@dawnclothing.in`; all six additive CNAME
+  records and the existing single relaxed-alignment DMARC record resolve
+  publicly. The five recommended staff-notification settings are confirmed;
+  the Order confirmation, Shipping confirmation, Order cancelled, Order refund
+  and staff New order tests were sent and verified. The sample `#9999` View
+  order link correctly cannot resolve because no such checkout exists; Visit
+  our store correctly returns to `dawnclothing.in`.
+- [ ] On the final real order email, verify **View your order** opens the correct
+  Shopify order-status page, **Track order with Shop** opens the expected Shop
+  flow, and **Visit our store** returns to `dawnclothing.in`. Do not treat the
+  sample `#9999` template links as the final link test.
+- [x] Reconfirm **Self-serve returns and cancellations** is off under Settings >
+  Customer accounts, and **Buy again** is off in the active checkout/accounts
+  editor configuration. These controls must remain off for DAWN's supported
+  replacement-by-support flow and headless storefront.
+- [x] Keep Shopify Store credit enabled in Customer accounts. It creates no
+  customer balance automatically and affects checkout only after DAWN
+  deliberately issues credit; do not use it instead of a legally required
+  monetary refund, and review Shopify transaction fees before issuing credit.
+- [ ] Add final Shopify legal business, address, tax and invoice details after
+  the proprietor/GST structure is confirmed and before launch.
+
+### Phase 3A — Pre-launch hardening and custom content admin
+
+- [x] Build secure session authentication and role checks without Zero Trust.
+- [x] Support create, reorder, duplicate, hide and restore for approved content
+  sections.
+- [x] Support editable pages, navigation, SEO fields, draft preview and
+  rollback.
+- [x] Keep custom content administration completely separate from Shopify
+  commerce operations.
+- [ ] Configure and initialize the Shopify-backed platform on the test-branch
+  preview, then complete authenticated role/upload/content/card-image/page/menu/
+  rollback QA. Implementation is local only at this checkpoint.
+- [ ] Review and refine desktop hierarchy, spacing, navigation, product and
+  cart UX.
+- [ ] Test and refine complete mobile flows: home, navigation, shop/search,
+  product, size selection, cart, checkout handoff, return/back and scroll.
+- [ ] Review every hero, banner and editorial block at desktop, tablet and
+  phone widths, including crop, focal point, text safe zones and CTA placement.
+- [ ] Refine motion and transitions and provide appropriate reduced-motion
+  behaviour.
+- [ ] Fix responsive overflow, touch targets, accessibility and performance
+  issues found during the pass.
+- [ ] Add and verify sitemap, robots rules, canonical URLs and product
+  structured-data templates.
+- [ ] Configure analytics and marketing tracking in debug/test mode.
+
+### Official-launch gate — Vendor and commerce finalization
+
+- [ ] Replace provisional names, designs, media, colours, variants and prices
+  with the approved vendor catalogue.
+- [ ] Enter confirmed inventory, weights, origin/HSN data and final fulfilment
+  details.
+- [ ] Configure final shipping profiles/rates, taxes and customer policies.
+- [ ] Complete payment-provider/KYC configuration and Zoho sender/order
+  notifications.
+- [ ] Repeat successful, declined/error and cancelled checkout tests on
+  desktop and mobile with final products, shipping, tax and email behaviour.
+- [ ] Complete one small real payment and refund after test mode is disabled.
+- [x] Connect the production domain while preserving every Zoho email DNS
   record.
-- [ ] Start official marketing only after the transactional launch checklist
-  and live-domain verification pass.
+- [ ] Enable production checkout and start official marketing only after every
+  final transactional release gate passes.
 
 ## Progress protocol
 

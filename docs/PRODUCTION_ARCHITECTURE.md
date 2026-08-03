@@ -23,17 +23,37 @@ ImageKit are not part of this architecture.
 1. The browse-only release exposes the storefront and approved zero-stock
    catalogue but does not expose working cart, checkout, payment or order
    actions.
-2. The transactional release requires Shopify Cart API, hosted checkout,
-   payments, shipping, taxes, policies, notifications and completed test
-   orders.
-3. The custom content panel is not a browse-only or checkout dependency.
-4. The production domain is connected only after the Cloudflare preview passes
+2. The pre-inventory commerce build uses provisional products for Shopify Cart
+   API, hosted-checkout handoff and failure-state implementation. This build and
+   its stock-race tests are complete on the preview branch; temporary QA stock
+   is reset to zero and overselling remains disabled. The verified `/cart`
+   compatibility behavior still requires an approved production promotion.
+3. Pre-launch hardening and the custom content panel can be completed before
+   physical inventory exists. The panel is content-only and has no access to
+   Shopify commerce operations.
+4. The official transactional release requires the final vendor catalogue,
+   real inventory and weights, payments/KYC, shipping, taxes, policies,
+   notifications, repeated test orders and one small real payment/refund.
+5. The production domain is connected only after the Cloudflare preview passes
    and every Zoho email DNS record has been preserved.
+6. All remaining development and regression QA occurs on
+   `codex/shopify-headless-migration`; `main` stays frozen. The final release is
+   one promotion of the exact reviewed branch commit, not a parallel stream of
+   main-only implementation commits.
+7. After that production deployment, first smoke-test with commerce flags off.
+   Then enable both `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` for a
+   controlled real order/refund. Any failure disables the flags and is fixed on
+   the test branch before another reviewed promotion.
 
-Current gate status: the automatic non-production preview passed owner review,
-the reviewed runtime was fast-forwarded to GitHub `main`, and Cloudflare
-automatically deployed that commit to the existing production Worker. The
-custom domain and DNS have not been changed.
+Current gate status: the browse-only production-domain gate is complete. Cart,
+hosted-checkout handoff, negative gateway cases, inventory reservation,
+cancellation/restocking, stale-cart recovery and the hosted-checkout stock race
+passed on the preview branch. Shopify Admin's current India market, tax,
+checkout, customer-account, shipping/location and notification configuration
+also passed. Razorpay onboarding and Video KYC are submitted and approval is
+pending. The official transactional release still waits for the verified
+`/cart` production promotion, provider integration, legal/GST/vendor inputs,
+final catalogue/operations and the final desktop/mobile transactional matrix.
 
 ## Storefront data flow
 
@@ -57,10 +77,26 @@ Section components, layouts and animation systems remain code-controlled in
 Next.js. Content values and composition are stored in Shopify. Creating a
 completely new component or animation still requires reviewed code.
 
-The panel will use an encrypted, `HttpOnly`, `Secure`, `SameSite` session
-cookie, CSRF protection, login throttling and server-side role checks. Shopify
-Admin API credentials remain server-only. Until that authentication is
-implemented, deployed `/admin` routes fail closed.
+The panel uses an HMAC-signed, short-lived `HttpOnly`, `Secure` in production,
+`SameSite=Strict` session cookie, CSRF and same-origin enforcement, login
+throttling and server-side owner/editor/viewer role checks. Shopify Admin API
+credentials remain server-only. Missing session, password, allowlist or Admin
+API configuration fails closed.
+
+The implemented content plane stores images in Shopify Files/CDN, approved
+sections in publishable `dawn_content_section` metaobjects, private rollback
+snapshots in `dawn_content_revision` metaobjects, product-card presentation in
+the `dawn.card_image` product metafield, editorial content in Shopify Pages and
+the primary menu in Shopify navigation handle `dawn-main-menu`. Normal
+storefront reads are cached for five minutes and fall back to the existing
+code-controlled visuals if content is absent or unavailable. Layout, component
+types, animations and responsive rules remain code-controlled.
+
+The product-card selector can write only the presentation metafield and can
+choose only media already attached to that product. The admin API module has no
+product-create/update, variant, price, inventory, order, customer, fulfilment or
+payment operations. Live Storefront availability, BAG and checkout requests
+remain uncached and unchanged.
 
 ## Secret boundaries
 

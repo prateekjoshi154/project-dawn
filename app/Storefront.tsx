@@ -2,20 +2,52 @@
 
 import Link from "next/link";
 import type { Product } from "../lib/catalog";
+import type { DawnContentSection } from "../lib/admin/content-model";
 import ProductCard from "./ProductCard";
 
-export default function Storefront({ products }: { products: Product[] }) {
+const defaultWorlds = [
+  { eyebrow: "01 / PREMIUM COLLECTION", title: "THE DAWN STUDIO", body: "ENTER STUDIO ↗", image: "/images/editorial/studio-form.webp", alt: "Model wearing the cream DAWN Form Study oversized T-shirt", url: "/studio" },
+  { eyebrow: "02 / LINE STUDY", title: "SIGNAL LINE", body: "VIEW THE STUDY ↗", image: "/images/editorial/studio-signal.webp", alt: "Model wearing the charcoal DAWN Signal Line oversized T-shirt", url: "/studio#signal-line" },
+  { eyebrow: "03 / COLLECTION 002", title: "AFTERLIGHT", body: "ENTER THE WORLD ↗", image: "/images/editorial/studio-orbit.webp", alt: "Model wearing the cobalt DAWN Orbit oversized T-shirt", url: "/collections/afterlight" },
+];
+
+export default function Storefront({
+  products,
+  sections,
+}: {
+  products: Product[];
+  sections: DawnContentSection[];
+}) {
+  const hero = sections.find((section) => section.sectionType === "hero");
+  const manifesto = sections.find((section) => section.sectionType === "manifesto");
+  const worldSections = sections.filter((section) => section.sectionType === "world_card");
+  const takeover = sections.find((section) => section.sectionType === "takeover");
+  const promo = sections.find((section) => section.sectionType === "promo");
+  const worlds = defaultWorlds.map((fallback, index) => {
+    const section = worldSections[index];
+    return section ? {
+      eyebrow: section.eyebrow || fallback.eyebrow,
+      title: section.title || fallback.title,
+      body: section.body || section.ctaLabel || fallback.body,
+      image: section.image?.url || fallback.image,
+      alt: section.altText || section.image?.altText || fallback.alt,
+      url: section.ctaUrl || fallback.url,
+    } : fallback;
+  });
   return (
     <main className="home-page">
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <img src="/images/editorial/hero-dawn.webp" alt="Two models wearing original oversized streetwear in a concrete setting" className="hero-image" fetchPriority="high" />
+        <picture>
+          {hero?.mobileImage ? <source media="(max-width: 720px)" srcSet={hero.mobileImage.url} /> : null}
+          <img src={hero?.image?.url || "/images/editorial/hero-dawn.webp"} alt={hero?.altText || hero?.image?.altText || "Two models wearing original oversized streetwear in a concrete setting"} className="hero-image" fetchPriority="high" />
+        </picture>
         <div className="hero-shade" />
         <div className="hero-copy">
-          <p className="eyebrow">DROP 001 / FIRST LIGHT</p>
-          <h1 id="hero-title">ORIGINALS FOR<br />EVERYDAY INDIA.</h1>
-          <p className="hero-intro">A real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home.</p>
+          <p className="eyebrow">{hero?.eyebrow || "DROP 001 / FIRST LIGHT"}</p>
+          <h1 id="hero-title">{hero?.title || <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
+          <p className="hero-intro">{hero?.body || "A real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home."}</p>
           <div className="hero-actions">
-            <Link className="button button-light" href="/shop">SHOP THE DROP</Link>
+            <Link className="button button-light" href={hero?.ctaUrl || "/shop"}>{hero?.ctaLabel || "SHOP THE DROP"}</Link>
             <Link className="button button-ghost-light" href="/story">EXPLORE THE IDEA</Link>
           </div>
         </div>
@@ -23,9 +55,7 @@ export default function Storefront({ products }: { products: Product[] }) {
       </section>
 
       <section className="manifesto-strip" data-reveal>
-        <p>NOT MERCH.</p>
-        <p>NOT MASS PRODUCED ENERGY.</p>
-        <p>JUST GOOD CLOTHES WITH SOMETHING TO SAY.</p>
+        {(manifesto?.body ? manifesto.body.split(/\r?\n/).filter(Boolean) : ["NOT MERCH.", "NOT MASS PRODUCED ENERGY.", "JUST GOOD CLOTHES WITH SOMETHING TO SAY."]).map((line) => <p key={line}>{line}</p>)}
       </section>
 
       <div className="motion-marquee" aria-hidden="true">
@@ -49,24 +79,18 @@ export default function Storefront({ products }: { products: Product[] }) {
           <p>Campaign stories, premium studio studies and the next collection—built as complete visual worlds, not isolated products.</p>
         </div>
         <div className="world-grid">
-          <Link className="world-card world-card-large" href="/studio" data-reveal>
-            <span className="world-image"><img src="/images/editorial/studio-form.webp" alt="Model wearing the cream DAWN Form Study oversized T-shirt" loading="lazy" decoding="async" /></span>
-            <span className="world-copy"><span>01 / PREMIUM COLLECTION</span><strong>THE DAWN STUDIO</strong><span>ENTER STUDIO &#8599;</span></span>
-          </Link>
-          <Link className="world-card" href="/studio#signal-line" data-reveal>
-            <span className="world-image"><img src="/images/editorial/studio-signal.webp" alt="Model wearing the charcoal DAWN Signal Line oversized T-shirt" loading="lazy" decoding="async" /></span>
-            <span className="world-copy"><span>02 / LINE STUDY</span><strong>SIGNAL LINE</strong><span>VIEW THE STUDY &#8599;</span></span>
-          </Link>
-          <Link className="world-card" href="/collections/afterlight" data-reveal>
-            <span className="world-image"><img src="/images/editorial/studio-orbit.webp" alt="Model wearing the cobalt DAWN Orbit oversized T-shirt" loading="lazy" decoding="async" /></span>
-            <span className="world-copy"><span>03 / COLLECTION 002</span><strong>AFTERLIGHT</strong><span>ENTER THE WORLD &#8599;</span></span>
-          </Link>
+          {worlds.map((world, index) => (
+            <Link className={`world-card ${index === 0 ? "world-card-large" : ""}`} href={world.url} data-reveal key={`${world.title}-${index}`}>
+              <span className="world-image"><img src={world.image} alt={world.alt} loading="lazy" decoding="async" /></span>
+              <span className="world-copy"><span>{world.eyebrow}</span><strong>{world.title}</strong><span>{world.body}</span></span>
+            </Link>
+          ))}
         </div>
       </section>
 
       <section className="home-takeover" aria-label="The DAWN design process">
         <div className="takeover-visual" aria-hidden="true">
-          <img src="/images/editorial/hero-dawn.webp" alt="" loading="lazy" decoding="async" />
+          <img src={takeover?.image?.url || "/images/editorial/hero-dawn.webp"} alt="" loading="lazy" decoding="async" />
           <span className="takeover-shade" />
           <span className="takeover-word">DAWN</span>
         </div>
@@ -104,10 +128,10 @@ export default function Storefront({ products }: { products: Product[] }) {
       <section className="afterlight-teaser" aria-labelledby="afterlight-teaser-title">
         <div className="afterlight-teaser-letters" aria-hidden="true"><span>D</span><span>A</span><span>W</span><span>N</span></div>
         <div className="afterlight-teaser-copy" data-reveal>
-          <p className="eyebrow">COLLECTION 002 / DIGITAL PREVIEW</p>
-          <h2 id="afterlight-teaser-title">AFTERLIGHT</h2>
-          <p>Four letters. Four visual movements. A new DAWN collection told as a full-screen kinetic sequence.</p>
-          <Link className="button button-ghost-light" href="/collections/afterlight">EXPERIENCE THE COLLECTION</Link>
+          <p className="eyebrow">{promo?.eyebrow || "COLLECTION 002 / DIGITAL PREVIEW"}</p>
+          <h2 id="afterlight-teaser-title">{promo?.title || "AFTERLIGHT"}</h2>
+          <p>{promo?.body || "Four letters. Four visual movements. A new DAWN collection told as a full-screen kinetic sequence."}</p>
+          <Link className="button button-ghost-light" href={promo?.ctaUrl || "/collections/afterlight"}>{promo?.ctaLabel || "EXPERIENCE THE COLLECTION"}</Link>
         </div>
       </section>
 

@@ -1,0 +1,39 @@
+import { getAdminAuthConfigurationStatus, requireAdminSession } from "@/lib/admin/auth.server";
+import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { bootstrapContentModelsAction } from "../actions";
+import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
+  const auth = getAdminAuthConfigurationStatus();
+  const shopify = getShopifyAdminConfigurationStatus();
+  return (
+    <>
+      <AdminPageHeading eyebrow="SERVER-ONLY CONFIGURATION" title="Settings.">
+        Connection status is visible here; secret values are never returned to the browser or stored in Shopify content.
+      </AdminPageHeading>
+      <AdminNotice {...message} />
+      <section className="admin-panel admin-settings-list">
+        <Status label="Shopify store domain" ready={shopify.domainConfigured} />
+        <Status label={`Shopify Admin API token (${shopify.apiVersion})`} ready={shopify.tokenConfigured} />
+        <Status label="Signed-session secret" ready={auth.sessionSecretConfigured} />
+        <Status label="PBKDF2 password hash" ready={auth.passwordHashConfigured} />
+        <Status label={`Allowed admin emails (${auth.allowedEmailCount})`} ready={auth.allowedEmailCount > 0} />
+        <Status label={`Owner emails (${auth.ownerEmailCount})`} ready={auth.ownerEmailCount > 0} />
+      </section>
+      <section className="admin-panel admin-editor-panel">
+        <div className="admin-panel-heading"><div><p className="admin-kicker">ONE-TIME SHOPIFY SETUP</p><h2>Content models</h2></div><span>Owner only</span></div>
+        <p className="admin-help">Creates the DAWN content-section and private revision definitions, plus the presentation-only product card image metafield. It does not create products or change inventory.</p>
+        <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.tokenConfigured}>Create or verify models</button></form>
+      </section>
+    </>
+  );
+}
+
+function Status({ label, ready }: { label: string; ready: boolean }) {
+  return <div><span>{label}</span><strong className={ready ? "is-ready" : "is-closed"}>{ready ? "Configured" : "Closed"}</strong></div>;
+}

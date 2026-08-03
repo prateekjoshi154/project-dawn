@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 
 export const metadata: Metadata = {
   title: "Afterlight / Collection 002",
@@ -14,7 +15,25 @@ const movements = [
   { letter: "N", index: "04", title: "NEW FORM", note: "Geometry reduced until only the rhythm remains.", image: "/images/editorial/studio-form.webp", position: "center 25%" },
 ];
 
-export default function AfterlightPage() {
+export default async function AfterlightPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ "dawn-preview"?: string }>;
+}) {
+  const query = await searchParams;
+  const sections = await getContentForStorefrontRequest("afterlight", query["dawn-preview"] === "1");
+  const hero = sections.find((section) => section.sectionType === "hero");
+  const editableMovements = sections.filter((section) => section.sectionType === "movement");
+  const manifesto = sections.find((section) => section.sectionType === "manifesto");
+  const resolvedMovements = movements.map((fallback, index) => {
+    const section = editableMovements[index];
+    return section ? {
+      ...fallback,
+      title: section.title || fallback.title,
+      note: section.body || fallback.note,
+      image: section.image?.url || fallback.image,
+    } : fallback;
+  });
   return (
     <main className="afterlight-page page-shell">
       <header className="afterlight-hero">
@@ -22,11 +41,11 @@ export default function AfterlightPage() {
         <div className="afterlight-title" aria-label="DAWN">
           {"DAWN".split("").map((letter, index) => <span style={{ "--letter-index": index } as CSSProperties} key={letter}>{letter}</span>)}
         </div>
-        <div className="afterlight-hero-copy"><p>AFTERLIGHT</p><span>Four movements for the hours between the last train and the first signal home.</span></div>
+        <div className="afterlight-hero-copy"><p>{hero?.title || "AFTERLIGHT"}</p><span>{hero?.body || "Four movements for the hours between the last train and the first signal home."}</span></div>
       </header>
 
       <section className="kinetic-sequence" aria-label="Afterlight collection movements">
-        {movements.map((movement) => (
+        {resolvedMovements.map((movement) => (
           <article className="kinetic-step" key={movement.letter}>
             <div className="kinetic-frame">
               <img src={movement.image} alt="" style={{ objectPosition: movement.position }} loading="lazy" decoding="async" />
@@ -38,9 +57,9 @@ export default function AfterlightPage() {
       </section>
 
       <section className="afterlight-manifesto" data-reveal>
-        <p className="eyebrow">COLLECTION NOTE / PLACEHOLDER DIRECTION</p>
-        <h2>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</h2>
-        <div><p>Afterlight is a future DAWN collection direction built around deep colour, single-line graphics and the visual energy of Indian cities after dark.</p><p>The garments shown here are concept studies. Final designs, fits and release details will be decided after sampling.</p></div>
+        <p className="eyebrow">{manifesto?.eyebrow || "COLLECTION NOTE / PLACEHOLDER DIRECTION"}</p>
+        <h2>{manifesto?.title || <>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</>}</h2>
+        <div><p>{manifesto?.body || "Afterlight is a future DAWN collection direction built around deep colour, single-line graphics and the visual energy of Indian cities after dark."}</p><p>The garments shown here are concept studies. Final designs, fits and release details will be decided after sampling.</p></div>
       </section>
 
       <section className="afterlight-end">

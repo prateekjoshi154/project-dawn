@@ -1,0 +1,126 @@
+# DAWN content platform
+
+## Boundary
+
+`/admin` is a presentation-only workspace inside the existing Next.js /
+Cloudflare application. It does not have product creation, variant, price,
+inventory, order, customer, fulfilment or payment controls. Those operations
+remain exclusively in Shopify Admin.
+
+The panel can:
+
+- upload desktop/mobile banners to Shopify Files/CDN;
+- create, edit, reorder, duplicate, hide, restore and publish approved Home,
+  Studio and Afterlight sections;
+- select one existing Shopify product-media image for each storefront card;
+- create and edit simple Shopify editorial pages and SEO text;
+- link and reorder pages, Shopify collections and approved HTTPS destinations
+  in the DAWN menu;
+- preview draft section data on the real storefront layouts while signed in;
+- restore private revision snapshots created before edits and hides.
+
+## Shopify storage
+
+There are no folders that must be created in Shopify. Shopify Files provides a
+flat media library and CDN. The section metaobject stores the file reference and
+its semantic use (`page`, `section_type`, order, copy, CTA and visibility).
+
+| Record | Purpose |
+| --- | --- |
+| `dawn_content_section` metaobject | Approved editable section content and file references |
+| `dawn_content_revision` metaobject | Private rollback snapshots |
+| `dawn.card_image` product metafield | Presentation-only card image reference |
+| Shopify Page | Editorial page copy and SEO |
+| `dawn-main-menu` Shopify menu | Public navigation |
+| Shopify Files | Banner and section media delivered from Shopify CDN |
+
+The owner-only **Create or verify models** action in `/admin/settings` creates
+the definitions once. Routine admin edits then write records directly to
+Shopify and do not need a Git push or Cloudflare deployment. Code-defined
+layouts, components, animations and new section types still require a reviewed
+code release.
+
+## Required server-only configuration
+
+Set these only in ignored local configuration and Cloudflare encrypted secrets
+or server variables. Never add a Shopify Admin token or admin credential under
+`NEXT_PUBLIC_*`.
+
+```text
+SHOPIFY_ADMIN_API_TOKEN
+SHOPIFY_ADMIN_API_VERSION=2026-07
+ADMIN_SESSION_SECRET
+ADMIN_PASSWORD_HASH
+ADMIN_ALLOWED_EMAILS
+ADMIN_OWNER_EMAILS
+ADMIN_VIEWER_EMAILS
+```
+
+`ADMIN_SESSION_SECRET` must contain at least 32 unpredictable characters.
+Generate the PBKDF2-SHA256 password value locally without saving the plaintext:
+
+```powershell
+.\dawn.cmd npm run admin:hash-password -- "a unique password of at least 12 characters"
+```
+
+`ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and `ADMIN_VIEWER_EMAILS` are
+comma-separated lowercase email addresses. Every owner/viewer must also appear
+in `ADMIN_ALLOWED_EMAILS`; allowed users not assigned another role are editors.
+
+## Shopify access
+
+The server-only custom app/token must be limited to the content features used
+here. Grant read/write access for metaobject definitions and entries, Files,
+content/pages, online-store navigation and product metafields, plus product/
+collection read access. Do not
+grant inventory, order, customer, fulfilment or payment scopes. The Storefront
+token must be allowed to read product listings, content/navigation and
+metaobjects/metafields.
+
+After changing custom-app scopes, reinstall/update the app as Shopify requires
+and replace the encrypted token. Confirm the exact scope names shown by the
+current Shopify custom-app UI before approval.
+
+## Security model
+
+- Eight-hour HMAC-signed session; `HttpOnly`, `SameSite=Strict`, `Secure` in
+  production.
+- Server-side allowlist and owner/editor/viewer authorization on every action.
+- CSRF token and same-origin verification for every mutation.
+- Best-effort per-runtime login throttling. Add Cloudflare rate limiting/WAF at
+  `/admin/login` before broad exposure for globally consistent edge limiting.
+- Admin pages are private/no-store, non-indexable and frame-blocked.
+- Missing secrets fail closed at sign-in; missing Admin API configuration
+  disables content operations without exposing token values.
+- Uploaded image formats are restricted and capped at 12 MB.
+- Page HTML written by this panel is escaped; storefront page rendering strips
+  markup before display.
+
+## Content mapping and fallback
+
+Home supports `hero`, `manifesto`, `world_card`, `takeover` and `promo` blocks.
+Studio supports `hero`, `hero_image`, `look` and `material`. Afterlight supports
+`hero`, `movement` and `manifesto`. Unknown combinations are stored safely but
+are not rendered until code explicitly supports them.
+
+Published content/menu/page reads use a five-minute cache and fall back to the
+existing repository visuals and navigation if Shopify content is empty or
+temporarily unavailable. Admin save actions request route revalidation. Live
+catalogue availability, BAG and checkout operations continue using their
+existing uncached safeguards.
+
+## Preview QA before deployment
+
+1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.
+2. Sign in as owner and run **Create or verify models** once.
+3. Verify owner/editor/viewer permissions and failed-login throttling.
+4. Upload desktop/mobile test banners, preview, publish, hide, restore and
+   rollback; confirm existing animation and responsive layout remain intact.
+5. Select different existing product images and confirm cards change while
+   product galleries, variants and inventory remain unchanged.
+6. Create a draft/published page, add/reorder/remove its menu link and link the
+   intended Polos, DAWN Original and DAWN Street Shopify collections.
+7. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
+   regression checks. No admin action should change stock.
+8. Remove or hide test content. Keep `main` frozen until owner review and the
+   complete preview matrix pass.

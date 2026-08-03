@@ -35,22 +35,23 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /<Storefront products=\{products\}/);
-  assert.match(layout, /<AppShell products=\{products\}/);
+  assert.match(page, /<Storefront products=\{products\} sections=\{sections\}/);
+  assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
-  assert.match(appShell, /<CommerceShell products=\{products\}/);
+  assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover-story/);
   assert.match(studioPage, /studio-lookbook/);
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
-  assert.match(catalogue, /grid-heavyweight-hoodie/);
+  assert.doesNotMatch(catalogue, /grid-heavyweight-hoodie/);
   assert.match(productPage, /generateStaticParams/);
   assert.match(productPage, /<ProductDetail product=\{product\}/);
   assert.match(runtimeCatalogue, /getShopifyCatalogPage/);
   assert.match(runtimeCatalogue, /fallbackProducts/);
   assert.match(runtimeCatalogue, /mergeShopifyCatalog/);
+  assert.match(runtimeCatalogue, /fallbackProducts\.flatMap/);
   assert.match(runtimeCatalogue, /Shopify catalogue unavailable; using the local fallback/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);
   assert.match(productDetail, /aria-label="Show next product photo"/);
@@ -67,7 +68,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.afterlight-teaser-copy h2 \{ font-size: clamp\(48px,15\.5vw,68px\)/);
   assert.match(globalStyles, /\.takeover-chapters h2 \{ min-width: 0; max-width: 100%; font-size: clamp\(38px,11\.8vw,50px\)/);
   assert.match(commerceShell, /announcement-track/);
-  assert.match(commerceShell, /href="\/collections\/afterlight">AFTERLIGHT/);
+  assert.match(commerceShell, /navigation\.map/);
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
   assert.match(productCard, /ORDERS OPENING SOON/);
   assert.match(productDetail, /PREVIEW ONLY/);
@@ -249,6 +250,8 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);
   assert.match(productCard, /allAvailableVariantsAtCartLimit/);
+  assert.match(productCard, /soldOut/);
+  assert.match(productCard, /is-sold-out/);
   assert.match(productCard, /MAXIMUM IN BAG/);
   assert.match(productDetail, /selectedVariantAtCartLimit/);
   assert.match(productDetail, /MAXIMUM IN BAG/);
@@ -258,21 +261,33 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, sectionPage, layout] = await Promise.all([
+  const [shell, overview, contentPage, layout, auth, adminContent, actions] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/admin/[section]/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/shopify/admin-content.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/actions.ts", import.meta.url), "utf8"),
   ]);
 
   assert.match(shell, /Content/);
   assert.match(shell, /Pages/);
   assert.match(shell, /Navigation/);
+  assert.match(shell, /Product cards/);
   assert.doesNotMatch(shell, /href: "\/admin\/(products|inventory|orders|customers)"/);
-  assert.match(overview, /Shopify Headless channel/);
-  assert.match(sectionPage, /Shopify metaobjects/);
-  assert.match(sectionPage, /Shopify pages/);
-  assert.match(sectionPage, /Shopify menus/);
-  assert.match(layout, /process\.env\.NODE_ENV !== "development"/);
-  assert.match(layout, /notFound\(\)/);
+  assert.match(overview, /Products, variants, sizes, inventory, pricing, orders/);
+  assert.match(contentPage, /Shopify Files/);
+  assert.match(contentPage, /ROLLBACK/);
+  assert.match(layout, /robots/);
+  assert.match(auth, /SameSite|sameSite: "strict"/i);
+  assert.match(auth, /PBKDF2/);
+  assert.match(auth, /requireAdminAction/);
+  assert.match(adminContent, /metaobjectDefinitionCreate/);
+  assert.match(adminContent, /metafieldsSet/);
+  assert.match(adminContent, /stagedUploadsCreate/);
+  assert.match(adminContent, /menuUpdate/);
+  assert.match(adminContent, /pageCreate/);
+  assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
+  assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);
 });
