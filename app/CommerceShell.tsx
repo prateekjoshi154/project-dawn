@@ -138,15 +138,18 @@ function CommerceShellContent({
     const revealItems = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]"),
     );
+    const reveal = (item: HTMLElement) => {
+      item.dataset.revealed = "true";
+    };
     if (!("IntersectionObserver" in window)) {
-      revealItems.forEach((item) => item.classList.add("is-visible"));
+      revealItems.forEach(reveal);
       return () => window.cancelAnimationFrame(closeMenuFrame);
     }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
+            reveal(entry.target as HTMLElement);
             observer.unobserve(entry.target);
           }
         });
