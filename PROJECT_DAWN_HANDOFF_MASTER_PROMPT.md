@@ -613,13 +613,14 @@ The next agent should always leave the project in a state where another task can
 
 ---
 
-## Latest Phase 3A checkpoint — local, not deployed
+## Latest Phase 3A checkpoint — test preview deployed
 
 On 3 August 2026, content-admin v1 and the approved storefront catalogue/card
-changes were implemented in the working tree on
-`codex/shopify-headless-migration`. HEAD/upstream remain `1df3663` at `0/0`;
-the milestone is not staged, committed, pushed or deployed. `origin/main`
-remains frozen at `ba4cfcc`; local `main` remains stale at `eb100c4`.
+changes were committed as `a1d7557` and pushed to
+`codex/shopify-headless-migration`. Cloudflare non-production version
+`780e0c39-360a-49ad-af62-1704bae2b29c` is active on the branch preview.
+`origin/main` remains frozen at `ba4cfcc`; local `main` remains stale at
+`eb100c4`.
 
 Implemented facts:
 
@@ -647,7 +648,7 @@ variables `SHOPIFY_ADMIN_API_VERSION`, `ADMIN_PASSWORD_HASH`,
 Admin token/session/allowlist variables. Follow
 `docs/ADMIN_CONTENT_PLATFORM.md` for minimum scopes and bootstrap steps.
 
-Exact next action: owner review of this local milestone. After approval,
-configure only the test-branch preview, run the owner-only model bootstrap and
-execute zero-inventory plus authenticated admin QA. Do not push, deploy or
-touch `main` before that approval.
+Exact next action: owner tests zero-inventory grey cards and repeats the prior
+live-availability, maximum-in-BAG, M-size fallback, product page, BAG and
+checkout scenarios on the branch preview. After storefront confirmation,
+provide the complete admin setup and QA sequence. Do not touch `main`.

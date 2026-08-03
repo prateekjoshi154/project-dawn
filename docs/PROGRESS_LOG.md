@@ -2051,6 +2051,31 @@ Exact stopping point:
   configuration/bootstrap and the zero-inventory plus admin QA pass before any
   push or deployment.
 
+## 3 August 2026 — Phase 3A storefront/admin code published to test preview
+
+- The owner confirmed the grey-card interpretation and authorized publishing
+  the reviewed milestone to `codex/shopify-headless-migration`.
+- Final production `next build` passed against the exact staged code. TypeScript
+  and all five source safeguards passed; the prior lint run had zero errors.
+- Committed `a1d7557` (`Add secure Shopify content platform`) and pushed it to
+  `origin/codex/shopify-headless-migration`. Upstream was `0/0` before the push.
+- Cloudflare's Git build created non-production Worker version
+  `780e0c39-360a-49ad-af62-1704bae2b29c` and activated it on
+  `https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev`.
+- Read-only deployed checks passed: `/` HTTP 200 with Grid Hoodie absent;
+  `/api/catalog/availability` HTTP 200 with `Cache-Control: no-store`; `/cart`
+  HTTP 307 to `/?bag=open`; `/admin/login` HTTP 200 with the expected closed-
+  configuration notice.
+- Production `main`, production Worker traffic, Shopify data, inventory and
+  commerce flags were not changed. No Shopify Admin mutation or content-model
+  bootstrap ran.
+- Unrelated pre-existing `.pnpm-store`, `tmp`, `output`, import recovery note
+  and untracked policy/DNS/partner artifacts remained unstaged and untouched.
+- Exact next action: owner tests the zero-inventory grey card and repeats the
+  previous live availability, M-size fallback, maximum-in-BAG, product page,
+  BAG and checkout scenarios. After confirmation, provide the full admin setup
+  and test sequence.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

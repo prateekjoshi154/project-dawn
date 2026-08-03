@@ -74,16 +74,16 @@ the vendor, physical samples, artwork and colourways are finalized.
 | Phase 2A — Pre-inventory commerce build and testing | Shopify Cart API, persistent cart UX, hosted checkout handoff, stock/error handling and controlled checkout QA | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
 | Phase 2B — Legal and store operations | Shopify configuration, vendor/return operations, GST/legal fields and matching policies | External-input dependent | Non-blocked Admin configuration complete |
 | Phase 2C — Real-payment setup | Razorpay approval, All-in-one integration, settlement review and controlled real-payment QA | External provider dependent | Video KYC submitted; approval pending |
-| Phase 3A — Pre-launch hardening and custom content admin | Content-only custom-admin v1, desktop/mobile refinement, accessibility, reduced motion, performance, SEO templates, structured data and analytics validation | 3–4 focused days | Content-admin v1 implemented locally; external setup and QA pending |
+| Phase 3A — Pre-launch hardening and custom content admin | Content-only custom-admin v1, desktop/mobile refinement, accessibility, reduced motion, performance, SEO templates, structured data and analytics validation | 3–4 focused days | Content-admin v1 on test preview; storefront regression, external setup and admin QA pending |
 | Official-launch gate — Vendor and commerce finalization | Final catalogue/media/colours, real inventory and weights, shipping, taxes, policies, payment/KYC, notifications, repeat checkout testing and one small real payment/refund | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 The seven canonical remaining topics are: (1) Phase 2A production commerce-fix
 release, (2) Phase 2C Razorpay/real payments, (3) Phase 2B legal/GST/vendor/
 policies, (4) Phase 3A secure content platform, (5) Phase 3A storefront quality
 and measurement, (6) final catalogue/operations, and (7) final end-to-end QA,
-release and marketing. Topic (4), Phase 3A secure content platform, is now
-implemented locally and awaits owner review, preview configuration/bootstrap
-and external QA; topic (5) can follow. Topics (3) and (2) wait for GST/Razorpay. Topic (6) final
+release and marketing. Topic (4), Phase 3A secure content platform, is now on
+the test preview and awaits owner storefront regression, admin configuration/
+bootstrap and admin QA; topic (5) can follow. Topics (3) and (2) wait for GST/Razorpay. Topic (6) final
 catalogue/operations precedes the combined topic (1) production promotion and
 topic (7) final QA/release pass.
 

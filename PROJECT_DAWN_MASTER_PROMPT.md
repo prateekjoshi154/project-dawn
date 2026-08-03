@@ -356,18 +356,19 @@ The new agent's first report should contain only:
 Unless the actual repository state contradicts this handoff, the next action
 should be:
 
-> Report the verified Phase 3A local implementation checkpoint and request the
-> owner's code review. After approval, configure only the test-branch preview,
-> initialize the Shopify content models and run zero-inventory plus admin QA.
-> Do not push, deploy or restart completed Phase 2 tests first.
+> Report the verified Phase 3A test-preview deployment. The owner next tests
+> zero-inventory greying and repeats the prior storefront commerce regressions.
+> After that passes, provide the full admin configuration and QA sequence.
+> Keep production `main` frozen and do not restart completed Phase 2 tests.
 
-### 15. Latest Phase 3A checkpoint — local, not deployed
+### 15. Latest Phase 3A checkpoint — test preview deployed
 
 On 3 August 2026, content-admin v1 and the approved storefront catalogue/card
-changes were implemented in the working tree on
-`codex/shopify-headless-migration`. HEAD/upstream remain `1df3663` at `0/0`;
-the milestone is not staged, committed, pushed or deployed. `origin/main`
-remains frozen at `ba4cfcc`; local `main` remains stale at `eb100c4`.
+changes were committed as `a1d7557` and pushed to
+`codex/shopify-headless-migration`. Cloudflare non-production version
+`780e0c39-360a-49ad-af62-1704bae2b29c` is active on the branch preview.
+`origin/main` remains frozen at `ba4cfcc`; local `main` remains stale at
+`eb100c4`.
 
 The successful Shopify catalogue is now authoritative, the local Grid Hoodie is
 removed and fully sold-out listing cards receive subtle presentation-only

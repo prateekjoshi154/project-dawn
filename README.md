@@ -55,14 +55,15 @@ The seven canonical remaining topics are:
 6. Official-launch final catalogue, inventory and operational configuration.
 7. Final transactional QA, production release and marketing enablement.
 
-Phase 3A content-admin v1 is now implemented locally for owner review. It adds
+Phase 3A content-admin v1 is now deployed on the test-branch preview. It adds
 secure allowlisted sessions and roles, approved banner/section management with
 Shopify Files and metaobjects, product-card image selection from existing
 Shopify media, Shopify Pages, navigation/collection linking, authenticated
 preview and rollback. Products, variants, pricing, inventory and orders remain
-Shopify-only. External Shopify model initialization, preview secrets/scopes and
-preview QA have not run, and nothing from this milestone has been pushed or
-deployed. Phase 2B/2C still wait for GST and Razorpay; the Phase 2A production
+Shopify-only. Commit `a1d7557` produced Cloudflare non-production version
+`780e0c39-360a-49ad-af62-1704bae2b29c`; production remains unchanged. External
+Shopify model initialization, preview admin secrets/scopes and admin QA have not
+run. Phase 2B/2C still wait for GST and Razorpay; the Phase 2A production
 promotion remains combined with final catalogue/operations and real-payment QA.
 
 Development/release policy: keep `main` frozen and perform all remaining work

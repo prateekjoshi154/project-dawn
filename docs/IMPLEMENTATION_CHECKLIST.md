@@ -208,7 +208,7 @@ Planning estimate:
 | Phase 2A — Pre-inventory commerce build and testing | Final release step only | Cart/checkout and stock-race QA complete; `/cart` production promotion pending |
 | Phase 2B — Legal and store operations | External-input dependent | Shopify-admin configuration complete; legal/GST/return-address publication fields pending |
 | Phase 2C — Real-payment setup | External provider dependent | Razorpay onboarding and Video KYC submitted; approval pending |
-| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 implemented locally; configuration and preview QA pending |
+| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 deployed to test preview; storefront regression, admin configuration and admin QA pending |
 | Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 Canonical remaining roadmap, consolidated into seven owner-selectable topics:
@@ -248,9 +248,10 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** owner review of the local Phase 3A content-admin changes,
-then configure preview secrets/scopes, initialize the Shopify content models and
-run the zero-inventory plus admin preview matrix before any push or deployment.
+**Exact next action:** owner runs the all-sizes-zero grey-card test and repeats
+the prior live-availability, maximum-in-BAG, M-size fallback, product, BAG and
+checkout cases on Cloudflare version `780e0c39-360a-49ad-af62-1704bae2b29c`.
+After storefront confirmation, provide and execute the admin setup/QA sequence.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.

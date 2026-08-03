@@ -750,11 +750,12 @@ before issuance, but official GST material identifies inter-State taxable
 supplies as a compulsory-registration trigger; the Gurugram fulfilment and
 pan-India plan therefore require professional GST confirmation before launch.
 
-## Phase 3A local implementation checkpoint — 3 August 2026
+## Phase 3A test-branch deployment checkpoint — 3 August 2026
 
-The approved storefront cleanup and content-admin v1 are implemented locally on
-`codex/shopify-headless-migration` but have not been staged, committed, pushed,
-deployed or initialized against Shopify.
+The approved storefront cleanup and content-admin v1 were committed as
+`a1d7557` and pushed to `codex/shopify-headless-migration`. Cloudflare created
+non-production version `780e0c39-360a-49ad-af62-1704bae2b29c`; the branch alias
+serves the new build. Production `main` and production traffic remain unchanged.
 
 Storefront changes are deliberately narrow: the retired local Grid Hoodie was
 removed; a successful Shopify catalogue is now authoritative; and a product
@@ -779,16 +780,18 @@ DAWN Original and DAWN Street once those collections are assigned in Shopify.
 Generic `/pages/[handle]` routes render safe text from Shopify pages.
 
 Local verification passed: production `next build`, five source safeguards and
-ESLint with zero errors (image-element warnings only). External Admin API
+ESLint with zero errors (image-element warnings only). Deployed smoke checks
+passed: homepage HTTP 200 with Grid Hoodie absent, availability HTTP 200 with
+`Cache-Control: no-store`, `/cart` HTTP 307 to `/?bag=open`, and `/admin/login`
+HTTP 200 with the expected fail-closed configuration notice. External Admin API
 operations were intentionally not run because the server-only token, admin
-session/password secrets, scopes and content definitions are not yet configured
-for this milestone. Setup and QA are documented in
-`docs/ADMIN_CONTENT_PLATFORM.md`.
+session/password secrets, scopes and content definitions are not yet configured.
+Setup and QA are documented in `docs/ADMIN_CONTENT_PLATFORM.md`.
 
-Exact next action: owner reviews the local changes. After approval, configure
-the test-branch preview secrets and minimum Shopify scopes, run the owner-only
-content-model bootstrap, and execute the zero-inventory and admin QA matrices.
-Keep `main` frozen and do not push/deploy until the owner approves.
+Exact next action: the owner tests the all-sizes-zero grey state plus the prior
+availability, M-size fallback, maximum-in-BAG, product page, BAG and checkout
+scenarios on the branch preview. After the owner confirms storefront QA, provide
+the complete admin configuration and test sequence. Keep `main` frozen.
 
 ## Verification commands
 
