@@ -19,7 +19,7 @@ export default async function SettingsPage({
       <AdminNotice {...message} />
       <section className="admin-panel admin-settings-list">
         <Status label="Shopify store domain" ready={shopify.domainConfigured} />
-        <Status label={`Shopify Admin API token (${shopify.apiVersion})`} ready={shopify.tokenConfigured} />
+        <Status label={`Shopify Admin API credentials (${shopify.apiVersion})`} ready={shopify.credentialsConfigured} />
         <Status label="Signed-session secret" ready={auth.sessionSecretConfigured} />
         <Status label="PBKDF2 password hash" ready={auth.passwordHashConfigured} />
         <Status label={`Allowed admin emails (${auth.allowedEmailCount})`} ready={auth.allowedEmailCount > 0} />
@@ -28,7 +28,7 @@ export default async function SettingsPage({
       <section className="admin-panel admin-editor-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">ONE-TIME SHOPIFY SETUP</p><h2>Content models</h2></div><span>Owner only</span></div>
         <p className="admin-help">Creates the DAWN content-section and private revision definitions, plus the presentation-only product card image metafield. It does not create products or change inventory.</p>
-        <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.tokenConfigured}>Create or verify models</button></form>
+        <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.credentialsConfigured}>Create or verify models</button></form>
       </section>
     </>
   );

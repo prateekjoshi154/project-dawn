@@ -132,6 +132,8 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   assert.match(nextConfig, /cdn\.shopify\.com/);
   assert.match(nextConfig, /unoptimized: true/);
   assert.match(envExample, /NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN/);
+  assert.match(envExample, /SHOPIFY_ADMIN_CLIENT_ID/);
+  assert.match(envExample, /SHOPIFY_ADMIN_CLIENT_SECRET/);
   assert.match(envExample, /SHOPIFY_ADMIN_API_TOKEN/);
   assert.doesNotMatch(envExample, /IMAGEKIT|POLICY_AUD|TEAM_DOMAIN/);
 
@@ -264,12 +266,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, layout, auth, adminContent, actions] = await Promise.all([
+  const [shell, overview, contentPage, layout, auth, adminClient, adminContent, actions] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/shopify/admin.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin-content.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/actions.ts", import.meta.url), "utf8"),
   ]);
@@ -286,6 +289,11 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(auth, /SameSite|sameSite: "strict"/i);
   assert.match(auth, /PBKDF2/);
   assert.match(auth, /requireAdminAction/);
+  assert.match(adminClient, /SHOPIFY_ADMIN_CLIENT_ID/);
+  assert.match(adminClient, /SHOPIFY_ADMIN_CLIENT_SECRET/);
+  assert.match(adminClient, /grant_type: "client_credentials"/);
+  assert.match(adminClient, /\/admin\/oauth\/access_token/);
+  assert.match(adminClient, /response\.status === 401/);
   assert.match(adminContent, /metaobjectDefinitionCreate/);
   assert.match(adminContent, /metafieldsSet/);
   assert.match(adminContent, /stagedUploadsCreate/);

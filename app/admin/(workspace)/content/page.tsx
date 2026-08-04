@@ -22,7 +22,7 @@ export default async function AdminContentPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
-  const configured = getShopifyAdminConfigurationStatus().tokenConfigured;
+  const configured = getShopifyAdminConfigurationStatus().credentialsConfigured;
   let sections: DawnContentSection[] = [];
   let revisions: DawnContentRevision[] = [];
   let loadError = "";

@@ -21,7 +21,7 @@ export default async function NavigationAdminPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
-  const configured = getShopifyAdminConfigurationStatus().tokenConfigured;
+  const configured = getShopifyAdminConfigurationStatus().credentialsConfigured;
   let lines = fallbackItems;
   let collections: AdminCollectionOption[] = [];
   let loadError = "";

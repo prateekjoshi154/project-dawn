@@ -11,7 +11,7 @@ export default async function AdminOverviewPage({
   const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
   const auth = getAdminAuthConfigurationStatus();
   const shopify = getShopifyAdminConfigurationStatus();
-  const ready = auth.sessionSecretConfigured && auth.passwordHashConfigured && shopify.tokenConfigured;
+  const ready = auth.sessionSecretConfigured && auth.passwordHashConfigured && shopify.credentialsConfigured;
 
   return (
     <>
@@ -21,7 +21,7 @@ export default async function AdminOverviewPage({
       <AdminNotice {...message} />
       <section className="admin-stat-grid" aria-label="Admin summary">
         <AdminStat label="Access" value={session.role} note={session.email} />
-        <AdminStat label="Content API" value={shopify.tokenConfigured ? "Ready" : "Closed"} note={`Admin API ${shopify.apiVersion}`} />
+        <AdminStat label="Content API" value={shopify.credentialsConfigured ? "Ready" : "Closed"} note={`Admin API ${shopify.apiVersion}`} />
         <AdminStat label="Media" value="Shopify" note="Files CDN" />
         <AdminStat label="Commerce" value="Shopify" note="Not editable here" />
       </section>

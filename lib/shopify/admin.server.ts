@@ -7,6 +7,28 @@ type ShopifyAdminGraphQLResponse<TData> = {
   errors?: Array<{ message: string }>;
 };
 
+type ShopifyAdminAccessTokenResponse = {
+  access_token?: unknown;
+  expires_in?: unknown;
+};
+
+type ShopifyAdminConfiguration = {
+  apiVersion: string;
+  clientId?: string;
+  clientSecret?: string;
+  domain: string;
+  staticToken?: string;
+};
+
+type CachedAdminAccessToken = {
+  clientId: string;
+  domain: string;
+  expiresAt: number;
+  token: string;
+};
+
+let cachedAdminAccessToken: CachedAdminAccessToken | undefined;
+
 export class ShopifyAdminError extends Error {
   readonly status: number;
 
@@ -33,28 +55,44 @@ function getShopifyAdminConfiguration() {
   const domain = normalizeShopDomain(
     process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN,
   );
-  const token = process.env.SHOPIFY_ADMIN_API_TOKEN?.trim();
+  const staticToken = process.env.SHOPIFY_ADMIN_API_TOKEN?.trim();
+  const clientId = process.env.SHOPIFY_ADMIN_CLIENT_ID?.trim();
+  const clientSecret = process.env.SHOPIFY_ADMIN_CLIENT_SECRET?.trim();
   const apiVersion =
     process.env.SHOPIFY_ADMIN_API_VERSION?.trim() ||
     process.env.SHOPIFY_STOREFRONT_API_VERSION?.trim() ||
     DEFAULT_ADMIN_API_VERSION;
 
-  if (!token) {
+  if (!staticToken && (!clientId || !clientSecret)) {
     throw new ShopifyAdminError(
-      "Shopify Admin API is not configured. Add the server-only Admin API token before using content controls.",
+      "Shopify Admin API is not configured. Add the server-only client credentials before using content controls.",
       503,
     );
   }
 
-  return { apiVersion, domain, token };
+  return { apiVersion, clientId, clientSecret, domain, staticToken };
 }
 
 export function getShopifyAdminConfigurationStatus() {
+  const staticTokenConfigured = Boolean(
+    process.env.SHOPIFY_ADMIN_API_TOKEN?.trim(),
+  );
+  const clientCredentialsConfigured = Boolean(
+    process.env.SHOPIFY_ADMIN_CLIENT_ID?.trim() &&
+      process.env.SHOPIFY_ADMIN_CLIENT_SECRET?.trim(),
+  );
+
   return {
+    authenticationMode: staticTokenConfigured
+      ? "static-token"
+      : clientCredentialsConfigured
+        ? "client-credentials"
+        : "missing",
+    credentialsConfigured:
+      staticTokenConfigured || clientCredentialsConfigured,
     domainConfigured: Boolean(
       process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN?.trim(),
     ),
-    tokenConfigured: Boolean(process.env.SHOPIFY_ADMIN_API_TOKEN?.trim()),
     apiVersion:
       process.env.SHOPIFY_ADMIN_API_VERSION?.trim() ||
       process.env.SHOPIFY_STOREFRONT_API_VERSION?.trim() ||
@@ -62,24 +100,129 @@ export function getShopifyAdminConfigurationStatus() {
   };
 }
 
-export async function shopifyAdminRequest<
-  TData,
-  TVariables extends Record<string, unknown> = Record<string, never>,
->(query: string, variables?: TVariables): Promise<TData> {
-  const configuration = getShopifyAdminConfiguration();
+async function getShopifyAdminAccessToken(
+  configuration: ShopifyAdminConfiguration,
+  forceRefresh = false,
+) {
+  if (configuration.staticToken) {
+    return { refreshable: false, token: configuration.staticToken };
+  }
+
+  const clientId = configuration.clientId;
+  const clientSecret = configuration.clientSecret;
+  if (!clientId || !clientSecret) {
+    throw new ShopifyAdminError(
+      "Shopify Admin API client credentials are incomplete.",
+      503,
+    );
+  }
+
+  if (
+    !forceRefresh &&
+    cachedAdminAccessToken?.domain === configuration.domain &&
+    cachedAdminAccessToken.clientId === clientId &&
+    cachedAdminAccessToken.expiresAt > Date.now()
+  ) {
+    return { refreshable: true, token: cachedAdminAccessToken.token };
+  }
+
   const response = await fetch(
+    `https://${configuration.domain}/admin/oauth/access_token`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "client_credentials",
+      }),
+      cache: "no-store",
+    },
+  );
+
+  let payload: ShopifyAdminAccessTokenResponse;
+  try {
+    payload = (await response.json()) as ShopifyAdminAccessTokenResponse;
+  } catch {
+    throw new ShopifyAdminError(
+      `Shopify authentication returned an invalid response (HTTP ${response.status}).`,
+      response.status,
+    );
+  }
+
+  const token =
+    typeof payload.access_token === "string" ? payload.access_token.trim() : "";
+  const expiresIn =
+    typeof payload.expires_in === "number" ? payload.expires_in : Number.NaN;
+
+  if (!response.ok || !token || !Number.isFinite(expiresIn) || expiresIn <= 0) {
+    throw new ShopifyAdminError(
+      `Shopify authentication failed (HTTP ${response.status}).`,
+      response.status,
+    );
+  }
+
+  const refreshBufferSeconds = Math.min(
+    300,
+    Math.max(5, Math.floor(expiresIn * 0.05)),
+  );
+  cachedAdminAccessToken = {
+    clientId,
+    domain: configuration.domain,
+    expiresAt:
+      Date.now() + Math.max(0, expiresIn - refreshBufferSeconds) * 1000,
+    token,
+  };
+
+  return { refreshable: true, token };
+}
+
+function sendShopifyAdminRequest<TVariables extends Record<string, unknown>>(
+  configuration: ShopifyAdminConfiguration,
+  token: string,
+  query: string,
+  variables?: TVariables,
+) {
+  return fetch(
     `https://${configuration.domain}/admin/api/${configuration.apiVersion}/graphql.json`,
     {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        "X-Shopify-Access-Token": configuration.token,
+        "X-Shopify-Access-Token": token,
       },
       body: JSON.stringify({ query, variables: variables ?? {} }),
       cache: "no-store",
     },
   );
+}
+
+export async function shopifyAdminRequest<
+  TData,
+  TVariables extends Record<string, unknown> = Record<string, never>,
+>(query: string, variables?: TVariables): Promise<TData> {
+  const configuration = getShopifyAdminConfiguration();
+  let authentication = await getShopifyAdminAccessToken(configuration);
+  let response = await sendShopifyAdminRequest(
+    configuration,
+    authentication.token,
+    query,
+    variables,
+  );
+
+  if (response.status === 401 && authentication.refreshable) {
+    authentication = await getShopifyAdminAccessToken(configuration, true);
+    response = await sendShopifyAdminRequest(
+      configuration,
+      authentication.token,
+      query,
+      variables,
+    );
+  }
 
   let payload: ShopifyAdminGraphQLResponse<TData>;
   try {
