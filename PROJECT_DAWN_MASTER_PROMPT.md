@@ -423,6 +423,12 @@ before activation, while `keep_vars` preserves optional dashboard variables.
 Login readiness also requires at least one owner. Storefront commerce code is
 unchanged and missing production commerce flags remain safely disabled.
 
+The wider Worker audit confirms the existing plaintext site URL, Shopify domain
+and Storefront API version are public constants source-controlled in
+`wrangler.jsonc` and recreated on upload. Private bindings are required secrets;
+optional cart/checkout flags persist and default off. Safeguards assert this
+contract so future code changes cannot silently weaken it.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

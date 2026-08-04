@@ -702,3 +702,10 @@ secret, password hash, allowed emails and owner emails with Cloudflare's Secret
 type. Future incomplete uploads fail before activation. `keep_vars` continues
 to protect optional dashboard values such as commerce flags; no value is stored
 in Git and commerce code is unchanged.
+
+The full-site configuration audit also verifies that the plaintext site URL,
+Shopify domain and Storefront API version are intentional public constants in
+`wrangler.jsonc`, recreated by every upload. Private bindings are required
+secrets. Optional production commerce flags persist and default off unless
+explicitly `true`; preview commerce is hostname-scoped. Regression safeguards
+assert the complete contract.

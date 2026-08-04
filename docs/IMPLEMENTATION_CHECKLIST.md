@@ -493,6 +493,9 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Declare Storefront and admin runtime bindings as required encrypted
   secrets so Wrangler blocks incomplete deploys/version uploads before they can
   replace a working preview.
+- [x] Audit the complete Worker configuration contract: public storefront
+  constants are source-controlled, private bindings are required secrets, and
+  optional commerce flags persist while defaulting safely off in production.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.

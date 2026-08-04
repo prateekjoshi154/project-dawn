@@ -16,6 +16,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     productDetail,
     productCard,
     checkoutRoute,
+    commerceFlags,
     runtimeCatalogue,
     globalStyles,
   ] = await Promise.all([
@@ -31,6 +32,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/commerce-flags.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
@@ -77,6 +79,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productDetail, /PREVIEW ONLY/);
   assert.match(checkoutRoute, /Secure checkout is not open yet/);
   assert.match(checkoutRoute, /\n\s+503,\n/);
+  assert.match(commerceFlags, /previewEnabled \|\| isEnabled\("SHOPIFY_CART_ENABLED"\)/);
+  assert.match(commerceFlags, /cartEnabled && isEnabled\("SHOPIFY_CHECKOUT_ENABLED"\)/);
   assert.doesNotMatch(commerceShell, /fetch\("\/api\/checkout"/);
   assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
   assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
@@ -124,6 +128,11 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   assert.deepEqual(wrangler.compatibility_flags, ["nodejs_compat"]);
   assert.equal(wrangler.keep_vars, true);
   assert.equal(wrangler.assets.directory, ".open-next/assets");
+  assert.deepEqual(wrangler.vars, {
+    NEXT_PUBLIC_SITE_URL: "https://dawnclothing.in",
+    NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: "18f0ev-51.myshopify.com",
+    SHOPIFY_STOREFRONT_API_VERSION: "2026-07",
+  });
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
     "SHOPIFY_ADMIN_CLIENT_ID",

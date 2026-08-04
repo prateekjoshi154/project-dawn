@@ -88,6 +88,10 @@ admin/login bindings as required Cloudflare secrets. Missing bindings now fail
 the upload instead of silently producing a disabled admin preview; no secret
 value is stored in Git.
 
+Public storefront constants (site URL, Shopify domain and API version) remain
+plaintext by design and are recreated from `wrangler.jsonc` on every upload.
+Optional production cart/checkout flags are preserved and default safely off.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

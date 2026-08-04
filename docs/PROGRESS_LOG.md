@@ -2165,6 +2165,23 @@ Exact stopping point:
 - Exact next action: configure the three missing values as Cloudflare Secrets,
   retry the latest preview build, sign in and bootstrap the content models.
 
+## 4 August 2026 — Audit the full Worker configuration contract
+
+- Reviewed every runtime environment read used by the storefront, Shopify
+  clients, admin authentication and commerce feature flags.
+- Confirmed the public site URL, Shopify domain and Storefront API version are
+  intentionally plaintext and source-controlled in `wrangler.jsonc`, so they
+  are recreated by every upload.
+- Confirmed the Storefront private token and six admin/login bindings are now
+  required encrypted secrets; missing names block upload before activation.
+- Confirmed cart/checkout flags are optional, preserved by `keep_vars`, and
+  safely disabled in production unless explicitly equal to `true`; preview
+  hostname behavior is independent.
+- Added source safeguards for the exact public constants and commerce flag
+  dependency/default structure. No runtime storefront or commerce code changed.
+- Exact next action: convert the three re-added admin values to Secret type,
+  deploy once, retry the latest branch build and sign in.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

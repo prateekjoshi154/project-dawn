@@ -100,6 +100,9 @@ remain uncached and unchanged.
 
 ## Secret boundaries
 
+- `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` and
+  `SHOPIFY_STOREFRONT_API_VERSION` are non-secret deployment constants defined
+  in `wrangler.jsonc`; every upload recreates them automatically.
 - `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is a public Storefront token intended
   for browser access.
 - `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_ID` and
@@ -113,6 +116,10 @@ remain uncached and unchanged.
   never enter Git.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
+- `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
+  flags. `keep_vars` preserves deliberate dashboard values; when absent or not
+  exactly `true`, production commerce stays disabled. Worker preview URLs
+  enable the tested commerce flow by hostname without changing production.
 
 ## Hosting
 

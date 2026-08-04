@@ -883,6 +883,26 @@ Exact next action: add the missing client ID, allowed-email and owner-email
 values as Cloudflare Secrets, retry the latest test-branch build, sign in and
 run **Create or verify models** once. Keep `main` frozen.
 
+## Full-site Worker configuration audit — 4 August 2026
+
+The owner requested confirmation that the same dashboard-variable issue cannot
+silently affect the wider storefront. The audited contract now has three clear
+classes. `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` and
+`SHOPIFY_STOREFRONT_API_VERSION` are public constants stored in
+`wrangler.jsonc`, so uploads recreate them. The Storefront private token and all
+six admin/login values are required encrypted secrets, so incomplete uploads
+fail before activation. Cart/checkout flags remain optional and preserved;
+missing or non-`true` production values safely disable commerce, while branch
+preview hostnames enable test commerce independently.
+
+Regression safeguards now assert the exact public constants, complete required
+secret-name list, `keep_vars: true`, and the commerce flag dependency/default
+structure. No storefront behavior changed.
+
+Exact next action: convert the re-added client ID and admin email values to
+Cloudflare Secret type, deploy the configuration once, retry the latest branch
+build and sign in. Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

@@ -107,6 +107,10 @@ The audited deployment contract additionally requires the Storefront private
 token and all six admin/login bindings as encrypted secrets. Incomplete Worker
 uploads now fail before activation instead of replacing a working preview.
 
+The wider site configuration audit confirms that public storefront constants
+are source-controlled, private bindings are required/encrypted, and optional
+production commerce flags are preserved while defaulting safely off.
+
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
 entire preview checklist, supported Razorpay test/dummy flow and final

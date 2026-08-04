@@ -53,6 +53,11 @@ deploy or version upload if any is missing. Only names enter Git; values remain
 encrypted in Cloudflare. `keep_vars: true` separately protects optional
 dashboard-managed variables such as commerce flags from being deleted.
 
+The existing site URL, Shopify store domain and Storefront API version remain
+plaintext because they are public configuration, not credentials. Their exact
+values are source-controlled in `wrangler.jsonc`, so every upload recreates
+them instead of relying on dashboard-only state.
+
 ```text
 SHOPIFY_ADMIN_CLIENT_ID
 SHOPIFY_ADMIN_CLIENT_SECRET
