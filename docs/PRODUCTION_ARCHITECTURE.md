@@ -107,7 +107,10 @@ remain uncached and unchanged.
   exchanged for short-lived Admin API tokens and renewed automatically.
 - `SHOPIFY_ADMIN_API_TOKEN` is supported only as a legacy static-token fallback.
 - `wrangler.jsonc` sets `keep_vars: true` so dashboard-managed runtime values
-  remain attached to Git-built preview versions without entering Git.
+  remain attached to Git-built preview versions. The Storefront private token
+  and six admin/login bindings are also declared as required secrets, making
+  uploads fail before activation when a required binding is missing. Values
+  never enter Git.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
 

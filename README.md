@@ -83,6 +83,11 @@ The owner has now entered the approved runtime configuration in Cloudflare.
 uploads with `keep_vars: true`; owner login, model bootstrap and admin QA are
 the next test-branch gate.
 
+The deployment contract also declares the Storefront private token and all six
+admin/login bindings as required Cloudflare secrets. Missing bindings now fail
+the upload instead of silently producing a disabled admin preview; no secret
+value is stored in Git.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

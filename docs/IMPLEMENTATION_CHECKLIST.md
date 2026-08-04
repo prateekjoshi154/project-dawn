@@ -490,6 +490,9 @@ feature-flagged off. The remaining implementation range is approximately
   expiry-aware reuse, automatic renewal and one `401` retry.
 - [x] Preserve Cloudflare dashboard-managed runtime variables during Wrangler
   preview uploads with `keep_vars: true`; credentials remain outside Git.
+- [x] Declare Storefront and admin runtime bindings as required encrypted
+  secrets so Wrangler blocks incomplete deploys/version uploads before they can
+  replace a working preview.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.

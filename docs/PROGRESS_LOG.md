@@ -2145,6 +2145,26 @@ Exact stopping point:
 - Exact next action: push the fix, wait for the test-branch build, sign in on
   the stable branch preview and bootstrap the Shopify content models.
 
+## 4 August 2026 — Add a required-binding deployment gate
+
+- Audited all runtime environment reads, Wrangler source-of-truth behavior,
+  Cloudflare preview uploads, commerce defaults and admin fail-closed paths.
+- Retained `keep_vars: true` to preserve dashboard-managed optional variables,
+  including deliberate production commerce flags.
+- Expanded `secrets.required` from the Storefront private token to include the
+  Shopify Admin client ID/secret, admin session secret, password hash, allowed
+  emails and owner emails. Wrangler now rejects uploads when any required name
+  is absent instead of activating an incomplete version.
+- Strengthened login readiness so at least one owner must be configured before
+  sign-in can open; missing configuration remains visible and fail closed.
+- TypeScript, all five source safeguards and the optimized production build
+  pass after the hardening changes; Wrangler dry-run also accepts the effective
+  Worker configuration.
+- No catalogue, availability, product-card, product-page, BAG, checkout or
+  Shopify inventory code changed.
+- Exact next action: configure the three missing values as Cloudflare Secrets,
+  retry the latest preview build, sign in and bootstrap the content models.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

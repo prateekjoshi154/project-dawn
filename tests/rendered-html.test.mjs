@@ -126,6 +126,12 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   assert.equal(wrangler.assets.directory, ".open-next/assets");
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
+    "SHOPIFY_ADMIN_CLIENT_ID",
+    "SHOPIFY_ADMIN_CLIENT_SECRET",
+    "ADMIN_SESSION_SECRET",
+    "ADMIN_PASSWORD_HASH",
+    "ADMIN_ALLOWED_EMAILS",
+    "ADMIN_OWNER_EMAILS",
   ]);
   assert.equal(wrangler.d1_databases, undefined);
   assert.equal(wrangler.env, undefined);
@@ -267,11 +273,12 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, layout, auth, adminClient, adminContent, actions] = await Promise.all([
+  const [shell, overview, contentPage, layout, login, auth, adminClient, adminContent, actions] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/login/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin-content.server.ts", import.meta.url), "utf8"),
@@ -287,6 +294,7 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /Shopify Files/);
   assert.match(contentPage, /ROLLBACK/);
   assert.match(layout, /robots/);
+  assert.match(login, /ownerEmailCount > 0/);
   assert.match(auth, /SameSite|sameSite: "strict"/i);
   assert.match(auth, /PBKDF2/);
   assert.match(auth, /requireAdminAction/);

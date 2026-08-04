@@ -862,6 +862,27 @@ Exact next action: push this configuration fix, wait for the test-branch build,
 open the stable branch preview `/admin/login`, sign in as owner and run **Create
 or verify models** once. Keep `main` frozen.
 
+## Required-binding deployment gate — 4 August 2026
+
+A follow-up audit covered Git preview uploads, dashboard variables, encrypted
+secrets, commerce flags and runtime failure behavior. `keep_vars: true` prevents
+Wrangler from deleting dashboard-managed values. In addition, the Storefront
+private token plus the six required Admin API/login values are now declared in
+`secrets.required`. Cloudflare must store all six admin values using the Secret
+type. `wrangler deploy` and `wrangler versions upload` will then reject an
+incomplete version before it can replace a working preview.
+
+The login readiness check now requires at least one owner assignment as well as
+the signed-session secret, password hash and allowlist. Missing or invalid
+configuration continues to fail closed only for `/admin`; catalogue, live
+inventory, BAG and checkout code is unchanged. Missing production commerce
+flags remain safely disabled by default and `keep_vars` prevents deliberate
+dashboard flag values from being dropped.
+
+Exact next action: add the missing client ID, allowed-email and owner-email
+values as Cloudflare Secrets, retry the latest test-branch build, sign in and
+run **Create or verify models** once. Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

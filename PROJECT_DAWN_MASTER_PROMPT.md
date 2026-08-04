@@ -416,6 +416,13 @@ values across preview uploads without storing credentials in Git. Push that
 focused fix, sign in on the stable branch preview and run **Create or verify
 models** once.
 
+A follow-up deployment audit declares the Storefront private token and all six
+Admin API/login bindings in `secrets.required`. Configure every admin binding
+with Cloudflare's Secret type. Wrangler will reject incomplete deploys/uploads
+before activation, while `keep_vars` preserves optional dashboard variables.
+Login readiness also requires at least one owner. Storefront commerce code is
+unchanged and missing production commerce flags remain safely disabled.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

@@ -103,6 +103,10 @@ Cloudflare runtime values have since been configured. Wrangler now preserves
 dashboard-managed values across preview uploads with `keep_vars: true`; owner
 login, model bootstrap and the admin QA matrix are the next gate.
 
+The audited deployment contract additionally requires the Storefront private
+token and all six admin/login bindings as encrypted secrets. Incomplete Worker
+uploads now fail before activation instead of replacing a working preview.
+
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
 entire preview checklist, supported Razorpay test/dummy flow and final

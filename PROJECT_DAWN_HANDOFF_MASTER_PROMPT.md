@@ -694,3 +694,11 @@ dashboard-managed plaintext runtime variables. `wrangler.jsonc` now sets
 keeping all credential values out of Git. Push that fix, use the stable branch
 preview URL, sign in as owner and run **Create or verify models** once. `main`
 remains frozen.
+
+The subsequent audit adds a stricter gate: the Storefront private token and all
+six Admin API/login bindings are declared in `secrets.required`, and login also
+requires at least one owner. Configure the client ID, client secret, session
+secret, password hash, allowed emails and owner emails with Cloudflare's Secret
+type. Future incomplete uploads fail before activation. `keep_vars` continues
+to protect optional dashboard values such as commerce flags; no value is stored
+in Git and commerce code is unchanged.
