@@ -2,10 +2,6 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  hasValidAdminPasswordHash,
-  verifyAdminPasswordHash,
-} from "@/lib/admin/password";
 
 export type AdminRole = "owner" | "editor" | "viewer";
 
@@ -36,6 +32,10 @@ function configuredValue(name: string) {
     (value.startsWith("'") && value.endsWith("'"));
   if (hasMatchingQuotes) value = value.slice(1, -1).trim();
   return value;
+}
+
+function configuredPassword() {
+  return process.env.ADMIN_PASSWORD ?? "";
 }
 
 function sessionCookieName() {
@@ -81,11 +81,10 @@ export function getAdminRole(emailValue: string): AdminRole | null {
 }
 
 export function getAdminAuthConfigurationStatus() {
+  const password = configuredPassword();
   return {
     sessionSecretConfigured: Boolean(sessionSecret()),
-    passwordHashConfigured: hasValidAdminPasswordHash(
-      configuredValue("ADMIN_PASSWORD_HASH"),
-    ),
+    passwordConfigured: password.length >= 12 && password.length <= 256,
     allowedEmailCount: allowedEmails("ADMIN_ALLOWED_EMAILS").size,
     ownerEmailCount: allowedEmails("ADMIN_OWNER_EMAILS").size,
   };
@@ -240,9 +239,24 @@ export async function clearAdminSession() {
 }
 
 export async function verifyAdminPassword(password: string) {
-  return verifyAdminPasswordHash(
-    password,
-    configuredValue("ADMIN_PASSWORD_HASH"),
+  const expected = configuredPassword();
+  if (
+    password.length < 12 ||
+    password.length > 256 ||
+    expected.length < 12 ||
+    expected.length > 256
+  ) {
+    return false;
+  }
+
+  const [actualDigest, expectedDigest] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(password)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+  ]);
+
+  return constantTimeEqual(
+    new Uint8Array(actualDigest),
+    new Uint8Array(expectedDigest),
   );
 }
 

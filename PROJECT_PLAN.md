@@ -103,20 +103,20 @@ Cloudflare runtime values have since been configured. Wrangler now preserves
 dashboard-managed values across preview uploads with `keep_vars: true`; owner
 login, model bootstrap and the admin QA matrix are the next gate.
 
-The audited deployment contract additionally requires the Storefront private
-token and all six admin/login bindings as encrypted secrets. Incomplete Worker
-uploads now fail before activation instead of replacing a working preview.
+The audited deployment contract requires only the Storefront private token,
+Shopify Admin client secret, admin session secret and admin password as
+encrypted secrets. Client ID and email allowlists are plaintext configuration.
 
 The wider site configuration audit confirms that public storefront constants
 are source-controlled, private bindings are required/encrypted, and optional
 production commerce flags are preserved while defaulting safely off.
 
-The failed owner-login attempts were traced to an immutable Cloudflare version
-URL rather than the stable branch alias. Admin-only hardening now redirects new
-non-production version URLs to the branch alias, shares one password hashing and
-verification implementation, accepts harmless pasted whitespace/outer quotes,
-and rejects malformed hashes at readiness. Rebuild the test branch, open its
-stable alias and complete login/model bootstrap next.
+The login configuration has been simplified after live testing showed both the
+latest version URL and stable alias used the same configured build. The custom
+admin now accepts the actual `ADMIN_PASSWORD` Cloudflare Secret, compares it in
+constant time and removes the hash generator plus preview-host redirect. The
+owner has configured that Secret and authorized the cleanup push. After the
+Cloudflare build succeeds, complete login and the one-time model bootstrap.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

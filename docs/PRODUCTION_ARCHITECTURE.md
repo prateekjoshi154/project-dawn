@@ -105,18 +105,19 @@ remain uncached and unchanged.
   in `wrangler.jsonc`; every upload recreates them automatically.
 - `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is a public Storefront token intended
   for browser access.
-- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_ID` and
-  `SHOPIFY_ADMIN_CLIENT_SECRET` are server-only. Dev Dashboard credentials are
-  exchanged for short-lived Admin API tokens and renewed automatically.
+- `SHOPIFY_ADMIN_CLIENT_ID` is non-sensitive plaintext configuration.
+  `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_SECRET`,
+  `ADMIN_SESSION_SECRET` and `ADMIN_PASSWORD` are server-only Cloudflare
+  Secrets. Dev Dashboard credentials are exchanged for short-lived Admin API
+  tokens and renewed automatically.
 - `SHOPIFY_ADMIN_API_TOKEN` is supported only as a legacy static-token fallback.
 - `wrangler.jsonc` sets `keep_vars: true` so dashboard-managed runtime values
-  remain attached to Git-built preview versions. The Storefront private token
-  and six admin/login bindings are also declared as required secrets, making
-  uploads fail before activation when a required binding is missing. Values
-  never enter Git.
-- Admin password creation and Worker verification share one PBKDF2-SHA256
-  implementation; malformed hashes fail readiness and harmless paste-only
-  whitespace or matching outer quotes are normalized.
+  remain attached to Git-built preview versions. The four genuine secret names
+  are declared as required, making uploads fail before activation when one is
+  missing. Values never enter Git.
+- `ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and optional viewer emails are
+  plaintext configuration. The actual `ADMIN_PASSWORD` stays encrypted and is
+  digest-compared in constant time without being returned to the browser.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
 - `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
@@ -129,10 +130,4 @@ remain uncached and unchanged.
 Full-stack Next.js is deployed to Cloudflare Workers through
 `@opennextjs/cloudflare`. The minimal `wrangler.jsonc` contains only the
 OpenNext entry point, static assets, compatibility settings and observability.
-It contains no D1 binding, Access policy, custom route or secret.
-
-Cloudflare version-prefixed preview URLs are immutable snapshots. Admin QA uses
-the stable Workers Builds branch alias, which follows the latest test-branch
-version. Non-production builds embed only the public branch name and redirect
-new version-prefixed `/admin` requests to that stable alias; this guard is
-inactive for `main` and does not execute on storefront routes.
+It contains no D1 binding, Access policy, custom route or secret value.

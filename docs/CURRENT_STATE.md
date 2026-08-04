@@ -929,6 +929,34 @@ for its branch build, close the old `cb246f2b-...` tab and sign in only at the
 stable branch alias. Then run **Create or verify models** once. Keep `main`
 frozen.
 
+## Admin authentication simplification prepared locally — 4 August 2026
+
+Read-only live checks confirmed that both the owner-provided stable branch URL
+and latest `007cee86-...` version URL resolve to the same current admin login;
+the version URL redirects to the stable alias. The earlier URL diagnosis did
+not explain the credential mismatch.
+
+The local branch now removes that unnecessary redirect and Workers build-branch
+metadata. It also removes `ADMIN_PASSWORD_HASH`, the PBKDF2 module and password
+generator. Login instead reads the exact 12–256 character `ADMIN_PASSWORD`
+Cloudflare Secret, SHA-256 digests both supplied/configured values and compares
+the digests in constant time. Signed sessions, secure cookies, roles,
+CSRF/origin enforcement and throttling are unchanged.
+
+The required-secret contract is reduced to genuine secrets only:
+`SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_SECRET`,
+`ADMIN_SESSION_SECRET` and `ADMIN_PASSWORD`. Shopify Admin Client ID plus
+allowed/owner/viewer emails are plaintext configuration preserved by
+`keep_vars: true`. No storefront, catalogue, inventory, BAG or checkout file
+changed.
+
+TypeScript, five safeguards, lint and the optimized production build pass
+locally. The owner reports that `ADMIN_PASSWORD` is now an encrypted Cloudflare
+Secret containing the exact login password (not a hash) and has authorized the
+focused test-branch commit/push. Exact next action after its Cloudflare build
+succeeds: sign in at the stable branch `/admin`, then run **Create or verify
+models** once. Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

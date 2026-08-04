@@ -11,7 +11,7 @@ export default async function AdminOverviewPage({
   const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
   const auth = getAdminAuthConfigurationStatus();
   const shopify = getShopifyAdminConfigurationStatus();
-  const ready = auth.sessionSecretConfigured && auth.passwordHashConfigured && shopify.credentialsConfigured;
+  const ready = auth.sessionSecretConfigured && auth.passwordConfigured && shopify.credentialsConfigured;
 
   return (
     <>

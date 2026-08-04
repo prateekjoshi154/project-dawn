@@ -83,24 +83,19 @@ The owner has now entered the approved runtime configuration in Cloudflare.
 uploads with `keep_vars: true`; owner login, model bootstrap and admin QA are
 the next test-branch gate.
 
-The deployment contract also declares the Storefront private token and all six
-admin/login bindings as required Cloudflare secrets. Missing bindings now fail
-the upload instead of silently producing a disabled admin preview; no secret
-value is stored in Git.
+The deployment contract requires only genuine secrets: the Storefront private
+token, Shopify Admin client secret, admin session secret and admin password.
+The Shopify Admin client ID and admin email lists are plaintext configuration.
+Missing required secrets fail upload; no secret value is stored in Git.
 
 Public storefront constants (site URL, Shopify domain and API version) remain
 plaintext by design and are recreated from `wrangler.jsonc` on every upload.
 Optional production cart/checkout flags are preserved and default safely off.
 
-Admin sign-in testing must use the stable branch alias
-`https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin`.
-Cloudflare commit/version URLs beginning with an eight-character version prefix
-are immutable snapshots, so later secret changes cannot update them. The admin
-build now redirects new non-production version snapshots to their current
-branch alias. Password generation and Worker verification also share one tested
-PBKDF2 implementation and safely normalize accidental surrounding whitespace or
-quotes; malformed deployed hashes fail the readiness check instead of accepting
-attempts that can never succeed.
+Admin authentication now uses one encrypted `ADMIN_PASSWORD` value directly.
+There is no password-hash generator or preview-host redirect. The supplied and
+configured passwords are digested and compared in constant time; signed
+sessions, roles, CSRF/origin checks and login throttling remain unchanged.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After

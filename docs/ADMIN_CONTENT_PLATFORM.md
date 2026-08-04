@@ -46,12 +46,14 @@ Set these only in ignored local configuration and Cloudflare encrypted secrets
 or server variables. Never add a Shopify Admin token or admin credential under
 `NEXT_PUBLIC_*`.
 
-Configure the client ID, client secret, session secret, password hash, allowed
-emails and owner emails with Cloudflare's **Secret** type. Their names are
-declared in `wrangler.jsonc` under `secrets.required`, so Wrangler refuses a
-deploy or version upload if any is missing. Only names enter Git; values remain
-encrypted in Cloudflare. `keep_vars: true` separately protects optional
-dashboard-managed variables such as commerce flags from being deleted.
+Configure the Shopify Admin client ID, allowed emails and owner emails as
+Cloudflare **Plaintext** variables. Configure the Shopify Admin client secret,
+admin session secret and actual admin password as Cloudflare **Secret** values.
+Sensitive names are declared in `wrangler.jsonc` under `secrets.required`, so
+Wrangler refuses a deploy or version upload if one is missing. Only names enter
+Git; secret values remain encrypted in Cloudflare. `keep_vars: true` separately
+protects dashboard-managed variables such as email allowlists and commerce
+flags from being deleted.
 
 The existing site URL, Shopify store domain and Storefront API version remain
 plaintext because they are public configuration, not credentials. Their exact
@@ -63,7 +65,7 @@ SHOPIFY_ADMIN_CLIENT_ID
 SHOPIFY_ADMIN_CLIENT_SECRET
 SHOPIFY_ADMIN_API_VERSION=2026-07
 ADMIN_SESSION_SECRET
-ADMIN_PASSWORD_HASH
+ADMIN_PASSWORD
 ADMIN_ALLOWED_EMAILS
 ADMIN_OWNER_EMAILS
 ADMIN_VIEWER_EMAILS
@@ -76,28 +78,13 @@ automatically; a `401` triggers one forced renewal and retry. The optional
 apps. Do not configure both methods unless deliberately migrating.
 
 `ADMIN_SESSION_SECRET` must contain at least 32 unpredictable characters.
-Generate the PBKDF2-SHA256 password value locally without saving the plaintext:
+`ADMIN_PASSWORD` is the exact password entered on the login form, must contain
+12–256 characters and must be saved as a Cloudflare Secret. Do not store a hash
+and do not enter the password in Git or chat. The Worker compares SHA-256
+digests in constant time without logging or returning the configured password.
 
-```powershell
-.\dawn.cmd npm run admin:hash-password -- "a unique password of at least 12 characters"
-```
-
-The generator and deployed verifier use the same PBKDF2 implementation and the
-generator verifies its own output before printing it. Paste only the printed
-`pbkdf2_sha256$...` value into `ADMIN_PASSWORD_HASH`; harmless surrounding
-whitespace or matching quotes are ignored and malformed hashes keep login
-closed.
-
-For preview testing, always use the stable branch URL:
-
-```text
-https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin
-```
-
-Do not keep using a URL such as `cb246f2b-dawn-clothing...`: the leading
-eight-character value identifies an immutable Cloudflare version snapshot, so
-later secret edits or branch rebuilds cannot update it. New non-production
-builds redirect `/admin` version URLs to their stable branch alias.
+For preview testing, use the stable branch URL:
+`https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin`.
 
 `ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and `ADMIN_VIEWER_EMAILS` are
 comma-separated lowercase email addresses. Every owner/viewer must also appear
@@ -135,7 +122,7 @@ on the installed DAWN app. Client credentials remain encrypted; generated
 - Best-effort per-runtime login throttling. Add Cloudflare rate limiting/WAF at
   `/admin/login` before broad exposure for globally consistent edge limiting.
 - Admin pages are private/no-store, non-indexable and frame-blocked.
-- Missing secrets fail closed at sign-in; missing Admin API configuration
+- Missing password/session configuration fails closed at sign-in; missing Admin API configuration
   disables content operations without exposing token values.
 - Uploaded image formats are restricted and capped at 12 MB.
 - Page HTML written by this panel is escaped; storefront page rendering strips

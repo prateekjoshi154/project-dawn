@@ -643,7 +643,7 @@ Implemented facts:
   image-element warnings only.
 
 No Shopify Admin mutation ran. Before preview QA, configure the new server-only
-variables `SHOPIFY_ADMIN_API_VERSION`, `ADMIN_PASSWORD_HASH`,
+variables `SHOPIFY_ADMIN_API_VERSION`, `ADMIN_PASSWORD`,
 `ADMIN_OWNER_EMAILS` and optional `ADMIN_VIEWER_EMAILS` alongside the existing
 Admin token/session/allowlist variables. Follow
 `docs/ADMIN_CONTENT_PLATFORM.md` for minimum scopes and bootstrap steps.
@@ -695,13 +695,12 @@ keeping all credential values out of Git. Push that fix, use the stable branch
 preview URL, sign in as owner and run **Create or verify models** once. `main`
 remains frozen.
 
-The subsequent audit adds a stricter gate: the Storefront private token and all
-six Admin API/login bindings are declared in `secrets.required`, and login also
-requires at least one owner. Configure the client ID, client secret, session
-secret, password hash, allowed emails and owner emails with Cloudflare's Secret
-type. Future incomplete uploads fail before activation. `keep_vars` continues
-to protect optional dashboard values such as commerce flags; no value is stored
-in Git and commerce code is unchanged.
+The subsequent cleanup keeps only genuine secrets in `secrets.required`: the
+Storefront private token, Shopify Admin client secret, admin session secret and
+admin password. Client ID and email lists are plaintext configuration. Missing
+genuine secrets fail upload; `keep_vars` continues to protect dashboard values
+such as email lists and commerce flags. No value is stored in Git and commerce
+code is unchanged.
 
 The full-site configuration audit also verifies that the plaintext site URL,
 Shopify domain and Storefront API version are intentional public constants in
@@ -726,3 +725,22 @@ Exact next action: deploy this focused branch commit, close all old eight-
 character-prefixed preview tabs, open
 `https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin`,
 sign in and run **Create or verify models** once. Keep `main` frozen.
+
+### Admin authentication simplification — 4 August 2026
+
+The owner confirmed both the stable alias and latest `007cee86-...` deployment
+still rejected the credentials. Read-only checks show the latter redirects to
+the former and both serve the same configured login, superseding the earlier
+URL diagnosis.
+
+The focused test-branch cleanup removes the preview-host redirect/build branch
+metadata and the entire password-hash generator/PBKDF2 module. Login now uses
+the exact `ADMIN_PASSWORD` Cloudflare Secret and compares fixed-length SHA-256
+digests in constant time. Email lists and Client ID are plaintext. Signed
+sessions, roles, secure cookies, CSRF/origin enforcement and throttling remain.
+Storefront and commerce code are untouched.
+
+The owner has configured `ADMIN_PASSWORD` as an encrypted Cloudflare Secret and
+authorized the focused test-branch commit/push. Exact next action after the
+Cloudflare build succeeds: sign in at the stable branch `/admin`, then run
+**Create or verify models** once. Keep `main` frozen.

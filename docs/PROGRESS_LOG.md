@@ -2208,6 +2208,33 @@ Exact stopping point:
   versioned tab and open the stable test-branch `/admin`; sign in and run
   **Create or verify models** once.
 
+## 4 August 2026 — Simplify admin password configuration locally
+
+- Confirmed by read-only HTTP checks that the stable branch `/admin` and the
+  owner-provided latest `007cee86-.../admin/login` reach the same configured
+  login build. The version URL redirects to the stable alias, so link selection
+  did not explain the remaining invalid-credential result.
+- Removed the locally added preview-host redirect and `DAWN_BUILD_BRANCH` /
+  `WORKERS_CI_BRANCH` build metadata.
+- Replaced `ADMIN_PASSWORD_HASH` plus its generator/shared PBKDF2 module with
+  one encrypted `ADMIN_PASSWORD`. The Worker SHA-256 digests the supplied and
+  configured values and compares the fixed-length digests in constant time.
+- Retained signed sessions, secure cookies, roles, allowlists, owner checks,
+  CSRF/origin enforcement and login throttling.
+- Reduced `secrets.required` to the Storefront private token, Shopify Admin
+  client secret, admin session secret and admin password. Client ID and admin
+  email lists are plaintext configuration; `keep_vars: true` remains.
+- TypeScript, all five safeguards and ESLint pass. No storefront, Shopify
+  catalogue, inventory, BAG or checkout file changed.
+- No staging, commit, push, Cloudflare deployment or Shopify mutation occurred
+  during the implementation/validation step. Existing unrelated local changes
+  remain untouched.
+- The owner subsequently reported that `ADMIN_PASSWORD` is configured as a
+  Cloudflare Secret containing the exact login password and explicitly approved
+  the focused test-branch commit/push.
+- Exact next action after the Cloudflare build succeeds: sign in at the stable
+  branch `/admin` and run **Create or verify models** once.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

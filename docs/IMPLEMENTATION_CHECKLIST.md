@@ -248,10 +248,9 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** deploy the admin immutable-preview/login hardening on the
-test branch, close old version-prefixed preview tabs, open the stable branch
-alias, sign in as owner and run **Create or verify models** once; do not touch
-`main`.
+**Exact next action:** push the prepared authentication cleanup to the test
+branch. After its Cloudflare build succeeds, sign in as owner at the stable
+branch `/admin` and run **Create or verify models** once; do not touch `main`.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -490,16 +489,15 @@ feature-flagged off. The remaining implementation range is approximately
   expiry-aware reuse, automatic renewal and one `401` retry.
 - [x] Preserve Cloudflare dashboard-managed runtime variables during Wrangler
   preview uploads with `keep_vars: true`; credentials remain outside Git.
-- [x] Declare Storefront and admin runtime bindings as required encrypted
-  secrets so Wrangler blocks incomplete deploys/version uploads before they can
-  replace a working preview.
+- [x] Declare only genuine sensitive bindings as required encrypted secrets:
+  Storefront private token, Shopify Admin client secret, admin session secret
+  and actual admin password. Keep Client ID and email lists plaintext.
 - [x] Audit the complete Worker configuration contract: public storefront
   constants are source-controlled, private bindings are required secrets, and
   optional commerce flags persist while defaulting safely off in production.
-- [x] Diagnose immutable Cloudflare version URLs during admin login; share the
-  PBKDF2 generator/verifier implementation, validate deployed hash structure,
-  normalize harmless paste artifacts and redirect new non-production admin
-  version URLs to their stable branch alias.
+- [x] Re-check both latest Cloudflare admin URLs, remove the unnecessary host
+  redirect/build metadata and password-hash workflow, and simplify login to one
+  encrypted `ADMIN_PASSWORD` with constant-time digest comparison.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.
@@ -510,8 +508,8 @@ feature-flagged off. The remaining implementation range is approximately
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
   rollback QA. Dev Dashboard installation and runtime configuration are
-  complete; rebuild the login hardening, use the stable branch alias, sign in
-  and run the one-time model bootstrap next.
+  complete; the new password Secret is configured and the cleanup is ready for
+  its test-branch push/build, sign-in and one-time model bootstrap.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

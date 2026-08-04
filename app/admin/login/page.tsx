@@ -15,7 +15,7 @@ export default async function AdminLoginPage({
   const configuration = getAdminAuthConfigurationStatus();
   const ready =
     configuration.sessionSecretConfigured &&
-    configuration.passwordHashConfigured &&
+    configuration.passwordConfigured &&
     configuration.allowedEmailCount > 0 &&
     configuration.ownerEmailCount > 0;
 
@@ -31,7 +31,7 @@ export default async function AdminLoginPage({
         {error ? <p className="admin-alert is-error">{error}</p> : null}
         {!ready ? (
           <p className="admin-alert is-error">
-            Admin access is closed until the server-only session secret, password hash, allowlist and owner assignment are configured.
+            Admin access is closed until the server-only session secret, password, allowlist and owner assignment are configured.
           </p>
         ) : null}
         <form action={loginAction} className="admin-form-stack">

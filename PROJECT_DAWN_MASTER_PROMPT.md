@@ -386,7 +386,7 @@ routes are present.
 Optimized build, five source safeguards and lint passed. No Shopify Admin
 mutation ran. Configure/test only after owner approval using
 `docs/ADMIN_CONTENT_PLATFORM.md`; new variable names are
-`SHOPIFY_ADMIN_API_VERSION`, `ADMIN_PASSWORD_HASH`, `ADMIN_OWNER_EMAILS` and
+`SHOPIFY_ADMIN_API_VERSION`, `ADMIN_PASSWORD`, `ADMIN_OWNER_EMAILS` and
 optional `ADMIN_VIEWER_EMAILS` in addition to the already documented Admin
 token/session/allowlist variables.
 
@@ -416,12 +416,13 @@ values across preview uploads without storing credentials in Git. Push that
 focused fix, sign in on the stable branch preview and run **Create or verify
 models** once.
 
-A follow-up deployment audit declares the Storefront private token and all six
-Admin API/login bindings in `secrets.required`. Configure every admin binding
-with Cloudflare's Secret type. Wrangler will reject incomplete deploys/uploads
-before activation, while `keep_vars` preserves optional dashboard variables.
-Login readiness also requires at least one owner. Storefront commerce code is
-unchanged and missing production commerce flags remain safely disabled.
+A follow-up cleanup declares only genuine secrets in `secrets.required`: the
+Storefront private token, Shopify Admin client secret, admin session secret and
+admin password. Client ID and email lists are plaintext. Wrangler rejects an
+upload missing a genuine secret, while `keep_vars` preserves dashboard
+variables. Login readiness still requires at least one owner. Storefront
+commerce code is unchanged and missing production commerce flags stay safely
+disabled.
 
 The wider Worker audit confirms the existing plaintext site URL, Shopify domain
 and Storefront API version are public constants source-controlled in
@@ -429,16 +430,14 @@ and Storefront API version are public constants source-controlled in
 optional cart/checkout flags persist and default off. Safeguards assert this
 contract so future code changes cannot silently weaken it.
 
-The later login failure was traced to the owner continuing on the immutable
-Cloudflare version URL beginning `cb246f2b-`; secret edits and newer branch
-builds cannot change that static snapshot. The stable branch alias is live and
-reports the admin configuration ready. The next branch build shares one
-self-tested PBKDF2 generator/verifier, tolerates harmless pasted outer
-quotes/whitespace, rejects malformed password hashes at readiness, and
-redirects new non-production `/admin` version URLs to the stable branch alias.
-This is admin-only and inactive for `main`; storefront and commerce are
-unchanged. Push it, close the old version tab, use the stable test-branch
-`/admin`, sign in and run **Create or verify models** once.
+Later read-only checks proved the latest `007cee86-...` URL and stable branch
+alias already reached the same configured login build, so the URL redirect did
+not explain the invalid credential. The redirect/build metadata and hash
+generator are removed by the focused test-branch cleanup. Login uses one
+encrypted `ADMIN_PASSWORD`, with constant-time digest comparison, while emails
+remain plaintext. The owner has configured the password Secret and authorized
+the cleanup push. After the Cloudflare build succeeds, sign in and run **Create
+or verify models** once. `main`, storefront and commerce remain unchanged.
 
 ## End of migration prompt
 

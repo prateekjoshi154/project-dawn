@@ -2,19 +2,6 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("admin password generator and Worker verifier remain compatible", async () => {
-  const { createAdminPasswordHash, verifyAdminPasswordHash } = await import(
-    "../lib/admin/password.ts"
-  );
-  const password = "Dawn@Test-Password-2026";
-  const hash = await createAdminPasswordHash(password);
-
-  assert.equal(await verifyAdminPasswordHash(password, hash), true);
-  assert.equal(await verifyAdminPasswordHash("wrong-password", hash), false);
-  assert.equal(await verifyAdminPasswordHash(password, `\"${hash}\"`), true);
-  assert.equal(await verifyAdminPasswordHash(password, `  ${hash}\n`), true);
-});
-
 test("keeps the storefront, animation system and artwork connected", async () => {
   const [
     page,
@@ -148,12 +135,9 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   });
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
-    "SHOPIFY_ADMIN_CLIENT_ID",
     "SHOPIFY_ADMIN_CLIENT_SECRET",
     "ADMIN_SESSION_SECRET",
-    "ADMIN_PASSWORD_HASH",
-    "ADMIN_ALLOWED_EMAILS",
-    "ADMIN_OWNER_EMAILS",
+    "ADMIN_PASSWORD",
   ]);
   assert.equal(wrangler.d1_databases, undefined);
   assert.equal(wrangler.env, undefined);
@@ -295,14 +279,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, layout, login, auth, passwordAuth, adminClient, adminContent, actions, nextConfig] = await Promise.all([
+  const [shell, overview, contentPage, layout, login, auth, adminClient, adminContent, actions, nextConfig] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/login/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
-    readFile(new URL("../lib/admin/password.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin-content.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/actions.ts", import.meta.url), "utf8"),
@@ -318,12 +301,13 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /Shopify Files/);
   assert.match(contentPage, /ROLLBACK/);
   assert.match(layout, /robots/);
-  assert.match(layout, /stablePreviewAdminUrl/);
-  assert.match(layout, /\[a-f0-9\]\{8\}/);
-  assert.match(nextConfig, /WORKERS_CI_BRANCH/);
+  assert.doesNotMatch(layout, /stablePreviewAdminUrl/);
+  assert.doesNotMatch(nextConfig, /WORKERS_CI_BRANCH|DAWN_BUILD_BRANCH/);
   assert.match(login, /ownerEmailCount > 0/);
   assert.match(auth, /SameSite|sameSite: "strict"/i);
-  assert.match(passwordAuth, /PBKDF2/);
+  assert.match(auth, /ADMIN_PASSWORD/);
+  assert.match(auth, /subtle\.digest\("SHA-256"/);
+  assert.doesNotMatch(auth, /ADMIN_PASSWORD_HASH|PBKDF2/);
   assert.match(auth, /requireAdminAction/);
   assert.match(adminClient, /SHOPIFY_ADMIN_CLIENT_ID/);
   assert.match(adminClient, /SHOPIFY_ADMIN_CLIENT_SECRET/);

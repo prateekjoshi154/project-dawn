@@ -21,7 +21,7 @@ export default async function SettingsPage({
         <Status label="Shopify store domain" ready={shopify.domainConfigured} />
         <Status label={`Shopify Admin API credentials (${shopify.apiVersion})`} ready={shopify.credentialsConfigured} />
         <Status label="Signed-session secret" ready={auth.sessionSecretConfigured} />
-        <Status label="PBKDF2 password hash" ready={auth.passwordHashConfigured} />
+        <Status label="Admin password secret" ready={auth.passwordConfigured} />
         <Status label={`Allowed admin emails (${auth.allowedEmailCount})`} ready={auth.allowedEmailCount > 0} />
         <Status label={`Owner emails (${auth.ownerEmailCount})`} ready={auth.ownerEmailCount > 0} />
       </section>
