@@ -106,6 +106,8 @@ remain uncached and unchanged.
   `SHOPIFY_ADMIN_CLIENT_SECRET` are server-only. Dev Dashboard credentials are
   exchanged for short-lived Admin API tokens and renewed automatically.
 - `SHOPIFY_ADMIN_API_TOKEN` is supported only as a legacy static-token fallback.
+- `wrangler.jsonc` sets `keep_vars: true` so dashboard-managed runtime values
+  remain attached to Git-built preview versions without entering Git.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
 

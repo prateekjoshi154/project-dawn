@@ -684,3 +684,13 @@ commerce code is unchanged. TypeScript, five safeguards, build and lint pass.
 Exact next action: deploy the commit on the test branch, configure encrypted
 preview admin/login values, sign in as owner and run **Create or verify models**
 once. Never record credential values. Keep `main` frozen.
+
+### Cloudflare admin binding preservation checkpoint — 4 August 2026
+
+The owner configured the approved Admin API and login values in Cloudflare. A
+test preview stayed fail closed because its Wrangler upload omitted
+dashboard-managed plaintext runtime variables. `wrangler.jsonc` now sets
+`keep_vars: true`, preserving dashboard values on future preview uploads while
+keeping all credential values out of Git. Push that fix, use the stable branch
+preview URL, sign in as owner and run **Create or verify models** once. `main`
+remains frozen.

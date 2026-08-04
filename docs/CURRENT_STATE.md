@@ -845,6 +845,23 @@ client credentials and admin login variables as encrypted Cloudflare preview
 configuration without sharing values in chat. Sign in as owner and run the
 one-time **Create or verify models** action. Keep `main` frozen.
 
+## Cloudflare admin runtime-variable preservation fix — 4 August 2026
+
+The owner configured the approved Shopify client credentials and allowlisted
+admin-login values in Cloudflare. The rebuilt preview still failed closed at
+sign-in because Wrangler treats its checked-in configuration as authoritative
+and omitted dashboard-managed plaintext variables from the uploaded version.
+
+`wrangler.jsonc` now sets `keep_vars: true`. This preserves the Cloudflare
+dashboard values across test-branch uploads without putting any credential or
+email value in Git. The fail-closed login notice and disabled button remain
+intentional whenever configuration is genuinely incomplete; they disappear
+automatically when the rebuilt version receives all required values.
+
+Exact next action: push this configuration fix, wait for the test-branch build,
+open the stable branch preview `/admin/login`, sign in as owner and run **Create
+or verify models** once. Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

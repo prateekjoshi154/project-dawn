@@ -409,6 +409,13 @@ one `401` retry; legacy static-token support remains optional. No commerce file
 changed. Deploy this commit, add encrypted preview/admin-login configuration and
 bootstrap the Shopify content models once as owner. Keep `main` frozen.
 
+The owner then configured the approved Cloudflare runtime values. The first
+rebuild remained fail closed because Wrangler omitted dashboard-managed
+plaintext values. `wrangler.jsonc` now sets `keep_vars: true`, preserving those
+values across preview uploads without storing credentials in Git. Push that
+focused fix, sign in on the stable branch preview and run **Create or verify
+models** once.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

@@ -46,6 +46,11 @@ Set these only in ignored local configuration and Cloudflare encrypted secrets
 or server variables. Never add a Shopify Admin token or admin credential under
 `NEXT_PUBLIC_*`.
 
+Cloudflare dashboard-managed runtime variables are preserved by
+`keep_vars: true` in `wrangler.jsonc`. This prevents non-production Git uploads
+from dropping the client ID or admin email allowlists. Secret values remain
+encrypted in Cloudflare and are never written to Wrangler configuration.
+
 ```text
 SHOPIFY_ADMIN_CLIENT_ID
 SHOPIFY_ADMIN_CLIENT_SECRET

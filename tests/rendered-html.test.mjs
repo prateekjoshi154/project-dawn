@@ -122,6 +122,7 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
   assert.equal(packageManifest.devDependencies.vinext, undefined);
   assert.equal(wrangler.main, ".open-next/worker.js");
   assert.deepEqual(wrangler.compatibility_flags, ["nodejs_compat"]);
+  assert.equal(wrangler.keep_vars, true);
   assert.equal(wrangler.assets.directory, ".open-next/assets");
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",

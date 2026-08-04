@@ -2129,6 +2129,22 @@ Exact stopping point:
   configure encrypted Cloudflare preview credentials and bootstrap the content
   models once as the owner.
 
+## 4 August 2026 — Preserve admin runtime configuration in previews
+
+- The owner added the six approved Admin API/login values through Cloudflare's
+  dashboard without placing secrets in Git.
+- The subsequent preview correctly stayed fail closed, showing that at least
+  one required dashboard-managed plaintext value was absent from that version.
+- Added `keep_vars: true` to `wrangler.jsonc`, the supported Wrangler control for
+  preserving dashboard-managed runtime variables across uploads. Encrypted
+  secrets remain encrypted and no value entered source or documentation.
+- The login warning was intentionally retained as a security diagnostic. No
+  storefront, Shopify inventory, BAG, checkout or authorization code changed.
+- Wrangler `--dry-run` validated the effective Worker configuration outside the
+  restricted filesystem sandbox, and all five source safeguards passed.
+- Exact next action: push the fix, wait for the test-branch build, sign in on
+  the stable branch preview and bootstrap the Shopify content models.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

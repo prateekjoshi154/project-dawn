@@ -488,6 +488,8 @@ feature-flagged off. The remaining implementation range is approximately
   app without inventory, order, customer, fulfilment or payment access.
 - [x] Support Shopify's short-lived client-credential Admin API tokens with
   expiry-aware reuse, automatic renewal and one `401` retry.
+- [x] Preserve Cloudflare dashboard-managed runtime variables during Wrangler
+  preview uploads with `keep_vars: true`; credentials remain outside Git.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.
@@ -497,8 +499,9 @@ feature-flagged off. The remaining implementation range is approximately
   commerce operations.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
-  rollback QA. Dev Dashboard installation is complete; encrypted preview
-  secrets and one-time model bootstrap are next.
+  rollback QA. Dev Dashboard installation and runtime configuration are
+  complete; rebuild with the preservation fix, sign in and run the one-time
+  model bootstrap next.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

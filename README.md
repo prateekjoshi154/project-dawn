@@ -78,6 +78,11 @@ scoped DAWN Content Admin Dev Dashboard app is installed. Commit `a53e20c` adds
 automatic support for Shopify's expiring client-credential Admin API tokens;
 encrypted preview configuration, model bootstrap and admin QA remain.
 
+The owner has now entered the approved runtime configuration in Cloudflare.
+`wrangler.jsonc` preserves those dashboard-managed values during Git preview
+uploads with `keep_vars: true`; owner login, model bootstrap and admin QA are
+the next test-branch gate.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one
