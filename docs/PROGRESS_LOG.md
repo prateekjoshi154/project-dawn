@@ -2266,6 +2266,37 @@ Exact stopping point:
 - Exact next action after the Cloudflare build: test only Settings/model
   bootstrap, stop on any failure, then proceed one admin subset at a time.
 
+### 4 August 2026 — Subset 1 model-access failure isolated locally
+
+- Owner confirmed login, Overview and Settings configuration checks passed on
+  `08de61a`; **Create or verify models** returned Shopify's app-reserved Admin
+  access error.
+- The named section-definition mutation was rejected before creation. Because
+  bootstrap runs section, revision and card-image setup sequentially, repeated
+  clicks did not create duplicates or reach the later two definitions.
+- Confirmed from Shopify's current merchant-owned definition contract that
+  only storefront access belongs in these GraphQL-created CMS models;
+  `access.admin` is for `$app:` definitions.
+- Removed that invalid field from the content and storefront-private revision
+  inputs. Added live Ready/Missing status for all three models and a final 3/3
+  re-query so success cannot be reported from an unverified partial setup.
+- TypeScript and all five safeguards pass. Storefront, products, inventory,
+  BAG and checkout were not changed. No staging, commit, push or deployment
+  occurred; unrelated local files remain untouched.
+- Re-scanned every Admin GraphQL operation against the 2026-07 contract; no
+  second instance of the merchant/app-owned access mistake was found.
+- Explicitly disabled Next.js prefetch on Admin navigation, overview and
+  preview links so visible links cannot load unopened Shopify-backed routes in
+  the background. This adds no cache, service or runtime setting.
+- Read-only checks after the reported brief outage returned HTTP 200 for Home
+  and the expected unauthenticated 307 redirect for Admin. Four bootstrap
+  clicks are not a plausible memory-load event; Cloudflare invocation metrics
+  remain the source of truth for the earlier transient failure.
+- The owner confirmed that the single post-create 3/3 verification query is
+  acceptably simple and approved the bounded test-branch commit/push.
+- Exact next action: commit/push the focused files, wait for Cloudflare, then
+  repeat only Settings/model bootstrap.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

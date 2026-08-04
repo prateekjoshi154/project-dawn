@@ -988,6 +988,31 @@ test-branch commit/push. Exact next action after the Cloudflare build: test only
 Settings/model bootstrap, then continue one bounded admin subset at a time.
 Keep `main` frozen.
 
+### Merchant-owned model access correction — 4 August 2026
+
+Subset 1 checks 1–3 passed on test-branch commit `08de61a`. The model bootstrap
+then failed before creating `dawn_content_section`: Shopify rejects
+`access.admin` on merchant-owned definitions because that setting is reserved
+for `$app:` types. Repeated clicks were harmless because the section mutation
+failed before the revision and product-card definitions could run.
+
+The local correction removes only `access.admin` from both merchant-owned
+metaobject inputs; storefront access remains public for content and none for
+rollback revisions. Settings now queries and displays live Ready/Missing status
+for all three models. Bootstrap creates only missing definitions, re-queries
+Shopify and reports success only after 3/3 are confirmed. TypeScript and all
+five safeguards pass. A follow-up schema scan found no other occurrence of the
+invalid access rule, and the remaining Admin mutations match Shopify 2026-07.
+Admin navigation/preview links now explicitly disable prefetch so unopened
+Shopify-backed pages cannot generate background requests. No cache, storage or
+new runtime setting was added. The briefly unavailable preview currently
+returns HTTP 200 and Admin correctly redirects with 307; only Cloudflare
+invocation metrics can confirm the earlier transient cause. Nothing is staged,
+committed or pushed. The owner approved this bounded fix set. Exact next action:
+commit/push it to the test branch, wait for Cloudflare, then repeat only the
+Settings/model-bootstrap check.
+Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

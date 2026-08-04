@@ -760,3 +760,23 @@ notices. Shopify Pages store editable content while DAWN renders it. Storefront
 commerce/inventory code is untouched. Local validation passes and the owner
 approved the bounded test-branch commit/push. After its Cloudflare build, test
 only Settings/model bootstrap first and keep `main` frozen.
+
+### Merchant-owned model bootstrap correction — 4 August 2026
+
+Subset 1 login/configuration checks passed on `08de61a`, but Shopify rejected
+the first content-definition mutation because `access.admin` was supplied for
+a merchant-owned type. The mutation failed before any later model creation, so
+repeated clicks did not create duplicates. The local fix omits app-reserved
+Admin access while preserving content Storefront access and storefront-private
+rollback revisions. Settings now shows live Ready/Missing state for all three
+models, and bootstrap re-queries Shopify before reporting 3/3 success.
+TypeScript and five safeguards pass. The owner approved this bounded
+test-branch commit/push; after Cloudflare builds it, repeat only Settings/model
+bootstrap.
+
+A full Admin-operation signature scan found no second access/schema mismatch.
+Admin navigation, overview and preview links now use `prefetch={false}` so
+unopened Shopify-backed pages cannot request data in the background. No cache,
+database or runtime setting was added. The reported two-minute preview failure
+had recovered to Home HTTP 200 and expected Admin 307; use Cloudflare Metrics
+invocation status to distinguish a platform transient from resource errors.

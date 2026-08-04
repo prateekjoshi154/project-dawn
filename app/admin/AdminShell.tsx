@@ -33,7 +33,7 @@ export default function AdminShell({
     <div className="admin-app">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <Link href="/admin" aria-label="DAWN admin overview">
+          <Link href="/admin" prefetch={false} aria-label="DAWN admin overview">
             <span>DAWN</span>
             <small>CONTROL</small>
           </Link>
@@ -50,6 +50,7 @@ export default function AdminShell({
             return (
               <Link
                 href={item.href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={active ? "is-active" : undefined}
                 key={item.href}
@@ -80,7 +81,7 @@ export default function AdminShell({
             <span>DAWN ADMIN</span>
             <strong>Store operations</strong>
           </div>
-          <Link href="/" target="_blank">
+          <Link href="/" prefetch={false} target="_blank">
             View store <span aria-hidden="true">↗</span>
           </Link>
         </header>

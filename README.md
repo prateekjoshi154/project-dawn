@@ -105,6 +105,14 @@ so edits do not require a redeploy. Page edit/owner-confirmed delete controls,
 clear preview/publish guidance and self-clearing Admin notices are included in
 the owner-approved focused test-branch fix.
 
+Model bootstrap uses merchant-owned Shopify metaobject definitions: content is
+Storefront-readable while rollback revisions are not. Settings displays live
+Ready/Missing state for the two definitions and the product-card metafield, and
+reports success only after Shopify confirms all three.
+
+Admin links do not prefetch Shopify-backed sections. Each selected workspace
+page loads its own current Shopify data without an extra cache or data layer.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

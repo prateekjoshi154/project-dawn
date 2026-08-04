@@ -39,9 +39,9 @@ export default async function AdminContentPage({
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
       <nav className="admin-preview-links" aria-label="Content previews">
-        <Link href="/?dawn-preview=1">Preview Home</Link>
-        <Link href="/studio?dawn-preview=1">Preview Studio</Link>
-        <Link href="/collections/afterlight?dawn-preview=1">Preview Afterlight</Link>
+        <Link href="/?dawn-preview=1" prefetch={false}>Preview Home</Link>
+        <Link href="/studio?dawn-preview=1" prefetch={false}>Preview Studio</Link>
+        <Link href="/collections/afterlight?dawn-preview=1" prefetch={false}>Preview Afterlight</Link>
       </nav>
       <p className="admin-help">Preview links include signed-in drafts. “Published and visible” controls whether a block is live on the storefront.</p>
       <section className="admin-panel admin-editor-panel">

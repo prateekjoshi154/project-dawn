@@ -85,16 +85,20 @@ export type AdminCollectionOption = {
   handle: string;
 };
 
+export type DawnContentModelStatus = {
+  section: boolean;
+  revision: boolean;
+  cardImage: boolean;
+  ready: boolean;
+};
+
 const CONTENT_SECTION_DEFINITION = {
   name: "DAWN content section",
   type: DAWN_CONTENT_SECTION_TYPE,
   description:
     "Approved presentation content for the DAWN headless storefront. Contains no commerce controls.",
   displayNameKey: "title",
-  access: {
-    admin: "MERCHANT_READ_WRITE",
-    storefront: "PUBLIC_READ",
-  },
+  access: { storefront: "PUBLIC_READ" },
   capabilities: { publishable: { enabled: true } },
   fieldDefinitions: [
     { name: "Page", key: "page", type: "single_line_text_field", required: true },
@@ -117,7 +121,7 @@ const CONTENT_REVISION_DEFINITION = {
   type: DAWN_CONTENT_REVISION_TYPE,
   description: "Private rollback snapshots created before DAWN content changes.",
   displayNameKey: "label",
-  access: { admin: "MERCHANT_READ_WRITE", storefront: "NONE" },
+  access: { storefront: "NONE" },
   fieldDefinitions: [
     { name: "Label", key: "label", type: "single_line_text_field", required: true },
     { name: "Resource ID", key: "resource_id", type: "single_line_text_field", required: true },
@@ -208,7 +212,7 @@ function validateContentInput(input: SaveContentSectionInput) {
   };
 }
 
-export async function ensureDawnContentModels() {
+export async function getDawnContentModelStatus(): Promise<DawnContentModelStatus> {
   const definitions = await shopifyAdminRequest<{
     section: { id: string } | null;
     revision: { id: string } | null;
@@ -227,7 +231,22 @@ export async function ensureDawnContentModels() {
     }
   `);
 
-  if (!definitions.section) {
+  const section = Boolean(definitions.section);
+  const revision = Boolean(definitions.revision);
+  const cardImage = Boolean(definitions.cardImage);
+  return {
+    section,
+    revision,
+    cardImage,
+    ready: section && revision && cardImage,
+  };
+}
+
+export async function ensureDawnContentModels() {
+  const status = await getDawnContentModelStatus();
+  if (status.ready) return status;
+
+  if (!status.section) {
     const data = await shopifyAdminRequest<{
       metaobjectDefinitionCreate: {
         metaobjectDefinition: { id: string } | null;
@@ -250,7 +269,7 @@ export async function ensureDawnContentModels() {
     );
   }
 
-  if (!definitions.revision) {
+  if (!status.revision) {
     const data = await shopifyAdminRequest<{
       metaobjectDefinitionCreate: {
         metaobjectDefinition: { id: string } | null;
@@ -273,7 +292,7 @@ export async function ensureDawnContentModels() {
     );
   }
 
-  if (!definitions.cardImage) {
+  if (!status.cardImage) {
     const data = await shopifyAdminRequest<{
       metafieldDefinitionCreate: {
         createdDefinition: { id: string } | null;
@@ -307,7 +326,14 @@ export async function ensureDawnContentModels() {
     );
   }
 
-  return { ready: true };
+  const verified = await getDawnContentModelStatus();
+  if (!verified.ready) {
+    throw new ShopifyAdminError(
+      "Shopify did not confirm all three DAWN content models. Check the model status and try once more.",
+      502,
+    );
+  }
+  return verified;
 }
 
 export async function getAdminContentSections() {

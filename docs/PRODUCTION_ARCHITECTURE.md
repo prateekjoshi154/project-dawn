@@ -125,6 +125,11 @@ permanent and requires an explicit browser confirmation.
   plaintext configuration. The actual `ADMIN_PASSWORD` stays encrypted and is
   digest-compared in constant time without being returned to the browser.
 - Payment credentials are configured inside Shopify, not this repository.
+- DAWN content and rollback schemas are merchant-owned Shopify definitions.
+  Bootstrap creates only missing definitions and re-queries all three content
+  models before reporting readiness; repeated checks are idempotent.
+- Admin routes do not prefetch sibling Shopify-backed pages. This avoids
+  speculative Admin API work without adding a cache or persistence layer.
 - `.env.local` and `.dev.vars` remain ignored.
 - `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
   flags. `keep_vars` preserves deliberate dashboard values; when absent or not

@@ -1,4 +1,8 @@
 import { getAdminAuthConfigurationStatus, requireAdminSession } from "@/lib/admin/auth.server";
+import {
+  getDawnContentModelStatus,
+  type DawnContentModelStatus,
+} from "@/lib/shopify/admin-content.server";
 import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
 import { bootstrapContentModelsAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
@@ -11,12 +15,21 @@ export default async function SettingsPage({
   const [session, message] = await Promise.all([requireAdminSession(), searchParams]);
   const auth = getAdminAuthConfigurationStatus();
   const shopify = getShopifyAdminConfigurationStatus();
+  let models: DawnContentModelStatus | null = null;
+  let modelStatusError = "";
+  if (shopify.credentialsConfigured) {
+    try {
+      models = await getDawnContentModelStatus();
+    } catch {
+      modelStatusError = "Shopify content-model status could not be verified.";
+    }
+  }
   return (
     <>
       <AdminPageHeading eyebrow="SERVER-ONLY CONFIGURATION" title="Settings.">
         Connection status is visible here; secret values are never returned to the browser or stored in Shopify content.
       </AdminPageHeading>
-      <AdminNotice {...message} />
+      <AdminNotice saved={message.saved} error={message.error || modelStatusError || undefined} />
       <section className="admin-panel admin-settings-list">
         <Status label="Shopify store domain" ready={shopify.domainConfigured} />
         <Status label={`Shopify Admin API credentials (${shopify.apiVersion})`} ready={shopify.credentialsConfigured} />
@@ -27,7 +40,12 @@ export default async function SettingsPage({
       </section>
       <section className="admin-panel admin-editor-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">ONE-TIME SHOPIFY SETUP</p><h2>Content models</h2></div><span>Owner only</span></div>
-        <p className="admin-help">Creates the DAWN content-section and private revision definitions, plus the presentation-only product card image metafield. It does not create products or change inventory.</p>
+        <div className="admin-settings-list">
+          <ModelStatus label="DAWN content section" ready={models?.section} />
+          <ModelStatus label="DAWN rollback revision" ready={models?.revision} />
+          <ModelStatus label="DAWN product card image" ready={models?.cardImage} />
+        </div>
+        <p className="admin-help">Creates only missing definitions, then verifies all three. Repeated checks do not duplicate models. It does not create products or change inventory.</p>
         <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.credentialsConfigured}>Create or verify models</button></form>
       </section>
     </>
@@ -36,4 +54,9 @@ export default async function SettingsPage({
 
 function Status({ label, ready }: { label: string; ready: boolean }) {
   return <div><span>{label}</span><strong className={ready ? "is-ready" : "is-closed"}>{ready ? "Configured" : "Closed"}</strong></div>;
+}
+
+function ModelStatus({ label, ready }: { label: string; ready?: boolean }) {
+  const text = ready === undefined ? "Not checked" : ready ? "Ready" : "Missing";
+  return <div><span>{label}</span><strong className={ready ? "is-ready" : "is-closed"}>{text}</strong></div>;
 }

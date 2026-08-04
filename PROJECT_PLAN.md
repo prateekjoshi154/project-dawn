@@ -122,10 +122,20 @@ Owner login now passes. The first live admin QA pass found three bounded
 Shopify Admin GraphQL 2026-07 compatibility issues in model discovery, Page SEO
 reads and navigation lookup. Their local correction also makes product-card
 selection immediately Storefront-readable after bootstrap, adds explicit Page
-edit/owner-confirmed delete controls and self-clearing Admin notices. Finish
-validation passed and the owner approved the next test-branch push. After the
-Cloudflare build, retest Settings/model bootstrap first and proceed one bounded
-admin subset at a time.
+edit/owner-confirmed delete controls and self-clearing Admin notices. Validation
+passed and the owner approved that test-branch push.
+
+The next live bootstrap isolated one merchant-owned metaobject access error.
+Its local correction removes app-reserved Admin access from the two CMS model
+inputs and adds visible 3/3 verification. After owner review and a focused
+test-branch push, repeat only Settings/model bootstrap before proceeding one
+bounded admin subset at a time. Owner review is complete and the focused push
+is approved.
+
+Keep Admin performance simple: live data remains direct from Shopify, while
+Admin links disable route prefetch so unopened sections do not generate
+background API work. Do not add a cache or additional storage layer unless
+measured QA later proves it necessary.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

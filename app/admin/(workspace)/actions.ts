@@ -43,7 +43,7 @@ export async function bootstrapContentModelsAction(formData: FormData) {
   }
   redirect(error
     ? destination("/admin/settings", "error", error)
-    : destination("/admin/settings", "saved", "Shopify content models are ready."));
+    : destination("/admin/settings", "saved", "Shopify content models are ready (3/3 verified)."));
 }
 
 export async function saveContentSectionAction(formData: FormData) {

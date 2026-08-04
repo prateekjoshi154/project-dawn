@@ -248,9 +248,9 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** push the owner-approved first live-admin QA fixes to the
-test branch. After its Cloudflare build, retest only Settings/model bootstrap
-first; do not touch `main`.
+**Exact next action:** push the owner-approved merchant-owned model-access
+correction, live 3/3 status display and no-prefetch Admin links to the test
+branch. Then repeat only Settings/model bootstrap; do not touch `main`.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -512,9 +512,11 @@ feature-flagged off. The remaining implementation range is approximately
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
   rollback QA. Dev Dashboard installation and runtime configuration are
-  complete; owner login passes. The first live QA corrections are validated and
-  owner-approved for their test-branch push/build. Retest Settings/model
-  bootstrap first, then proceed one bounded admin subset at a time.
+  complete; owner login and Settings checks 1–3 pass. The bootstrap access error
+  is corrected locally by omitting app-only Admin access from merchant-owned
+  definitions and adding live 3/3 verification. Admin links no longer prefetch
+  unopened Shopify-backed pages. The owner approved its test-branch push/build;
+  then repeat only Settings/model bootstrap.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

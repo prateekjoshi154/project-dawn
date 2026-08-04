@@ -450,6 +450,22 @@ inventory, BAG and checkout are unchanged. Local validation passes and the
 owner approved the focused test-branch commit/push. After its Cloudflare build,
 test Settings/model bootstrap first and continue one bounded subset at a time.
 
+The live bootstrap on `08de61a` confirmed login and configuration but exposed
+one further Shopify rule: GraphQL-created merchant-owned metaobject definitions
+must not specify app-reserved `access.admin`. The rejected first mutation made
+the repeated clicks harmless and prevented later model creation. A local fix
+removes only that invalid access field, displays live Ready/Missing state for
+all three models and re-queries for 3/3 before success. TypeScript and all five
+safeguards pass. The owner approved the focused test-branch push; after its
+Cloudflare build, repeat only Settings/model bootstrap. Keep storefront
+commerce and `main` untouched.
+
+The remaining Admin GraphQL operations were rechecked with no second schema
+mismatch found. Admin links explicitly disable prefetch to avoid background
+Shopify reads for unopened sections, without adding a cache, datastore or new
+setting. The briefly unavailable preview recovered to HTTP 200; Cloudflare
+invocation metrics are required to prove any earlier resource-limit cause.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

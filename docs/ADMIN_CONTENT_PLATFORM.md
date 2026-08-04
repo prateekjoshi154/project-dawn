@@ -40,6 +40,17 @@ Shopify and do not need a Git push or Cloudflare deployment. Code-defined
 layouts, components, animations and new section types still require a reviewed
 code release.
 
+The two GraphQL-created metaobject definitions are merchant-owned so they remain
+visible and editable in Shopify Admin. Their inputs specify only Storefront
+access; Shopify reserves explicit Admin access for `$app:` definitions. The
+Settings page shows live Ready/Missing state for both definitions and the
+product-card metafield. Bootstrap creates only missing models and reports
+success only after a fresh query confirms 3/3.
+
+Admin navigation and preview links disable automatic route prefetch. Unopened
+sections therefore perform no speculative Shopify reads; selected sections
+still load current data directly without a cache or additional storage layer.
+
 ## Required server-only configuration
 
 Set these only in ignored local configuration and Cloudflare encrypted secrets
