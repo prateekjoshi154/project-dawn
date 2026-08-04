@@ -279,10 +279,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, layout, login, auth, adminClient, adminContent, actions, nextConfig] = await Promise.all([
+  const [shell, overview, contentPage, pagesPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, actions, nextConfig] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/pages/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/AdminNotice.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/pages/PageDeleteForm.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/login/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
@@ -300,6 +303,12 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(overview, /Products, variants, sizes, inventory, pricing, orders/);
   assert.match(contentPage, /Shopify Files/);
   assert.match(contentPage, /ROLLBACK/);
+  assert.match(pagesPage, /Save page changes/);
+  assert.match(pagesPage, /PageDeleteForm/);
+  assert.match(deletePageForm, /window\.confirm/);
+  assert.match(adminNotice, /5500/);
+  assert.match(adminNotice, /searchParams\.delete\("saved"\)/);
+  assert.match(adminNotice, /searchParams\.delete\("error"\)/);
   assert.match(layout, /robots/);
   assert.doesNotMatch(layout, /stablePreviewAdminUrl/);
   assert.doesNotMatch(nextConfig, /WORKERS_CI_BRANCH|DAWN_BUILD_BRANCH/);
@@ -315,10 +324,15 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminClient, /\/admin\/oauth\/access_token/);
   assert.match(adminClient, /response\.status === 401/);
   assert.match(adminContent, /metaobjectDefinitionCreate/);
+  assert.match(adminContent, /identifier:\s*\{[\s\S]*?ownerType: PRODUCT/);
+  assert.match(adminContent, /seoTitle: metafield\(namespace: "global", key: "title_tag"\)/);
+  assert.match(adminContent, /menus\(first: 100\)/);
   assert.match(adminContent, /metafieldsSet/);
   assert.match(adminContent, /stagedUploadsCreate/);
   assert.match(adminContent, /menuUpdate/);
   assert.match(adminContent, /pageCreate/);
+  assert.match(adminContent, /pageDelete/);
+  assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);
 });

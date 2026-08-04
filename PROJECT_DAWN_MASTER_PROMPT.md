@@ -439,6 +439,17 @@ remain plaintext. The owner has configured the password Secret and authorized
 the cleanup push. After the Cloudflare build succeeds, sign in and run **Create
 or verify models** once. `main`, storefront and commerce remain unchanged.
 
+The first authenticated live admin pass then exposed three Shopify Admin
+GraphQL 2026-07 schema mismatches: metafield identifier owner-type placement,
+Page SEO fields and Admin menu lookup by handle. Focused local fixes use the
+current identifier, Page SEO metafields and `menus` connection. They also add
+explicit owner-confirmed Page deletion, clearer preview/publish guidance,
+full-route revalidation for immediately selected card images and self-clearing
+Admin notices. Shopify Pages remain the CMS for DAWN-rendered pages; products,
+inventory, BAG and checkout are unchanged. Local validation passes and the
+owner approved the focused test-branch commit/push. After its Cloudflare build,
+test Settings/model bootstrap first and continue one bounded subset at a time.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

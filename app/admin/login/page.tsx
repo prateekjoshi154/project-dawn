@@ -3,6 +3,7 @@ import {
   getAdminSession,
 } from "@/lib/admin/auth.server";
 import { redirect } from "next/navigation";
+import { AdminNotice } from "../AdminNotice";
 import { loginAction } from "./actions";
 
 export default async function AdminLoginPage({
@@ -28,7 +29,7 @@ export default async function AdminLoginPage({
         <p className="admin-kicker">PRIVATE CONTENT PLATFORM</p>
         <h1>Sign in.</h1>
         <p>Presentation controls only. Products, inventory and orders remain in Shopify.</p>
-        {error ? <p className="admin-alert is-error">{error}</p> : null}
+        <AdminNotice error={error} />
         {!ready ? (
           <p className="admin-alert is-error">
             Admin access is closed until the server-only session secret, password, allowlist and owner assignment are configured.

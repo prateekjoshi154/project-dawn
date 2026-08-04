@@ -26,6 +26,7 @@ export default async function ProductCardsPage({
         Choose one existing Shopify product image for listing cards. Product data and inventory are never edited here.
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
+      <p className="admin-help">Saving is immediate; there is no separate publish step. New Shopify products and their media appear here automatically.</p>
       <div className="admin-editor-list">
         {products.map((product) => (
           <form action={setProductCardImageAction} className="admin-panel admin-product-media" key={product.id}>

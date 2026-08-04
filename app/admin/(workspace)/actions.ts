@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdminAction } from "@/lib/admin/auth.server";
 import {
   archiveAdminContentSection,
+  deleteAdminPage,
   duplicateAdminContentSection,
   ensureDawnContentModels,
   saveAdminContentSection,
@@ -138,8 +139,7 @@ export async function setProductCardImageAction(formData: FormData) {
   try {
     await requireAdminAction(formData);
     await setAdminProductCardImage(value(formData, "productId"), value(formData, "mediaId"));
-    revalidatePath("/");
-    revalidatePath("/shop");
+    revalidatePath("/", "layout");
   } catch (cause) {
     error = publicError(cause);
   }
@@ -169,6 +169,21 @@ export async function savePageAction(formData: FormData) {
   redirect(error
     ? destination("/admin/pages", "error", error)
     : destination("/admin/pages", "saved", "Page saved."));
+}
+
+export async function deletePageAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData, "owner");
+    await deleteAdminPage(value(formData, "id"));
+    const handle = value(formData, "handle");
+    if (handle) revalidatePath(`/pages/${handle}`);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/pages", "error", error)
+    : destination("/admin/pages", "saved", "Page permanently deleted."));
 }
 
 export async function saveNavigationAction(formData: FormData) {

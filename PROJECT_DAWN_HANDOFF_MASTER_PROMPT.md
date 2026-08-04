@@ -744,3 +744,19 @@ The owner has configured `ADMIN_PASSWORD` as an encrypted Cloudflare Secret and
 authorized the focused test-branch commit/push. Exact next action after the
 Cloudflare build succeeds: sign in at the stable branch `/admin`, then run
 **Create or verify models** once. Keep `main` frozen.
+
+### First live admin QA correction checkpoint — 4 August 2026
+
+Owner sign-in passed. Live screenshots then exposed Shopify Admin GraphQL
+2026-07 incompatibilities in model lookup, Page SEO reads and Admin menu lookup.
+The local fix moves `ownerType` into the metafield identifier, reads Page SEO
+through `global.title_tag` / `global.description_tag`, and resolves
+`dawn-main-menu` from `menus`. This also completes the public card-image
+definition required for Storefront reads; card changes need no publish step.
+
+Local UX corrections add explicit page edit/save controls, owner-only confirmed
+page deletion, clearer preview/publish help and 5.5-second self-clearing Admin
+notices. Shopify Pages store editable content while DAWN renders it. Storefront
+commerce/inventory code is untouched. Local validation passes and the owner
+approved the bounded test-branch commit/push. After its Cloudflare build, test
+only Settings/model bootstrap first and keep `main` frozen.

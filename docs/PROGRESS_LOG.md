@@ -2235,6 +2235,37 @@ Exact stopping point:
 - Exact next action after the Cloudflare build succeeds: sign in at the stable
   branch `/admin` and run **Create or verify models** once.
 
+## 4 August 2026 — First live admin QA fixes prepared locally
+
+- Owner confirmed sign-in success and supplied screenshots from Settings,
+  Content, Product cards, Pages and Navigation.
+- Identified three current Shopify Admin GraphQL schema mismatches: metafield
+  definition owner type placement, unsupported Page `seo` field and Admin
+  `menu(handle:)` usage. Corrected them to the current identifier, Page global
+  SEO metafields and `menus` connection respectively.
+- Confirmed that the failed public card-image definition allowed an Admin write
+  but prevented Storefront visibility. Corrected bootstrap plus full layout
+  revalidation makes card selection immediate without a publish step.
+- Added explicit page editing labels, owner-only permanent page deletion with
+  browser confirmation, clearer preview/publish help and 5.5-second self-
+  clearing saved/error notices across Admin including login.
+- Shopify Pages remain the content backend while `/pages/...` renders on DAWN;
+  this is what permits no-code/no-redeploy edits. Products, variants, inventory,
+  BAG, checkout and product-page logic were not changed.
+- Restored ignored local dependencies after an incorrect checker shim moved
+  packages into its ignored quarantine; no tracked source or user file was
+  affected.
+- TypeScript, all five safeguards, lint (zero errors; 14 existing image
+  warnings) and the optimized production build pass. The expected local build
+  warning/fallback reflects absent local Cloudflare secrets and restricted
+  Shopify access, not a source failure.
+- No external Shopify mutation occurred. Existing unrelated changes remain
+  untouched.
+- The owner reviewed the bounded fix summary and approved its focused
+  test-branch commit/push.
+- Exact next action after the Cloudflare build: test only Settings/model
+  bootstrap, stop on any failure, then proceed one admin subset at a time.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

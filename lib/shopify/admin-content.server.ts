@@ -218,8 +218,11 @@ export async function ensureDawnContentModels() {
       section: metaobjectDefinitionByType(type: "${DAWN_CONTENT_SECTION_TYPE}") { id }
       revision: metaobjectDefinitionByType(type: "${DAWN_CONTENT_REVISION_TYPE}") { id }
       cardImage: metafieldDefinition(
-        ownerType: PRODUCT
-        identifier: { namespace: "${DAWN_CARD_IMAGE_NAMESPACE}", key: "${DAWN_CARD_IMAGE_KEY}" }
+        identifier: {
+          namespace: "${DAWN_CARD_IMAGE_NAMESPACE}"
+          key: "${DAWN_CARD_IMAGE_KEY}"
+          ownerType: PRODUCT
+        }
       ) { id }
     }
   `);
@@ -821,7 +824,8 @@ export async function getAdminPages() {
         isPublished: boolean;
         publishedAt: string | null;
         updatedAt: string;
-        seo: { title: string | null; description: string | null };
+        seoTitle: { value: string } | null;
+        seoDescription: { value: string } | null;
       }>;
     };
   }>(`#graphql
@@ -829,15 +833,16 @@ export async function getAdminPages() {
       pages(first: 100, sortKey: UPDATED_AT, reverse: true) {
         nodes {
           id title handle body bodySummary isPublished publishedAt updatedAt
-          seo { title description }
+          seoTitle: metafield(namespace: "global", key: "title_tag") { value }
+          seoDescription: metafield(namespace: "global", key: "description_tag") { value }
         }
       }
     }
   `);
   return data.pages.nodes.map((page): DawnPageRecord => ({
     ...page,
-    seoTitle: page.seo.title ?? "",
-    seoDescription: page.seo.description ?? "",
+    seoTitle: page.seoTitle?.value ?? "",
+    seoDescription: page.seoDescription?.value ?? "",
   }));
 }
 
@@ -923,6 +928,29 @@ export async function saveAdminPage(input: SavePageInput) {
   return data.pageCreate.page.id;
 }
 
+export async function deleteAdminPage(id: string) {
+  if (!id.startsWith("gid://shopify/Page/")) {
+    throw new ShopifyAdminError("Invalid Shopify page.", 400);
+  }
+  const data = await shopifyAdminRequest<{
+    pageDelete: { deletedPageId: string | null; userErrors: ShopifyUserError[] };
+  }, { id: string }>(
+    `#graphql
+      mutation DeleteDawnPage($id: ID!) {
+        pageDelete(id: $id) {
+          deletedPageId
+          userErrors { field message code }
+        }
+      }
+    `,
+    { id },
+  );
+  requireNoUserErrors("Delete page", data.pageDelete.userErrors);
+  if (!data.pageDelete.deletedPageId) {
+    throw new ShopifyAdminError("Shopify did not confirm the page deletion.");
+  }
+}
+
 function publicMenuUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) {
     return `https://dawnclothing.in${value}`;
@@ -943,29 +971,31 @@ function storefrontMenuUrl(value: string) {
 
 export async function getAdminNavigation(): Promise<DawnNavigation> {
   const data = await shopifyAdminRequest<{
-    menu: {
+    menus: { nodes: Array<{
       id: string;
       handle: string;
       title: string;
-      items: Array<{ id: string; title: string; url: string; type: string; resourceId: string | null }>;
-    } | null;
-  }, { handle: string }>(
+      items: Array<{ id: string; title: string; url: string | null; type: string; resourceId: string | null }>;
+    }> };
+  }>(
     `#graphql
-      query DawnAdminNavigation($handle: String!) {
-        menu(handle: $handle) {
-          id handle title
-          items { id title url type resourceId }
+      query DawnAdminNavigation {
+        menus(first: 100) {
+          nodes {
+            id handle title
+            items { id title url type resourceId }
+          }
         }
       }
     `,
-    { handle: DAWN_MAIN_MENU_HANDLE },
   );
-  if (!data.menu) {
+  const menu = data.menus.nodes.find((candidate) => candidate.handle === DAWN_MAIN_MENU_HANDLE);
+  if (!menu) {
     return { id: null, handle: DAWN_MAIN_MENU_HANDLE, title: "DAWN main menu", items: [] };
   }
   return {
-    ...data.menu,
-    items: data.menu.items.map((item) => ({ ...item, url: storefrontMenuUrl(item.url) })),
+    ...menu,
+    items: menu.items.map((item) => ({ ...item, url: storefrontMenuUrl(item.url ?? "") })),
   };
 }
 

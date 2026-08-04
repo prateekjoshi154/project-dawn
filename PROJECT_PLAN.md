@@ -118,6 +118,15 @@ constant time and removes the hash generator plus preview-host redirect. The
 owner has configured that Secret and authorized the cleanup push. After the
 Cloudflare build succeeds, complete login and the one-time model bootstrap.
 
+Owner login now passes. The first live admin QA pass found three bounded
+Shopify Admin GraphQL 2026-07 compatibility issues in model discovery, Page SEO
+reads and navigation lookup. Their local correction also makes product-card
+selection immediately Storefront-readable after bootstrap, adds explicit Page
+edit/owner-confirmed delete controls and self-clearing Admin notices. Finish
+validation passed and the owner approved the next test-branch push. After the
+Cloudflare build, retest Settings/model bootstrap first and proceed one bounded
+admin subset at a time.
+
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
 entire preview checklist, supported Razorpay test/dummy flow and final

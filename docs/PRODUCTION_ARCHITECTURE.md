@@ -98,6 +98,12 @@ product-create/update, variant, price, inventory, order, customer, fulfilment or
 payment operations. Live Storefront availability, BAG and checkout requests
 remain uncached and unchanged.
 
+The Shopify Admin API 2026-07 integration uses owner type inside the metafield
+definition identifier, reads Page SEO from the standard global metafields and
+finds `dawn-main-menu` through the Admin `menus` connection. Shopify Pages are
+content storage; DAWN remains their public renderer. Owner-only Page deletion is
+permanent and requires an explicit browser confirmation.
+
 ## Secret boundaries
 
 - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` and

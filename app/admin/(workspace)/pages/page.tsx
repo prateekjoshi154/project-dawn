@@ -4,6 +4,7 @@ import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
 import { getAdminPages } from "@/lib/shopify/admin-content.server";
 import { savePageAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
+import { PageDeleteForm } from "./PageDeleteForm";
 
 export default async function PagesAdminPage({
   searchParams,
@@ -23,7 +24,7 @@ export default async function PagesAdminPage({
   return (
     <>
       <AdminPageHeading eyebrow="EDITORIAL PAGES" title="Pages.">
-        Create lightweight editorial pages, then add their /pages/handle path to Navigation.
+        Create or edit lightweight editorial pages. The Published checkbox controls storefront visibility; drafts stay hidden.
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
       <section className="admin-panel admin-editor-panel">
@@ -33,8 +34,9 @@ export default async function PagesAdminPage({
       <div className="admin-editor-list">
         {pages.map((page) => (
           <section className="admin-panel admin-editor-panel" key={page.id}>
-            <div className="admin-panel-heading"><div><p className="admin-kicker">/pages/{page.handle}</p><h2>{page.title}</h2></div><span>{page.isPublished ? "Published" : "Draft"}</span></div>
+            <div className="admin-panel-heading"><div><p className="admin-kicker">EDIT /pages/{page.handle}</p><h2>{page.title}</h2></div><span>{page.isPublished ? "Published" : "Draft"}</span></div>
             <PageForm page={page} csrf={session.csrf} canEdit={canEdit} />
+            {session.role === "owner" ? <PageDeleteForm csrf={session.csrf} id={page.id} title={page.title} handle={page.handle} /> : null}
           </section>
         ))}
       </div>
@@ -57,7 +59,7 @@ function PageForm({ page, csrf, canEdit }: { page?: DawnPageRecord; csrf: string
       <label>SEO title<input name="seoTitle" defaultValue={page?.seoTitle ?? ""} maxLength={70} /></label>
       <label>SEO description<input name="seoDescription" defaultValue={page?.seoDescription ?? ""} maxLength={320} /></label>
       <label className="admin-checkbox"><input name="isPublished" type="checkbox" defaultChecked={page?.isPublished ?? false} /> Published</label>
-      <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{page ? "Save page" : "Create page"}</button></div>
+      <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{page ? "Save page changes" : "Create page"}</button></div>
     </form>
   );
 }

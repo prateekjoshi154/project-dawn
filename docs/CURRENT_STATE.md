@@ -957,6 +957,37 @@ focused test-branch commit/push. Exact next action after its Cloudflare build
 succeeds: sign in at the stable branch `/admin`, then run **Create or verify
 models** once. Keep `main` frozen.
 
+## First live admin QA corrections prepared locally — 4 August 2026
+
+Owner login now succeeds. The first Settings/Content/Pages/Navigation/Product
+cards pass exposed three Shopify Admin GraphQL 2026-07 compatibility faults:
+the product metafield owner type was outside its identifier, Page queried a
+nonexistent `seo` object, and Admin navigation tried the Storefront-only
+menu-by-handle signature. Local corrections use the current identifier shape,
+read Page SEO from its global metafields and find `dawn-main-menu` through the
+Admin `menus` connection.
+
+The failed card-image model definition explains why Admin could save the
+selection but Storefront could not read it: the unstructured metafield did not
+yet have public Storefront access. After the corrected model bootstrap, card
+changes require no separate publish action and invalidate the full storefront
+route cache. Products and media continue to populate from Shopify automatically.
+
+Pages remain rendered on DAWN but use Shopify Pages as the external content
+store so edits require neither Git nor redeployment. Loaded pages now show
+explicit edit/save controls and owner-only permanent deletion with browser
+confirmation. Admin action/login notices self-dismiss after 5.5 seconds and
+remove their query parameters. Preview/publish guidance is explicit on Content,
+Pages and Product cards. No storefront commerce or inventory code changed.
+
+These corrections are locally validated. TypeScript, all five safeguards, lint
+(zero errors; 14 existing image warnings) and the optimized production build
+pass. The local build used expected fallback data because Shopify network
+access/secrets are unavailable locally. The owner approved the focused
+test-branch commit/push. Exact next action after the Cloudflare build: test only
+Settings/model bootstrap, then continue one bounded admin subset at a time.
+Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

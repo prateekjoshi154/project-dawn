@@ -97,6 +97,14 @@ There is no password-hash generator or preview-host redirect. The supplied and
 configured passwords are digested and compared in constant time; signed
 sessions, roles, CSRF/origin checks and login throttling remain unchanged.
 
+The first live admin QA pass identified and locally corrects Shopify Admin
+GraphQL 2026-07 signatures for content-model discovery, Page SEO reads and
+navigation lookup. Product-card selection is immediate after the public
+metafield definition exists; Pages are DAWN-rendered content stored in Shopify
+so edits do not require a redeploy. Page edit/owner-confirmed delete controls,
+clear preview/publish guidance and self-clearing Admin notices are included in
+the owner-approved focused test-branch fix.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

@@ -1,19 +1,5 @@
 import type { ReactNode } from "react";
-
-export function AdminNotice({
-  saved,
-  error,
-}: {
-  saved?: string;
-  error?: string;
-}) {
-  if (!saved && !error) return null;
-  return (
-    <p className={`admin-alert ${error ? "is-error" : "is-success"}`}>
-      {error || saved}
-    </p>
-  );
-}
+export { AdminNotice } from "../AdminNotice";
 
 export function AdminPageHeading({
   eyebrow,

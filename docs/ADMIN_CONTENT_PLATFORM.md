@@ -141,6 +141,15 @@ temporarily unavailable. Admin save actions request route revalidation. Live
 catalogue availability, BAG and checkout operations continue using their
 existing uncached safeguards.
 
+Shopify Pages are the storage layer only: customers view them through DAWN's
+`/pages/[handle]` route. Editors can change page copy without Git or a deploy;
+owners can permanently delete a Page only after a browser confirmation. Page
+SEO is read from Shopify's `global.title_tag` and `global.description_tag`
+metafields. Product-card image saves are immediate and have no publish step;
+the public `dawn.card_image` definition makes the selected Shopify media
+readable by the Storefront API. Admin saved/error notices clear after 5.5
+seconds.
+
 ## Preview QA before deployment
 
 1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.

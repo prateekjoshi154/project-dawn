@@ -43,6 +43,7 @@ export default async function AdminContentPage({
         <Link href="/studio?dawn-preview=1">Preview Studio</Link>
         <Link href="/collections/afterlight?dawn-preview=1">Preview Afterlight</Link>
       </nav>
+      <p className="admin-help">Preview links include signed-in drafts. “Published and visible” controls whether a block is live on the storefront.</p>
       <section className="admin-panel admin-editor-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">NEW BLOCK</p><h2>Add an approved section</h2></div></div>
         <ContentForm csrf={session.csrf} canEdit={canEdit} />
