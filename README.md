@@ -73,6 +73,11 @@ updates, and makes truly sold-out listing cards slightly greyer. It does not
 change catalogue filtering, per-size availability, M-first fallback,
 maximum-in-BAG, product pages, cart or checkout behavior.
 
+The owner passed the corrected zero-inventory, cart and checkout tests. The
+scoped DAWN Content Admin Dev Dashboard app is installed. Commit `a53e20c` adds
+automatic support for Shopify's expiring client-credential Admin API tokens;
+encrypted preview configuration, model bootstrap and admin QA remain.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one
@@ -177,7 +182,7 @@ Cloudflare's Linux build environment.
 
 ## Secrets
 
-Commit only placeholders from `.env.example`. Real Shopify tokens, admin
-credentials and payment keys must remain in ignored local files or the hosting
-platform's encrypted environment settings. Never expose a private Storefront
-token or Shopify Admin API token through `NEXT_PUBLIC_*`.
+Commit only placeholders from `.env.example`. Real Shopify tokens, client
+credentials, admin credentials and payment keys must remain in ignored local
+files or the hosting platform's encrypted environment settings. Never expose a
+private Storefront token or Shopify Admin client secret through `NEXT_PUBLIC_*`.

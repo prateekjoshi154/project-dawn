@@ -2104,6 +2104,31 @@ Exact stopping point:
   owner repeats tab-switch/page-return and the full sold-out/maximum-in-BAG/
   M-fallback/product/BAG/checkout regression set.
 
+## 4 August 2026 — Storefront QA passed and Shopify admin app installed
+
+- The owner confirmed the corrected all-sizes-zero card state, cart and checkout
+  regression tests pass on the test-branch preview.
+- Created, released and installed **DAWN Content Admin** through Shopify's new
+  Dev Dashboard flow. Required scopes are limited to products, metaobject
+  entries/definitions, Files, content and online-store navigation. No inventory,
+  order, customer, fulfilment or payment scope was granted.
+- Confirmed the current flow uses a client ID/secret to obtain 24-hour Admin API
+  tokens rather than generating a permanent custom-app token.
+- Updated the server-only Admin client to acquire and safely reuse short-lived
+  tokens, refresh shortly before expiry, retry once after `401`, fail closed on
+  incomplete credentials and retain an optional legacy-token fallback.
+- Updated admin readiness labels, environment placeholders and safeguards.
+  Storefront catalogue, live inventory, product details, BAG and checkout files
+  were not changed.
+- Verification passed: TypeScript, five source safeguards, optimized production
+  build and ESLint with zero errors (14 existing image warnings).
+- Committed the implementation as `a53e20c` (`Support Shopify client credential
+  tokens`). No secret value was printed or written to Git; unrelated workspace
+  files remain untouched.
+- Exact next action: publish the compatibility commit to the test branch, then
+  configure encrypted Cloudflare preview credentials and bootstrap the content
+  models once as the owner.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -667,3 +667,20 @@ maximum-in-BAG, cart, checkout or product-page logic changed. TypeScript, five
 source safeguards and optimized build pass. The exact next action is owner QA on
 the latest test-branch deployment, including tab resume and the existing
 commerce regression set. Keep `main` frozen.
+
+### Shopify admin app installation checkpoint — 4 August 2026
+
+The owner passed the corrected zero-inventory, cart and checkout preview tests.
+The **DAWN Content Admin** Dev Dashboard app is released and installed with only
+the approved product, metaobject-definition/entry, Files, content and navigation
+scopes; it has no inventory, order, customer, fulfilment or payment scope.
+
+Shopify now uses 24-hour client-credential tokens for this app type. Commit
+`a53e20c` adds `SHOPIFY_ADMIN_CLIENT_ID` and
+`SHOPIFY_ADMIN_CLIENT_SECRET`, automatic token renewal, expiry-aware caching and
+one `401` refresh/retry while keeping optional legacy token support. Storefront
+commerce code is unchanged. TypeScript, five safeguards, build and lint pass.
+
+Exact next action: deploy the commit on the test branch, configure encrypted
+preview admin/login values, sign in as owner and run **Create or verify models**
+once. Never record credential values. Keep `main` frozen.

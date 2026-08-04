@@ -47,7 +47,8 @@ or server variables. Never add a Shopify Admin token or admin credential under
 `NEXT_PUBLIC_*`.
 
 ```text
-SHOPIFY_ADMIN_API_TOKEN
+SHOPIFY_ADMIN_CLIENT_ID
+SHOPIFY_ADMIN_CLIENT_SECRET
 SHOPIFY_ADMIN_API_VERSION=2026-07
 ADMIN_SESSION_SECRET
 ADMIN_PASSWORD_HASH
@@ -55,6 +56,12 @@ ADMIN_ALLOWED_EMAILS
 ADMIN_OWNER_EMAILS
 ADMIN_VIEWER_EMAILS
 ```
+
+Dev Dashboard apps use the client ID and secret to obtain a short-lived Admin
+API token. The server caches it only until shortly before expiry and renews it
+automatically; a `401` triggers one forced renewal and retry. The optional
+`SHOPIFY_ADMIN_API_TOKEN` variable remains supported only for legacy static-token
+apps. Do not configure both methods unless deliberately migrating.
 
 `ADMIN_SESSION_SECRET` must contain at least 32 unpredictable characters.
 Generate the PBKDF2-SHA256 password value locally without saving the plaintext:
@@ -69,17 +76,26 @@ in `ADMIN_ALLOWED_EMAILS`; allowed users not assigned another role are editors.
 
 ## Shopify access
 
-The server-only custom app/token must be limited to the content features used
-here. Grant read/write access for metaobject definitions and entries, Files,
-content/pages, online-store navigation and product metafields, plus product/
-collection read access. Do not
-grant inventory, order, customer, fulfilment or payment scopes. The Storefront
-token must be allowed to read product listings, content/navigation and
-metaobjects/metafields.
+The server-only Dev Dashboard app must be limited to these required scopes:
 
-After changing custom-app scopes, reinstall/update the app as Shopify requires
-and replace the encrypted token. Confirm the exact scope names shown by the
-current Shopify custom-app UI before approval.
+```text
+read_products,write_products,
+read_metaobjects,write_metaobjects,
+read_metaobject_definitions,write_metaobject_definitions,
+read_files,write_files,
+read_content,write_content,
+read_online_store_navigation,write_online_store_navigation
+```
+
+`write_products` is required by Shopify to write the presentation-only product
+metafield. The code has no product/variant/price mutation. Do not grant
+inventory, order, customer, fulfilment or payment scopes. The existing Headless
+Storefront token must remain able to read product listings, inventory,
+content/navigation and public metaobjects/metafields.
+
+After changing scopes, release a new app version and approve the updated scopes
+on the installed DAWN app. Client credentials remain encrypted; generated
+24-hour access tokens are never copied into configuration.
 
 ## Security model
 

@@ -818,6 +818,33 @@ owner repeats tab-switch/page-return testing and the all-sizes-zero,
 maximum-in-BAG, M-size fallback, product-page, BAG and checkout regression cases.
 Keep `main` frozen.
 
+## Admin external setup and current Shopify authentication — 4 August 2026
+
+The owner confirmed that the corrected zero-inventory card treatment, cart and
+checkout regression tests pass on the branch preview. Storefront regression QA
+for this milestone is complete.
+
+The owner created, released and installed the **DAWN Content Admin** Dev
+Dashboard app on the DAWN store with only the approved product, metaobject,
+definition, Files, content and online-store-navigation scopes. Inventory,
+orders, customers, fulfilment and payment scopes were not granted. No content
+model or Admin API data mutation has run yet.
+
+Shopify's current Dev Dashboard flow issues 24-hour client-credential tokens
+instead of the older permanent admin-created-app token. Code commit `a53e20c`
+adds server-only `SHOPIFY_ADMIN_CLIENT_ID` / `SHOPIFY_ADMIN_CLIENT_SECRET`
+support, automatic token acquisition, expiry-aware caching, one forced refresh
+on `401`, fail-closed validation and optional legacy static-token fallback.
+No Storefront API, catalogue, live availability, BAG or checkout file changed.
+
+TypeScript, all five source safeguards, optimized production build and ESLint
+pass; lint has 14 existing image-element warnings and zero errors.
+
+Exact next action: deploy `a53e20c` on the test branch, then add the Shopify
+client credentials and admin login variables as encrypted Cloudflare preview
+configuration without sharing values in chat. Sign in as owner and run the
+one-time **Create or verify models** action. Keep `main` frozen.
+
 ## Verification commands
 
 Run from the repository root:

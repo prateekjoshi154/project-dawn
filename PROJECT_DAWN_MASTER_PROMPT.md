@@ -400,6 +400,15 @@ maximum-in-BAG, cart and checkout logic remain unchanged. TypeScript, five
 source safeguards and optimized build pass. Retest on the latest test-branch
 deployment; keep `main` frozen.
 
+On 4 August the owner confirmed the corrected zero-inventory, cart and checkout
+tests pass, then released and installed the scoped **DAWN Content Admin** Dev
+Dashboard app. Shopify's current flow uses 24-hour client-credential access
+tokens. Commit `a53e20c` adds server-only `SHOPIFY_ADMIN_CLIENT_ID` and
+`SHOPIFY_ADMIN_CLIENT_SECRET` support, expiry-aware reuse, automatic renewal and
+one `401` retry; legacy static-token support remains optional. No commerce file
+changed. Deploy this commit, add encrypted preview/admin-login configuration and
+bootstrap the Shopify content models once as owner. Keep `main` frozen.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

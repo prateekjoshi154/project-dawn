@@ -248,11 +248,10 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** after the branch deployment containing `d7604bd` is
-active, owner repeats tab-switch/page-return testing and the all-sizes-zero,
-live-availability, maximum-in-BAG, M-size fallback, product, BAG and checkout
-cases. After storefront confirmation, provide and execute the admin setup/QA
-sequence.
+**Exact next action:** deploy the Shopify client-credential compatibility commit
+`a53e20c`, then configure the encrypted preview credentials and admin login
+variables. Sign in as owner and run **Create or verify models** once; do not
+touch `main`.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -483,6 +482,12 @@ feature-flagged off. The remaining implementation range is approximately
   availability re-renders now preserve revealed state across initial checks,
   `pageshow` and tab resume. Slightly strengthen the sold-out card-only grey
   treatment without changing product pages or commerce logic.
+- [x] Owner re-ran and passed the corrected zero-inventory, cart and checkout
+  preview tests.
+- [x] Create, scope, release and install the DAWN Content Admin Dev Dashboard
+  app without inventory, order, customer, fulfilment or payment access.
+- [x] Support Shopify's short-lived client-credential Admin API tokens with
+  expiry-aware reuse, automatic renewal and one `401` retry.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.
@@ -492,7 +497,8 @@ feature-flagged off. The remaining implementation range is approximately
   commerce operations.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
-  rollback QA. Implementation is local only at this checkpoint.
+  rollback QA. Dev Dashboard installation is complete; encrypted preview
+  secrets and one-time model bootstrap are next.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

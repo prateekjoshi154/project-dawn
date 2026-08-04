@@ -102,8 +102,10 @@ remain uncached and unchanged.
 
 - `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is a public Storefront token intended
   for browser access.
-- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` and `SHOPIFY_ADMIN_API_TOKEN` are
-  server-only secrets.
+- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_ID` and
+  `SHOPIFY_ADMIN_CLIENT_SECRET` are server-only. Dev Dashboard credentials are
+  exchanged for short-lived Admin API tokens and renewed automatically.
+- `SHOPIFY_ADMIN_API_TOKEN` is supported only as a legacy static-token fallback.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
 
