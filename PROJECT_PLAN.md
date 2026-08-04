@@ -111,6 +111,13 @@ The wider site configuration audit confirms that public storefront constants
 are source-controlled, private bindings are required/encrypted, and optional
 production commerce flags are preserved while defaulting safely off.
 
+The failed owner-login attempts were traced to an immutable Cloudflare version
+URL rather than the stable branch alias. Admin-only hardening now redirects new
+non-production version URLs to the branch alias, shares one password hashing and
+verification implementation, accepts harmless pasted whitespace/outer quotes,
+and rejects malformed hashes at readiness. Rebuild the test branch, open its
+stable alias and complete login/model bootstrap next.
+
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
 entire preview checklist, supported Razorpay test/dummy flow and final

@@ -92,6 +92,16 @@ Public storefront constants (site URL, Shopify domain and API version) remain
 plaintext by design and are recreated from `wrangler.jsonc` on every upload.
 Optional production cart/checkout flags are preserved and default safely off.
 
+Admin sign-in testing must use the stable branch alias
+`https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin`.
+Cloudflare commit/version URLs beginning with an eight-character version prefix
+are immutable snapshots, so later secret changes cannot update them. The admin
+build now redirects new non-production version snapshots to their current
+branch alias. Password generation and Worker verification also share one tested
+PBKDF2 implementation and safely normalize accidental surrounding whitespace or
+quotes; malformed deployed hashes fail the readiness check instead of accepting
+attempts that can never succeed.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one

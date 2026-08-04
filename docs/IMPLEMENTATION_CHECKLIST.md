@@ -248,10 +248,10 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** deploy the Shopify client-credential compatibility commit
-`a53e20c`, then configure the encrypted preview credentials and admin login
-variables. Sign in as owner and run **Create or verify models** once; do not
-touch `main`.
+**Exact next action:** deploy the admin immutable-preview/login hardening on the
+test branch, close old version-prefixed preview tabs, open the stable branch
+alias, sign in as owner and run **Create or verify models** once; do not touch
+`main`.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -496,6 +496,10 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Audit the complete Worker configuration contract: public storefront
   constants are source-controlled, private bindings are required secrets, and
   optional commerce flags persist while defaulting safely off in production.
+- [x] Diagnose immutable Cloudflare version URLs during admin login; share the
+  PBKDF2 generator/verifier implementation, validate deployed hash structure,
+  normalize harmless paste artifacts and redirect new non-production admin
+  version URLs to their stable branch alias.
 - [x] Build secure session authentication and role checks without Zero Trust.
 - [x] Support create, reorder, duplicate, hide and restore for approved content
   sections.
@@ -506,8 +510,8 @@ feature-flagged off. The remaining implementation range is approximately
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
   rollback QA. Dev Dashboard installation and runtime configuration are
-  complete; rebuild with the preservation fix, sign in and run the one-time
-  model bootstrap next.
+  complete; rebuild the login hardening, use the stable branch alias, sign in
+  and run the one-time model bootstrap next.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
+  env: {
+    DAWN_BUILD_BRANCH: process.env.WORKERS_CI_BRANCH ?? "",
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "13mb",

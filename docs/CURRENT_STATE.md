@@ -408,7 +408,7 @@ Future Cloudflare configuration classification:
 | Phase 2A — Pre-inventory commerce build and testing | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
 | Phase 2B — Legal and store operations | External-input dependent | Non-blocked Shopify-admin configuration complete |
 | Phase 2C — Real-payment setup | External provider dependent | Razorpay Video KYC submitted; approval pending |
-| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Planned |
+| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 deployed; storefront regression passed; stable-alias login, model bootstrap and admin QA next |
 | Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 - Phase 2A Cart API, persistent BAG UX, hosted checkout, loading/unavailable/
@@ -524,9 +524,10 @@ The owner selected this execution order on 3 August 2026:
    operations, then combine topic `1` production promotion with topic `7`
    final real-payment/end-to-end QA and release.
 
-**Exact next action:** receive and structure the owner's Phase 3A admin-panel
-requirements. Do not start code changes until those requirements are provided.
-Do not activate live payments, publish placeholder-bearing policies or promote
+**Exact next action:** deploy the admin immutable-preview/login hardening to the
+test branch, close old version-prefixed tabs, sign in through the stable branch
+alias and run **Create or verify models** once. Do not activate live payments,
+publish placeholder-bearing policies or promote
 production without explicit approval.
 
 The concise partner summary is `docs/PARTNER_CHECKLIST.md`, with its verified
@@ -902,6 +903,31 @@ structure. No storefront behavior changed.
 Exact next action: convert the re-added client ID and admin email values to
 Cloudflare Secret type, deploy the configuration once, retry the latest branch
 build and sign in. Keep `main` frozen.
+
+## Admin immutable-preview login diagnosis and hardening — 4 August 2026
+
+The repeated invalid-login attempts were made on a Cloudflare URL beginning
+`cb246f2b-`. Cloudflare documents this as a versioned preview: it is a static
+snapshot of code and bindings, so later password-secret updates and branch
+builds cannot alter it. A direct read-only check confirmed the stable
+`codex-shopify-headless-migration-dawn-clothing` branch alias is live and its
+login page reports the required admin configuration as ready.
+
+Admin authentication is hardened for the next build. The local password
+generator and Worker verifier now call one shared PBKDF2-SHA256 implementation,
+the generator self-verifies every produced hash, accidental surrounding
+whitespace or matching quotes are normalized, and a malformed hash no longer
+passes login readiness. The Workers Builds branch name is embedded as
+non-secret build metadata so new non-production version URLs redirect `/admin`
+to the stable alias for that branch. This redirect is admin-only and inactive
+for `main`; storefront, catalogue, inventory, BAG and checkout code is
+unchanged.
+
+TypeScript, six safeguards, lint (zero errors; 14 existing image warnings) and
+the production Next build pass. Exact next action: push this focused fix, wait
+for its branch build, close the old `cb246f2b-...` tab and sign in only at the
+stable branch alias. Then run **Create or verify models** once. Keep `main`
+frozen.
 
 ## Verification commands
 

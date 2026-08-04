@@ -709,3 +709,20 @@ Shopify domain and Storefront API version are intentional public constants in
 secrets. Optional production commerce flags persist and default off unless
 explicitly `true`; preview commerce is hostname-scoped. Regression safeguards
 assert the complete contract.
+
+### Admin immutable-preview login checkpoint — 4 August 2026
+
+The owner's repeated login attempts used the immutable Cloudflare version URL
+beginning `cb246f2b-`, so later secret edits and branch rebuilds could not change
+the credentials in that snapshot. The stable test-branch alias is live and a
+read-only check reports its admin configuration ready. The authentication code
+now shares one self-tested PBKDF2 implementation between password generation
+and Worker verification, normalizes harmless pasted whitespace/outer quotes,
+rejects malformed hashes at readiness, and redirects new non-production admin
+version URLs to the stable Workers Builds branch alias. The redirect is
+admin-only and inactive on `main`; commerce is untouched.
+
+Exact next action: deploy this focused branch commit, close all old eight-
+character-prefixed preview tabs, open
+`https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin`,
+sign in and run **Create or verify models** once. Keep `main` frozen.

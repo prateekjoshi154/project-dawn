@@ -2,6 +2,10 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  hasValidAdminPasswordHash,
+  verifyAdminPasswordHash,
+} from "@/lib/admin/password";
 
 export type AdminRole = "owner" | "editor" | "viewer";
 
@@ -21,11 +25,18 @@ type SessionPayload = {
 };
 
 const SESSION_SECONDS = 8 * 60 * 60;
-const PASSWORD_ALGORITHM = "pbkdf2_sha256";
-const MINIMUM_PASSWORD_ITERATIONS = 210_000;
 const encoder = new TextEncoder();
 
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function configuredValue(name: string) {
+  let value = (process.env[name] ?? "").replace(/^\uFEFF/, "").trim();
+  const hasMatchingQuotes =
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"));
+  if (hasMatchingQuotes) value = value.slice(1, -1).trim();
+  return value;
+}
 
 function sessionCookieName() {
   return process.env.NODE_ENV === "production"
@@ -47,14 +58,14 @@ function base64UrlDecode(value: string) {
 }
 
 function sessionSecret() {
-  const value = process.env.ADMIN_SESSION_SECRET?.trim();
+  const value = configuredValue("ADMIN_SESSION_SECRET");
   if (!value || value.length < 32) return null;
   return value;
 }
 
 function allowedEmails(name: string) {
   return new Set(
-    (process.env[name] ?? "")
+    configuredValue(name)
       .split(",")
       .map((value) => value.trim().toLowerCase())
       .filter(Boolean),
@@ -72,7 +83,9 @@ export function getAdminRole(emailValue: string): AdminRole | null {
 export function getAdminAuthConfigurationStatus() {
   return {
     sessionSecretConfigured: Boolean(sessionSecret()),
-    passwordHashConfigured: Boolean(process.env.ADMIN_PASSWORD_HASH?.trim()),
+    passwordHashConfigured: hasValidAdminPasswordHash(
+      configuredValue("ADMIN_PASSWORD_HASH"),
+    ),
     allowedEmailCount: allowedEmails("ADMIN_ALLOWED_EMAILS").size,
     ownerEmailCount: allowedEmails("ADMIN_OWNER_EMAILS").size,
   };
@@ -226,48 +239,11 @@ export async function clearAdminSession() {
   });
 }
 
-async function derivePassword(
-  password: string,
-  salt: Uint8Array,
-  iterations: number,
-) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"],
-  );
-  return new Uint8Array(
-    await crypto.subtle.deriveBits(
-      { name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt), iterations },
-      key,
-      256,
-    ),
-  );
-}
-
 export async function verifyAdminPassword(password: string) {
-  const encoded = process.env.ADMIN_PASSWORD_HASH?.trim();
-  if (!encoded || password.length < 12 || password.length > 256) return false;
-  const [algorithm, iterationValue, saltValue, hashValue, extra] = encoded.split("$");
-  const iterations = Number(iterationValue);
-  if (
-    algorithm !== PASSWORD_ALGORITHM ||
-    extra ||
-    !Number.isSafeInteger(iterations) ||
-    iterations < MINIMUM_PASSWORD_ITERATIONS ||
-    !saltValue ||
-    !hashValue
-  ) {
-    return false;
-  }
-  try {
-    const actual = await derivePassword(password, base64UrlDecode(saltValue), iterations);
-    return constantTimeEqual(actual, base64UrlDecode(hashValue));
-  } catch {
-    return false;
-  }
+  return verifyAdminPasswordHash(
+    password,
+    configuredValue("ADMIN_PASSWORD_HASH"),
+  );
 }
 
 export async function assertLoginAllowed(identity: string) {

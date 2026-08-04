@@ -82,6 +82,23 @@ Generate the PBKDF2-SHA256 password value locally without saving the plaintext:
 .\dawn.cmd npm run admin:hash-password -- "a unique password of at least 12 characters"
 ```
 
+The generator and deployed verifier use the same PBKDF2 implementation and the
+generator verifies its own output before printing it. Paste only the printed
+`pbkdf2_sha256$...` value into `ADMIN_PASSWORD_HASH`; harmless surrounding
+whitespace or matching quotes are ignored and malformed hashes keep login
+closed.
+
+For preview testing, always use the stable branch URL:
+
+```text
+https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev/admin
+```
+
+Do not keep using a URL such as `cb246f2b-dawn-clothing...`: the leading
+eight-character value identifies an immutable Cloudflare version snapshot, so
+later secret edits or branch rebuilds cannot update it. New non-production
+builds redirect `/admin` version URLs to their stable branch alias.
+
 `ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and `ADMIN_VIEWER_EMAILS` are
 comma-separated lowercase email addresses. Every owner/viewer must also appear
 in `ADMIN_ALLOWED_EMAILS`; allowed users not assigned another role are editors.

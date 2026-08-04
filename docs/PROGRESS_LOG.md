@@ -2182,6 +2182,32 @@ Exact stopping point:
 - Exact next action: convert the three re-added admin values to Secret type,
   deploy once, retry the latest branch build and sign in.
 
+## 4 August 2026 — Diagnose and harden admin login across preview versions
+
+- Reproduced the Windows `dawn.cmd` password argument path and confirmed single
+  quotes plus `@` preserve the exact password; shell argument handling was not
+  the fault.
+- Identified the owner's `cb246f2b-dawn-clothing...` address as an immutable
+  Cloudflare versioned preview. Official Cloudflare documentation confirms
+  version URLs are static snapshots, while the branch alias tracks the latest
+  branch build. A read-only live request confirmed the stable test-branch login
+  is HTTP 200 and currently reports no missing-configuration notice.
+- Moved password creation and checking to one shared PBKDF2-SHA256 module. The
+  generator now self-verifies its output, the Worker tolerates accidental outer
+  quotes/whitespace, and malformed configured hashes fail readiness.
+- Added non-secret Workers Builds branch metadata and an admin-only redirect
+  from new non-production version snapshots to the stable branch alias. The
+  guard is inactive for `main` and does not run on storefront routes.
+- TypeScript, six safeguards and ESLint pass; lint has zero errors and the same
+  14 image-element warnings. The optimized production build passes with local
+  Shopify fallback under restricted network access.
+- No secret value, Shopify record, inventory, BAG, checkout, production branch
+  or production deployment changed. Existing unrelated local files remain
+  untouched.
+- Exact next action: push this fix, let Cloudflare build it, close the old
+  versioned tab and open the stable test-branch `/admin`; sign in and run
+  **Create or verify models** once.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

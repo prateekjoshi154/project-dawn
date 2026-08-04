@@ -429,6 +429,17 @@ and Storefront API version are public constants source-controlled in
 optional cart/checkout flags persist and default off. Safeguards assert this
 contract so future code changes cannot silently weaken it.
 
+The later login failure was traced to the owner continuing on the immutable
+Cloudflare version URL beginning `cb246f2b-`; secret edits and newer branch
+builds cannot change that static snapshot. The stable branch alias is live and
+reports the admin configuration ready. The next branch build shares one
+self-tested PBKDF2 generator/verifier, tolerates harmless pasted outer
+quotes/whitespace, rejects malformed password hashes at readiness, and
+redirects new non-production `/admin` version URLs to the stable branch alias.
+This is admin-only and inactive for `main`; storefront and commerce are
+unchanged. Push it, close the old version tab, use the stable test-branch
+`/admin`, sign in and run **Create or verify models** once.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

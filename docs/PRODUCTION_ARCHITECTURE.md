@@ -114,6 +114,9 @@ remain uncached and unchanged.
   and six admin/login bindings are also declared as required secrets, making
   uploads fail before activation when a required binding is missing. Values
   never enter Git.
+- Admin password creation and Worker verification share one PBKDF2-SHA256
+  implementation; malformed hashes fail readiness and harmless paste-only
+  whitespace or matching outer quotes are normalized.
 - Payment credentials are configured inside Shopify, not this repository.
 - `.env.local` and `.dev.vars` remain ignored.
 - `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
@@ -127,3 +130,9 @@ Full-stack Next.js is deployed to Cloudflare Workers through
 `@opennextjs/cloudflare`. The minimal `wrangler.jsonc` contains only the
 OpenNext entry point, static assets, compatibility settings and observability.
 It contains no D1 binding, Access policy, custom route or secret.
+
+Cloudflare version-prefixed preview URLs are immutable snapshots. Admin QA uses
+the stable Workers Builds branch alias, which follows the latest test-branch
+version. Non-production builds embed only the public branch name and redirect
+new version-prefixed `/admin` requests to that stable alias; this guard is
+inactive for `main` and does not execute on storefront routes.
