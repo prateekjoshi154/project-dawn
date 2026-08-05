@@ -803,4 +803,9 @@ so setup remains 3/3 with no new scope, secret, database or cache. Navigation
 shows `/shop/[handle]` destinations. Existing T-shirt/Hoodie, inventory,
 product-card, product-page, BAG and checkout logic is unchanged. TypeScript,
 the production build, five safeguards and lint pass. Focused live Shop pages
-QA is next; keep `main` frozen.
+QA found that Shopify currently has zero collections. The pushed follow-up
+shows an explicit Shopify-first empty state, combines Shop pages into one
+GraphQL read, deduplicates concurrent client-credential exchanges, uses
+Shopify-supported revision sorting and exposes safe actionable API errors.
+Create one temporary Shopify collection for the next focused QA; keep `main`
+frozen.

@@ -138,6 +138,9 @@ permanent and requires an explicit browser confirmation.
   models before reporting readiness; repeated checks are idempotent.
 - Admin routes do not prefetch sibling Shopify-backed pages. This avoids
   speculative Admin API work without adding a cache or persistence layer.
+- Parallel Admin reads share one in-flight client-credential exchange, and the
+  Shop pages workspace combines its three read models into one Shopify GraphQL
+  request. This reduces cold-start latency without adding application storage.
 - `.env.local` and `.dev.vars` remain ignored.
 - `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
   flags. `keep_vars` preserves deliberate dashboard values; when absent or not

@@ -2353,6 +2353,30 @@ Exact stopping point:
 - Exact next action: wait for the Cloudflare preview, then run only the focused
   Shop pages QA subset.
 
+### 5 August 2026 — Zero-collection state and Admin latency follow-up
+
+- The first deployed Shop pages check returned no collection cards and no API
+  error. The store currently has no Shopify collections; collection creation,
+  publication and product assignment correctly remain Shopify-only.
+- Replaced the weak blank state with explicit Shopify-first instructions.
+- Combined collections, Shop page presentations and revisions into one Admin
+  GraphQL query instead of three.
+- Deduplicated concurrent client-credential exchanges during Worker cold starts
+  for all Admin sections; no new cache or storage layer was introduced.
+- Changed revision retrieval to Shopify's supported `updated_at` metaobject
+  sort key and retained local `created_at` ordering.
+- Authenticated Admin pages now surface safe Shopify API error details instead
+  of hiding every failure behind a generic scope message.
+- Shopify's current 2026-07 collection and metaobject query contracts were
+  rechecked. No collection/product/inventory mutation or new scope was added.
+- TypeScript, all five safeguards and lint pass with zero errors; existing
+  image-element warnings remain non-blocking.
+- Only this focused implementation and synchronized project records were
+  committed and pushed. Unrelated local files remained unstaged and `main`
+  remained frozen.
+- Exact next action: wait for the Cloudflare preview, confirm the explicit
+  empty state, then create one temporary Shopify collection for focused QA.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

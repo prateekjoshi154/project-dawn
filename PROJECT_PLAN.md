@@ -144,7 +144,10 @@ created Shopify product and its card-image control. Pages then passed through
 permanent test-page cleanup. The approved Shop pages extension now maps
 published Shopify collections to `/shop/[handle]`, stores responsive banners in
 Shopify Files and reuses the existing 3/3 content models. It is pushed to the
-test branch; focused live Shop pages QA is the next gate.
+test branch. The first live check confirmed Shopify currently has no
+collections; the pushed follow-up adds a clear Shopify-first empty state and a
+single-request workspace with deduplicated token exchange. Focused live Shop
+pages QA is the next gate after creating one temporary Shopify collection.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

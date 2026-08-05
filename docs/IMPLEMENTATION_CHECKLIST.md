@@ -530,7 +530,9 @@ feature-flagged off. The remaining implementation range is approximately
   Settings/model-bootstrap plus repeated idempotency check passed. Product
   Cards and Pages also passed, including a newly created Shopify product and
   permanent temporary-page cleanup. The Shop pages extension is owner-approved
-  and pushed to the test branch; its focused live QA remains pending.
+  and pushed to the test branch. The zero-collection live state is now handled
+  explicitly and the Admin read/auth path is reduced; focused live QA remains
+  pending after the follow-up preview deploys.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

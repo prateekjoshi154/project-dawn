@@ -1,6 +1,6 @@
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import type { DawnPageRecord } from "@/lib/admin/content-model";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminPages } from "@/lib/shopify/admin-content.server";
 import { savePageAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
@@ -17,7 +17,7 @@ export default async function PagesAdminPage({
   let loadError = "";
   if (configured) {
     try { pages = await getAdminPages(); }
-    catch { loadError = "Shopify pages could not be loaded. Confirm content read/write scopes."; }
+    catch (cause) { loadError = shopifyAdminErrorMessage(cause, "Shopify pages could not be loaded."); }
   }
   const canEdit = session.role !== "viewer";
 

@@ -6,7 +6,7 @@ import {
   type DawnContentRevision,
 } from "@/lib/admin/content-model";
 import { requireAdminSession } from "@/lib/admin/auth.server";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminContentRevisions, getAdminContentSections } from "@/lib/shopify/admin-content.server";
 import Link from "next/link";
 import {
@@ -33,7 +33,7 @@ export default async function AdminContentPage({
       sections = allSections.filter((section) => isEditorialContentPage(section.page));
       revisions = allRevisions.filter((revision) => isEditorialContentPage(revision.snapshot.page));
     }
-    catch { loadError = "Shopify content could not be loaded. Confirm the Admin API scopes and content models."; }
+    catch (cause) { loadError = shopifyAdminErrorMessage(cause, "Shopify content could not be loaded."); }
   }
   const canEdit = session.role !== "viewer";
 

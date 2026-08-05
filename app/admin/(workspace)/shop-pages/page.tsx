@@ -6,11 +6,12 @@ import {
   type DawnContentRevision,
   type DawnContentSection,
 } from "@/lib/admin/content-model";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
 import {
-  getAdminCollections,
-  getAdminContentRevisions,
-  getAdminContentSections,
+  getShopifyAdminConfigurationStatus,
+  shopifyAdminErrorMessage,
+} from "@/lib/shopify/admin.server";
+import {
+  getAdminShopPageWorkspace,
   type AdminCollectionOption,
 } from "@/lib/shopify/admin-content.server";
 import { restoreShopPageRevisionAction, saveShopPageAction } from "../actions";
@@ -29,15 +30,17 @@ export default async function ShopPagesAdminPage({
   let loadError = "";
   if (configured) {
     try {
-      [collections, sections, revisions] = await Promise.all([
-        getAdminCollections(),
-        getAdminContentSections(),
-        getAdminContentRevisions(),
-      ]);
+      const workspace = await getAdminShopPageWorkspace();
+      collections = workspace.collections;
+      sections = workspace.sections;
+      revisions = workspace.revisions;
       sections = sections.filter((section) => isShopContentPage(section.page));
       revisions = revisions.filter((revision) => isShopContentPage(revision.snapshot.page));
-    } catch {
-      loadError = "Shopify collections could not be loaded. Confirm product, content and Files scopes.";
+    } catch (cause) {
+      loadError = shopifyAdminErrorMessage(
+        cause,
+        "Shopify collections could not be loaded.",
+      );
     }
   }
   const canEdit = session.role !== "viewer";
@@ -98,7 +101,12 @@ export default async function ShopPagesAdminPage({
           })}
         </div>
       ) : configured && !loadError ? (
-        <section className="admin-panel"><p>No Shopify collections are available. Create one in Shopify and it will appear here automatically.</p></section>
+        <section className="admin-empty-state">
+          <span>+</span>
+          <h2>No Shopify collections yet.</h2>
+          <p>Yes—create the collection in Shopify, publish it to the storefront and assign its products there. It will then appear here automatically for banner and layout editing.</p>
+          <small>Shopify Admin → Products → Collections</small>
+        </section>
       ) : null}
     </>
   );

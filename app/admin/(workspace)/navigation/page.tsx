@@ -1,7 +1,7 @@
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import type { AdminCollectionOption } from "@/lib/shopify/admin-content.server";
 import { getAdminCollections, getAdminNavigation } from "@/lib/shopify/admin-content.server";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { saveNavigationAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
@@ -30,7 +30,7 @@ export default async function NavigationAdminPage({
       const [navigation, collectionOptions] = await Promise.all([getAdminNavigation(), getAdminCollections()]);
       collections = collectionOptions;
       if (navigation.items.length) lines = navigation.items.map((item) => `${item.title} | ${item.url}`);
-    } catch { loadError = "Shopify navigation could not be loaded. Confirm navigation and collection scopes."; }
+    } catch (cause) { loadError = shopifyAdminErrorMessage(cause, "Shopify navigation could not be loaded."); }
   }
   return (
     <>

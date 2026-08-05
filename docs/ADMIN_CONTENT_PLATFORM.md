@@ -181,6 +181,12 @@ updates them. A published collection is immediately available at
 description. A saved public presentation adds the selected responsive banner
 and layout. Text-only hides stored banner media without deleting the recoverable
 Shopify File. The product grid always comes from current collection membership.
+When Shopify has no collections, Admin shows the exact Shopify-first setup
+steps. The workspace retrieves collections, presentations and revisions in one
+GraphQL request. Concurrent Admin reads also share a single in-flight
+client-credential exchange, reducing cold-start work without a cache or new
+storage layer. Shopify API errors are shown to authenticated users without
+returning credentials.
 
 ## Preview QA before deployment
 
@@ -204,5 +210,6 @@ Shopify File. The product grid always comes from current collection membership.
 Live QA status on 5 August 2026: Settings/model bootstrap and Product Cards
 passed on test-branch commit `cee1fe1`. Product Cards also passed automatic
 discovery and card-image selection for a newly created Shopify product. Pages
-also passed, including permanent cleanup of the temporary page. The local Shop
-pages extension awaits owner review and test-branch deployment.
+also passed, including permanent cleanup of the temporary page. The first Shop
+pages check correctly found zero Shopify collections; the explicit empty-state
+and reduced read/auth follow-up is pushed for preview QA.

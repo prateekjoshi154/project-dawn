@@ -1032,8 +1032,17 @@ unchanged. Shopify-served content banners now request a maximum 2400px WebP
 delivery variant to keep new uploads lightweight without changing their stored
 originals. TypeScript, the production Next build, all five safeguards and lint
 pass; lint reports zero errors and only non-blocking image-element warnings.
-Exact next action: wait for the Cloudflare test-branch preview, then run the
-focused Shop pages QA subset only.
+The first live Shop pages check confirmed that this Shopify store currently
+returns zero collections, so collections must be created, published and
+populated in Shopify before they can appear in DAWN Admin. A focused follow-up
+is pushed: the empty state now explains that workflow, the Shop pages load uses
+one Shopify query instead of three, concurrent Admin reads share one cold-start
+token request, supported `updated_at` revision sorting replaces the unsupported
+custom sort key, and Shopify API errors remain safe but actionable. No cache,
+database, scope or commerce mutation was added. TypeScript, five safeguards and
+lint pass. Exact next action: wait for the Cloudflare test-branch preview,
+confirm the explicit empty state, then create one temporary Shopify collection
+for the focused Shop pages QA subset.
 Keep `main` frozen.
 
 ## Verification commands

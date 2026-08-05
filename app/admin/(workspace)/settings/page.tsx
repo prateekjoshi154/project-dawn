@@ -3,7 +3,7 @@ import {
   getDawnContentModelStatus,
   type DawnContentModelStatus,
 } from "@/lib/shopify/admin-content.server";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { bootstrapContentModelsAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
@@ -20,8 +20,8 @@ export default async function SettingsPage({
   if (shopify.credentialsConfigured) {
     try {
       models = await getDawnContentModelStatus();
-    } catch {
-      modelStatusError = "Shopify content-model status could not be verified.";
+    } catch (cause) {
+      modelStatusError = shopifyAdminErrorMessage(cause, "Shopify content-model status could not be verified.");
     }
   }
   return (

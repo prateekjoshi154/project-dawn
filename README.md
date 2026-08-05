@@ -118,7 +118,10 @@ Live test-branch QA has passed Settings/model bootstrap and Product Cards on
 created Shopify product. Pages also passed, including permanent temporary-page
 cleanup. The approved Shop pages extension now renders any published
 Shopify collection at `/shop/[handle]` and adds presentation-only responsive
-banners/layouts in Admin; focused test-branch preview QA is the next gate.
+banners/layouts in Admin. The store currently has no Shopify collections, so
+Shop pages shows a Shopify-first empty state; its workspace now loads with one
+GraphQL read and shared cold-start authentication. Focused test-branch preview
+QA is the next gate.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After

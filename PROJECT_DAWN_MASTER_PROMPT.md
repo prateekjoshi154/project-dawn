@@ -482,6 +482,13 @@ rollback. It reuses the existing 3/3 content models and adds no collection or
 product mutation, new scope, secret, database or cache. Existing storefront and
 commerce flows are unchanged. Run focused preview QA next; keep `main` frozen.
 
+The first Shop pages preview correctly found zero Shopify collections. A
+focused pushed follow-up now explains that collections must be created,
+published and populated in Shopify, combines Shop pages into one Shopify read,
+shares concurrent cold-start authentication and corrects revision sorting to
+Shopify's supported `updated_at`. No cache, new scope or commerce mutation was
+added. Create one temporary Shopify collection for the next focused QA.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

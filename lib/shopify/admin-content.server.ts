@@ -183,6 +183,13 @@ function toContentSection(metaobject: AdminMetaobject): DawnContentSection | nul
   };
 }
 
+function contentSectionsFromNodes(nodes: AdminMetaobject[]) {
+  return nodes
+    .map(toContentSection)
+    .filter((section): section is DawnContentSection => Boolean(section))
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title));
+}
+
 function validateContentInput(input: SaveContentSectionInput) {
   const handle = normalizeHandle(input.handle || input.title);
   if (!handle) throw new ShopifyAdminError("A valid section handle is required.", 400);
@@ -362,10 +369,7 @@ export async function getAdminContentSections() {
     }
   `);
 
-  return data.metaobjects.nodes
-    .map(toContentSection)
-    .filter((section): section is DawnContentSection => Boolean(section))
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title));
+  return contentSectionsFromNodes(data.metaobjects.nodes);
 }
 
 async function getAdminContentSectionById(id: string) {
@@ -584,19 +588,62 @@ function toContentRevision(metaobject: AdminRevisionMetaobject): DawnContentRevi
   }
 }
 
+function contentRevisionsFromNodes(nodes: AdminRevisionMetaobject[]) {
+  return nodes
+    .map(toContentRevision)
+    .filter((revision): revision is DawnContentRevision => Boolean(revision))
+    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+}
+
 export async function getAdminContentRevisions() {
   const data = await shopifyAdminRequest<{
     metaobjects: { nodes: AdminRevisionMetaobject[] };
   }>(`#graphql
     query DawnContentRevisions {
-      metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 50, sortKey: "created_at", reverse: true) {
+      metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 50, sortKey: "updated_at", reverse: true) {
         nodes { id fields { key value } }
       }
     }
   `);
-  return data.metaobjects.nodes
-    .map(toContentRevision)
-    .filter((revision): revision is DawnContentRevision => Boolean(revision));
+  return contentRevisionsFromNodes(data.metaobjects.nodes);
+}
+
+export async function getAdminShopPageWorkspace() {
+  const data = await shopifyAdminRequest<{
+    collections: { nodes: AdminCollectionOption[] };
+    sections: { nodes: AdminMetaobject[] };
+    revisions: { nodes: AdminRevisionMetaobject[] };
+  }>(`#graphql
+    query DawnAdminShopPageWorkspace {
+      collections(first: 100, sortKey: TITLE) {
+        nodes { id title handle }
+      }
+      sections: metaobjects(type: "${DAWN_CONTENT_SECTION_TYPE}", first: 100, sortKey: "updated_at", reverse: true) {
+        nodes {
+          id
+          handle
+          updatedAt
+          capabilities { publishable { status } }
+          fields {
+            key
+            value
+            reference {
+              ... on MediaImage { id image { id url altText width height } }
+            }
+          }
+        }
+      }
+      revisions: metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 50, sortKey: "updated_at", reverse: true) {
+        nodes { id fields { key value } }
+      }
+    }
+  `);
+
+  return {
+    collections: data.collections.nodes,
+    sections: contentSectionsFromNodes(data.sections.nodes),
+    revisions: contentRevisionsFromNodes(data.revisions.nodes),
+  };
 }
 
 export async function restoreAdminContentRevision(

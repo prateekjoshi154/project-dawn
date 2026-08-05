@@ -27,7 +27,19 @@ type CachedAdminAccessToken = {
   token: string;
 };
 
+type AdminAccessTokenResult = {
+  refreshable: boolean;
+  token: string;
+};
+
+type PendingAdminAccessToken = {
+  clientId: string;
+  domain: string;
+  promise: Promise<AdminAccessTokenResult>;
+};
+
 let cachedAdminAccessToken: CachedAdminAccessToken | undefined;
+let pendingAdminAccessToken: PendingAdminAccessToken | undefined;
 
 export class ShopifyAdminError extends Error {
   readonly status: number;
@@ -37,6 +49,12 @@ export class ShopifyAdminError extends Error {
     this.name = "ShopifyAdminError";
     this.status = status;
   }
+}
+
+export function shopifyAdminErrorMessage(cause: unknown, fallback: string) {
+  return cause instanceof ShopifyAdminError
+    ? `${fallback} ${cause.message}`
+    : fallback;
 }
 
 function normalizeShopDomain(value: string | undefined) {
@@ -103,7 +121,7 @@ export function getShopifyAdminConfigurationStatus() {
 async function getShopifyAdminAccessToken(
   configuration: ShopifyAdminConfiguration,
   forceRefresh = false,
-) {
+): Promise<AdminAccessTokenResult> {
   if (configuration.staticToken) {
     return { refreshable: false, token: configuration.staticToken };
   }
@@ -126,58 +144,76 @@ async function getShopifyAdminAccessToken(
     return { refreshable: true, token: cachedAdminAccessToken.token };
   }
 
-  const response = await fetch(
-    `https://${configuration.domain}/admin/oauth/access_token`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/x-www-form-urlencoded",
+  if (
+    pendingAdminAccessToken?.domain === configuration.domain &&
+    pendingAdminAccessToken.clientId === clientId
+  ) {
+    return pendingAdminAccessToken.promise;
+  }
+
+  const promise = (async (): Promise<AdminAccessTokenResult> => {
+    const response = await fetch(
+      `https://${configuration.domain}/admin/oauth/access_token`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          grant_type: "client_credentials",
+        }),
+        cache: "no-store",
       },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: "client_credentials",
-      }),
-      cache: "no-store",
-    },
-  );
+    );
 
-  let payload: ShopifyAdminAccessTokenResponse;
+    let payload: ShopifyAdminAccessTokenResponse;
+    try {
+      payload = (await response.json()) as ShopifyAdminAccessTokenResponse;
+    } catch {
+      throw new ShopifyAdminError(
+        `Shopify authentication returned an invalid response (HTTP ${response.status}).`,
+        response.status,
+      );
+    }
+
+    const token =
+      typeof payload.access_token === "string" ? payload.access_token.trim() : "";
+    const expiresIn =
+      typeof payload.expires_in === "number" ? payload.expires_in : Number.NaN;
+
+    if (!response.ok || !token || !Number.isFinite(expiresIn) || expiresIn <= 0) {
+      throw new ShopifyAdminError(
+        `Shopify authentication failed (HTTP ${response.status}).`,
+        response.status,
+      );
+    }
+
+    const refreshBufferSeconds = Math.min(
+      300,
+      Math.max(5, Math.floor(expiresIn * 0.05)),
+    );
+    cachedAdminAccessToken = {
+      clientId,
+      domain: configuration.domain,
+      expiresAt:
+        Date.now() + Math.max(0, expiresIn - refreshBufferSeconds) * 1000,
+      token,
+    };
+
+    return { refreshable: true, token };
+  })();
+
+  pendingAdminAccessToken = { clientId, domain: configuration.domain, promise };
   try {
-    payload = (await response.json()) as ShopifyAdminAccessTokenResponse;
-  } catch {
-    throw new ShopifyAdminError(
-      `Shopify authentication returned an invalid response (HTTP ${response.status}).`,
-      response.status,
-    );
+    return await promise;
+  } finally {
+    if (pendingAdminAccessToken?.promise === promise) {
+      pendingAdminAccessToken = undefined;
+    }
   }
-
-  const token =
-    typeof payload.access_token === "string" ? payload.access_token.trim() : "";
-  const expiresIn =
-    typeof payload.expires_in === "number" ? payload.expires_in : Number.NaN;
-
-  if (!response.ok || !token || !Number.isFinite(expiresIn) || expiresIn <= 0) {
-    throw new ShopifyAdminError(
-      `Shopify authentication failed (HTTP ${response.status}).`,
-      response.status,
-    );
-  }
-
-  const refreshBufferSeconds = Math.min(
-    300,
-    Math.max(5, Math.floor(expiresIn * 0.05)),
-  );
-  cachedAdminAccessToken = {
-    clientId,
-    domain: configuration.domain,
-    expiresAt:
-      Date.now() + Math.max(0, expiresIn - refreshBufferSeconds) * 1000,
-    token,
-  };
-
-  return { refreshable: true, token };
 }
 
 function sendShopifyAdminRequest<TVariables extends Record<string, unknown>>(

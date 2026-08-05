@@ -315,6 +315,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /isEditorialContentPage/);
   assert.match(shopPagesPage, /stored in Shopify Files automatically/);
   assert.match(shopPagesPage, /Products and collection membership remain Shopify-only/);
+  assert.match(shopPagesPage, /getAdminShopPageWorkspace/);
+  assert.match(shopPagesPage, /No Shopify collections yet/);
+  assert.match(shopPagesPage, /Shopify Admin → Products → Collections/);
   assert.match(shopPagesPage, /Full-width banner/);
   assert.match(shopPagesPage, /Split image and copy/);
   assert.match(shopPagesPage, /Text only \(hide banner\)/);
@@ -346,8 +349,12 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminClient, /grant_type: "client_credentials"/);
   assert.match(adminClient, /\/admin\/oauth\/access_token/);
   assert.match(adminClient, /response\.status === 401/);
+  assert.match(adminClient, /pendingAdminAccessToken/);
+  assert.match(adminClient, /shopifyAdminErrorMessage/);
   assert.match(adminContent, /metaobjectDefinitionCreate/);
   assert.match(adminContent, /getDawnContentModelStatus/);
+  assert.match(adminContent, /getAdminShopPageWorkspace/);
+  assert.doesNotMatch(adminContent, /sortKey: "created_at"/);
   assert.doesNotMatch(adminContent, /admin:\s*"MERCHANT_READ_WRITE"/);
   assert.match(adminContent, /const verified = await getDawnContentModelStatus\(\)/);
   assert.match(adminContent, /identifier:\s*\{[\s\S]*?ownerType: PRODUCT/);

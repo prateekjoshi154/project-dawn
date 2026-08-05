@@ -1,6 +1,6 @@
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import type { ProductCardPresentation } from "@/lib/admin/content-model";
-import { getShopifyAdminConfigurationStatus } from "@/lib/shopify/admin.server";
+import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminProductCardPresentations } from "@/lib/shopify/admin-content.server";
 import { setProductCardImageAction } from "../actions";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
@@ -16,7 +16,7 @@ export default async function ProductCardsPage({
   let loadError = "";
   if (configured) {
     try { products = await getAdminProductCardPresentations(); }
-    catch { loadError = "Shopify product media could not be loaded. Confirm product and metafield read/write scopes."; }
+    catch (cause) { loadError = shopifyAdminErrorMessage(cause, "Shopify product media could not be loaded."); }
   }
   const canEdit = session.role !== "viewer";
 
