@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductDetail from "../../ProductDetail";
 import ProductCard from "../../ProductCard";
@@ -43,5 +44,5 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 }
 
 function LinkToShop() {
-  return <a className="inline-link" href="/shop">VIEW ALL <span>&#8599;</span></a>;
+  return <Link className="inline-link" href="/shop">VIEW ALL <span>&#8599;</span></Link>;
 }

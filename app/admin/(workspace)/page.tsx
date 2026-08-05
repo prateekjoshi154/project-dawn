@@ -29,7 +29,7 @@ export default async function AdminOverviewPage({
         <section className="admin-panel">
           <div className="admin-panel-heading"><div><p className="admin-kicker">BOUNDARY</p><h2>Safe by design</h2></div><span>{ready ? "Configured" : "Setup required"}</span></div>
           <ul className="admin-boundary-list">
-            <li><strong>Editable here</strong><span>Banners, editorial sections, card imagery, pages and navigation.</span></li>
+            <li><strong>Editable here</strong><span>Banners, editorial sections, shop-page presentation, card imagery, pages and navigation.</span></li>
             <li><strong>Shopify only</strong><span>Products, variants, sizes, inventory, pricing, orders and fulfilment.</span></li>
             <li><strong>Unchanged</strong><span>Live availability, quick-add size fallback, bag and checkout safeguards.</span></li>
           </ul>
@@ -39,6 +39,7 @@ export default async function AdminOverviewPage({
           <div className="admin-quick-links">
             <Link href="/admin/content" prefetch={false}><span>Content</span><small>Hero, Studio and Afterlight</small><b aria-hidden="true">→</b></Link>
             <Link href="/admin/product-cards" prefetch={false}><span>Product cards</span><small>Select existing Shopify media</small><b aria-hidden="true">→</b></Link>
+            <Link href="/admin/shop-pages" prefetch={false}><span>Shop pages</span><small>Present existing Shopify collections</small><b aria-hidden="true">→</b></Link>
             <Link href="/admin/navigation" prefetch={false}><span>Navigation</span><small>Link collections and pages</small><b aria-hidden="true">→</b></Link>
           </div>
         </section>

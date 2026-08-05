@@ -248,9 +248,9 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** push the owner-approved merchant-owned model-access
-correction, live 3/3 status display and no-prefetch Admin links to the test
-branch. Then repeat only Settings/model bootstrap; do not touch `main`.
+**Exact next action:** review the local Shopify-backed Shop pages extension,
+then push it to `codex/shopify-headless-migration` only after owner approval.
+Pages and Product Cards passed; `main` remains frozen.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -507,6 +507,17 @@ feature-flagged off. The remaining implementation range is approximately
   sections.
 - [x] Support editable pages, navigation, SEO fields, draft preview and
   rollback.
+- [x] Keep editorial/legal `/pages/[handle]` content separate from collection
+  storefronts.
+- [x] Add a generic `/shop/[handle]` route backed by an existing published
+  Shopify collection. Collection products remain assigned only in Shopify and
+  appear automatically.
+- [x] Add a focused **Shop pages** Admin section for optional desktop/mobile
+  Shopify Files banners, heading/introduction, full-banner/split/text-only
+  layouts, publish/hide preview and rollback without a new model or scope.
+- [x] Keep existing `/shop/t-shirts` and `/shop/hoodies` behaviour unchanged;
+  map jogger/pant and polo product types only for appropriate presentation
+  paths and product-page breadcrumbs.
 - [x] Keep custom content administration completely separate from Shopify
   commerce operations.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
@@ -515,8 +526,11 @@ feature-flagged off. The remaining implementation range is approximately
   complete; owner login and Settings checks 1–3 pass. The bootstrap access error
   is corrected locally by omitting app-only Admin access from merchant-owned
   definitions and adding live 3/3 verification. Admin links no longer prefetch
-  unopened Shopify-backed pages. The owner approved its test-branch push/build;
-  then repeat only Settings/model bootstrap.
+  unopened Shopify-backed pages. Commit `cee1fe1` is deployed and the complete
+  Settings/model-bootstrap plus repeated idempotency check passed. Product
+  Cards and Pages also passed, including a newly created Shopify product and
+  permanent temporary-page cleanup. The Shop pages extension is owner-approved
+  and pushed to the test branch; its focused live QA remains pending.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

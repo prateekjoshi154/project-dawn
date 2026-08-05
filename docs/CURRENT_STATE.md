@@ -1007,10 +1007,33 @@ Admin navigation/preview links now explicitly disable prefetch so unopened
 Shopify-backed pages cannot generate background requests. No cache, storage or
 new runtime setting was added. The briefly unavailable preview currently
 returns HTTP 200 and Admin correctly redirects with 307; only Cloudflare
-invocation metrics can confirm the earlier transient cause. Nothing is staged,
-committed or pushed. The owner approved this bounded fix set. Exact next action:
-commit/push it to the test branch, wait for Cloudflare, then repeat only the
-Settings/model-bootstrap check.
+invocation metrics can confirm the earlier transient cause. Commit `cee1fe1`
+was pushed to the test branch. The owner confirmed the live Settings bootstrap
+passed: all three models remained Ready, the 3/3 verification succeeded and
+the repeated idempotency check produced no duplicate/error. The Product Cards
+subset also passed end to end: Shopify products and media loaded without error,
+the selected card image persisted and appeared across the storefront, notices
+cleared automatically, and the product page and commerce behaviour were
+unchanged. A newly created Shopify product appeared automatically in both DAWN
+Admin and the storefront, and its card-image control also passed. Exact next
+action changed after the Pages subset passed, including draft/public behaviour,
+editing and confirmed deletion. The owner clarified the future Joggers/Pants
+workflow, so the focused Shop pages extension is now approved and pushed to
+the test branch: every published Shopify collection has a generic `/shop/[handle]`
+route, and `/admin/shop-pages` can add an optional Shopify-Files desktop/mobile
+banner, heading, introduction, one of three approved layouts, publish/hide and
+rollback. Products and collection membership remain Shopify-only and load
+automatically from the selected collection. Navigation now displays the
+`/shop/[handle]` destination. No collection, product, variant, price, inventory,
+BAG or checkout mutation was added; no new content model, scope, secret,
+database or cache layer is required. Jogger/pant and polo product types receive
+presentation-only category paths while existing T-shirt/Hoodie behaviour stays
+unchanged. Shopify-served content banners now request a maximum 2400px WebP
+delivery variant to keep new uploads lightweight without changing their stored
+originals. TypeScript, the production Next build, all five safeguards and lint
+pass; lint reports zero errors and only non-blocking image-element warnings.
+Exact next action: wait for the Cloudflare test-branch preview, then run the
+focused Shop pages QA subset only.
 Keep `main` frozen.
 
 ## Verification commands

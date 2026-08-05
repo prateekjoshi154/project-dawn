@@ -5,9 +5,11 @@ export const DAWN_CARD_IMAGE_KEY = "card_image";
 export const DAWN_MAIN_MENU_HANDLE = "dawn-main-menu";
 
 export const contentPages = ["home", "studio", "afterlight"] as const;
-export type ContentPage = (typeof contentPages)[number];
+export type EditorialContentPage = (typeof contentPages)[number];
+export type ShopContentPage = `shop/${string}`;
+export type ContentPage = EditorialContentPage | ShopContentPage;
 
-export const sectionTypes = [
+export const editorialSectionTypes = [
   "hero",
   "hero_image",
   "world_card",
@@ -18,6 +20,14 @@ export const sectionTypes = [
   "manifesto",
   "promo",
   "text",
+] as const;
+
+export const shopPageLayouts = ["shop_banner", "shop_split", "shop_text"] as const;
+export type ShopPageLayout = (typeof shopPageLayouts)[number];
+
+export const sectionTypes = [
+  ...editorialSectionTypes,
+  ...shopPageLayouts,
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 
@@ -100,11 +110,23 @@ export type ProductCardPresentation = {
 };
 
 export function isContentPage(value: string): value is ContentPage {
-  return contentPages.includes(value as ContentPage);
+  return isEditorialContentPage(value) || /^shop\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+export function isEditorialContentPage(value: string): value is EditorialContentPage {
+  return contentPages.includes(value as EditorialContentPage);
+}
+
+export function isShopContentPage(value: string): value is ShopContentPage {
+  return /^shop\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
 export function isSectionType(value: string): value is SectionType {
   return sectionTypes.includes(value as SectionType);
+}
+
+export function isShopPageLayout(value: string): value is ShopPageLayout {
+  return shopPageLayouts.includes(value as ShopPageLayout);
 }
 
 export function normalizeHandle(value: string) {

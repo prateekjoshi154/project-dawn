@@ -77,7 +77,10 @@ function mergeGallery(
 }
 
 function categoryFromProductType(productType: string): Product["category"] {
-  return /hoodie|sweatshirt/i.test(productType) ? "hoodies" : "t-shirts";
+  if (/hoodie|sweatshirt/i.test(productType)) return "hoodies";
+  if (/jogger|pant|trouser/i.test(productType)) return "joggers";
+  if (/polo/i.test(productType)) return "polos";
+  return "t-shirts";
 }
 
 export function mapShopifyProduct(

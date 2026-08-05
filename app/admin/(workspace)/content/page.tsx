@@ -1,6 +1,7 @@
 import {
   contentPages,
-  sectionTypes,
+  editorialSectionTypes,
+  isEditorialContentPage,
   type DawnContentSection,
   type DawnContentRevision,
 } from "@/lib/admin/content-model";
@@ -27,7 +28,11 @@ export default async function AdminContentPage({
   let revisions: DawnContentRevision[] = [];
   let loadError = "";
   if (configured) {
-    try { [sections, revisions] = await Promise.all([getAdminContentSections(), getAdminContentRevisions()]); }
+    try {
+      const [allSections, allRevisions] = await Promise.all([getAdminContentSections(), getAdminContentRevisions()]);
+      sections = allSections.filter((section) => isEditorialContentPage(section.page));
+      revisions = allRevisions.filter((revision) => isEditorialContentPage(revision.snapshot.page));
+    }
     catch { loadError = "Shopify content could not be loaded. Confirm the Admin API scopes and content models."; }
   }
   const canEdit = session.role !== "viewer";
@@ -104,7 +109,7 @@ function ContentForm({
       <input type="hidden" name="imageId" value={section?.image?.id ?? ""} />
       <input type="hidden" name="mobileImageId" value={section?.mobileImage?.id ?? ""} />
       <label>Page<select name="page" defaultValue={section?.page ?? "home"}>{contentPages.map((page) => <option key={page}>{page}</option>)}</select></label>
-      <label>Block type<select name="sectionType" defaultValue={section?.sectionType ?? "hero"}>{sectionTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
+      <label>Block type<select name="sectionType" defaultValue={section?.sectionType ?? "hero"}>{editorialSectionTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
       <label>Handle<input name="handle" defaultValue={section?.handle ?? ""} placeholder="home-hero" required /></label>
       <label>Sort order<input name="sortOrder" type="number" defaultValue={section?.sortOrder ?? 0} /></label>
       <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>

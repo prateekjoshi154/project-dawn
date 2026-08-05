@@ -13,6 +13,8 @@ The panel can:
 - create, edit, reorder, duplicate, hide, restore and publish approved Home,
   Studio and Afterlight sections;
 - select one existing Shopify product-media image for each storefront card;
+- present any existing published Shopify collection at `/shop/[handle]` with
+  an optional responsive banner, heading, introduction and approved layout;
 - create and edit simple Shopify editorial pages and SEO text;
 - link and reorder pages, Shopify collections and approved HTTPS destinations
   in the DAWN menu;
@@ -30,6 +32,7 @@ its semantic use (`page`, `section_type`, order, copy, CTA and visibility).
 | `dawn_content_section` metaobject | Approved editable section content and file references |
 | `dawn_content_revision` metaobject | Private rollback snapshots |
 | `dawn.card_image` product metafield | Presentation-only card image reference |
+| Shopify Collection | Product membership, collection SEO and `/shop/[handle]` source |
 | Shopify Page | Editorial page copy and SEO |
 | `dawn-main-menu` Shopify menu | Public navigation |
 | Shopify Files | Banner and section media delivered from Shopify CDN |
@@ -39,6 +42,13 @@ the definitions once. Routine admin edits then write records directly to
 Shopify and do not need a Git push or Cloudflare deployment. Code-defined
 layouts, components, animations and new section types still require a reviewed
 code release.
+
+Shop pages deliberately reuse `dawn_content_section`: their `page` value is
+`shop/{collection-handle}` and their section type is `shop_banner`,
+`shop_split` or `shop_text`. This keeps setup at 3/3. The collection itself,
+its publication and its products remain Shopify-only. Uploading a banner from
+DAWN Admin runs Shopify's staged upload and `fileCreate` flow, so the asset is
+stored in Shopify Files/CDN automatically before its reference is saved.
 
 The two GraphQL-created metaobject definitions are merchant-owned so they remain
 visible and editable in Shopify Admin. Their inputs specify only Storefront
@@ -50,6 +60,10 @@ success only after a fresh query confirms 3/3.
 Admin navigation and preview links disable automatic route prefetch. Unopened
 sections therefore perform no speculative Shopify reads; selected sections
 still load current data directly without a cache or additional storage layer.
+
+Live checkpoint: Settings/model bootstrap passed on test-branch commit
+`cee1fe1`, including 3/3 Ready status, refresh persistence and repeated
+idempotent verification.
 
 ## Required server-only configuration
 
@@ -161,6 +175,13 @@ the public `dawn.card_image` definition makes the selected Shopify media
 readable by the Storefront API. Admin saved/error notices clear after 5.5
 seconds.
 
+`/admin/shop-pages` reads existing Shopify collections and never creates or
+updates them. A published collection is immediately available at
+`/shop/[handle]`; without custom presentation it uses Shopify's title and
+description. A saved public presentation adds the selected responsive banner
+and layout. Text-only hides stored banner media without deleting the recoverable
+Shopify File. The product grid always comes from current collection membership.
+
 ## Preview QA before deployment
 
 1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.
@@ -172,7 +193,16 @@ seconds.
    product galleries, variants and inventory remain unchanged.
 6. Create a draft/published page, add/reorder/remove its menu link and link the
    intended Polos, DAWN Original and DAWN Street Shopify collections.
-7. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
+7. Create a temporary Shopify collection, verify `/shop/[handle]`, upload
+   desktop/mobile banners, switch all three layouts, hide/publish, restore one
+   revision and confirm collection-product changes appear automatically.
+8. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
    regression checks. No admin action should change stock.
-8. Remove or hide test content. Keep `main` frozen until owner review and the
+9. Remove or hide test content. Keep `main` frozen until owner review and the
    complete preview matrix pass.
+
+Live QA status on 5 August 2026: Settings/model bootstrap and Product Cards
+passed on test-branch commit `cee1fe1`. Product Cards also passed automatic
+discovery and card-image selection for a newly created Shopify product. Pages
+also passed, including permanent cleanup of the temporary page. The local Shop
+pages extension awaits owner review and test-branch deployment.

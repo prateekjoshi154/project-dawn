@@ -599,7 +599,11 @@ export async function getAdminContentRevisions() {
     .filter((revision): revision is DawnContentRevision => Boolean(revision));
 }
 
-export async function restoreAdminContentRevision(revisionId: string, actor: string) {
+export async function restoreAdminContentRevision(
+  revisionId: string,
+  actor: string,
+  expectedPage?: string,
+) {
   if (!revisionId.startsWith("gid://shopify/Metaobject/")) {
     throw new ShopifyAdminError("Invalid content revision.", 400);
   }
@@ -613,6 +617,9 @@ export async function restoreAdminContentRevision(revisionId: string, actor: str
   const revision = data.metaobject ? toContentRevision(data.metaobject) : null;
   if (!revision) throw new ShopifyAdminError("Content revision was not found.", 404);
   const snapshot = revision.snapshot;
+  if (expectedPage && snapshot.page !== expectedPage) {
+    throw new ShopifyAdminError("This saved version belongs to another page.", 400);
+  }
   return saveAdminContentSection({
     id: snapshot.id,
     handle: snapshot.handle,

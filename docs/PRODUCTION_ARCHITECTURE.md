@@ -71,7 +71,8 @@ final catalogue/operations and the final desktop/mobile transactional matrix.
 
 The `/admin` workspace is separate from commerce operations. It may create,
 edit, reorder, duplicate, hide, preview and publish approved section types;
-manage landing pages and SEO fields; and connect pages to Shopify navigation.
+manage landing pages and SEO fields; configure presentation for existing
+Shopify collections; and connect pages to Shopify navigation.
 
 Section components, layouts and animation systems remain code-controlled in
 Next.js. Content values and composition are stored in Shopify. Creating a
@@ -91,6 +92,13 @@ the primary menu in Shopify navigation handle `dawn-main-menu`. Normal
 storefront reads are cached for five minutes and fall back to the existing
 code-controlled visuals if content is absent or unavailable. Layout, component
 types, animations and responsive rules remain code-controlled.
+
+Generic clothing destinations use `/shop/[handle]`, where `handle` is an
+existing published Shopify collection. The collection remains the only source
+of product membership and collection SEO. An optional `dawn_content_section`
+record keyed as `shop/{handle}` supplies only desktop/mobile Shopify Files
+references, heading, introduction, layout and visibility. This reuses the
+existing model and adds no database, scope or storefront client bundle.
 
 The product-card selector can write only the presentation metafield and can
 choose only media already attached to that product. The admin API module has no

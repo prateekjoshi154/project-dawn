@@ -137,6 +137,15 @@ Admin links disable route prefetch so unopened sections do not generate
 background API work. Do not add a cache or additional storage layer unless
 measured QA later proves it necessary.
 
+Admin QA Subset 1 passed live on `cee1fe1`: configuration, model creation,
+3/3 verification, refresh persistence and repeated verification all succeeded.
+Product Cards subsequently passed, including automatic discovery of a newly
+created Shopify product and its card-image control. Pages then passed through
+permanent test-page cleanup. The approved Shop pages extension now maps
+published Shopify collections to `/shop/[handle]`, stores responsive banners in
+Shopify Files and reuses the existing 3/3 content models. It is pushed to the
+test branch; focused live Shop pages QA is the next gate.
+
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the
 entire preview checklist, supported Razorpay test/dummy flow and final

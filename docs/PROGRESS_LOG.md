@@ -2297,6 +2297,62 @@ Exact stopping point:
 - Exact next action: commit/push the focused files, wait for Cloudflare, then
   repeat only Settings/model bootstrap.
 
+### 5 August 2026 — Admin QA Subset 1 passed
+
+- Test-branch commit `cee1fe1` deployed successfully.
+- Owner confirmed login, configuration, all three live model statuses, 3/3
+  bootstrap verification, notice dismissal/refresh persistence and the repeated
+  idempotency check all passed without duplicate models or errors.
+- `main`, production and commerce configuration remain unchanged.
+- Exact next action: run only the Product Cards subset and stop on the first
+  mismatch.
+
+### 5 August 2026 — Admin QA Subset 2 passed
+
+- Owner confirmed Product Cards loaded current Shopify products and media with
+  no Admin error.
+- Changing, persisting and restoring a card image passed across Home, Shop and
+  T-shirts; the success notice cleared automatically.
+- Product-detail galleries, sizes, inventory, quick-add and unavailable logic
+  remained unchanged.
+- The owner added a new product in Shopify and confirmed it appeared
+  automatically in both DAWN Admin and the storefront. Its product-card image
+  control also passed.
+- No Git, Cloudflare or commerce setting was changed during this test.
+- Exact next action: run only the Pages subset and stop on the first mismatch.
+
+### 5 August 2026 — Pages passed and Shop pages pushed for QA
+
+- Owner completed the Shopify Pages workflow, including draft/public rendering,
+  editing and confirmed permanent deletion of the temporary test page.
+- Clarified that future clothing destinations such as Joggers must use
+  `/shop/joggers`, load products from an existing Shopify collection and allow
+  presentation editing without product or inventory controls.
+- Added generic `/shop/[handle]` rendering backed by Shopify collection title,
+  description, SEO and products.
+- Added `/admin/shop-pages`. Existing Shopify collections appear automatically;
+  editors can upload desktop/mobile banners directly to Shopify Files, set
+  heading/introduction, choose full-banner, split or text-only presentation,
+  publish/hide the custom presentation, preview it and restore recent versions.
+- Reused the already-verified `dawn_content_section` and revision models. No
+  fourth model, new scope, secret, database or cache layer was added.
+- Navigation collection references now show `/shop/[handle]`. Creating,
+  publishing and populating collections remains Shopify-only.
+- Added presentation-only Joggers/Pants and Polos category mapping for future
+  product breadcrumbs. Existing T-shirt/Hoodie routing and all live inventory,
+  product-card, product-page, BAG and checkout operations are untouched.
+- Checked Shopify's current 2026-07 collection, Storefront collection and staged
+  Files upload contracts against official Shopify documentation.
+- Shopify content banners request a maximum 2400px WebP CDN delivery variant;
+  Shopify keeps the uploaded original in Files.
+- TypeScript, optimized Next production build, all five safeguards and lint
+  pass. Lint reports zero errors and only non-blocking image-element warnings.
+- The owner approved the focused scope. Only the implementation, safeguards and
+  synchronized project records were committed and pushed to the test branch;
+  unrelated local files remained unstaged and untouched.
+- Exact next action: wait for the Cloudflare preview, then run only the focused
+  Shop pages QA subset.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

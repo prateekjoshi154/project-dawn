@@ -466,6 +466,22 @@ Shopify reads for unopened sections, without adding a cache, datastore or new
 setting. The briefly unavailable preview recovered to HTTP 200; Cloudflare
 invocation metrics are required to prove any earlier resource-limit cause.
 
+Test-branch commit `cee1fe1` subsequently passed the complete Settings/model
+bootstrap subset: 3/3 Ready, refresh persistence and repeated idempotent verify.
+Product Cards then passed, including immediate storefront selection,
+restoration, commerce regression checks and automatic discovery/card-image
+control for a newly created Shopify product. Pages also passed through permanent
+temporary-page cleanup.
+
+The owner then clarified future category creation: Shopify collections remain
+the only product-membership source, while DAWN should render handles such as
+`/shop/joggers`. The approved test-branch Shop pages implementation adds that generic
+route and an Admin presentation editor for responsive Shopify Files banners,
+heading/introduction, full/split/text-only layouts, publish/hide, preview and
+rollback. It reuses the existing 3/3 content models and adds no collection or
+product mutation, new scope, secret, database or cache. Existing storefront and
+commerce flows are unchanged. Run focused preview QA next; keep `main` frozen.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

@@ -24,7 +24,7 @@ export type ShopifyProductReference = {
 export type Product = {
   id: string;
   slug: string;
-  category: "t-shirts" | "hoodies";
+  category: "t-shirts" | "hoodies" | "joggers" | "polos";
   name: string;
   subtitle: string;
   pricePaise: number;

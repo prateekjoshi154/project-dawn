@@ -279,11 +279,14 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, pagesPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, actions, nextConfig] = await Promise.all([
+  const [shell, overview, contentPage, shopPagesPage, shopCollectionPage, pagesPage, navigationPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, storefrontContent, contentModel, actions, nextConfig] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/shop-pages/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shop/[handle]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/pages/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/navigation/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/settings/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/AdminNotice.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/pages/PageDeleteForm.tsx", import.meta.url), "utf8"),
@@ -292,6 +295,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
     readFile(new URL("../lib/admin/auth.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/shopify/admin-content.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/storefront-content.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/admin/content-model.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/actions.ts", import.meta.url), "utf8"),
     readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
   ]);
@@ -300,12 +305,24 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(shell, /Pages/);
   assert.match(shell, /Navigation/);
   assert.match(shell, /Product cards/);
+  assert.match(shell, /Shop pages/);
   assert.match(shell, /prefetch=\{false\}/);
   assert.match(overview, /prefetch=\{false\}/);
   assert.doesNotMatch(shell, /href: "\/admin\/(products|inventory|orders|customers)"/);
   assert.match(overview, /Products, variants, sizes, inventory, pricing, orders/);
   assert.match(contentPage, /Shopify Files/);
   assert.match(contentPage, /ROLLBACK/);
+  assert.match(contentPage, /isEditorialContentPage/);
+  assert.match(shopPagesPage, /stored in Shopify Files automatically/);
+  assert.match(shopPagesPage, /Products and collection membership remain Shopify-only/);
+  assert.match(shopPagesPage, /Full-width banner/);
+  assert.match(shopPagesPage, /Split image and copy/);
+  assert.match(shopPagesPage, /Text only \(hide banner\)/);
+  assert.match(shopPagesPage, /restoreShopPageRevisionAction/);
+  assert.match(shopCollectionPage, /getStorefrontCollection/);
+  assert.match(shopCollectionPage, /getContentForStorefrontRequest/);
+  assert.match(shopCollectionPage, /showCategoryTabs=\{false\}/);
+  assert.match(navigationPage, /\/shop\/\{collection\.handle\}/);
   assert.match(pagesPage, /Save page changes/);
   assert.match(pagesPage, /PageDeleteForm/);
   assert.match(settingsPage, /DAWN content section/);
@@ -341,6 +358,13 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminContent, /menuUpdate/);
   assert.match(adminContent, /pageCreate/);
   assert.match(adminContent, /pageDelete/);
+  assert.doesNotMatch(adminContent, /collectionCreate|collectionUpdate|collectionAddProducts|collectionRemoveProducts/);
+  assert.match(storefrontContent, /maxWidth: 2400/);
+  assert.match(storefrontContent, /preferredContentType: WEBP/);
+  assert.match(contentModel, /shopPageLayouts/);
+  assert.match(contentModel, /shop\//);
+  assert.match(actions, /saveShopPageAction/);
+  assert.match(actions, /restoreShopPageRevisionAction/);
   assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);

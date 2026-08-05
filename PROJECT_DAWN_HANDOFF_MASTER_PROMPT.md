@@ -780,3 +780,27 @@ unopened Shopify-backed pages cannot request data in the background. No cache,
 database or runtime setting was added. The reported two-minute preview failure
 had recovered to Home HTTP 200 and expected Admin 307; use Cloudflare Metrics
 invocation status to distinguish a platform transient from resource errors.
+
+### Admin QA Subset 1 pass — 5 August 2026
+
+Commit `cee1fe1` is live on the test branch. The owner confirmed all three model
+statuses Ready, successful 3/3 verification, persistence after refresh and a
+second harmless verification with no duplicates/errors. Continue with only the
+Pages subset: Product Cards, including automatic discovery and card-image
+control for a newly created Shopify product, passed. Pages subsequently passed,
+including permanent deletion of its temporary test record.
+
+### Shopify-backed Shop pages — 5 August 2026
+
+The owner clarified the future Joggers/Pants workflow. The approved test-branch
+implementation adds `/admin/shop-pages` and generic `/shop/[handle]` rendering
+for existing published Shopify collections. Products and collection membership
+remain Shopify-only and appear automatically. DAWN Admin can upload
+desktop/mobile banners directly into Shopify Files, set heading/introduction,
+choose full-banner, split or text-only presentation, publish/hide, preview and
+restore recent versions. It reuses the existing content/revision metaobjects,
+so setup remains 3/3 with no new scope, secret, database or cache. Navigation
+shows `/shop/[handle]` destinations. Existing T-shirt/Hoodie, inventory,
+product-card, product-page, BAG and checkout logic is unchanged. TypeScript,
+the production build, five safeguards and lint pass. Focused live Shop pages
+QA is next; keep `main` frozen.

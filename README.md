@@ -113,6 +113,13 @@ reports success only after Shopify confirms all three.
 Admin links do not prefetch Shopify-backed sections. Each selected workspace
 page loads its own current Shopify data without an extra cache or data layer.
 
+Live test-branch QA has passed Settings/model bootstrap and Product Cards on
+`cee1fe1`, including automatic discovery and card-image control for a newly
+created Shopify product. Pages also passed, including permanent temporary-page
+cleanup. The approved Shop pages extension now renders any published
+Shopify collection at `/shop/[handle]` and adds presentation-only responsive
+banners/layouts in Admin; focused test-branch preview QA is the next gate.
+
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
 the complete preview, provider and final-catalogue gates pass, promote the one
@@ -131,8 +138,8 @@ stock` stays disabled.
 - **Hosting:** Cloudflare Workers through the official OpenNext adapter
 - **Commerce:** Shopify Storefront API, Cart API and hosted checkout
 - **Commerce admin:** Shopify native admin
-- **DAWN content panel:** `/admin`, limited to sections, product-card imagery,
-  pages and navigation
+- **DAWN content panel:** `/admin`, limited to sections, collection/shop-page
+  presentation, product-card imagery, pages and navigation
 - **Content storage:** Shopify metaobjects, pages, menus and Files
 - **Catalogue runtime:** Shopify data merged server-side with a resilient local
   design fallback during migration
@@ -148,6 +155,9 @@ For the exact current checkpoint and safe resume instructions, read
 - Create and maintain normal products, colours, sizes, media, prices and stock
   in Shopify Admin. Do not require a CSV or code change for routine catalogue
   work.
+- Create and publish clothing collections such as `joggers` in Shopify. DAWN
+  renders them at `/shop/joggers`; Shop pages Admin controls only optional
+  Shopify-CDN banners and approved presentation layouts.
 - DAWN launches without manually assigned SKUs. Shopify automatically creates
   stable Product IDs and Variant IDs; the storefront, cart, checkout, orders
   and Shopify inventory use those identifiers. Product handles provide the

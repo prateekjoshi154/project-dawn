@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import CatalogView from "@/app/CatalogView";
+import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
+import {
+  isShopPageLayout,
+  normalizeHandle,
+  type DawnContentSection,
+  type ShopContentPage,
+} from "@/lib/admin/content-model";
+import { getStorefrontCollection } from "@/lib/storefront-catalog.server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}): Promise<Metadata> {
+  const { handle } = await params;
+  if (!handle || normalizeHandle(handle) !== handle) return { title: "Collection" };
+  try {
+    const collection = await getStorefrontCollection(handle);
+    if (!collection) return { title: "Collection" };
+    return {
+      title: collection.seo.title || collection.title,
+      description: collection.seo.description || collection.description,
+    };
+  } catch {
+    return { title: "Collection" };
+  }
+}
+
+export default async function ShopCollectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ "dawn-preview"?: string }>;
+}) {
+  const [{ handle }, query] = await Promise.all([params, searchParams]);
+  if (!handle || normalizeHandle(handle) !== handle) notFound();
+  const contentPage = `shop/${handle}` as ShopContentPage;
+  let collection: Awaited<ReturnType<typeof getStorefrontCollection>> = null;
+  let sections: DawnContentSection[] = [];
+  try {
+    [collection, sections] = await Promise.all([
+      getStorefrontCollection(handle),
+      getContentForStorefrontRequest(contentPage, query["dawn-preview"] === "1"),
+    ]);
+  } catch {
+    notFound();
+  }
+  if (!collection) notFound();
+  const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
+  const heroMedia = presentation?.image ? {
+    desktop: presentation.image,
+    mobile: presentation.mobileImage,
+    alt: presentation.altText || presentation.image.altText || `${collection.title} collection`,
+  } : null;
+
+  return <CatalogView
+    eyebrow={presentation?.eyebrow || `SHOPIFY COLLECTION / ${String(collection.products.length).padStart(2, "0")} PIECES`}
+    title={presentation?.title || collection.title}
+    introduction={presentation?.body || collection.description || `Explore the ${collection.title} collection.`}
+    products={collection.products}
+    allProducts={collection.products}
+    heroMedia={heroMedia}
+    heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}
+    showCategoryTabs={false}
+  />;
+}

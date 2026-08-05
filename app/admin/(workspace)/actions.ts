@@ -8,6 +8,8 @@ import {
   deleteAdminPage,
   duplicateAdminContentSection,
   ensureDawnContentModels,
+  getAdminCollections,
+  getAdminContentSections,
   saveAdminContentSection,
   saveAdminNavigation,
   saveAdminPage,
@@ -15,6 +17,7 @@ import {
   setAdminProductCardImage,
   uploadAdminImage,
 } from "@/lib/shopify/admin-content.server";
+import { isShopPageLayout, normalizeHandle } from "@/lib/admin/content-model";
 import { ShopifyAdminError } from "@/lib/shopify/admin.server";
 
 function value(formData: FormData, key: string) {
@@ -146,6 +149,90 @@ export async function setProductCardImageAction(formData: FormData) {
   redirect(error
     ? destination("/admin/product-cards", "error", error)
     : destination("/admin/product-cards", "saved", "Product card image updated."));
+}
+
+export async function saveShopPageAction(formData: FormData) {
+  let error = "";
+  let collectionHandle = "";
+  try {
+    const session = await requireAdminAction(formData);
+    const requestedHandle = value(formData, "collectionHandle").trim();
+    collectionHandle = normalizeHandle(requestedHandle);
+    if (!collectionHandle || collectionHandle !== requestedHandle) {
+      throw new ShopifyAdminError("Choose a valid Shopify collection.", 400);
+    }
+    const layout = value(formData, "layout");
+    if (!isShopPageLayout(layout)) {
+      throw new ShopifyAdminError("Choose an approved shop-page layout.", 400);
+    }
+
+    const [collections, sections] = await Promise.all([
+      getAdminCollections(),
+      getAdminContentSections(),
+    ]);
+    const collection = collections.find((item) => item.handle === collectionHandle);
+    if (!collection) {
+      throw new ShopifyAdminError("The Shopify collection was not found.", 404);
+    }
+    const page = `shop/${collectionHandle}` as const;
+    const existing = sections.find((section) => section.page === page);
+    const altText = value(formData, "altText");
+    const desktopFile = formData.get("image");
+    const mobileFile = formData.get("mobileImage");
+    let imageId = existing?.image?.id ?? null;
+    let mobileImageId = existing?.mobileImage?.id ?? null;
+    if (desktopFile instanceof File && desktopFile.size > 0) {
+      imageId = (await uploadAdminImage(desktopFile, altText)).id;
+    }
+    if (mobileFile instanceof File && mobileFile.size > 0) {
+      mobileImageId = (await uploadAdminImage(mobileFile, altText)).id;
+    }
+
+    await saveAdminContentSection({
+      id: existing?.id,
+      handle: existing?.handle || `shop-${collectionHandle}`,
+      page,
+      sectionType: layout,
+      title: value(formData, "title") || collection.title,
+      eyebrow: value(formData, "eyebrow"),
+      body: value(formData, "body"),
+      altText,
+      ctaLabel: "",
+      ctaUrl: "",
+      sortOrder: 0,
+      visible: formData.get("visible") === "on",
+      imageId,
+      mobileImageId,
+      actor: session.email,
+    });
+    revalidatePath(`/shop/${collectionHandle}`);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/shop-pages", "error", error)
+    : destination("/admin/shop-pages", "saved", `${collectionHandle || "Shop"} page presentation saved.`));
+}
+
+export async function restoreShopPageRevisionAction(formData: FormData) {
+  let error = "";
+  let collectionHandle = "";
+  try {
+    const session = await requireAdminAction(formData);
+    collectionHandle = normalizeHandle(value(formData, "collectionHandle"));
+    if (!collectionHandle) throw new ShopifyAdminError("Choose a valid Shopify collection.", 400);
+    await restoreAdminContentRevision(
+      value(formData, "revisionId"),
+      session.email,
+      `shop/${collectionHandle}`,
+    );
+    revalidatePath(`/shop/${collectionHandle}`);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/shop-pages", "error", error)
+    : destination("/admin/shop-pages", "saved", `${collectionHandle || "Shop"} page presentation restored.`));
 }
 
 export async function savePageAction(formData: FormData) {

@@ -8,6 +8,7 @@ const navigation = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/content", label: "Content" },
   { href: "/admin/product-cards", label: "Product cards" },
+  { href: "/admin/shop-pages", label: "Shop pages" },
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/navigation", label: "Navigation" },
   { href: "/admin/settings", label: "Settings" },

@@ -77,7 +77,16 @@ export async function getStorefrontContent(page: ContentPage) {
             fields {
               key value
               reference {
-                ... on MediaImage { id image { id url altText width height } }
+                ... on MediaImage {
+                  id
+                  image {
+                    id
+                    url(transform: { maxWidth: 2400, preferredContentType: WEBP })
+                    altText
+                    width
+                    height
+                  }
+                }
               }
             }
           }

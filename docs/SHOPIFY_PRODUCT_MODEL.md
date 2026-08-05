@@ -11,6 +11,19 @@ Shopify owns products, variants, prices, inventory, availability, discounts,
 cart, checkout, customers, and orders. The Next.js storefront controls only
 the presentation and animation of this data.
 
+## Collection storefronts
+
+Create future clothing groups such as Joggers or Polos as Shopify collections.
+Publish the collection to the Headless storefront and assign products in
+Shopify, manually or with Shopify collection rules. DAWN automatically renders
+the collection at `/shop/{collection-handle}`; for example, a `joggers`
+collection renders at `/shop/joggers`.
+
+DAWN Admin **Shop pages** changes presentation only: optional desktop/mobile
+Shopify Files banners, heading, introduction, layout and visibility. It cannot
+create collections or change collection membership, products, variants,
+prices or inventory. Navigation links use `/shop/{collection-handle}`.
+
 ## Current prototype state
 
 - The repository contains design prototypes and local product presentation

@@ -35,7 +35,7 @@ export default async function NavigationAdminPage({
   return (
     <>
       <AdminPageHeading eyebrow="MENUS AND COLLECTIONS" title="Navigation.">
-        One link per line as LABEL | /path. Use Shopify collection handles for Polos, DAWN Original and DAWN Street.
+        One link per line as LABEL | /path. Clothing collections use /shop/collection-handle; products remain assigned in Shopify.
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
       <section className="admin-panel admin-editor-panel">
@@ -48,7 +48,7 @@ export default async function NavigationAdminPage({
       </section>
       <section className="admin-panel admin-collection-reference">
         <div className="admin-panel-heading"><div><p className="admin-kicker">SHOPIFY COLLECTIONS</p><h2>Available destinations</h2></div><span>Managed in Shopify</span></div>
-        {collections.length ? <ul>{collections.map((collection) => <li key={collection.id}><strong>{collection.title}</strong><code>/collections/{collection.handle}</code></li>)}</ul> : <p>No collections returned yet. Create and assign products in Shopify, then link them here.</p>}
+        {collections.length ? <ul>{collections.map((collection) => <li key={collection.id}><strong>{collection.title}</strong><code>/shop/{collection.handle}</code></li>)}</ul> : <p>No collections returned yet. Create and assign products in Shopify, then link them here.</p>}
       </section>
     </>
   );
