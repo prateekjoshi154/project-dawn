@@ -3,6 +3,7 @@ import type { DawnPageRecord } from "@/lib/admin/content-model";
 import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminPages } from "@/lib/shopify/admin-content.server";
 import { savePageAction } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 import { PageDeleteForm } from "./PageDeleteForm";
 
@@ -59,7 +60,7 @@ function PageForm({ page, csrf, canEdit }: { page?: DawnPageRecord; csrf: string
       <label>SEO title<input name="seoTitle" defaultValue={page?.seoTitle ?? ""} maxLength={70} /></label>
       <label>SEO description<input name="seoDescription" defaultValue={page?.seoDescription ?? ""} maxLength={320} /></label>
       <label className="admin-checkbox"><input name="isPublished" type="checkbox" defaultChecked={page?.isPublished ?? false} /> Published</label>
-      <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{page ? "Save page changes" : "Create page"}</button></div>
+      <div className="admin-form-actions"><AdminSubmitButton disabled={!canEdit} label={page ? "Save page changes" : "Create page"} pendingLabel={page ? "Saving…" : "Creating…"} /></div>
     </form>
   );
 }

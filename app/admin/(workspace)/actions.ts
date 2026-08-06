@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdminAction } from "@/lib/admin/auth.server";
 import {
   archiveAdminContentSection,
+  deleteAdminContentSection,
   deleteAdminShopPagePresentation,
   deleteAdminPage,
   duplicateAdminContentSection,
@@ -121,6 +122,22 @@ export async function archiveContentSectionAction(formData: FormData) {
   redirect(error
     ? destination("/admin/content", "error", error)
     : destination("/admin/content", "saved", "Section hidden; its previous version was retained."));
+}
+
+export async function deleteContentSectionAction(formData: FormData) {
+  let error = "";
+  try {
+    await requireAdminAction(formData, "owner");
+    await deleteAdminContentSection(value(formData, "id"), value(formData, "page"));
+    revalidatePath("/");
+    revalidatePath("/studio");
+    revalidatePath("/collections/afterlight");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/content", "error", error)
+    : destination("/admin/content", "saved", "Section and its rollback history permanently deleted."));
 }
 
 export async function duplicateContentSectionAction(formData: FormData) {

@@ -248,9 +248,9 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** review the local Shopify-backed Shop pages extension,
-then push it to `codex/shopify-headless-migration` only after owner approval.
-Pages and Product Cards passed; `main` remains frozen.
+**Exact next action:** review the local pending-submit, Content cleanup and
+responsive hero-overlay hardening, then push only after owner approval. Settings
+4/4, Product Cards and initial Shop-page banner QA passed; `main` remains frozen.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -528,6 +528,12 @@ feature-flagged off. The remaining implementation range is approximately
   beside card-image selection without exposing product or inventory controls.
 - [x] Restrict editorial Content forms to named page/section combinations and
   generate internal handles automatically.
+- [x] Prevent repeat Admin mutations by disabling submit controls while their
+  server action is pending; add owner-confirmed permanent Content-section
+  deletion and remove its private rollback snapshots without deleting Files.
+- [x] Render editable hero copy over responsive desktop/mobile media for
+  full-width Shop and collection-group banners, Home Promotion and Afterlight
+  Hero; keep intentional card and split layouts unchanged.
 - [x] Keep custom content administration completely separate from Shopify
   commerce operations.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
@@ -546,8 +552,11 @@ feature-flagged off. The remaining implementation range is approximately
   render correctly; the Admin editor now labels both saved thumbnails. A local
   follow-up adds the same labels to Content, T-Shirts/Hoodies presentation
   controls, safe custom-presentation removal, ordered collection sections and
-  editable card badges. Local validation is complete; push and focused 4/4
-  preview QA remain pending owner approval.
+  editable card badges; commit `ed4b71e` is pushed and Settings 4/4 plus Product
+  Cards passed. Content/Shop QA exposed duplicate slow-click creation and
+  below-image full-banner copy. The local unpushed fix adds pending submit locks,
+  owner-only Content cleanup with revision deletion and responsive hero overlays.
+  Build, TypeScript and all five safeguards pass; owner-approved push is next.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

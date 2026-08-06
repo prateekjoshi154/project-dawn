@@ -829,6 +829,14 @@ image, making Settings 4/4 after bootstrap. Content Admin is simplified to
 named supported page-section choices with generated handles. No product,
 variant, inventory, BAG, checkout or product-page mutation path changed.
 
-Exact next action: approve the local commit for push, wait for Cloudflare,
-verify 4/4 once, then test one badge and the ordered T-Shirt sections on desktop
-and mobile. Keep `main` frozen.
+Commit `ed4b71e` is pushed; live Settings 4/4 and Product Cards passed. During
+Content/Shop QA, repeated clicks on a slow create produced duplicates and a
+full-width Shop banner placed copy below the image. The local unpushed hardening
+disables pending Admin submissions, adds owner-only permanent Content-section
+deletion with its revision cleanup, and overlays editable copy on responsive
+desktop/mobile hero media. Full-width Shop/group banners, Home Promotion,
+Afterlight Hero and Studio mobile Hero are covered; card/split layouts and all
+commerce code remain unchanged. Build, TypeScript and five safeguards pass.
+
+Exact next action: approve this hardening for one test-branch push, remove the
+accidental duplicate, then resume Content/Shop QA. Keep `main` frozen.

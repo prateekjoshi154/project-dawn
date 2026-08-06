@@ -1,6 +1,7 @@
 "use client";
 
 import { deletePageAction } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 
 export function PageDeleteForm({
   csrf,
@@ -26,7 +27,7 @@ export function PageDeleteForm({
       <input name="csrf" type="hidden" value={csrf} />
       <input name="id" type="hidden" value={id} />
       <input name="handle" type="hidden" value={handle} />
-      <button type="submit">Permanently delete page</button>
+      <AdminSubmitButton className="" label="Permanently delete page" pendingLabel="Deleting…" />
     </form>
   );
 }

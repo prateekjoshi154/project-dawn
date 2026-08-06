@@ -150,6 +150,16 @@ permanent and requires an explicit browser confirmation.
 - Parallel Admin reads share one in-flight client-credential exchange, and the
   Shop pages workspace combines its three read models into one Shopify GraphQL
   request. This reduces cold-start latency without adding application storage.
+- Admin mutation buttons use server-action pending state and disable on the
+  first submission, preventing duplicate writes during Shopify latency.
+- Owners can permanently delete a Content section plus only its matching
+  private revision snapshots. Uploaded Shopify Files are retained because they
+  may be referenced elsewhere; products, collections and commerce data are
+  outside this cleanup path.
+- Responsive hero media uses one editable copy overlay above a desktop/mobile
+  `<picture>`. Full-width Shop and collection-group banners, Home Promotion,
+  Afterlight Hero and Studio Hero follow this pattern; card and split layouts
+  intentionally keep their separate composition.
 - `.env.local` and `.dev.vars` remain ignored.
 - `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
   flags. `keep_vars` preserves deliberate dashboard values; when absent or not

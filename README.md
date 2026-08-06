@@ -123,14 +123,18 @@ banner workflow have passed on the test preview; the workspace uses one
 GraphQL read and shared cold-start authentication.
 Shop page draft testing has confirmed both desktop and mobile Shopify Files
 banners; Admin displays separate saved previews for each responsive asset.
-The local follow-up also adds the same presentation controls to the existing
+  The pushed implementation also adds the same presentation controls to the existing
 T-Shirts/Hoodies routes without changing their product filters, plus owner-only
 removal of the DAWN presentation record. Shopify collection deletion remains
-Shopify-only. The current local follow-up also adds ordered Shopify collection
+  Shopify-only. Commit `ed4b71e` adds ordered Shopify collection
 sections for pages such as T-Shirts, collection labels on matching home cards,
 and a Shopify-backed editable product-card badge. Content now presents only
 named, supported page-section choices. No product, variant, price, inventory,
-BAG or checkout mutation was added. This follow-up awaits owner-approved push.
+  BAG or checkout mutation was added. Settings 4/4 and Product Cards passed live.
+  A local hardening pass now prevents repeat slow-click submissions, provides
+  owner-only Content-section cleanup with rollback-history deletion and overlays
+  editable copy on responsive desktop/mobile hero banners. It awaits owner-
+  approved test-branch push.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After

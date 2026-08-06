@@ -14,7 +14,9 @@ import {
   restoreContentRevisionAction,
   saveContentSectionAction,
 } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
+import { ContentDeleteForm } from "./ContentDeleteForm";
 
 export default async function AdminContentPage({
   searchParams,
@@ -47,7 +49,7 @@ export default async function AdminContentPage({
         <Link href="/studio?dawn-preview=1" prefetch={false}>Preview Studio</Link>
         <Link href="/collections/afterlight?dawn-preview=1" prefetch={false}>Preview Afterlight</Link>
       </nav>
-      <p className="admin-help">Choose a named page section below. Preview links include signed-in drafts; “Published and visible” controls whether a block is live.</p>
+      <p className="admin-help">Choose a named page section below. Preview links include signed-in drafts; “Published and visible” controls whether a block is live. Hero and promotion text overlays their responsive image; cards and split editorial sections retain their approved layout.</p>
       <section className="admin-panel admin-editor-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">NEW BLOCK</p><h2>Add an approved section</h2></div></div>
         <ContentForm csrf={session.csrf} canEdit={canEdit} />
@@ -64,12 +66,13 @@ export default async function AdminContentPage({
               <div className="admin-section-secondary-actions">
                 <form action={duplicateContentSectionAction}>
                   <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
-                  <button type="submit">Duplicate as draft</button>
+                  <AdminSubmitButton className="" label="Duplicate as draft" pendingLabel="Duplicating…" />
                 </form>
                 <form action={archiveContentSectionAction} className="admin-inline-danger">
                   <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
-                  <button type="submit">Hide section and retain rollback snapshot</button>
+                  <AdminSubmitButton className="" label="Hide section and retain rollback snapshot" pendingLabel="Hiding…" />
                 </form>
+                {session.role === "owner" ? <ContentDeleteForm csrf={session.csrf} id={section.id} page={section.page} title={section.title} /> : null}
               </div>
             ) : null}
           </section>
@@ -82,7 +85,7 @@ export default async function AdminContentPage({
             {revisions.map((revision) => (
               <li key={revision.id}>
                 <div><strong>{revision.snapshot.title}</strong><span>{revision.createdAt ? new Date(revision.createdAt).toLocaleString("en-IN") : revision.label}{revision.actor ? ` / ${revision.actor}` : ""}</span></div>
-                {canEdit ? <form action={restoreContentRevisionAction}><CsrfField token={session.csrf} /><input type="hidden" name="revisionId" value={revision.id} /><button type="submit">Restore</button></form> : null}
+                {canEdit ? <form action={restoreContentRevisionAction}><CsrfField token={session.csrf} /><input type="hidden" name="revisionId" value={revision.id} /><AdminSubmitButton className="" label="Restore" pendingLabel="Restoring…" /></form> : null}
               </li>
             ))}
           </ul>
@@ -143,7 +146,7 @@ function ContentForm({
         </div>
       ) : null}
       <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked={section?.visible ?? true} /> Published and visible</label>
-      <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{section ? "Save changes" : "Create section"}</button></div>
+      <div className="admin-form-actions"><AdminSubmitButton disabled={!canEdit} label={section ? "Save changes" : "Create section"} pendingLabel={section ? "Saving…" : "Creating…"} /></div>
     </form>
   );
 }

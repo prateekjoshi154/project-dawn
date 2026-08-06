@@ -37,6 +37,13 @@ export default async function AfterlightPage({
   return (
     <main className="afterlight-page page-shell">
       <header className="afterlight-hero">
+        {hero?.image || hero?.mobileImage ? (
+          <picture className="afterlight-hero-media">
+            {hero.mobileImage ? <source media="(max-width: 720px)" srcSet={hero.mobileImage.url} /> : null}
+            <img src={(hero.image ?? hero.mobileImage)!.url} alt="" fetchPriority="high" />
+          </picture>
+        ) : null}
+        {hero?.image || hero?.mobileImage ? <span className="afterlight-hero-shade" aria-hidden="true" /> : null}
         <div className="afterlight-status"><span>COLLECTION 002</span><span>DIGITAL PREVIEW / 2026</span></div>
         <div className="afterlight-title" aria-label="DAWN">
           {"DAWN".split("").map((letter, index) => <span style={{ "--letter-index": index } as CSSProperties} key={letter}>{letter}</span>)}

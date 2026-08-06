@@ -2432,6 +2432,29 @@ Exact stopping point:
 - Exact next action: keep the local commit unpushed until owner approval, then
   push only the test branch and run focused 4/4/badge/grouping preview QA.
 
+### 6 August 2026 — Admin duplicate and responsive banner hardening completed locally
+
+- Confirmed live Settings 4/4 and Product Cards QA passed after `ed4b71e` was
+  pushed. Content/Shop QA then exposed duplicate creation after repeated clicks
+  on a slow mutation and full-width Shop copy positioned below its image.
+- Added a shared pending-state submit control across Admin mutations so the
+  clicked action disables immediately and cannot be submitted twice while its
+  server action is running.
+- Added owner-confirmed permanent Content-section deletion. It validates the
+  record/page, deletes matching private rollback snapshots and then deletes the
+  presentation record. Shopify Files remain intact because other content may
+  reuse them.
+- Added editable responsive copy overlays for full-width Shop banners and
+  collection-group banners. Home Promotion and Afterlight Hero now consume
+  saved desktop/mobile Admin media under their existing copy; Studio Hero also
+  honors its saved mobile asset. Card and split layouts remain intentional.
+- Preserved product, inventory, availability, size fallback, maximum-in-bag,
+  product-page, BAG and checkout code. Production build, TypeScript and all five
+  safeguards pass.
+- No staging, commit, push or deploy occurred for this hardening. Exact next
+  action: owner review, one test-branch push, duplicate cleanup, then resume
+  Content/Shop desktop and mobile QA while `main` remains frozen.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

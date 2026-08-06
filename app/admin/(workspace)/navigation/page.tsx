@@ -3,6 +3,7 @@ import type { AdminCollectionOption } from "@/lib/shopify/admin-content.server";
 import { getAdminCollections, getAdminNavigation } from "@/lib/shopify/admin-content.server";
 import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { saveNavigationAction } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
 const fallbackItems = [
@@ -43,7 +44,7 @@ export default async function NavigationAdminPage({
           <CsrfField token={session.csrf} />
           <label>Menu items<textarea name="items" defaultValue={lines.join("\n")} rows={12} spellCheck={false} /></label>
           <p className="admin-help">Reorder the lines to reorder the menu. Internal paths must begin with /; external links must use HTTPS.</p>
-          <button className="admin-primary-action" type="submit" disabled={session.role === "viewer"}>Save navigation</button>
+          <AdminSubmitButton disabled={session.role === "viewer"} label="Save navigation" />
         </form>
       </section>
       <section className="admin-panel admin-collection-reference">

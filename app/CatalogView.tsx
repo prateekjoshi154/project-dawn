@@ -34,11 +34,16 @@ export default function CatalogView({
   return (
     <main className="catalog-page page-shell">
       {heroMedia && heroLayout === "shop_banner" ? (
-        <div className="catalog-banner" data-reveal>
+        <header className="catalog-banner catalog-banner-overlay" data-reveal>
           <CatalogPicture media={heroMedia} />
-        </div>
-      ) : null}
-      {heroMedia && heroLayout === "shop_split" ? (
+          <span className="catalog-banner-shade" aria-hidden="true" />
+          <div className="catalog-banner-copy">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1>{title}</h1>
+            {introduction ? <p>{introduction}</p> : null}
+          </div>
+        </header>
+      ) : heroMedia && heroLayout === "shop_split" ? (
         <header className="catalog-hero is-split" data-reveal>
           <div className="catalog-hero-copy">
             <p className="eyebrow dark">{eyebrow}</p><h1>{title}</h1><p>{introduction}</p>
@@ -62,14 +67,20 @@ export default function CatalogView({
         {groups.map((group) => (
           <section className="catalog-product-group" aria-labelledby={`group-${group.id}`} key={group.id}>
             {group.image ? (
-              <div className="catalog-group-banner" data-reveal>
+              <div className="catalog-group-banner catalog-group-banner-overlay" data-reveal>
                 <CatalogPicture media={{ desktop: group.image, mobile: group.mobileImage, alt: group.altText || group.image.altText || group.title }} />
+                <span className="catalog-banner-shade" aria-hidden="true" />
+                <header className="catalog-group-heading is-overlay">
+                  <div><p className="eyebrow">{group.eyebrow || "SHOP COLLECTION"}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
+                  {group.introduction ? <p>{group.introduction}</p> : null}
+                </header>
               </div>
-            ) : null}
-            <header className="catalog-group-heading" data-reveal>
-              <div><p className="eyebrow dark">{group.eyebrow || "SHOP COLLECTION"}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
-              {group.introduction ? <p>{group.introduction}</p> : null}
-            </header>
+            ) : (
+              <header className="catalog-group-heading" data-reveal>
+                <div><p className="eyebrow dark">{group.eyebrow || "SHOP COLLECTION"}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
+                {group.introduction ? <p>{group.introduction}</p> : null}
+              </header>
+            )}
             <div className="product-grid">{group.products.map((product, index) => <ProductCard product={product} index={index} collectionTag={group.title} key={product.id} />)}</div>
           </section>
         ))}

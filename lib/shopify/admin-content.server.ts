@@ -609,6 +609,61 @@ export async function archiveAdminContentSection(id: string, actor: string) {
   requireNoUserErrors("Archive content section", data.metaobjectUpdate.userErrors);
 }
 
+async function deleteAdminMetaobject(id: string, operation: string) {
+  const data = await shopifyAdminRequest<{
+    metaobjectDelete: {
+      deletedId: string | null;
+      userErrors: ShopifyUserError[];
+    };
+  }, { id: string }>(
+    `#graphql
+      mutation DeleteDawnAdminMetaobject($id: ID!) {
+        metaobjectDelete(id: $id) {
+          deletedId
+          userErrors { field message code }
+        }
+      }
+    `,
+    { id },
+  );
+  requireNoUserErrors(operation, data.metaobjectDelete.userErrors);
+}
+
+export async function deleteAdminContentSection(id: string, expectedPage: string) {
+  if (!id.startsWith("gid://shopify/Metaobject/")) {
+    throw new ShopifyAdminError("Invalid content section.", 400);
+  }
+  if (!isEditorialContentPage(expectedPage)) {
+    throw new ShopifyAdminError("Choose a valid editorial page.", 400);
+  }
+  const existing = await getAdminContentSectionById(id);
+  if (!existing) throw new ShopifyAdminError("Content section was not found.", 404);
+  if (existing.page !== expectedPage || !isEditorialContentPage(existing.page)) {
+    throw new ShopifyAdminError("This section belongs to another page.", 400);
+  }
+
+  const data = await shopifyAdminRequest<{
+    metaobjects: { nodes: AdminRevisionMetaobject[] };
+  }>(`#graphql
+    query DawnContentRevisionsForCleanup {
+      metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 250, sortKey: "updated_at", reverse: true) {
+        nodes { id fields { key value } }
+      }
+    }
+  `);
+  const revisionIds = contentRevisionsFromNodes(data.metaobjects.nodes)
+    .filter((revision) => revision.resourceId === existing.id)
+    .map((revision) => revision.id);
+  for (let index = 0; index < revisionIds.length; index += 5) {
+    await Promise.all(
+      revisionIds
+        .slice(index, index + 5)
+        .map((revisionId) => deleteAdminMetaobject(revisionId, "Delete content revision")),
+    );
+  }
+  await deleteAdminMetaobject(existing.id, "Delete content section");
+}
+
 export async function deleteAdminShopPagePresentation(
   id: string,
   expectedPage: string,
@@ -631,26 +686,7 @@ export async function deleteAdminShopPagePresentation(
     throw new ShopifyAdminError("This shop-page section has a different type.", 400);
   }
 
-  const data = await shopifyAdminRequest<{
-    metaobjectDelete: {
-      deletedId: string | null;
-      userErrors: ShopifyUserError[];
-    };
-  }, { id: string }>(
-    `#graphql
-      mutation DeleteDawnShopPagePresentation($id: ID!) {
-        metaobjectDelete(id: $id) {
-          deletedId
-          userErrors { field message code }
-        }
-      }
-    `,
-    { id },
-  );
-  requireNoUserErrors(
-    "Remove shop-page presentation",
-    data.metaobjectDelete.userErrors,
-  );
+  await deleteAdminMetaobject(id, "Remove shop-page presentation");
 }
 
 export async function duplicateAdminContentSection(id: string, actor: string) {

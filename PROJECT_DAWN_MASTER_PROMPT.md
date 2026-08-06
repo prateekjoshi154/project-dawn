@@ -508,8 +508,17 @@ Product Cards now edits `custom.badge` beside `dawn.card_image`; Settings moves
 from 3/3 to 4/4 after one idempotent verify on the deployed preview. Content
 Admin exposes named supported page-section choices and generated internal
 handles. Existing inventory, size availability, maximum-in-bag, product page,
-BAG and checkout code is unchanged. The implementation is locally validated
-and is held in a local commit until owner-approved push. `main` stays frozen.
+BAG and checkout code is unchanged. Commit `ed4b71e` is pushed; live Settings
+4/4 and Product Cards passed.
+
+Content/Shop QA then exposed duplicate creation from repeated slow clicks and
+full-width Shop copy below the banner. A local unpushed hardening disables
+pending mutation buttons, adds owner-only Content-section deletion with private
+revision cleanup, and overlays editable text on responsive desktop/mobile hero
+media. Full-width Shop/group banners, Home Promotion, Afterlight Hero and the
+Studio mobile Hero are covered; intentional cards/split layouts stay unchanged.
+Build, TypeScript and five safeguards pass. Owner review and test-branch push are
+next; `main` stays frozen.
 
 ## End of migration prompt
 

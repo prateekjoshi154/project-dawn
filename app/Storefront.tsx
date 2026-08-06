@@ -127,7 +127,14 @@ export default function Storefront({
         </div>
       </section>
 
-      <section className="afterlight-teaser" aria-labelledby="afterlight-teaser-title">
+      <section className={`afterlight-teaser ${promo?.image || promo?.mobileImage ? "has-admin-image" : ""}`} aria-labelledby="afterlight-teaser-title">
+        {promo?.image || promo?.mobileImage ? (
+          <picture className="afterlight-teaser-media">
+            {promo.mobileImage ? <source media="(max-width: 720px)" srcSet={promo.mobileImage.url} /> : null}
+            <img src={(promo.image ?? promo.mobileImage)!.url} alt="" loading="lazy" decoding="async" />
+          </picture>
+        ) : null}
+        {promo?.image || promo?.mobileImage ? <span className="afterlight-teaser-shade" aria-hidden="true" /> : null}
         <div className="afterlight-teaser-letters" aria-hidden="true"><span>D</span><span>A</span><span>W</span><span>N</span></div>
         <div className="afterlight-teaser-copy" data-reveal>
           <p className="eyebrow">{promo?.eyebrow || "COLLECTION 002 / DIGITAL PREVIEW"}</p>

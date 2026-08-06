@@ -60,7 +60,7 @@ export default async function StudioPage({
     <main className="studio-page page-shell">
       <header className="studio-hero">
         <div className="studio-hero-images" aria-hidden="true">
-          <span><img src={heroImages[0]?.image?.url || hero?.image?.url || "/images/editorial/studio-form.webp"} alt="" fetchPriority="high" /></span>
+          <span><picture>{hero?.mobileImage ? <source media="(max-width: 720px)" srcSet={hero.mobileImage.url} /> : null}<img src={heroImages[0]?.image?.url || hero?.image?.url || "/images/editorial/studio-form.webp"} alt="" fetchPriority="high" /></picture></span>
           <span><img src={heroImages[1]?.image?.url || hero?.mobileImage?.url || "/images/editorial/studio-signal.webp"} alt="" fetchPriority="high" /></span>
         </div>
         <div className="studio-hero-copy">

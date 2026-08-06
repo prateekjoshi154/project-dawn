@@ -5,6 +5,7 @@ import {
 } from "@/lib/shopify/admin-content.server";
 import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { bootstrapContentModelsAction } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
 export default async function SettingsPage({
@@ -47,7 +48,7 @@ export default async function SettingsPage({
           <ModelStatus label="DAWN product card badge" ready={models?.badge} />
         </div>
         <p className="admin-help">Creates only missing definitions, then verifies all four. Repeated checks do not duplicate models. It does not create products or change inventory.</p>
-        <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.credentialsConfigured}>Create or verify models</button></form>
+        <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><AdminSubmitButton disabled={session.role !== "owner" || !shopify.credentialsConfigured} label="Create or verify models" pendingLabel="Verifying…" /></form>
       </section>
     </>
   );

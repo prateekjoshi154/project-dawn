@@ -159,7 +159,13 @@ membership editor. Matching home cards show the configured collection label,
 and `custom.badge` replaces hardcoded badge maintenance through the existing
 Product Cards screen. Settings moves to 4/4 definitions. Content Admin now
 offers named supported section choices instead of raw page/type/handle fields.
-Focused preview QA and owner-approved push are the next gate; `main` stays frozen.
+Commit `ed4b71e` is pushed, and live Settings 4/4 plus Product Cards passed.
+Content/Shop QA then found duplicate creation on repeated slow clicks and Shop
+full-banner copy below its image. Local hardening now locks pending Admin
+submissions, adds owner-only Content-section/revision cleanup and overlays
+editable copy on responsive desktop/mobile hero media. Build, TypeScript and
+five safeguards pass. Owner review and one test-branch push are the next gate;
+`main` stays frozen.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

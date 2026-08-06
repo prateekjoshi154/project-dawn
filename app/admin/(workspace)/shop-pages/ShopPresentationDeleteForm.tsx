@@ -4,6 +4,7 @@ import {
   deleteShopCollectionGroupAction,
   deleteShopPagePresentationAction,
 } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 
 export function ShopPresentationDeleteForm({
   csrf,
@@ -38,9 +39,11 @@ export function ShopPresentationDeleteForm({
         type="hidden"
         value={pageHandle}
       />
-      <button type="submit">
-        {isGroup ? "Remove product group" : "Remove custom presentation"}
-      </button>
+      <AdminSubmitButton
+        className=""
+        label={isGroup ? "Remove product group" : "Remove custom presentation"}
+        pendingLabel="Removing…"
+      />
     </form>
   );
 }

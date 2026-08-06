@@ -1066,10 +1066,22 @@ metaobjects. Content Admin exposes only named renderable page-section choices
 and auto-generates internal handles. No inventory, availability, BAG, checkout,
 product-page or product mutation path changed.
 
-**Exact next action:** approve the local commit for push, wait for the branch
-preview, run **Create or verify models** once to establish 4/4, then test one
-badge change and the three ordered T-Shirt collection sections on desktop and
-mobile. Keep `main` frozen.
+Commit `ed4b71e` is pushed to the test branch. Live Settings 4/4, Product Cards
+and the first Shop-page banner tests passed. Content QA then exposed duplicate
+records when a slow create button was clicked twice, and Shop full-width banner
+copy rendered below rather than over its image. A local, unpushed hardening pass
+now disables Admin submit buttons while mutations are pending, adds owner-only
+permanent Content-section deletion with matching revision cleanup, and overlays
+editable copy on responsive desktop/mobile hero media. Full-width Shop banners,
+collection-group banners, Home Promotion and Afterlight Hero use this pattern;
+intentional card and split layouts remain unchanged. Studio Hero now also uses
+its saved mobile image. Shopify Files are retained because another record may
+reuse them. No commerce path changed, and the production build, TypeScript and
+all five safeguards pass.
+
+**Exact next action:** review this local hardening, approve one test-branch push,
+delete the accidental duplicate Content record in the deployed Admin, and resume
+the Content/Shop pages QA subset on desktop and mobile. Keep `main` frozen.
 
 ## Verification commands
 

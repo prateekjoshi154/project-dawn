@@ -23,6 +23,7 @@ import {
   saveShopCollectionGroupAction,
   saveShopPageAction,
 } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 import { ShopPresentationDeleteForm } from "./ShopPresentationDeleteForm";
 
@@ -73,7 +74,7 @@ export default async function ShopPagesAdminPage({
         Configure responsive presentation for T-Shirts, Hoodies and Shopify collection pages. Products and collection membership remain Shopify-only.
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
-      <p className="admin-help">T-Shirts and Hoodies keep their existing live category filters. For new categories, create, publish and populate the collection in Shopify first. Uploads here are stored in Shopify Files automatically.</p>
+      <p className="admin-help">T-Shirts and Hoodies keep their existing live category filters. For new categories, create, publish and populate the collection in Shopify first. Uploads here are stored in Shopify Files automatically. Full-width banners place the editable heading and introduction over both desktop and mobile images; split layout keeps copy beside the image.</p>
       {configured && !loadError && !hasShopifyCollections ? (
         <section className="admin-empty-state admin-empty-state-compact">
           <span>+</span>
@@ -139,7 +140,7 @@ export default async function ShopPagesAdminPage({
                     </div>
                   ) : null}
                   <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked={presentation?.visible ?? true} /> Published custom presentation</label>
-                  <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{presentation ? "Save shop page" : "Create shop page presentation"}</button></div>
+                  <div className="admin-form-actions"><AdminSubmitButton disabled={!canEdit} label={presentation ? "Save shop page" : "Create shop page presentation"} pendingLabel={presentation ? "Saving…" : "Creating…"} /></div>
                 </form>
                 {session.role === "owner" && presentation ? (
                   <ShopPresentationDeleteForm
@@ -158,7 +159,7 @@ export default async function ShopPagesAdminPage({
                         <input type="hidden" name="revisionId" value={revision.id} />
                         <input type="hidden" name="collectionHandle" value={collection.handle} />
                         <span>{revision.createdAt ? new Date(revision.createdAt).toLocaleString("en-IN") : revision.label}</span>
-                        <button type="submit" disabled={!canEdit}>Restore</button>
+                        <AdminSubmitButton className="" disabled={!canEdit} label="Restore" pendingLabel="Restoring…" />
                       </form>
                     ))}
                   </div>
@@ -263,7 +264,7 @@ function ShopCollectionGroupForm({
           </div>
         ) : null}
         <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked={group?.visible ?? true} /> Published and visible</label>
-        <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit || collections.length === 0}>{group ? "Save collection section" : "Add collection section"}</button></div>
+        <div className="admin-form-actions"><AdminSubmitButton disabled={!canEdit || collections.length === 0} label={group ? "Save collection section" : "Add collection section"} pendingLabel={group ? "Saving…" : "Adding…"} /></div>
       </form>
       {owner && group ? (
         <ShopPresentationDeleteForm
@@ -283,7 +284,7 @@ function ShopCollectionGroupForm({
               <input type="hidden" name="revisionId" value={revision.id} />
               <input type="hidden" name="collectionHandle" value={pageHandle} />
               <span>{revision.createdAt ? new Date(revision.createdAt).toLocaleString("en-IN") : revision.label}</span>
-              <button type="submit" disabled={!canEdit}>Restore</button>
+              <AdminSubmitButton className="" disabled={!canEdit} label="Restore" pendingLabel="Restoring…" />
             </form>
           ))}
         </div>

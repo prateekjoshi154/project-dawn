@@ -3,6 +3,7 @@ import type { ProductCardPresentation } from "@/lib/admin/content-model";
 import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminProductCardPresentations } from "@/lib/shopify/admin-content.server";
 import { setProductCardImageAction } from "../actions";
+import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
 export default async function ProductCardsPage({
@@ -43,7 +44,7 @@ export default async function ProductCardsPage({
               ))}
             </div>
             <label className="admin-product-badge-field">Card badge<input name="badge" defaultValue={product.badge} maxLength={40} required /><small>Examples: New, Limited, Studio Art. This is presentation only.</small></label>
-            <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>Save card presentation</button></div>
+            <div className="admin-form-actions"><AdminSubmitButton disabled={!canEdit} label="Save card presentation" /></div>
           </form>
         ))}
       </div>

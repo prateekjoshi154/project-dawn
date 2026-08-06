@@ -267,7 +267,7 @@ export function buildStorefrontCollectionGroups(
         title: section.title,
         eyebrow: section.eyebrow,
         introduction: section.body,
-        image: section.image,
+        image: section.image ?? section.mobileImage,
         mobileImage: section.mobileImage,
         altText: section.altText,
         products,

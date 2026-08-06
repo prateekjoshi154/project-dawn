@@ -12,6 +12,8 @@ The panel can:
 - upload desktop/mobile banners to Shopify Files/CDN;
 - create, edit, reorder, duplicate, hide, restore and publish approved Home,
   Studio and Afterlight sections;
+- permanently remove an approved Content section and its rollback history as an
+  owner-only, browser-confirmed action;
 - select one existing Shopify product-media image for each storefront card;
 - edit the short Shopify-backed badge shown on each product card;
 - present any existing published Shopify collection at `/shop/[handle]` with
@@ -45,6 +47,11 @@ the definitions once. Routine admin edits then write records directly to
 Shopify and do not need a Git push or Cloudflare deployment. Code-defined
 layouts, components, animations and new section types still require a reviewed
 code release.
+
+Mutation buttons disable while their server action is pending, so a slow
+Shopify response cannot create a second record from repeated clicks. Permanent
+Content cleanup removes that section and its matching private revision records;
+uploaded Files remain available because another section may reuse them.
 
 Shop pages deliberately reuse `dawn_content_section`: their `page` value is
 `shop/{collection-handle}` and their section type is `shop_banner`,
@@ -164,6 +171,12 @@ Studio supports `hero`, `hero_image`, `look` and `material`. Afterlight supports
 `hero`, `movement` and `manifesto`. Admin presents only these named combinations
 and rejects mismatched page/type values server-side.
 
+Hero-style content uses one editable text overlay above responsive desktop and
+mobile media. This includes full-width Shop/collection-group banners, Home
+Promotion and Afterlight Hero; Studio Hero also honors its mobile asset. Cards
+and split layouts deliberately retain their existing side-by-side/below-media
+composition rather than forcing every image into a hero.
+
 Published content/menu/page reads use a five-minute cache and fall back to the
 existing repository visuals and navigation if Shopify content is empty or
 temporarily unavailable. Admin save actions request route revalidation. Live
@@ -240,3 +253,10 @@ discovery and card-image selection for a newly created Shopify product. Pages
 also passed, including permanent cleanup of the temporary page. The first Shop
 pages check correctly found zero Shopify collections; the explicit empty-state
 and reduced read/auth follow-up is pushed for preview QA.
+
+Live QA status on 6 August 2026: commit `ed4b71e` is pushed; Settings 4/4 and
+Product Cards passed. Content/Shop QA exposed repeat-click duplicates and
+below-image full-width banner copy. The local unpushed fix adds pending submit
+locks, owner-only Content/revision cleanup and responsive hero overlays. Build,
+TypeScript and all five safeguards pass; owner-approved test-branch push is the
+next gate.
