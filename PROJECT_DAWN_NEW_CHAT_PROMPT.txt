@@ -1,0 +1,14 @@
+Continue Project Dawn from C:\Users\Sweet\Project Dawn.
+
+First work read-only and fast. Read PROJECT_DAWN_HANDOFF_MASTER_PROMPT.md fully,
+then PROJECT_DAWN_MASTER_PROMPT.md, docs/CURRENT_STATE.md,
+docs/IMPLEMENTATION_CHECKLIST.md, docs/PROJECT_DAWN_PENDING_QA.txt, README.md,
+PROJECT_PLAN.md, docs/PRODUCTION_ARCHITECTURE.md and the latest PROGRESS_LOG.
+Inspect the current branch, HEAD/upstream, origin/main comparison and existing
+modified/untracked files without resetting, cleaning, pulling, merging or
+editing. Preserve all user files and do not use the in-app browser.
+
+Report only: verified Git checkpoint, any mismatch, completed phase/status,
+remaining work, and one exact next QA/action. Then follow the master handoff one
+small owner-approved step at a time. Keep main frozen and protect every Shopify
+inventory, BAG and checkout safeguard.

@@ -2455,6 +2455,29 @@ Exact stopping point:
   action: owner review, one test-branch push, duplicate cleanup, then resume
   Content/Shop desktop and mobile QA while `main` remains frozen.
 
+### 6 August 2026 — Admin hardening pushed and cross-account handoff synchronized
+
+- Re-ran the optimized production build, TypeScript, five focused safeguards,
+  lint and whitespace checks. All pass; lint has zero errors and existing
+  image-element warnings only. No commerce-flow file changed.
+- Staged only the reviewed milestone files, preserving all user-owned modified
+  and untracked files. Committed `b11e84f` (`Harden admin mutations and
+  responsive banners`) and pushed only `codex/shopify-headless-migration`.
+- Fetched only the remote refs for verification; no pull or merge occurred.
+  After the implementation push, HEAD/upstream were `b11e84f` at 0/0;
+  `origin/main` remained `ba4cfcc`; the test branch was 24 commits ahead and 0
+  behind; local `main` remained stale at `eb100c4`.
+- Added `docs/PROJECT_DAWN_PENDING_QA.txt`, separating passed checks from seven
+  compact pending Admin/storefront subsets with direct example data and cleanup.
+- Added `PROJECT_DAWN_NEW_CHAT_PROMPT.txt` and refreshed the canonical handoff,
+  master prompt, current state, checklist, plan, README and architecture/admin
+  documentation for a new OpenAI account.
+- Recorded the remaining NEW DROP gap: `/shop` still returns all Storefront
+  products and must be changed before launch to a dedicated Shopify collection
+  such as `new-drop`; membership remains Shopify-only.
+- Exact next action: wait for the latest Cloudflare branch preview, then run QA
+  Set 1 and continue one subset at a time. Keep `main` frozen.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

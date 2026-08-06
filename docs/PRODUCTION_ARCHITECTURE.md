@@ -172,3 +172,11 @@ Full-stack Next.js is deployed to Cloudflare Workers through
 `@opennextjs/cloudflare`. The minimal `wrangler.jsonc` contains only the
 OpenNext entry point, static assets, compatibility settings and observability.
 It contains no D1 binding, Access policy, custom route or secret value.
+
+## Remaining release boundary
+
+`/shop/[handle]`, T-Shirts/Hoodies presentation and ordered collection groups
+are Shopify-collection backed. The bare `/shop` NEW DROP route still returns all
+Storefront products and must be changed before launch to one dedicated published
+Shopify collection such as `new-drop`. DAWN Admin will not own membership; new
+products enter or leave NEW DROP only through Shopify collection assignment.

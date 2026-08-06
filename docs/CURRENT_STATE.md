@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 2 August 2026 (IST)
+Last updated: 6 August 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -10,10 +10,13 @@ other secrets.
 ## Resume in this order
 
 1. Read this file.
-2. Read `docs/IMPLEMENTATION_CHECKLIST.md`.
-3. Read `docs/PRODUCTION_ARCHITECTURE.md`.
-4. Run `git status --short --branch`.
-5. Continue only the **Exact next action** below.
+2. Read `PROJECT_DAWN_HANDOFF_MASTER_PROMPT.md` and
+   `PROJECT_DAWN_MASTER_PROMPT.md`.
+3. Read `docs/IMPLEMENTATION_CHECKLIST.md`,
+   `docs/PROJECT_DAWN_PENDING_QA.txt` and `docs/PRODUCTION_ARCHITECTURE.md`.
+4. Run `git status --short --branch` and verify HEAD/upstream/origin/main.
+5. Continue only the final **Exact next action** at the end; earlier entries are
+   historical milestones.
 
 ## Non-negotiable operating rules
 
@@ -42,11 +45,12 @@ other secrets.
   - `93dc81a` — `Connect secure Shopify Storefront foundation`
 
 - This branch is pushed to `origin/codex/shopify-headless-migration`.
-- Verified on 3 August 2026: committed `HEAD` and its upstream both point to
-  `1df3663` (`Reconcile stale Shopify cart lines`), with ahead/behind `0/0`.
-- `origin/main` points to `ba4cfcc` and is an ancestor six commits behind the
-  test branch. The local `main` ref is older (`eb100c4`); do not use it as the
-  final merge base without fetching/verifying `origin/main` first.
+- Verified after the 6 August implementation push: committed `HEAD` and its
+  upstream both point to `b11e84f` (`Harden admin mutations and responsive
+  banners`), with ahead/behind `0/0`.
+- `origin/main` points to `ba4cfcc`; the test branch is 24 commits ahead and 0
+  behind. Local `main` is older (`eb100c4`); never use it as the final merge
+  base without fetching/verifying `origin/main` first.
 - The automatic non-production build from this branch passed public and owner
   visual review.
 - Reviewed runtime commit `849e01c` was promoted by a normal fast-forward to
@@ -55,9 +59,9 @@ other secrets.
   `dawn-clothing` Worker.
 - `tmp/` is an existing untracked transferred preview folder. Do not delete,
   clean, add, or commit it without a separate review.
-- The 3 August 2026 roadmap/handoff synchronization is local documentation
-  work only and has not been committed, pushed or deployed. The worktree also
-  contains pre-existing modified/untracked files; a fresh task must run
+- The final 6 August handoff synchronization is expected to add one
+  documentation-only commit above `b11e84f`. The worktree also contains
+  pre-existing modified/untracked user files; a fresh task must run
   `git status --short`, preserve unrelated work and never bulk-stage it.
 
 ## Architecture checkpoint
@@ -1069,19 +1073,23 @@ product-page or product mutation path changed.
 Commit `ed4b71e` is pushed to the test branch. Live Settings 4/4, Product Cards
 and the first Shop-page banner tests passed. Content QA then exposed duplicate
 records when a slow create button was clicked twice, and Shop full-width banner
-copy rendered below rather than over its image. A local, unpushed hardening pass
+copy rendered below rather than over its image. Pushed commit `b11e84f`
 now disables Admin submit buttons while mutations are pending, adds owner-only
 permanent Content-section deletion with matching revision cleanup, and overlays
 editable copy on responsive desktop/mobile hero media. Full-width Shop banners,
 collection-group banners, Home Promotion and Afterlight Hero use this pattern;
 intentional card and split layouts remain unchanged. Studio Hero now also uses
 its saved mobile image. Shopify Files are retained because another record may
-reuse them. No commerce path changed, and the production build, TypeScript and
-all five safeguards pass.
+reuse them. No commerce path changed, and the production build, TypeScript, all
+five safeguards and lint pass.
 
-**Exact next action:** review this local hardening, approve one test-branch push,
-delete the accidental duplicate Content record in the deployed Admin, and resume
-the Content/Shop pages QA subset on desktop and mobile. Keep `main` frozen.
+Known remaining implementation: `/shop` still renders all Storefront products.
+Before launch it must use a dedicated Shopify collection such as `new-drop`, so
+NEW DROP membership is controlled only in Shopify rather than a hardcoded list.
+
+**Exact next action:** wait for the `b11e84f`-or-later branch preview, then run
+Set 1 from `docs/PROJECT_DAWN_PENDING_QA.txt`. Continue one subset at a time and
+stop on the first mismatch. Keep `main` frozen.
 
 ## Verification commands
 

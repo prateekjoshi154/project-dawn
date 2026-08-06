@@ -1,6 +1,6 @@
 # Project Dawn — Portable Master Prompt and Handoff
 
-Snapshot date: 2026-08-01 (Asia/Kolkata)
+Snapshot date: 2026-08-06 (Asia/Kolkata)
 
 This is the canonical continuation prompt for Project Dawn. It is designed to let a new Codex task, laptop, or OpenAI account continue safely after opening the project folder. Verify all time-sensitive external state before acting because Shopify, Cloudflare, DNS, and Git state can change after this snapshot.
 
@@ -40,7 +40,9 @@ The user's priorities are:
 Begin read-only. Before modifying, installing, pulling, merging, deploying, or changing an external service:
 
 1. Read this file completely.
-2. Read `README.md` and any `AGENTS.md` files in scope.
+2. Read `PROJECT_DAWN_MASTER_PROMPT.md`, `docs/CURRENT_STATE.md`,
+   `docs/IMPLEMENTATION_CHECKLIST.md`, `docs/PROJECT_DAWN_PENDING_QA.txt`,
+   `PROJECT_PLAN.md`, `README.md` and any `AGENTS.md` files in scope.
 3. List relevant files under `docs/`, especially names containing `handoff`, `checklist`, `roadmap`, `launch`, `shopify`, `cloudflare`, `setup`, or `recovery`.
 4. Inspect Git without changing it:
    - current branch and worktree status;
@@ -50,7 +52,9 @@ Begin read-only. Before modifying, installing, pulling, merging, deploying, or c
    - untracked and ignored local files;
    - commits ahead/behind the upstream branch.
 5. Inspect `.gitignore`, environment-variable names only, package scripts, and the deployment configuration. Never print environment-variable values.
-6. Report the state concisely and identify any mismatch from this snapshot before changing anything.
+6. Report the state concisely and identify any mismatch from this snapshot.
+   Include the current phase, what passed, what remains in the phase-wise
+   checklist, pending QA subset and one exact next action before changing anything.
 
 Do not automatically reset, clean, discard, reformat, pull, merge, push, install, migrate, rotate secrets, change DNS, or deploy during this first assessment.
 
@@ -68,16 +72,17 @@ Do not automatically reset, clean, discard, reformat, pull, merge, push, install
 
 Do not assume the current checked-out branch. Verify it. Do not push directly to `main` without the user's explicit approval after preview verification.
 
-Checkpoint note: the 3 August 2026 documentation synchronization is local and
-has not been committed, pushed or deployed. The worktree is intentionally
-dirty with pre-existing modified/untracked files. Run `git status --short`,
-preserve unrelated changes and never bulk-stage or clean the workspace.
+Verified Git checkpoint after the 6 August 2026 implementation push: current
+branch `codex/shopify-headless-migration`, `HEAD`/upstream `b11e84f`, ahead/
+behind `0/0`; `origin/main` is still `ba4cfcc`, with the test branch `24` commits
+ahead and `0` behind. Local `main` remains stale at `eb100c4`. This document
+sync is expected to add one documentation-only commit above `b11e84f`; always
+verify the final HEAD instead of assuming it. Keep `main` frozen.
 
-Verified committed Git checkpoint on 3 August 2026: current branch
-`codex/shopify-headless-migration`, `HEAD`/upstream `1df3663`, ahead/behind
-`0/0`; `origin/main` is `ba4cfcc`, an ancestor six commits behind the test
-branch. The local `main` ref is stale at `eb100c4`, so verify/fetch the remote
-before any eventual promotion.
+The worktree intentionally retains user-owned items that were not staged:
+modified `imports/shopify/README.md`, plus `.pnpm-store/`, `output/`, `tmp/`,
+`docs/DNS_MIGRATION_PLAN.md`, `docs/PARTNER_CHECKLIST.md` and
+`docs/SHOPIFY_POLICY_DRAFTS.md`. Preserve them and never bulk-stage or clean.
 
 Historical files outside the project, such as `C:\Users\Sweet\Downloads\codex-master-prompt.md` and the old launch-guide PDF, may exist on the original laptop, but this canonical in-project handoff supersedes the Downloads-only prompt and must be sufficient on another machine.
 
@@ -811,12 +816,11 @@ Create one temporary Shopify collection for the next focused QA; keep `main`
 frozen.
 The temporary collection and responsive draft preview subsequently passed on
 desktop and mobile emulation. Admin now shows labelled saved thumbnails for
-both banner references. A local unpushed follow-up exposes T-Shirts/Hoodies in
-Shop pages for presentation-only responsive banners, keeps their existing
+both banner references. The follow-up later pushed to the test branch exposes
+T-Shirts/Hoodies in Shop pages for presentation-only responsive banners, keeps their existing
 product filters unchanged, and adds owner-confirmed removal of only the DAWN
 presentation metaobject. Collection deletion remains Shopify-only. TypeScript,
-the optimized production build, all five safeguards and lint pass; owner
-approval is required before push.
+the optimized production build, all five safeguards and lint pass.
 
 ### Ordered collection sections and card badges — 6 August 2026
 
@@ -831,12 +835,19 @@ variant, inventory, BAG, checkout or product-page mutation path changed.
 
 Commit `ed4b71e` is pushed; live Settings 4/4 and Product Cards passed. During
 Content/Shop QA, repeated clicks on a slow create produced duplicates and a
-full-width Shop banner placed copy below the image. The local unpushed hardening
+full-width Shop banner placed copy below the image. Pushed commit `b11e84f`
 disables pending Admin submissions, adds owner-only permanent Content-section
 deletion with its revision cleanup, and overlays editable copy on responsive
 desktop/mobile hero media. Full-width Shop/group banners, Home Promotion,
 Afterlight Hero and Studio mobile Hero are covered; card/split layouts and all
-commerce code remain unchanged. Build, TypeScript and five safeguards pass.
+commerce code remain unchanged. Build, TypeScript, five safeguards and lint
+pass.
 
-Exact next action: approve this hardening for one test-branch push, remove the
-accidental duplicate, then resume Content/Shop QA. Keep `main` frozen.
+One known implementation gap remains: `/shop` still renders all Storefront
+products. Before launch, change it to a dedicated published Shopify collection
+such as `new-drop`, so NEW DROP membership is controlled only in Shopify. Do
+not hardcode product lists or add product-management controls to DAWN Admin.
+
+Exact next action: wait for the latest test-branch Cloudflare build, then run
+Pending QA Set 1 from `docs/PROJECT_DAWN_PENDING_QA.txt` and continue one subset
+at a time. Keep `main` frozen.

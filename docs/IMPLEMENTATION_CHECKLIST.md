@@ -248,9 +248,9 @@ Approved execution order as of 3 August 2026:
    real-payment/release matrix together. DAWN's implementation work concludes
    after those gates pass and production checkout/marketing can be enabled.
 
-**Exact next action:** review the local pending-submit, Content cleanup and
-responsive hero-overlay hardening, then push only after owner approval. Settings
-4/4, Product Cards and initial Shop-page banner QA passed; `main` remains frozen.
+**Exact next action:** wait for the `b11e84f`-or-later test-branch preview and
+run Set 1 from `docs/PROJECT_DAWN_PENDING_QA.txt`. Settings 4/4, Product Cards
+and initial Shop-page banner QA passed; `main` remains frozen.
 
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
@@ -512,6 +512,9 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Add a generic `/shop/[handle]` route backed by an existing published
   Shopify collection. Collection products remain assigned only in Shopify and
   appear automatically.
+- [ ] Change `/shop`/NEW DROP from all Storefront products to one dedicated
+  published Shopify collection such as `new-drop`; membership must remain
+  Shopify-only and must not be hardcoded or added to DAWN Admin.
 - [x] Add a focused **Shop pages** Admin section for optional desktop/mobile
   Shopify Files banners, heading/introduction, full-banner/split/text-only
   layouts, publish/hide preview and rollback without a new model or scope.
@@ -554,9 +557,10 @@ feature-flagged off. The remaining implementation range is approximately
   controls, safe custom-presentation removal, ordered collection sections and
   editable card badges; commit `ed4b71e` is pushed and Settings 4/4 plus Product
   Cards passed. Content/Shop QA exposed duplicate slow-click creation and
-  below-image full-banner copy. The local unpushed fix adds pending submit locks,
-  owner-only Content cleanup with revision deletion and responsive hero overlays.
-  Build, TypeScript and all five safeguards pass; owner-approved push is next.
+  below-image full-banner copy. Pushed commit `b11e84f` adds pending submit
+  locks, owner-only Content cleanup with revision deletion and responsive hero
+  overlays. Build, TypeScript, all five safeguards and lint pass. The remaining
+  Admin/storefront QA is consolidated in `docs/PROJECT_DAWN_PENDING_QA.txt`.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

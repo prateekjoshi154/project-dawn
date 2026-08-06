@@ -1,6 +1,6 @@
 # PROJECT DAWN — CANONICAL MIGRATION AND CONTINUATION PROMPT
 
-> Last updated: 2026-08-01 (Asia/Kolkata)
+> Last updated: 2026-08-06 (Asia/Kolkata)
 >
 > This file is the canonical handoff for continuing Project Dawn on another laptop, another Codex task, or another OpenAI account. It intentionally contains no passwords, API-token values, private keys, or `.env` contents.
 
@@ -20,6 +20,8 @@ Before editing, installing, deploying, or changing any external service:
    - `<PROJECT_ROOT>\README.md`
    - every `AGENTS.md` in relevant subdirectories
    - every Markdown file under `<PROJECT_ROOT>\docs` whose name contains `HANDOFF`, `CHECKLIST`, `ROADMAP`, `LAUNCH`, `SHOPIFY`, or `CLOUDFLARE`
+   - `docs\CURRENT_STATE.md`, `docs\PROJECT_DAWN_PENDING_QA.txt`,
+     `PROJECT_DAWN_HANDOFF_MASTER_PROMPT.md`, `PROJECT_PLAN.md` and `README.md`
 3. Perform a concise, read-only Git assessment:
    - current branch and `git status`
    - configured remotes
@@ -29,7 +31,10 @@ Before editing, installing, deploying, or changing any external service:
    - ahead/behind state relative to the relevant remote branch
 4. Inspect the project structure, `package.json`, lockfile, framework configuration, Cloudflare/Wrangler configuration, Shopify modules, and documentation.
 5. Inspect only environment-variable **names and requirements**. Never print, reveal, copy into chat, commit, or upload any secret value.
-6. Report the verified state briefly before doing any write or external action. Do not assume this handoff's Git branch or commit is still current; verify it.
+6. Report the verified state briefly before doing any write or external action.
+   Include the current phase, passed milestones, remaining phase-wise checklist,
+   pending QA subset and one exact next action. Do not assume this handoff's Git
+   branch or commit is still current; verify it.
 
 During this initial assessment, do **not** pull, push, merge, reset, clean, discard, delete, install, reformat, migrate, deploy, change DNS, rotate credentials, or edit files.
 
@@ -218,14 +223,13 @@ operations comes before the combined topic `1` production promotion and topic
 `docs/CURRENT_STATE.md`; this section supersedes the historical checkpoint
 below.
 
-The 3 August 2026 documentation synchronization is local only: no commit, push
-or deployment was performed. Treat the worktree as dirty, verify it read-only,
-and preserve every unrelated modified/untracked file.
-
-Verified committed checkpoint at this handoff: test branch
-`codex/shopify-headless-migration`, `HEAD` and upstream `1df3663`, ahead/behind
-`0/0`; `origin/main` at `ba4cfcc` is an ancestor six commits behind. Local
-`main` is stale at `eb100c4`; verify/fetch the remote before eventual release.
+Verified checkpoint after the 6 August 2026 implementation push: test branch
+`codex/shopify-headless-migration`, `HEAD` and upstream `b11e84f`, ahead/behind
+`0/0`; `origin/main` remains `ba4cfcc`, with the test branch 24 commits ahead
+and 0 behind. Local `main` is stale at `eb100c4`. This handoff sync is expected
+to add one documentation-only commit above `b11e84f`; verify refs before acting.
+Preserve the known user-owned modified/untracked files listed in the portable
+handoff and never bulk-stage or clean the worktree.
 
 All remaining development and QA stays on the test branch and its Cloudflare
 preview. Keep `main` frozen. After Phase 3A, supported Razorpay test/dummy
@@ -512,13 +516,18 @@ BAG and checkout code is unchanged. Commit `ed4b71e` is pushed; live Settings
 4/4 and Product Cards passed.
 
 Content/Shop QA then exposed duplicate creation from repeated slow clicks and
-full-width Shop copy below the banner. A local unpushed hardening disables
+full-width Shop copy below the banner. Pushed commit `b11e84f` disables
 pending mutation buttons, adds owner-only Content-section deletion with private
 revision cleanup, and overlays editable text on responsive desktop/mobile hero
 media. Full-width Shop/group banners, Home Promotion, Afterlight Hero and the
 Studio mobile Hero are covered; intentional cards/split layouts stay unchanged.
-Build, TypeScript and five safeguards pass. Owner review and test-branch push are
-next; `main` stays frozen.
+Build, TypeScript, five safeguards and lint pass. Continue one subset at a time
+from `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+Known remaining implementation: `/shop` still renders every Storefront product.
+Before launch it must read a dedicated Shopify collection such as `new-drop`,
+so NEW DROP membership stays Shopify-managed. Do not hardcode product lists.
+`main` stays frozen.
 
 ## End of migration prompt
 

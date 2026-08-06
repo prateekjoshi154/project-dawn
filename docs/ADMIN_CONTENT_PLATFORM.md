@@ -256,7 +256,11 @@ and reduced read/auth follow-up is pushed for preview QA.
 
 Live QA status on 6 August 2026: commit `ed4b71e` is pushed; Settings 4/4 and
 Product Cards passed. Content/Shop QA exposed repeat-click duplicates and
-below-image full-width banner copy. The local unpushed fix adds pending submit
+below-image full-width banner copy. Pushed commit `b11e84f` adds pending submit
 locks, owner-only Content/revision cleanup and responsive hero overlays. Build,
-TypeScript and all five safeguards pass; owner-approved test-branch push is the
-next gate.
+TypeScript, all five safeguards and lint pass. Continue with the compact pending
+matrix in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+`/shop`/NEW DROP is not yet collection-scoped: it still reads all Storefront
+products. A later focused change must source a dedicated published Shopify
+collection such as `new-drop`; membership remains Shopify-only.

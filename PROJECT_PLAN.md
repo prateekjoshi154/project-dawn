@@ -147,10 +147,9 @@ Shopify Files and reuses the existing 3/3 content models. It is pushed to the
 test branch. The first live check confirmed Shopify currently has no
 collections; the pushed follow-up adds a clear Shopify-first empty state and a
 single-request workspace with deduplicated token exchange. Focused live Shop
-pages QA is underway with a temporary Shopify collection. A validated local
-follow-up adds fixed T-Shirts/Hoodies presentation controls, labelled responsive
-thumbnails and owner-confirmed removal of only the DAWN presentation; it remains
-unpushed pending owner approval.
+pages QA is underway with a temporary Shopify collection. The pushed follow-up
+adds fixed T-Shirts/Hoodies presentation controls, labelled responsive
+thumbnails and owner-confirmed removal of only the DAWN presentation.
 
 The approved local completion adds ordered Shopify collection sections to Shop
 pages, so T-Shirts can render DAWN Original, Polos and DAWN Street in Admin-set
@@ -161,11 +160,15 @@ Product Cards screen. Settings moves to 4/4 definitions. Content Admin now
 offers named supported section choices instead of raw page/type/handle fields.
 Commit `ed4b71e` is pushed, and live Settings 4/4 plus Product Cards passed.
 Content/Shop QA then found duplicate creation on repeated slow clicks and Shop
-full-banner copy below its image. Local hardening now locks pending Admin
+full-banner copy below its image. Pushed commit `b11e84f` locks pending Admin
 submissions, adds owner-only Content-section/revision cleanup and overlays
-editable copy on responsive desktop/mobile hero media. Build, TypeScript and
-five safeguards pass. Owner review and one test-branch push are the next gate;
-`main` stays frozen.
+editable copy on responsive desktop/mobile hero media. Build, TypeScript, five
+safeguards and lint pass. The compact remaining matrix is
+`docs/PROJECT_DAWN_PENDING_QA.txt`; `main` stays frozen.
+
+Before final storefront QA, change `/shop`/NEW DROP from all products to a
+dedicated published Shopify collection such as `new-drop`. Shopify must remain
+the only membership editor; do not hardcode products or add this to DAWN Admin.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

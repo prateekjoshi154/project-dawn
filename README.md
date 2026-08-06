@@ -123,18 +123,18 @@ banner workflow have passed on the test preview; the workspace uses one
 GraphQL read and shared cold-start authentication.
 Shop page draft testing has confirmed both desktop and mobile Shopify Files
 banners; Admin displays separate saved previews for each responsive asset.
-  The pushed implementation also adds the same presentation controls to the existing
+The pushed implementation also adds the same presentation controls to the existing
 T-Shirts/Hoodies routes without changing their product filters, plus owner-only
 removal of the DAWN presentation record. Shopify collection deletion remains
-  Shopify-only. Commit `ed4b71e` adds ordered Shopify collection
+Shopify-only. Commit `ed4b71e` adds ordered Shopify collection
 sections for pages such as T-Shirts, collection labels on matching home cards,
 and a Shopify-backed editable product-card badge. Content now presents only
 named, supported page-section choices. No product, variant, price, inventory,
-  BAG or checkout mutation was added. Settings 4/4 and Product Cards passed live.
-  A local hardening pass now prevents repeat slow-click submissions, provides
-  owner-only Content-section cleanup with rollback-history deletion and overlays
-  editable copy on responsive desktop/mobile hero banners. It awaits owner-
-  approved test-branch push.
+BAG or checkout mutation was added. Settings 4/4 and Product Cards passed live.
+Pushed commit `b11e84f` prevents repeat slow-click submissions, provides
+owner-only Content-section cleanup with rollback-history deletion and overlays
+editable copy on responsive desktop/mobile hero banners. Build/tests/lint pass;
+continue with `docs/PROJECT_DAWN_PENDING_QA.txt` on the branch preview.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
@@ -177,6 +177,9 @@ For the exact current checkpoint and safe resume instructions, read
 - For a grouped category page, create line collections such as `dawn-original`,
   `polos` and `dawn-street` in Shopify, assign products there, then order those
   collections in Shop pages Admin. Products are referenced, never copied.
+- NEW DROP at `/shop` still requires one final implementation change: source it
+  from a dedicated published Shopify collection such as `new-drop`, rather than
+  every Storefront product. Product membership will stay Shopify-only.
 - DAWN launches without manually assigned SKUs. Shopify automatically creates
   stable Product IDs and Variant IDs; the storefront, cart, checkout, orders
   and Shopify inventory use those identifiers. Product handles provide the
@@ -233,6 +236,8 @@ Cloudflare's Linux build environment.
 - `docs/IMPLEMENTATION_CHECKLIST.md` — step-by-step delivery checklist
 - `docs/CURRENT_STATE.md` — crash-safe current checkpoint and exact next action
 - `docs/PROGRESS_LOG.md` — pages visited and operations performed
+- `docs/PROJECT_DAWN_PENDING_QA.txt` — compact remaining Admin/storefront test sets
+- `PROJECT_DAWN_NEW_CHAT_PROMPT.txt` — short cross-account continuation prompt
 - `docs/PARTNER_CHECKLIST.md` — concise partner-facing status source
 - `output/pdf/project-dawn-partner-checklist.pdf` — rendered partner checklist
 - `PROJECT_DAWN_HANDOFF_MASTER_PROMPT.md` — portable master handoff for a new
