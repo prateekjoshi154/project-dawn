@@ -24,6 +24,13 @@ Shopify Files banners, heading, introduction, layout and visibility. It cannot
 create collections or change collection membership, products, variants,
 prices or inventory. Navigation links use `/shop/{collection-handle}`.
 
+For a category made of several lines, assign products to line collections in
+Shopify, then choose and order those collections in DAWN Admin Shop pages. The
+T-Shirts page can therefore show DAWN Original, Polos and DAWN Street as
+separate sections. Matching home cards receive that configured section label.
+If a product belongs to multiple configured line collections, the first Admin
+section wins.
+
 ## Current prototype state
 
 - The repository contains design prototypes and local product presentation
@@ -153,7 +160,8 @@ Native Shopify fields:
 DAWN product metafields under namespace `custom`:
 
 - `subtitle` — single-line text
-- `badge` — single-line text
+- `badge` — single-line text, stored as public `custom.badge` and editable from
+  DAWN Admin Product Cards
 - `colour_story` — single-line text
 - `material` — multi-line text
 - `fit` — multi-line text

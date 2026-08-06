@@ -87,7 +87,7 @@ API configuration fails closed.
 The implemented content plane stores images in Shopify Files/CDN, approved
 sections in publishable `dawn_content_section` metaobjects, private rollback
 snapshots in `dawn_content_revision` metaobjects, product-card presentation in
-the `dawn.card_image` product metafield, editorial content in Shopify Pages and
+the `dawn.card_image` and `custom.badge` product metafields, editorial content in Shopify Pages and
 the primary menu in Shopify navigation handle `dawn-main-menu`. Normal
 storefront reads are cached for five minutes and fall back to the existing
 code-controlled visuals if content is absent or unavailable. Layout, component
@@ -99,8 +99,17 @@ of product membership and collection SEO. An optional `dawn_content_section`
 record keyed as `shop/{handle}` supplies only desktop/mobile Shopify Files
 references, heading, introduction, layout and visibility. This reuses the
 existing model and adds no database, scope or storefront client bundle.
+Ordered sub-collection sections use the same record with `collection_group` and
+read current product collection memberships from the existing catalogue query.
+No product is copied or mutated; first configured group wins if memberships
+overlap.
+The fixed `/shop/t-shirts` and `/shop/hoodies` routes consume the same optional
+presentation record while preserving their existing live product-category
+filters. Owner-only custom-presentation removal uses Shopify's
+`metaobjectDelete`; it never deletes a collection, product, inventory record or
+File.
 
-The product-card selector can write only the presentation metafield and can
+The product-card selector can write only the two presentation metafields and can
 choose only media already attached to that product. The admin API module has no
 product-create/update, variant, price, inventory, order, customer, fulfilment or
 payment operations. Live Storefront availability, BAG and checkout requests
@@ -134,7 +143,7 @@ permanent and requires an explicit browser confirmation.
   digest-compared in constant time without being returned to the browser.
 - Payment credentials are configured inside Shopify, not this repository.
 - DAWN content and rollback schemas are merchant-owned Shopify definitions.
-  Bootstrap creates only missing definitions and re-queries all three content
+  Bootstrap creates only missing definitions and re-queries all four content
   models before reporting readiness; repeated checks are idempotent.
 - Admin routes do not prefetch sibling Shopify-backed pages. This avoids
   speculative Admin API work without adding a cache or persistence layer.

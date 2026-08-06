@@ -21,6 +21,12 @@ export type ShopifyProductReference = {
   variants: ShopifyProductVariantReference[];
 };
 
+export type ShopifyCollectionReference = {
+  id: string;
+  handle: string;
+  title: string;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -33,6 +39,7 @@ export type Product = {
   gallery: ProductGalleryItem[];
   color: string;
   badge: string;
+  collections?: ShopifyCollectionReference[];
   sizes: string[];
   description: string;
   material: string;

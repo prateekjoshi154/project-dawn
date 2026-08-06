@@ -1043,7 +1043,33 @@ database, scope or commerce mutation was added. TypeScript, five safeguards and
 lint pass. Exact next action: wait for the Cloudflare test-branch preview,
 confirm the explicit empty state, then create one temporary Shopify collection
 for the focused Shop pages QA subset.
-Keep `main` frozen.
+The draft Shop pages upload test then passed on both desktop and Chrome mobile
+emulation. A focused local follow-up now shows separate labelled thumbnails
+for saved desktop/mobile assets in both Content and Shop pages. It also exposes
+the existing `/shop/t-shirts` and `/shop/hoodies` routes in Shop pages so their
+copy, layout and responsive banners can be managed without changing their
+existing Shopify product filters. An owner-confirmed **Remove custom
+presentation** action deletes only the DAWN metaobject; collections and product
+membership remain Shopify-only. Shopify's current 2026-07 `metaobjectDelete`
+contract requires the already-configured `write_metaobjects` scope, so no new
+scope or model is needed. TypeScript, the optimized production build, all five
+safeguards and lint pass locally; lint has zero errors and only image-element
+warnings. This local milestone is intentionally not pushed; owner review is
+the next gate.
+The approved local completion now supports ordered Shopify collection sections
+inside any Shop page. This covers DAWN Original, Polos and DAWN Street on
+`/shop/t-shirts`; membership remains entirely in Shopify, and matching home
+cards receive the configured collection label. Product-card badges now use
+public `custom.badge`, editable beside the existing Shopify-media selector.
+Settings therefore becomes 4/4 while grouping reuses the same content/revision
+metaobjects. Content Admin exposes only named renderable page-section choices
+and auto-generates internal handles. No inventory, availability, BAG, checkout,
+product-page or product mutation path changed.
+
+**Exact next action:** approve the local commit for push, wait for the branch
+preview, run **Create or verify models** once to establish 4/4, then test one
+badge change and the three ordered T-Shirt collection sections on desktop and
+mobile. Keep `main` frozen.
 
 ## Verification commands
 

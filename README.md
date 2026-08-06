@@ -107,8 +107,8 @@ the owner-approved focused test-branch fix.
 
 Model bootstrap uses merchant-owned Shopify metaobject definitions: content is
 Storefront-readable while rollback revisions are not. Settings displays live
-Ready/Missing state for the two definitions and the product-card metafield, and
-reports success only after Shopify confirms all three.
+Ready/Missing state for the two definitions and two product-card metafields, and
+reports success only after Shopify confirms all four.
 
 Admin links do not prefetch Shopify-backed sections. Each selected workspace
 page loads its own current Shopify data without an extra cache or data layer.
@@ -118,10 +118,19 @@ Live test-branch QA has passed Settings/model bootstrap and Product Cards on
 created Shopify product. Pages also passed, including permanent temporary-page
 cleanup. The approved Shop pages extension now renders any published
 Shopify collection at `/shop/[handle]` and adds presentation-only responsive
-banners/layouts in Admin. The store currently has no Shopify collections, so
-Shop pages shows a Shopify-first empty state; its workspace now loads with one
-GraphQL read and shared cold-start authentication. Focused test-branch preview
-QA is the next gate.
+banners/layouts in Admin. A temporary collection and responsive desktop/mobile
+banner workflow have passed on the test preview; the workspace uses one
+GraphQL read and shared cold-start authentication.
+Shop page draft testing has confirmed both desktop and mobile Shopify Files
+banners; Admin displays separate saved previews for each responsive asset.
+The local follow-up also adds the same presentation controls to the existing
+T-Shirts/Hoodies routes without changing their product filters, plus owner-only
+removal of the DAWN presentation record. Shopify collection deletion remains
+Shopify-only. The current local follow-up also adds ordered Shopify collection
+sections for pages such as T-Shirts, collection labels on matching home cards,
+and a Shopify-backed editable product-card badge. Content now presents only
+named, supported page-section choices. No product, variant, price, inventory,
+BAG or checkout mutation was added. This follow-up awaits owner-approved push.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After
@@ -142,7 +151,7 @@ stock` stays disabled.
 - **Commerce:** Shopify Storefront API, Cart API and hosted checkout
 - **Commerce admin:** Shopify native admin
 - **DAWN content panel:** `/admin`, limited to sections, collection/shop-page
-  presentation, product-card imagery, pages and navigation
+  presentation, product-card imagery/badges, pages and navigation
 - **Content storage:** Shopify metaobjects, pages, menus and Files
 - **Catalogue runtime:** Shopify data merged server-side with a resilient local
   design fallback during migration
@@ -161,6 +170,9 @@ For the exact current checkpoint and safe resume instructions, read
 - Create and publish clothing collections such as `joggers` in Shopify. DAWN
   renders them at `/shop/joggers`; Shop pages Admin controls only optional
   Shopify-CDN banners and approved presentation layouts.
+- For a grouped category page, create line collections such as `dawn-original`,
+  `polos` and `dawn-street` in Shopify, assign products there, then order those
+  collections in Shop pages Admin. Products are referenced, never copied.
 - DAWN launches without manually assigned SKUs. Shopify automatically creates
   stable Product IDs and Variant IDs; the storefront, cart, checkout, orders
   and Shopify inventory use those identifiers. Product handles provide the

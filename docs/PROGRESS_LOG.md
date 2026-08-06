@@ -2377,6 +2377,58 @@ Exact stopping point:
 - Exact next action: wait for the Cloudflare preview, confirm the explicit
   empty state, then create one temporary Shopify collection for focused QA.
 
+### 5 August 2026 — Responsive Shop banner draft passed
+
+- A temporary Shopify collection appeared automatically in Shop pages Admin.
+- Draft desktop and mobile banners both rendered correctly in storefront
+  preview, including Chrome mobile emulation.
+- Corrected the Admin editor to show separate labelled saved thumbnails for
+  desktop and mobile media. This is display-only; upload, Shopify Files storage
+  and storefront responsive selection were already working.
+- Exact next action: deploy the thumbnail follow-up, publish the temporary
+  presentation and verify the normal `/shop/{handle}` route.
+
+### 5 August 2026 — Existing category banners and safe test cleanup prepared
+
+- Confirmed the responsive storefront already selects the mobile Shop page
+  banner correctly; the missing item was only its saved Admin thumbnail.
+- Added labelled saved desktop/mobile thumbnails to both Shop pages and Content.
+- Added fixed T-Shirts and Hoodies cards to Shop pages. Their current Shopify
+  product-category filtering is unchanged; only copy, layout and responsive
+  presentation can be managed.
+- Added owner-confirmed removal of only the custom DAWN Shop presentation. It
+  uses Shopify's current `metaobjectDelete` contract and the existing
+  `write_metaobjects` scope; no collection, product, inventory or File is
+  deleted.
+- The safe temporary cleanup order is: remove custom presentation in DAWN
+  Admin, then delete the temporary collection in Shopify Admin.
+- TypeScript, the optimized production build, all five safeguards and lint
+  pass. Lint has zero errors and only image-element warnings. No staging,
+  commit or push occurred; owner review remains the next gate.
+
+### 6 August 2026 — Ordered collection sections and editable badges completed locally
+
+- Added ordered Shopify collection sections to Shop pages using the existing
+  content/revision metaobjects. Products are grouped from their current Shopify
+  collection memberships and are never copied or mutated.
+- Added optional group desktop/mobile Shopify Files, headings, copy, visibility,
+  ordering, rollback and owner-confirmed presentation-only removal.
+- Added matching collection labels to home product cards and public
+  `custom.badge` reads/writes beside the existing card-image control. Settings
+  now verifies four definitions.
+- Simplified Content Admin to named supported page-section combinations with
+  generated internal handles and server-side combination validation.
+- Fixed Shop page presentation lookup so a collection-group record cannot be
+  mistaken for the page banner/layout record.
+- Preserved live availability, zero-stock grey state, M-size fallback,
+  maximum-in-bag, product pages, BAG and checkout logic. No commerce mutation,
+  new secret, scope, database or cache was added.
+- TypeScript, optimized production build, all five focused safeguards, lint
+  with zero errors and final whitespace review pass. Existing image-element
+  warnings remain non-blocking; no push or deployment occurred.
+- Exact next action: keep the local commit unpushed until owner approval, then
+  push only the test branch and run focused 4/4/badge/grouping preview QA.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

@@ -29,6 +29,7 @@ export type ShopifyProductVariant = {
 
 export type ShopifyCatalogProduct = {
   availableForSale: boolean;
+  badge: { value: string } | null;
   cardImage: {
     reference: {
       id: string;
@@ -50,6 +51,9 @@ export type ShopifyCatalogProduct = {
     }>;
   }>;
   productType: string;
+  collections: {
+    nodes: Array<{ id: string; handle: string; title: string }>;
+  };
   seo: {
     description: string | null;
     title: string | null;
@@ -108,6 +112,7 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
         descriptionHtml
         productType
         availableForSale
+        badge: metafield(namespace: "custom", key: "badge") { value }
         cardImage: metafield(namespace: "dawn", key: "card_image") {
           reference {
             ... on MediaImage {
@@ -123,6 +128,7 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
           width
           height
         }
+        collections(first: 12) { nodes { id handle title } }
         images(first: 12) {
           nodes {
             id
@@ -204,10 +210,12 @@ const COLLECTION_QUERY = `#graphql
       products(first: 100) {
         nodes {
           id handle title description descriptionHtml productType availableForSale
+          badge: metafield(namespace: "custom", key: "badge") { value }
           cardImage: metafield(namespace: "dawn", key: "card_image") {
             reference { ... on MediaImage { id image { id url altText width height } } }
           }
           featuredImage { id url altText width height }
+          collections(first: 12) { nodes { id handle title } }
           images(first: 12) { nodes { id url altText width height } }
           options { name optionValues { name } }
           seo { title description }

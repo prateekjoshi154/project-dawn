@@ -44,8 +44,9 @@ export default async function SettingsPage({
           <ModelStatus label="DAWN content section" ready={models?.section} />
           <ModelStatus label="DAWN rollback revision" ready={models?.revision} />
           <ModelStatus label="DAWN product card image" ready={models?.cardImage} />
+          <ModelStatus label="DAWN product card badge" ready={models?.badge} />
         </div>
-        <p className="admin-help">Creates only missing definitions, then verifies all three. Repeated checks do not duplicate models. It does not create products or change inventory.</p>
+        <p className="admin-help">Creates only missing definitions, then verifies all four. Repeated checks do not duplicate models. It does not create products or change inventory.</p>
         <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><button className="admin-primary-action" type="submit" disabled={session.role !== "owner" || !shopify.credentialsConfigured}>Create or verify models</button></form>
       </section>
     </>

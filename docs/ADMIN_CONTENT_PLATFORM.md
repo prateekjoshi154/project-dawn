@@ -13,8 +13,10 @@ The panel can:
 - create, edit, reorder, duplicate, hide, restore and publish approved Home,
   Studio and Afterlight sections;
 - select one existing Shopify product-media image for each storefront card;
+- edit the short Shopify-backed badge shown on each product card;
 - present any existing published Shopify collection at `/shop/[handle]` with
   an optional responsive banner, heading, introduction and approved layout;
+- order line collections inside a Shop page with optional responsive banners;
 - create and edit simple Shopify editorial pages and SEO text;
 - link and reorder pages, Shopify collections and approved HTTPS destinations
   in the DAWN menu;
@@ -32,6 +34,7 @@ its semantic use (`page`, `section_type`, order, copy, CTA and visibility).
 | `dawn_content_section` metaobject | Approved editable section content and file references |
 | `dawn_content_revision` metaobject | Private rollback snapshots |
 | `dawn.card_image` product metafield | Presentation-only card image reference |
+| `custom.badge` product metafield | Short presentation label on product cards |
 | Shopify Collection | Product membership, collection SEO and `/shop/[handle]` source |
 | Shopify Page | Editorial page copy and SEO |
 | `dawn-main-menu` Shopify menu | Public navigation |
@@ -45,7 +48,8 @@ code release.
 
 Shop pages deliberately reuse `dawn_content_section`: their `page` value is
 `shop/{collection-handle}` and their section type is `shop_banner`,
-`shop_split` or `shop_text`. This keeps setup at 3/3. The collection itself,
+`shop_split` or `shop_text`. Ordered line collections reuse the same model with
+`collection_group`; no group-specific model or storage layer is added. The collection itself,
 its publication and its products remain Shopify-only. Uploading a banner from
 DAWN Admin runs Shopify's staged upload and `fileCreate` flow, so the asset is
 stored in Shopify Files/CDN automatically before its reference is saved.
@@ -53,9 +57,9 @@ stored in Shopify Files/CDN automatically before its reference is saved.
 The two GraphQL-created metaobject definitions are merchant-owned so they remain
 visible and editable in Shopify Admin. Their inputs specify only Storefront
 access; Shopify reserves explicit Admin access for `$app:` definitions. The
-Settings page shows live Ready/Missing state for both definitions and the
-product-card metafield. Bootstrap creates only missing models and reports
-success only after a fresh query confirms 3/3.
+Settings page shows live Ready/Missing state for both definitions and the two
+product-card metafields. Bootstrap creates only missing models and reports
+success only after a fresh query confirms 4/4.
 
 Admin navigation and preview links disable automatic route prefetch. Unopened
 sections therefore perform no speculative Shopify reads; selected sections
@@ -157,8 +161,8 @@ on the installed DAWN app. Client credentials remain encrypted; generated
 
 Home supports `hero`, `manifesto`, `world_card`, `takeover` and `promo` blocks.
 Studio supports `hero`, `hero_image`, `look` and `material`. Afterlight supports
-`hero`, `movement` and `manifesto`. Unknown combinations are stored safely but
-are not rendered until code explicitly supports them.
+`hero`, `movement` and `manifesto`. Admin presents only these named combinations
+and rejects mismatched page/type values server-side.
 
 Published content/menu/page reads use a five-minute cache and fall back to the
 existing repository visuals and navigation if Shopify content is empty or
@@ -172,8 +176,9 @@ owners can permanently delete a Page only after a browser confirmation. Page
 SEO is read from Shopify's `global.title_tag` and `global.description_tag`
 metafields. Product-card image saves are immediate and have no publish step;
 the public `dawn.card_image` definition makes the selected Shopify media
-readable by the Storefront API. Admin saved/error notices clear after 5.5
-seconds.
+readable by the Storefront API. The same form writes the short public
+`custom.badge` label; products, inventory and product media are not edited.
+Admin saved/error notices clear after 5.5 seconds.
 
 `/admin/shop-pages` reads existing Shopify collections and never creates or
 updates them. A published collection is immediately available at
@@ -181,6 +186,15 @@ updates them. A published collection is immediately available at
 description. A saved public presentation adds the selected responsive banner
 and layout. Text-only hides stored banner media without deleting the recoverable
 Shopify File. The product grid always comes from current collection membership.
+After a save, the editor shows separate labelled desktop and mobile thumbnails
+so both responsive Shopify Files references can be verified without reopening
+the storefront preview.
+The same Shop pages screen includes the fixed `/shop/t-shirts` and
+`/shop/hoodies` routes. Their existing live Shopify product-category filters
+are unchanged; Admin controls only optional copy, layout and desktop/mobile
+presentation. Owners may remove a custom presentation after confirmation. This
+deletes only its DAWN metaobject and returns the route to its code/Shopify
+fallback; collections, products, inventory and Shopify Files are untouched.
 When Shopify has no collections, Admin shows the exact Shopify-first setup
 steps. The workspace retrieves collections, presentations and revisions in one
 GraphQL request. Concurrent Admin reads also share a single in-flight
@@ -188,24 +202,37 @@ client-credential exchange, reducing cold-start work without a cache or new
 storage layer. Shopify API errors are shown to authenticated users without
 returning credentials.
 
+Optional Shop page collection sections are stored as `collection_group`
+records in the same `dawn_content_section` model. Each record references one
+`/shop/{collection-handle}`, display order, copy and optional desktop/mobile
+Shopify Files. Storefront grouping reads each product's current Shopify
+collection memberships, so moving a product in Shopify updates the page without
+copying or re-saving that product in DAWN Admin. A product assigned to multiple
+configured groups appears in the first ordered group only. Removing a group
+deletes only its presentation record.
+
 ## Preview QA before deployment
 
 1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.
-2. Sign in as owner and run **Create or verify models** once.
+2. Sign in as owner and run **Create or verify models** once; confirm 4/4.
 3. Verify owner/editor/viewer permissions and failed-login throttling.
 4. Upload desktop/mobile test banners, preview, publish, hide, restore and
    rollback; confirm existing animation and responsive layout remain intact.
-5. Select different existing product images and confirm cards change while
-   product galleries, variants and inventory remain unchanged.
+5. Select different existing product images and badges; confirm cards change
+   while product galleries, variants and inventory remain unchanged.
 6. Create a draft/published page, add/reorder/remove its menu link and link the
    intended Polos, DAWN Original and DAWN Street Shopify collections.
 7. Create a temporary Shopify collection, verify `/shop/[handle]`, upload
    desktop/mobile banners, switch all three layouts, hide/publish, restore one
    revision and confirm collection-product changes appear automatically.
-8. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
+8. Configure DAWN Original, Polos and DAWN Street as ordered sections on the
+   T-Shirts page; confirm headings, optional responsive banners, product order
+   and matching home-card labels on desktop/mobile.
+9. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
    regression checks. No admin action should change stock.
-9. Remove or hide test content. Keep `main` frozen until owner review and the
-   complete preview matrix pass.
+10. Remove the temporary custom presentation in DAWN Admin first, then delete
+   the temporary collection in Shopify. Keep `main` frozen until owner review
+   and the complete preview matrix pass.
 
 Live QA status on 5 August 2026: Settings/model bootstrap and Product Cards
 passed on test-branch commit `cee1fe1`. Product Cards also passed automatic

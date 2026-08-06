@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Storefront from "./Storefront";
-import { getStorefrontProducts } from "../lib/storefront-catalog.server";
+import { buildStorefrontCollectionGroups, getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getContentForStorefrontRequest } from "../lib/admin/preview.server";
 
 export const metadata: Metadata = {
@@ -14,9 +14,17 @@ export default async function Home({
   searchParams: Promise<{ "dawn-preview"?: string }>;
 }) {
   const query = await searchParams;
-  const [products, sections] = await Promise.all([
+  const [products, sections, tShirtSections] = await Promise.all([
     getStorefrontProducts(),
     getContentForStorefrontRequest("home", query["dawn-preview"] === "1"),
+    getContentForStorefrontRequest("shop/t-shirts", query["dawn-preview"] === "1"),
   ]);
-  return <Storefront products={products} sections={sections} />;
+  const tShirts = products.filter((product) => product.category === "t-shirts");
+  const grouping = buildStorefrontCollectionGroups(products, tShirts, tShirtSections);
+  const collectionTags = Object.fromEntries(
+    grouping.groups.flatMap((group) =>
+      group.products.map((product) => [product.id, group.title]),
+    ),
+  );
+  return <Storefront products={products} sections={sections} collectionTags={collectionTags} />;
 }

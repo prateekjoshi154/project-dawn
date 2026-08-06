@@ -2,6 +2,8 @@ export const DAWN_CONTENT_SECTION_TYPE = "dawn_content_section";
 export const DAWN_CONTENT_REVISION_TYPE = "dawn_content_revision";
 export const DAWN_CARD_IMAGE_NAMESPACE = "dawn";
 export const DAWN_CARD_IMAGE_KEY = "card_image";
+export const DAWN_BADGE_NAMESPACE = "custom";
+export const DAWN_BADGE_KEY = "badge";
 export const DAWN_MAIN_MENU_HANDLE = "dawn-main-menu";
 
 export const contentPages = ["home", "studio", "afterlight"] as const;
@@ -19,15 +21,44 @@ export const editorialSectionTypes = [
   "takeover",
   "manifesto",
   "promo",
-  "text",
 ] as const;
+
+export const editorialSectionOptions = [
+  { page: "home", sectionType: "hero", label: "Home — Hero banner" },
+  { page: "home", sectionType: "manifesto", label: "Home — Manifesto strip" },
+  { page: "home", sectionType: "world_card", label: "Home — Collection card" },
+  { page: "home", sectionType: "takeover", label: "Home — Feature takeover" },
+  { page: "home", sectionType: "promo", label: "Home — Promotion" },
+  { page: "studio", sectionType: "hero", label: "Studio — Hero" },
+  { page: "studio", sectionType: "hero_image", label: "Studio — Hero image" },
+  { page: "studio", sectionType: "look", label: "Studio — Look" },
+  { page: "studio", sectionType: "material", label: "Studio — Material feature" },
+  { page: "afterlight", sectionType: "hero", label: "Afterlight — Hero" },
+  { page: "afterlight", sectionType: "movement", label: "Afterlight — Movement" },
+  { page: "afterlight", sectionType: "manifesto", label: "Afterlight — Manifesto" },
+] as const satisfies ReadonlyArray<{
+  page: EditorialContentPage;
+  sectionType: (typeof editorialSectionTypes)[number];
+  label: string;
+}>;
 
 export const shopPageLayouts = ["shop_banner", "shop_split", "shop_text"] as const;
 export type ShopPageLayout = (typeof shopPageLayouts)[number];
+export const SHOP_COLLECTION_GROUP_TYPE = "collection_group" as const;
+
+export const fixedShopPages = [
+  { id: "dawn-shop-t-shirts", handle: "t-shirts", title: "T-Shirts" },
+  { id: "dawn-shop-hoodies", handle: "hoodies", title: "Hoodies" },
+] as const;
+
+export function getFixedShopPage(handle: string) {
+  return fixedShopPages.find((page) => page.handle === handle);
+}
 
 export const sectionTypes = [
   ...editorialSectionTypes,
   ...shopPageLayouts,
+  SHOP_COLLECTION_GROUP_TYPE,
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 
@@ -107,7 +138,22 @@ export type ProductCardPresentation = {
   featuredImage: ContentImage | null;
   media: ProductCardMedia[];
   selectedMediaId: string | null;
+  badge: string;
 };
+
+export function isEditorialSectionForPage(
+  page: string,
+  sectionType: string,
+) {
+  return editorialSectionOptions.some(
+    (option) => option.page === page && option.sectionType === sectionType,
+  );
+}
+
+export function shopCollectionHandleFromUrl(value: string) {
+  const match = /^\/shop\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(value.trim());
+  return match?.[1] ?? null;
+}
 
 export function isContentPage(value: string): value is ContentPage {
   return isEditorialContentPage(value) || /^shop\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);

@@ -147,7 +147,19 @@ Shopify Files and reuses the existing 3/3 content models. It is pushed to the
 test branch. The first live check confirmed Shopify currently has no
 collections; the pushed follow-up adds a clear Shopify-first empty state and a
 single-request workspace with deduplicated token exchange. Focused live Shop
-pages QA is the next gate after creating one temporary Shopify collection.
+pages QA is underway with a temporary Shopify collection. A validated local
+follow-up adds fixed T-Shirts/Hoodies presentation controls, labelled responsive
+thumbnails and owner-confirmed removal of only the DAWN presentation; it remains
+unpushed pending owner approval.
+
+The approved local completion adds ordered Shopify collection sections to Shop
+pages, so T-Shirts can render DAWN Original, Polos and DAWN Street in Admin-set
+order with optional responsive banners. Shopify remains the only collection-
+membership editor. Matching home cards show the configured collection label,
+and `custom.badge` replaces hardcoded badge maintenance through the existing
+Product Cards screen. Settings moves to 4/4 definitions. Content Admin now
+offers named supported section choices instead of raw page/type/handle fields.
+Focused preview QA and owner-approved push are the next gate; `main` stays frozen.
 
 All remaining development and QA stays on
 `codex/shopify-headless-migration`; GitHub `main` remains frozen. After the

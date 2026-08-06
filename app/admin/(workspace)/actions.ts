@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdminAction } from "@/lib/admin/auth.server";
 import {
   archiveAdminContentSection,
+  deleteAdminShopPagePresentation,
   deleteAdminPage,
   duplicateAdminContentSection,
   ensureDawnContentModels,
@@ -14,10 +15,16 @@ import {
   saveAdminNavigation,
   saveAdminPage,
   restoreAdminContentRevision,
-  setAdminProductCardImage,
+  setAdminProductCardPresentation,
   uploadAdminImage,
 } from "@/lib/shopify/admin-content.server";
-import { isShopPageLayout, normalizeHandle } from "@/lib/admin/content-model";
+import {
+  getFixedShopPage,
+  isEditorialSectionForPage,
+  isShopPageLayout,
+  normalizeHandle,
+  SHOP_COLLECTION_GROUP_TYPE,
+} from "@/lib/admin/content-model";
 import { ShopifyAdminError } from "@/lib/shopify/admin.server";
 
 function value(formData: FormData, key: string) {
@@ -46,7 +53,7 @@ export async function bootstrapContentModelsAction(formData: FormData) {
   }
   redirect(error
     ? destination("/admin/settings", "error", error)
-    : destination("/admin/settings", "saved", "Shopify content models are ready (3/3 verified)."));
+    : destination("/admin/settings", "saved", "Shopify content models are ready (4/4 verified)."));
 }
 
 export async function saveContentSectionAction(formData: FormData) {
@@ -64,12 +71,20 @@ export async function saveContentSectionAction(formData: FormData) {
     if (mobileFile instanceof File && mobileFile.size > 0) {
       mobileImageId = (await uploadAdminImage(mobileFile, altText)).id;
     }
+    const template = value(formData, "template");
+    const [templatePage = "", templateSectionType = ""] = template.split("|");
+    const page = value(formData, "page") || templatePage;
+    const sectionType = value(formData, "sectionType") || templateSectionType;
+    if (!isEditorialSectionForPage(page, sectionType)) {
+      throw new ShopifyAdminError("Choose an approved section for this page.", 400);
+    }
+    const title = value(formData, "title");
     await saveAdminContentSection({
       id: value(formData, "id") || undefined,
-      handle: value(formData, "handle"),
-      page: value(formData, "page"),
-      sectionType: value(formData, "sectionType"),
-      title: value(formData, "title"),
+      handle: value(formData, "handle") || normalizeHandle(`${page}-${sectionType}-${title}`),
+      page,
+      sectionType,
+      title,
       eyebrow: value(formData, "eyebrow"),
       body: value(formData, "body"),
       altText,
@@ -141,14 +156,18 @@ export async function setProductCardImageAction(formData: FormData) {
   let error = "";
   try {
     await requireAdminAction(formData);
-    await setAdminProductCardImage(value(formData, "productId"), value(formData, "mediaId"));
+    await setAdminProductCardPresentation(
+      value(formData, "productId"),
+      value(formData, "mediaId"),
+      value(formData, "badge"),
+    );
     revalidatePath("/", "layout");
   } catch (cause) {
     error = publicError(cause);
   }
   redirect(error
     ? destination("/admin/product-cards", "error", error)
-    : destination("/admin/product-cards", "saved", "Product card image updated."));
+    : destination("/admin/product-cards", "saved", "Product card presentation updated."));
 }
 
 export async function saveShopPageAction(formData: FormData) {
@@ -171,11 +190,14 @@ export async function saveShopPageAction(formData: FormData) {
       getAdminContentSections(),
     ]);
     const collection = collections.find((item) => item.handle === collectionHandle);
-    if (!collection) {
-      throw new ShopifyAdminError("The Shopify collection was not found.", 404);
+    const fixedPage = getFixedShopPage(collectionHandle);
+    if (!collection && !fixedPage) {
+      throw new ShopifyAdminError("The Shopify collection or DAWN category was not found.", 404);
     }
     const page = `shop/${collectionHandle}` as const;
-    const existing = sections.find((section) => section.page === page);
+    const existing = sections.find(
+      (section) => section.page === page && isShopPageLayout(section.sectionType),
+    );
     const altText = value(formData, "altText");
     const desktopFile = formData.get("image");
     const mobileFile = formData.get("mobileImage");
@@ -193,7 +215,7 @@ export async function saveShopPageAction(formData: FormData) {
       handle: existing?.handle || `shop-${collectionHandle}`,
       page,
       sectionType: layout,
-      title: value(formData, "title") || collection.title,
+      title: value(formData, "title") || collection?.title || fixedPage?.title || "Shop",
       eyebrow: value(formData, "eyebrow"),
       body: value(formData, "body"),
       altText,
@@ -212,6 +234,136 @@ export async function saveShopPageAction(formData: FormData) {
   redirect(error
     ? destination("/admin/shop-pages", "error", error)
     : destination("/admin/shop-pages", "saved", `${collectionHandle || "Shop"} page presentation saved.`));
+}
+
+export async function deleteShopPagePresentationAction(formData: FormData) {
+  let error = "";
+  let collectionHandle = "";
+  try {
+    await requireAdminAction(formData, "owner");
+    collectionHandle = normalizeHandle(value(formData, "collectionHandle"));
+    if (!collectionHandle) {
+      throw new ShopifyAdminError("Choose a valid shop page.", 400);
+    }
+    await deleteAdminShopPagePresentation(
+      value(formData, "id"),
+      `shop/${collectionHandle}`,
+    );
+    revalidatePath(`/shop/${collectionHandle}`);
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/shop-pages", "error", error)
+    : destination("/admin/shop-pages", "saved", `${collectionHandle || "Shop"} custom presentation removed. Shopify collection and products were not changed.`));
+}
+
+export async function saveShopCollectionGroupAction(formData: FormData) {
+  let error = "";
+  let pageHandle = "";
+  try {
+    const session = await requireAdminAction(formData);
+    const requestedPageHandle = value(formData, "pageHandle").trim();
+    const requestedCollectionHandle = value(formData, "collectionHandle").trim();
+    pageHandle = normalizeHandle(requestedPageHandle);
+    const collectionHandle = normalizeHandle(requestedCollectionHandle);
+    if (!pageHandle || pageHandle !== requestedPageHandle) {
+      throw new ShopifyAdminError("Choose a valid shop page.", 400);
+    }
+    if (!collectionHandle || collectionHandle !== requestedCollectionHandle) {
+      throw new ShopifyAdminError("Choose a valid Shopify collection group.", 400);
+    }
+
+    const [collections, sections] = await Promise.all([
+      getAdminCollections(),
+      getAdminContentSections(),
+    ]);
+    const collection = collections.find((item) => item.handle === collectionHandle);
+    const pageExists = Boolean(
+      getFixedShopPage(pageHandle) ||
+      collections.some((item) => item.handle === pageHandle),
+    );
+    if (!pageExists || !collection) {
+      throw new ShopifyAdminError("The shop page or collection group was not found.", 404);
+    }
+
+    const page = `shop/${pageHandle}` as const;
+    const id = value(formData, "id");
+    const existing = sections.find(
+      (section) =>
+        (id && section.id === id) ||
+        (!id &&
+          section.page === page &&
+          section.sectionType === SHOP_COLLECTION_GROUP_TYPE &&
+          section.ctaUrl === `/shop/${collectionHandle}`),
+    );
+    if (
+      existing &&
+      (existing.page !== page ||
+        existing.sectionType !== SHOP_COLLECTION_GROUP_TYPE)
+    ) {
+      throw new ShopifyAdminError("This collection group belongs to another shop page.", 400);
+    }
+
+    const altText = value(formData, "altText");
+    const desktopFile = formData.get("image");
+    const mobileFile = formData.get("mobileImage");
+    let imageId = existing?.image?.id ?? null;
+    let mobileImageId = existing?.mobileImage?.id ?? null;
+    if (desktopFile instanceof File && desktopFile.size > 0) {
+      imageId = (await uploadAdminImage(desktopFile, altText)).id;
+    }
+    if (mobileFile instanceof File && mobileFile.size > 0) {
+      mobileImageId = (await uploadAdminImage(mobileFile, altText)).id;
+    }
+
+    await saveAdminContentSection({
+      id: existing?.id,
+      handle: existing?.handle || `group-${pageHandle}-${collectionHandle}`,
+      page,
+      sectionType: SHOP_COLLECTION_GROUP_TYPE,
+      title: value(formData, "title") || collection.title,
+      eyebrow: value(formData, "eyebrow"),
+      body: value(formData, "body"),
+      altText,
+      ctaLabel: collection.title,
+      ctaUrl: `/shop/${collectionHandle}`,
+      sortOrder: Number(value(formData, "sortOrder")),
+      visible: formData.get("visible") === "on",
+      imageId,
+      mobileImageId,
+      actor: session.email,
+    });
+    revalidatePath(`/shop/${pageHandle}`);
+    revalidatePath("/", "layout");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/shop-pages", "error", error)
+    : destination("/admin/shop-pages", "saved", `${pageHandle || "Shop"} collection group saved.`));
+}
+
+export async function deleteShopCollectionGroupAction(formData: FormData) {
+  let error = "";
+  let pageHandle = "";
+  try {
+    await requireAdminAction(formData, "owner");
+    pageHandle = normalizeHandle(value(formData, "pageHandle"));
+    if (!pageHandle) throw new ShopifyAdminError("Choose a valid shop page.", 400);
+    await deleteAdminShopPagePresentation(
+      value(formData, "id"),
+      `shop/${pageHandle}`,
+      SHOP_COLLECTION_GROUP_TYPE,
+    );
+    revalidatePath(`/shop/${pageHandle}`);
+    revalidatePath("/", "layout");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/shop-pages", "error", error)
+    : destination("/admin/shop-pages", "saved", `${pageHandle || "Shop"} collection group removed. Shopify products and collections were not changed.`));
 }
 
 export async function restoreShopPageRevisionAction(formData: FormData) {

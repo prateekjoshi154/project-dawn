@@ -23,7 +23,7 @@ export default async function ProductCardsPage({
   return (
     <>
       <AdminPageHeading eyebrow="PRESENTATION ONLY" title="Product cards.">
-        Choose one existing Shopify product image for listing cards. Product data and inventory are never edited here.
+        Choose one existing Shopify image and a short card badge. Product data and inventory are never edited here.
       </AdminPageHeading>
       <AdminNotice saved={message.saved} error={message.error || loadError || (!configured ? "Shopify Admin API is not configured." : undefined)} />
       <p className="admin-help">Saving is immediate; there is no separate publish step. New Shopify products and their media appear here automatically.</p>
@@ -34,15 +34,16 @@ export default async function ProductCardsPage({
             <input type="hidden" name="productId" value={product.id} />
             <div className="admin-panel-heading"><div><p className="admin-kicker">/{product.handle}</p><h2>{product.title}</h2></div><span>Shopify media</span></div>
             <div className="admin-media-grid">
-              {product.media.map((media) => (
+              {product.media.map((media, index) => (
                 <label key={media.id}>
-                  <input name="mediaId" type="radio" value={media.id} defaultChecked={product.selectedMediaId === media.id || (!product.selectedMediaId && product.featuredImage?.id === media.image.id)} required />
+                  <input name="mediaId" type="radio" value={media.id} defaultChecked={product.selectedMediaId === media.id || (!product.selectedMediaId && index === 0)} />
                   <img src={media.image.url} alt={media.image.altText ?? product.title} loading="lazy" />
                   <span>Use this image</span>
                 </label>
               ))}
             </div>
-            <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit || product.media.length === 0}>Save card image</button></div>
+            <label className="admin-product-badge-field">Card badge<input name="badge" defaultValue={product.badge} maxLength={40} required /><small>Examples: New, Limited, Studio Art. This is presentation only.</small></label>
+            <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>Save card presentation</button></div>
           </form>
         ))}
       </div>

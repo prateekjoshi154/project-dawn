@@ -14,9 +14,11 @@ const defaultWorlds = [
 export default function Storefront({
   products,
   sections,
+  collectionTags = {},
 }: {
   products: Product[];
   sections: DawnContentSection[];
+  collectionTags?: Record<string, string>;
 }) {
   const hero = sections.find((section) => section.sectionType === "hero");
   const manifesto = sections.find((section) => section.sectionType === "manifesto");
@@ -70,7 +72,7 @@ export default function Storefront({
           <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">DROP 001 / FIRST LIGHT</h2></div>
           <div className="section-side"><p className="section-note">Original first-drop concepts built to test graphics, fit, material weight and the complete DAWN shopping experience.</p><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
-        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
+        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} collectionTag={collectionTags[product.id]} key={product.id} />)}</div>
       </section>
 
       <section className="collection-worlds" aria-labelledby="worlds-title">

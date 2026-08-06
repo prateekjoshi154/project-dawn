@@ -809,3 +809,26 @@ GraphQL read, deduplicates concurrent client-credential exchanges, uses
 Shopify-supported revision sorting and exposes safe actionable API errors.
 Create one temporary Shopify collection for the next focused QA; keep `main`
 frozen.
+The temporary collection and responsive draft preview subsequently passed on
+desktop and mobile emulation. Admin now shows labelled saved thumbnails for
+both banner references. A local unpushed follow-up exposes T-Shirts/Hoodies in
+Shop pages for presentation-only responsive banners, keeps their existing
+product filters unchanged, and adds owner-confirmed removal of only the DAWN
+presentation metaobject. Collection deletion remains Shopify-only. TypeScript,
+the optimized production build, all five safeguards and lint pass; owner
+approval is required before push.
+
+### Ordered collection sections and card badges — 6 August 2026
+
+The approved local completion adds ordered Shopify collection sections to any
+Shop page using the existing `dawn_content_section` model. T-Shirts can render
+DAWN Original, Polos and DAWN Street in Admin-defined order with optional
+responsive banners; Shopify alone owns membership, and matching home cards show
+the configured collection label. `custom.badge` is now edited beside the card
+image, making Settings 4/4 after bootstrap. Content Admin is simplified to
+named supported page-section choices with generated handles. No product,
+variant, inventory, BAG, checkout or product-page mutation path changed.
+
+Exact next action: approve the local commit for push, wait for Cloudflare,
+verify 4/4 once, then test one badge and the ordered T-Shirt sections on desktop
+and mobile. Keep `main` frozen.

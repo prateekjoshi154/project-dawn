@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Product } from "../lib/catalog";
 import type { ContentImage, ShopPageLayout } from "../lib/admin/content-model";
+import type { StorefrontCollectionGroup } from "../lib/storefront-catalog.server";
 import ProductCard from "./ProductCard";
 
 type CatalogHeroMedia = {
@@ -18,6 +19,7 @@ export default function CatalogView({
   heroMedia,
   heroLayout = "shop_banner",
   showCategoryTabs = true,
+  groups = [],
 }: {
   eyebrow: string;
   title: string;
@@ -27,6 +29,7 @@ export default function CatalogView({
   heroMedia?: CatalogHeroMedia | null;
   heroLayout?: ShopPageLayout;
   showCategoryTabs?: boolean;
+  groups?: StorefrontCollectionGroup[];
 }) {
   return (
     <main className="catalog-page page-shell">
@@ -51,12 +54,31 @@ export default function CatalogView({
       {showCategoryTabs ? (
         <nav className="category-tabs" aria-label="Product categories" data-reveal>
           <Link href="/shop">ALL <span>{String(allProducts.length).padStart(2, "0")}</span></Link>
-          <Link href="/shop/t-shirts">T-SHIRTS <span>{String(allProducts.filter((product) => product.category === "t-shirts").length).padStart(2, "0")}</span></Link>
+          <Link href="/shop/t-shirts">T-SHIRTS <span>{String(allProducts.filter((product) => product.category === "t-shirts" || product.category === "polos").length).padStart(2, "0")}</span></Link>
           <Link href="/shop/hoodies">HOODIES <span>{String(allProducts.filter((product) => product.category === "hoodies").length).padStart(2, "0")}</span></Link>
         </nav>
       ) : null}
-      <section className="catalog-products" aria-label={`${title} products`}>
-        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
+      <section className={`catalog-products ${groups.length ? "has-groups" : ""}`} aria-label={`${title} products`}>
+        {groups.map((group) => (
+          <section className="catalog-product-group" aria-labelledby={`group-${group.id}`} key={group.id}>
+            {group.image ? (
+              <div className="catalog-group-banner" data-reveal>
+                <CatalogPicture media={{ desktop: group.image, mobile: group.mobileImage, alt: group.altText || group.image.altText || group.title }} />
+              </div>
+            ) : null}
+            <header className="catalog-group-heading" data-reveal>
+              <div><p className="eyebrow dark">{group.eyebrow || "SHOP COLLECTION"}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
+              {group.introduction ? <p>{group.introduction}</p> : null}
+            </header>
+            <div className="product-grid">{group.products.map((product, index) => <ProductCard product={product} index={index} collectionTag={group.title} key={product.id} />)}</div>
+          </section>
+        ))}
+        {products.length ? (
+          <div className={groups.length ? "catalog-ungrouped-products" : ""}>
+            {groups.length ? <p className="eyebrow dark">MORE FROM DAWN</p> : null}
+            <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
+          </div>
+        ) : null}
       </section>
       <aside className="catalog-note" data-reveal><p className="eyebrow dark">A WORKING CAPSULE</p><p>These garments are placeholders for testing the brand, experience and commerce system. The final products will inherit the same page structure.</p></aside>
     </main>

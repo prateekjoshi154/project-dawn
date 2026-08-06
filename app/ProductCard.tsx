@@ -6,7 +6,7 @@ import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { useCart } from "./cart-context";
 
-export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+export default function ProductCard({ product, index = 0, collectionTag }: { product: Product; index?: number; collectionTag?: string }) {
   const cart = useCart();
   const liveVariants =
     product.shopify?.variants.map((variant) => ({
@@ -55,7 +55,10 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={product.image} alt={`${product.name} in ${product.color}`} loading="lazy" />
           <span className="product-view">VIEW PIECE <span aria-hidden="true">&#8599;</span></span>
         </Link>
-        <span className="product-badge">{product.badge}</span>
+        <span className="product-card-tags">
+          <span className="product-badge">{product.badge}</span>
+          {collectionTag ? <span className="product-collection-tag">{collectionTag}</span> : null}
+        </span>
         <button
           type="button"
           className="quick-add"

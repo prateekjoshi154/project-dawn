@@ -1,15 +1,22 @@
 import "server-only";
 
 import {
+  DAWN_BADGE_KEY,
+  DAWN_BADGE_NAMESPACE,
   DAWN_CARD_IMAGE_KEY,
   DAWN_CARD_IMAGE_NAMESPACE,
   DAWN_CONTENT_REVISION_TYPE,
   DAWN_CONTENT_SECTION_TYPE,
   DAWN_MAIN_MENU_HANDLE,
   isContentPage,
+  isEditorialContentPage,
+  isEditorialSectionForPage,
   isSafeStorefrontUrl,
   isSectionType,
+  isShopContentPage,
+  isShopPageLayout,
   normalizeHandle,
+  SHOP_COLLECTION_GROUP_TYPE,
   type ContentImage,
   type DawnContentSection,
   type DawnContentRevision,
@@ -18,6 +25,7 @@ import {
   type DawnPageRecord,
   type ProductCardPresentation,
 } from "@/lib/admin/content-model";
+import { products as fallbackProducts } from "@/lib/catalog";
 import { shopifyAdminRequest, ShopifyAdminError } from "./admin.server";
 
 type ShopifyUserError = {
@@ -89,6 +97,7 @@ export type DawnContentModelStatus = {
   section: boolean;
   revision: boolean;
   cardImage: boolean;
+  badge: boolean;
   ready: boolean;
 };
 
@@ -199,6 +208,19 @@ function validateContentInput(input: SaveContentSectionInput) {
   if (!isSectionType(input.sectionType)) {
     throw new ShopifyAdminError("Choose an approved section type.", 400);
   }
+  if (
+    isEditorialContentPage(input.page) &&
+    !isEditorialSectionForPage(input.page, input.sectionType)
+  ) {
+    throw new ShopifyAdminError("Choose an approved section for this page.", 400);
+  }
+  if (
+    isShopContentPage(input.page) &&
+    !isShopPageLayout(input.sectionType) &&
+    input.sectionType !== SHOP_COLLECTION_GROUP_TYPE
+  ) {
+    throw new ShopifyAdminError("Choose an approved shop-page section.", 400);
+  }
   if (!input.title.trim() || input.title.trim().length > 160) {
     throw new ShopifyAdminError("Section title must be between 1 and 160 characters.", 400);
   }
@@ -224,6 +246,7 @@ export async function getDawnContentModelStatus(): Promise<DawnContentModelStatu
     section: { id: string } | null;
     revision: { id: string } | null;
     cardImage: { id: string } | null;
+    badge: { id: string } | null;
   }>(`#graphql
     query DawnContentDefinitions {
       section: metaobjectDefinitionByType(type: "${DAWN_CONTENT_SECTION_TYPE}") { id }
@@ -235,17 +258,26 @@ export async function getDawnContentModelStatus(): Promise<DawnContentModelStatu
           ownerType: PRODUCT
         }
       ) { id }
+      badge: metafieldDefinition(
+        identifier: {
+          namespace: "${DAWN_BADGE_NAMESPACE}"
+          key: "${DAWN_BADGE_KEY}"
+          ownerType: PRODUCT
+        }
+      ) { id }
     }
   `);
 
   const section = Boolean(definitions.section);
   const revision = Boolean(definitions.revision);
   const cardImage = Boolean(definitions.cardImage);
+  const badge = Boolean(definitions.badge);
   return {
     section,
     revision,
     cardImage,
-    ready: section && revision && cardImage,
+    badge,
+    ready: section && revision && cardImage && badge,
   };
 }
 
@@ -333,10 +365,44 @@ export async function ensureDawnContentModels() {
     );
   }
 
+  if (!status.badge) {
+    const data = await shopifyAdminRequest<{
+      metafieldDefinitionCreate: {
+        createdDefinition: { id: string } | null;
+        userErrors: ShopifyUserError[];
+      };
+    }, { definition: Record<string, unknown> }>(
+      `#graphql
+        mutation CreateDawnBadgeDefinition($definition: MetafieldDefinitionInput!) {
+          metafieldDefinitionCreate(definition: $definition) {
+            createdDefinition { id }
+            userErrors { field message code }
+          }
+        }
+      `,
+      {
+        definition: {
+          name: "DAWN product card badge",
+          namespace: DAWN_BADGE_NAMESPACE,
+          key: DAWN_BADGE_KEY,
+          description:
+            "Short presentation label such as New, Limited or Studio Art.",
+          ownerType: "PRODUCT",
+          type: "single_line_text_field",
+          access: { storefront: "PUBLIC_READ" },
+        },
+      },
+    );
+    requireNoUserErrors(
+      "Create product card badge definition",
+      data.metafieldDefinitionCreate.userErrors,
+    );
+  }
+
   const verified = await getDawnContentModelStatus();
   if (!verified.ready) {
     throw new ShopifyAdminError(
-      "Shopify did not confirm all three DAWN content models. Check the model status and try once more.",
+      "Shopify did not confirm all four DAWN content models. Check the model status and try once more.",
       502,
     );
   }
@@ -543,6 +609,50 @@ export async function archiveAdminContentSection(id: string, actor: string) {
   requireNoUserErrors("Archive content section", data.metaobjectUpdate.userErrors);
 }
 
+export async function deleteAdminShopPagePresentation(
+  id: string,
+  expectedPage: string,
+  expectedSectionType?: string,
+) {
+  if (!id.startsWith("gid://shopify/Metaobject/")) {
+    throw new ShopifyAdminError("Invalid shop-page presentation.", 400);
+  }
+  if (!isContentPage(expectedPage) || !expectedPage.startsWith("shop/")) {
+    throw new ShopifyAdminError("Choose a valid shop page.", 400);
+  }
+  const existing = await getAdminContentSectionById(id);
+  if (!existing) {
+    throw new ShopifyAdminError("Shop-page presentation was not found.", 404);
+  }
+  if (existing.page !== expectedPage) {
+    throw new ShopifyAdminError("This presentation belongs to another page.", 400);
+  }
+  if (expectedSectionType && existing.sectionType !== expectedSectionType) {
+    throw new ShopifyAdminError("This shop-page section has a different type.", 400);
+  }
+
+  const data = await shopifyAdminRequest<{
+    metaobjectDelete: {
+      deletedId: string | null;
+      userErrors: ShopifyUserError[];
+    };
+  }, { id: string }>(
+    `#graphql
+      mutation DeleteDawnShopPagePresentation($id: ID!) {
+        metaobjectDelete(id: $id) {
+          deletedId
+          userErrors { field message code }
+        }
+      }
+    `,
+    { id },
+  );
+  requireNoUserErrors(
+    "Remove shop-page presentation",
+    data.metaobjectDelete.userErrors,
+  );
+}
+
 export async function duplicateAdminContentSection(id: string, actor: string) {
   const existing = await getAdminContentSectionById(id);
   if (!existing) throw new ShopifyAdminError("Content section was not found.", 404);
@@ -667,8 +777,14 @@ export async function restoreAdminContentRevision(
   if (expectedPage && snapshot.page !== expectedPage) {
     throw new ShopifyAdminError("This saved version belongs to another page.", 400);
   }
+  const currentSections = await getAdminContentSections();
+  const current = currentSections.find(
+    (section) =>
+      section.id === snapshot.id ||
+      (section.page === snapshot.page && section.handle === snapshot.handle),
+  );
   return saveAdminContentSection({
-    id: snapshot.id,
+    id: current?.id,
     handle: snapshot.handle,
     page: snapshot.page,
     sectionType: snapshot.sectionType,
@@ -807,6 +923,7 @@ export async function getAdminProductCardPresentations() {
         featuredImage: AdminImageReference["image"];
         media: { nodes: AdminImageReference[] };
         metafield: { value: string; reference: AdminImageReference | null } | null;
+        badge: { value: string } | null;
       }>;
     };
   }>(`#graphql
@@ -826,6 +943,7 @@ export async function getAdminProductCardPresentations() {
             value
             reference { ... on MediaImage { id image { id url altText width height } } }
           }
+          badge: metafield(namespace: "${DAWN_BADGE_NAMESPACE}", key: "${DAWN_BADGE_KEY}") { value }
         }
       }
     }
@@ -857,16 +975,48 @@ export async function getAdminProductCardPresentations() {
         },
       })),
     selectedMediaId: product.metafield?.reference?.id ?? product.metafield?.value ?? null,
+    badge:
+      product.badge?.value.trim() ||
+      fallbackProducts.find(
+        (fallback) =>
+          fallback.slug === product.handle || fallback.name === product.title,
+      )?.badge ||
+      "New",
   }));
 }
 
-export async function setAdminProductCardImage(productId: string, mediaId: string) {
+export async function setAdminProductCardPresentation(
+  productId: string,
+  mediaId: string,
+  badgeValue: string,
+) {
   if (!productId.startsWith("gid://shopify/Product/")) {
     throw new ShopifyAdminError("Invalid Shopify product.", 400);
   }
-  if (!mediaId.startsWith("gid://shopify/MediaImage/")) {
+  if (mediaId && !mediaId.startsWith("gid://shopify/MediaImage/")) {
     throw new ShopifyAdminError("Choose an image from this product's Shopify media.", 400);
   }
+  const badge = badgeValue.trim().slice(0, 40);
+  if (!badge) {
+    throw new ShopifyAdminError("Enter a product card badge.", 400);
+  }
+  const metafields: Array<Record<string, unknown>> = [];
+  if (mediaId) {
+    metafields.push({
+      ownerId: productId,
+      namespace: DAWN_CARD_IMAGE_NAMESPACE,
+      key: DAWN_CARD_IMAGE_KEY,
+      type: "file_reference",
+      value: mediaId,
+    });
+  }
+  metafields.push({
+    ownerId: productId,
+    namespace: DAWN_BADGE_NAMESPACE,
+    key: DAWN_BADGE_KEY,
+    type: "single_line_text_field",
+    value: badge,
+  });
   const data = await shopifyAdminRequest<{
     metafieldsSet: { userErrors: ShopifyUserError[] };
   }, { metafields: Array<Record<string, unknown>> }>(
@@ -877,19 +1027,9 @@ export async function setAdminProductCardImage(productId: string, mediaId: strin
         }
       }
     `,
-    {
-      metafields: [
-        {
-          ownerId: productId,
-          namespace: DAWN_CARD_IMAGE_NAMESPACE,
-          key: DAWN_CARD_IMAGE_KEY,
-          type: "file_reference",
-          value: mediaId,
-        },
-      ],
-    },
+    { metafields },
   );
-  requireNoUserErrors("Set product card image", data.metafieldsSet.userErrors);
+  requireNoUserErrors("Save product card presentation", data.metafieldsSet.userErrors);
 }
 
 export async function getAdminPages() {

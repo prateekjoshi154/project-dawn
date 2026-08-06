@@ -8,7 +8,7 @@ import {
   type DawnContentSection,
   type ShopContentPage,
 } from "@/lib/admin/content-model";
-import { getStorefrontCollection } from "@/lib/storefront-catalog.server";
+import { buildStorefrontCollectionGroups, getStorefrontCollection } from "@/lib/storefront-catalog.server";
 
 export async function generateMetadata({
   params,
@@ -50,18 +50,25 @@ export default async function ShopCollectionPage({
     notFound();
   }
   if (!collection) notFound();
+  const grouping = buildStorefrontCollectionGroups(
+    collection.products,
+    collection.products,
+    sections,
+  );
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
-  const heroMedia = presentation?.image ? {
-    desktop: presentation.image,
-    mobile: presentation.mobileImage,
-    alt: presentation.altText || presentation.image.altText || `${collection.title} collection`,
+  const desktopImage = presentation?.image ?? presentation?.mobileImage;
+  const heroMedia = desktopImage ? {
+    desktop: desktopImage,
+    mobile: presentation?.mobileImage,
+    alt: presentation?.altText || desktopImage.altText || `${collection.title} collection`,
   } : null;
 
   return <CatalogView
-    eyebrow={presentation?.eyebrow || `SHOPIFY COLLECTION / ${String(collection.products.length).padStart(2, "0")} PIECES`}
+    eyebrow={presentation?.eyebrow || `SHOPIFY COLLECTION / ${String(grouping.displayProducts.length).padStart(2, "0")} PIECES`}
     title={presentation?.title || collection.title}
     introduction={presentation?.body || collection.description || `Explore the ${collection.title} collection.`}
-    products={collection.products}
+    products={grouping.ungroupedProducts}
+    groups={grouping.groups}
     allProducts={collection.products}
     heroMedia={heroMedia}
     heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}

@@ -488,6 +488,28 @@ published and populated in Shopify, combines Shop pages into one Shopify read,
 shares concurrent cold-start authentication and corrects revision sorting to
 Shopify's supported `updated_at`. No cache, new scope or commerce mutation was
 added. Create one temporary Shopify collection for the next focused QA.
+The responsive draft banner test passed on desktop and mobile emulation. The
+Admin editor now shows separate labelled saved desktop/mobile thumbnails;
+the same labels are added to Content locally. The unpushed follow-up also makes
+the fixed T-Shirts/Hoodies routes presentation-editable without altering their
+Shopify product filtering and adds safe removal of only the DAWN presentation
+record. Shopify remains the sole collection-delete surface. Owner approval is
+required before push.
+
+### 16. Ordered collection sections and Shopify-backed badges — 6 August 2026
+
+The owner approved the local completion of the Shop pages model. Any Shop page
+can now reference ordered Shopify collections with optional desktop/mobile
+banners, headings and copy. This supports DAWN Original, Polos and DAWN Street
+on T-Shirts without copying products or adding collection mutations. Current
+Shopify membership drives each section; matching home cards show its label.
+
+Product Cards now edits `custom.badge` beside `dawn.card_image`; Settings moves
+from 3/3 to 4/4 after one idempotent verify on the deployed preview. Content
+Admin exposes named supported page-section choices and generated internal
+handles. Existing inventory, size availability, maximum-in-bag, product page,
+BAG and checkout code is unchanged. The implementation is locally validated
+and is held in a local commit until owner-approved push. `main` stays frozen.
 
 ## End of migration prompt
 

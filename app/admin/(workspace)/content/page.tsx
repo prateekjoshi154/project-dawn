@@ -1,6 +1,5 @@
 import {
-  contentPages,
-  editorialSectionTypes,
+  editorialSectionOptions,
   isEditorialContentPage,
   type DawnContentSection,
   type DawnContentRevision,
@@ -48,7 +47,7 @@ export default async function AdminContentPage({
         <Link href="/studio?dawn-preview=1" prefetch={false}>Preview Studio</Link>
         <Link href="/collections/afterlight?dawn-preview=1" prefetch={false}>Preview Afterlight</Link>
       </nav>
-      <p className="admin-help">Preview links include signed-in drafts. “Published and visible” controls whether a block is live on the storefront.</p>
+      <p className="admin-help">Choose a named page section below. Preview links include signed-in drafts; “Published and visible” controls whether a block is live.</p>
       <section className="admin-panel admin-editor-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">NEW BLOCK</p><h2>Add an approved section</h2></div></div>
         <ContentForm csrf={session.csrf} canEdit={canEdit} />
@@ -108,10 +107,17 @@ function ContentForm({
       <input type="hidden" name="id" value={section?.id ?? ""} />
       <input type="hidden" name="imageId" value={section?.image?.id ?? ""} />
       <input type="hidden" name="mobileImageId" value={section?.mobileImage?.id ?? ""} />
-      <label>Page<select name="page" defaultValue={section?.page ?? "home"}>{contentPages.map((page) => <option key={page}>{page}</option>)}</select></label>
-      <label>Block type<select name="sectionType" defaultValue={section?.sectionType ?? "hero"}>{editorialSectionTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
-      <label>Handle<input name="handle" defaultValue={section?.handle ?? ""} placeholder="home-hero" required /></label>
-      <label>Sort order<input name="sortOrder" type="number" defaultValue={section?.sortOrder ?? 0} /></label>
+      {section ? (
+        <>
+          <input type="hidden" name="page" value={section.page} />
+          <input type="hidden" name="sectionType" value={section.sectionType} />
+          <input type="hidden" name="handle" value={section.handle} />
+          <label className="admin-field-wide">Page section<input value={editorialSectionOptions.find((option) => option.page === section.page && option.sectionType === section.sectionType)?.label ?? `${section.page} — ${section.sectionType}`} readOnly /></label>
+        </>
+      ) : (
+        <label className="admin-field-wide">Page section<select name="template" defaultValue="home|hero">{editorialSectionOptions.map((option) => <option value={`${option.page}|${option.sectionType}`} key={`${option.page}-${option.sectionType}`}>{option.label}</option>)}</select></label>
+      )}
+      <label>Display order<input name="sortOrder" type="number" min="0" max="99" defaultValue={section?.sortOrder ?? 0} /></label>
       <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
       <label className="admin-field-wide">Eyebrow<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
       <label className="admin-field-wide">Body<textarea name="body" defaultValue={section?.body ?? ""} rows={4} maxLength={5000} /></label>
@@ -120,7 +126,22 @@ function ContentForm({
       <label className="admin-field-wide">Image alt text<input name="altText" defaultValue={section?.altText ?? ""} maxLength={300} /></label>
       <label>Desktop image<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
       <label>Mobile image<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
-      {section?.image ? <img className="admin-content-thumbnail" src={section.image.url} alt={section.altText || section.title} /> : null}
+      {section?.image || section?.mobileImage ? (
+        <div className="admin-banner-thumbnails admin-field-wide">
+          {section.image ? (
+            <figure>
+              <img className="admin-content-thumbnail" src={section.image.url} alt={section.altText || section.title} />
+              <figcaption>Saved desktop image</figcaption>
+            </figure>
+          ) : null}
+          {section.mobileImage ? (
+            <figure>
+              <img className="admin-content-thumbnail" src={section.mobileImage.url} alt={section.altText || section.title} />
+              <figcaption>Saved mobile image</figcaption>
+            </figure>
+          ) : null}
+        </div>
+      ) : null}
       <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked={section?.visible ?? true} /> Published and visible</label>
       <div className="admin-form-actions"><button className="admin-primary-action" type="submit" disabled={!canEdit}>{section ? "Save changes" : "Create section"}</button></div>
     </form>

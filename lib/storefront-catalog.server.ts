@@ -9,6 +9,12 @@ import {
   type ShopifyCatalogProduct,
   type ShopifyImage,
 } from "./shopify/catalog.server.ts";
+import {
+  shopCollectionHandleFromUrl,
+  SHOP_COLLECTION_GROUP_TYPE,
+  type ContentImage,
+  type DawnContentSection,
+} from "./admin/content-model.ts";
 
 const FALLBACK_PRODUCT_TYPE = "DAWN Original";
 
@@ -122,7 +128,8 @@ export function mapShopifyProduct(
       fallback?.color ||
       colorValues.join(" / ") ||
       "Colour details coming soon",
-    badge: fallback?.badge ?? "New",
+    badge: product.badge?.value.trim() || fallback?.badge || "New",
+    collections: product.collections.nodes,
     sizes: sizeValues.length ? sizeValues : (fallback?.sizes ?? []),
     description,
     material: fallback?.material ?? "Material details coming soon",
@@ -219,4 +226,60 @@ export async function getStorefrontCollection(handle: string) {
     ...data.collection,
     products: mergeShopifyCatalog(data.collection.products.nodes),
   };
+}
+
+export type StorefrontCollectionGroup = {
+  id: string;
+  handle: string;
+  title: string;
+  eyebrow: string;
+  introduction: string;
+  image: ContentImage | null;
+  mobileImage: ContentImage | null;
+  altText: string;
+  products: Product[];
+};
+
+export function buildStorefrontCollectionGroups(
+  availableProducts: Product[],
+  baseProducts: Product[],
+  sections: DawnContentSection[],
+) {
+  const assigned = new Set<string>();
+  const groups = sections
+    .filter(
+      (section) =>
+        section.sectionType === SHOP_COLLECTION_GROUP_TYPE && section.visible,
+    )
+    .flatMap((section): StorefrontCollectionGroup[] => {
+      const handle = shopCollectionHandleFromUrl(section.ctaUrl);
+      if (!handle) return [];
+      const products = availableProducts.filter(
+        (product) =>
+          !assigned.has(product.id) &&
+          product.collections?.some((collection) => collection.handle === handle),
+      );
+      if (!products.length) return [];
+      products.forEach((product) => assigned.add(product.id));
+      return [{
+        id: section.id,
+        handle,
+        title: section.title,
+        eyebrow: section.eyebrow,
+        introduction: section.body,
+        image: section.image,
+        mobileImage: section.mobileImage,
+        altText: section.altText,
+        products,
+      }];
+    });
+  const ungroupedProducts = baseProducts.filter(
+    (product) => !assigned.has(product.id),
+  );
+  const displayProducts = [
+    ...groups.flatMap((group) => group.products),
+    ...ungroupedProducts,
+  ];
+
+  return { groups, ungroupedProducts, displayProducts };
 }

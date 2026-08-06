@@ -515,9 +515,19 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Add a focused **Shop pages** Admin section for optional desktop/mobile
   Shopify Files banners, heading/introduction, full-banner/split/text-only
   layouts, publish/hide preview and rollback without a new model or scope.
-- [x] Keep existing `/shop/t-shirts` and `/shop/hoodies` behaviour unchanged;
-  map jogger/pant and polo product types only for appropriate presentation
-  paths and product-page breadcrumbs.
+- [x] Keep existing `/shop/t-shirts` and `/shop/hoodies` product filtering
+  unchanged while exposing presentation-only copy/layout and responsive banner
+  controls in Shop pages; map jogger/pant and polo product types only for
+  appropriate presentation paths and product-page breadcrumbs.
+- [x] Add owner-confirmed removal of a custom Shop page presentation without
+  deleting its Shopify collection, products, inventory or uploaded Files.
+- [x] Add ordered, presentation-only Shopify collection sections to any Shop
+  page, with optional responsive banners and product membership sourced only
+  from Shopify; expose their labels on matching home product cards.
+- [x] Add the Storefront-readable `custom.badge` product metafield and edit it
+  beside card-image selection without exposing product or inventory controls.
+- [x] Restrict editorial Content forms to named page/section combinations and
+  generate internal handles automatically.
 - [x] Keep custom content administration completely separate from Shopify
   commerce operations.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
@@ -532,7 +542,12 @@ feature-flagged off. The remaining implementation range is approximately
   permanent temporary-page cleanup. The Shop pages extension is owner-approved
   and pushed to the test branch. The zero-collection live state is now handled
   explicitly and the Admin read/auth path is reduced; focused live QA remains
-  pending after the follow-up preview deploys.
+  pending after the follow-up preview deploys. Desktop and mobile draft banners
+  render correctly; the Admin editor now labels both saved thumbnails. A local
+  follow-up adds the same labels to Content, T-Shirts/Hoodies presentation
+  controls, safe custom-presentation removal, ordered collection sections and
+  editable card badges. Local validation is complete; push and focused 4/4
+  preview QA remain pending owner approval.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

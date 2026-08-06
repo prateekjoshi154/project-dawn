@@ -279,12 +279,15 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, shopPagesPage, shopCollectionPage, pagesPage, navigationPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, storefrontContent, contentModel, actions, nextConfig] = await Promise.all([
+  const [shell, overview, contentPage, shopPagesPage, shopCollectionPage, tShirtsPage, hoodiesPage, shopPresentationDeleteForm, pagesPage, navigationPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, storefrontContent, contentModel, actions, nextConfig, storefrontCatalog, catalogQuery, productCardsPage] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/shop-pages/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shop/[handle]/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shop/t-shirts/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shop/hoodies/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/shop-pages/ShopPresentationDeleteForm.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/pages/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/navigation/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/settings/page.tsx", import.meta.url), "utf8"),
@@ -299,6 +302,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
     readFile(new URL("../lib/admin/content-model.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/actions.ts", import.meta.url), "utf8"),
     readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/shopify/catalog.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/(workspace)/product-cards/page.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(shell, /Content/);
@@ -313,24 +319,41 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /Shopify Files/);
   assert.match(contentPage, /ROLLBACK/);
   assert.match(contentPage, /isEditorialContentPage/);
+  assert.match(contentPage, /editorialSectionOptions/);
+  assert.doesNotMatch(contentPage, /name="handle"[^>]*required/);
+  assert.match(contentPage, /Saved mobile image/);
   assert.match(shopPagesPage, /stored in Shopify Files automatically/);
   assert.match(shopPagesPage, /Products and collection membership remain Shopify-only/);
   assert.match(shopPagesPage, /getAdminShopPageWorkspace/);
   assert.match(shopPagesPage, /No Shopify collections yet/);
   assert.match(shopPagesPage, /Shopify Admin → Products → Collections/);
+  assert.match(shopPagesPage, /Saved desktop banner/);
+  assert.match(shopPagesPage, /Saved mobile banner/);
+  assert.match(shopPagesPage, /fixedShopPages/);
+  assert.match(shopPagesPage, /ShopPresentationDeleteForm/);
   assert.match(shopPagesPage, /Full-width banner/);
   assert.match(shopPagesPage, /Split image and copy/);
   assert.match(shopPagesPage, /Text only \(hide banner\)/);
   assert.match(shopPagesPage, /restoreShopPageRevisionAction/);
+  assert.match(shopPagesPage, /OPTIONAL PRODUCT GROUPS/);
+  assert.match(shopPagesPage, /saveShopCollectionGroupAction/);
   assert.match(shopCollectionPage, /getStorefrontCollection/);
   assert.match(shopCollectionPage, /getContentForStorefrontRequest/);
   assert.match(shopCollectionPage, /showCategoryTabs=\{false\}/);
+  assert.match(tShirtsPage, /getContentForStorefrontRequest\("shop\/t-shirts"/);
+  assert.match(tShirtsPage, /product\.category === "t-shirts"/);
+  assert.match(hoodiesPage, /getContentForStorefrontRequest\("shop\/hoodies"/);
+  assert.match(hoodiesPage, /product\.category === "hoodies"/);
+  assert.match(shopPresentationDeleteForm, /Shopify collection and products will stay untouched/);
   assert.match(navigationPage, /\/shop\/\{collection\.handle\}/);
   assert.match(pagesPage, /Save page changes/);
   assert.match(pagesPage, /PageDeleteForm/);
   assert.match(settingsPage, /DAWN content section/);
   assert.match(settingsPage, /DAWN rollback revision/);
   assert.match(settingsPage, /DAWN product card image/);
+  assert.match(settingsPage, /DAWN product card badge/);
+  assert.match(productCardsPage, /Card badge/);
+  assert.match(productCardsPage, /Save card presentation/);
   assert.match(deletePageForm, /window\.confirm/);
   assert.match(adminNotice, /5500/);
   assert.match(adminNotice, /searchParams\.delete\("saved"\)/);
@@ -361,17 +384,29 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminContent, /seoTitle: metafield\(namespace: "global", key: "title_tag"\)/);
   assert.match(adminContent, /menus\(first: 100\)/);
   assert.match(adminContent, /metafieldsSet/);
+  assert.match(adminContent, /DAWN_BADGE_NAMESPACE/);
   assert.match(adminContent, /stagedUploadsCreate/);
   assert.match(adminContent, /menuUpdate/);
   assert.match(adminContent, /pageCreate/);
   assert.match(adminContent, /pageDelete/);
-  assert.doesNotMatch(adminContent, /collectionCreate|collectionUpdate|collectionAddProducts|collectionRemoveProducts/);
+  assert.match(adminContent, /metaobjectDelete/);
+  assert.doesNotMatch(adminContent, /collectionCreate|collectionUpdate|collectionDelete|collectionAddProducts|collectionRemoveProducts/);
   assert.match(storefrontContent, /maxWidth: 2400/);
   assert.match(storefrontContent, /preferredContentType: WEBP/);
   assert.match(contentModel, /shopPageLayouts/);
+  assert.match(contentModel, /fixedShopPages/);
+  assert.match(contentModel, /SHOP_COLLECTION_GROUP_TYPE/);
+  assert.match(contentModel, /editorialSectionOptions/);
   assert.match(contentModel, /shop\//);
   assert.match(actions, /saveShopPageAction/);
   assert.match(actions, /restoreShopPageRevisionAction/);
+  assert.match(actions, /deleteShopPagePresentationAction/);
+  assert.match(actions, /saveShopCollectionGroupAction/);
+  assert.match(actions, /deleteShopCollectionGroupAction/);
+  assert.match(storefrontCatalog, /buildStorefrontCollectionGroups/);
+  assert.match(storefrontCatalog, /product\.collections\?\.some/);
+  assert.match(catalogQuery, /badge: metafield\(namespace: "custom", key: "badge"\)/);
+  assert.match(catalogQuery, /collections\(first: 12\)/);
   assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);
