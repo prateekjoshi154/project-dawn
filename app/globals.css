@@ -267,6 +267,7 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
 .product-gallery-t-shirts .gallery-media.mode-full img { transform: scale(1.42); }
 .product-gallery-t-shirts .gallery-media.mode-art img { padding: 0; transform: scale(1.2); }
 .gallery-media.mode-detail img { object-fit: cover; transform: scale(1.32); }
+.product-gallery .product-gallery-main .gallery-media img { padding: 0; object-fit: contain; transform: none; }
 .gallery-count { position: absolute; z-index: 2; right: 14px; bottom: 14px; padding: 7px 10px; border-radius: 999px; background: rgba(245,242,234,.88); backdrop-filter: blur(8px); font: 9px/1 "Courier New", monospace; }
 .gallery-toolbar { min-height: 56px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
 .gallery-active-label { font: 10px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: .06em; }
@@ -569,7 +570,7 @@ footer { padding: 70px 3vw 28px; background: var(--ink); color: var(--white); }
   .catalog-group-heading h2 { font-size: 14vw; }
   .catalog-group-heading.is-overlay { left: 16px; right: 16px; bottom: 22px; gap: 12px; }
   .product-gallery-main { height: clamp(260px, calc(100svh - 330px), 480px); min-height: 0; aspect-ratio: auto; border-radius: 14px; }
-  .product-gallery-main .gallery-media.mode-model img { object-fit: cover; }
+  .product-gallery-main .gallery-media.mode-model img { object-fit: contain; }
   .gallery-toolbar { min-height: 52px; }
   .gallery-hint { display: none; }
   .gallery-arrows { left: 8px; right: 8px; }
