@@ -403,6 +403,7 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(actions, /deleteShopPagePresentationAction/);
   assert.match(actions, /saveShopCollectionGroupAction/);
   assert.match(actions, /deleteShopCollectionGroupAction/);
+  assert.match(actions, /Date\.now\(\)\.toString\(36\)/);
   assert.match(storefrontCatalog, /buildStorefrontCollectionGroups/);
   assert.match(storefrontCatalog, /product\.collections\?\.some/);
   assert.match(catalogQuery, /badge: metafield\(namespace: "custom", key: "badge"\)/);

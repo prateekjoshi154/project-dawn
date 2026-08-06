@@ -2420,6 +2420,9 @@ Exact stopping point:
   generated internal handles and server-side combination validation.
 - Fixed Shop page presentation lookup so a collection-group record cannot be
   mistaken for the page banner/layout record.
+- Final stale-path review also made new collection-group record handles unique,
+  preventing a reassigned group's former collection from colliding if it is
+  added again later.
 - Preserved live availability, zero-stock grey state, M-size fallback,
   maximum-in-bag, product pages, BAG and checkout logic. No commerce mutation,
   new secret, scope, database or cache was added.

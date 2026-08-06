@@ -319,7 +319,9 @@ export async function saveShopCollectionGroupAction(formData: FormData) {
 
     await saveAdminContentSection({
       id: existing?.id,
-      handle: existing?.handle || `group-${pageHandle}-${collectionHandle}`,
+      handle:
+        existing?.handle ||
+        `group-${pageHandle}-${collectionHandle}-${Date.now().toString(36)}`,
       page,
       sectionType: SHOP_COLLECTION_GROUP_TYPE,
       title: value(formData, "title") || collection.title,
