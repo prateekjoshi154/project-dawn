@@ -46,8 +46,12 @@ export default async function SettingsPage({
           <ModelStatus label="DAWN rollback revision" ready={models?.revision} />
           <ModelStatus label="DAWN product card image" ready={models?.cardImage} />
           <ModelStatus label="DAWN product card badge" ready={models?.badge} />
+          <ModelStatus label="Product material" ready={models?.material} />
+          <ModelStatus label="Product fit" ready={models?.fit} />
+          <ModelStatus label="Product care" ready={models?.care} />
+          <ModelStatus label="Product detail lines" ready={models?.detailLines} />
         </div>
-        <p className="admin-help">Creates only missing definitions, then verifies all four. Repeated checks do not duplicate models. It does not create products or change inventory.</p>
+        <p className="admin-help">Creates only missing definitions, then verifies all eight. Repeated checks do not duplicate models. Product content values remain editable in Shopify; this does not create products or change inventory.</p>
         <form action={bootstrapContentModelsAction}><CsrfField token={session.csrf} /><AdminSubmitButton disabled={session.role !== "owner" || !shopify.credentialsConfigured} label="Create or verify models" pendingLabel="Verifying…" /></form>
       </section>
     </>

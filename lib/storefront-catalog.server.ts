@@ -1,6 +1,7 @@
 import {
   products as fallbackProducts,
   type Product,
+  type ProductColorOption,
   type ProductGalleryItem,
 } from "./catalog.ts";
 import {
@@ -35,11 +36,55 @@ function optionValues(product: ShopifyCatalogProduct, optionName: string) {
   return option?.optionValues.map((value) => value.name.trim()).filter(Boolean) ?? [];
 }
 
+function colorOptions(product: ShopifyCatalogProduct): ProductColorOption[] {
+  const option = product.options.find(
+    (candidate) => normalize(candidate.name) === "color",
+  );
+
+  return option?.optionValues.flatMap((value) => {
+    const name = value.name.trim();
+    return name ? [{ name, swatch: value.swatch?.color ?? null }] : [];
+  }) ?? [];
+}
+
+function metafieldText(field: { value: string } | null) {
+  const value = field?.value.trim();
+  return value || null;
+}
+
+function metafieldList(field: { value: string } | null) {
+  if (!field) return null;
+  try {
+    const value: unknown = JSON.parse(field.value);
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim())).map((item) => item.trim())
+      : null;
+  } catch {
+    return field.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+  }
+}
+
+function validCompareAtPrice(pricePaise: number, compareAtPricePaise: number | null) {
+  return compareAtPricePaise !== null && compareAtPricePaise > pricePaise
+    ? compareAtPricePaise
+    : null;
+}
+
 function firstDescriptionParagraph(description: string) {
   return description
-    .split(/\r?\n/)
+    .split(/\r?\n|•/)
     .map((line) => line.trim())
     .find((line) => line && !/^[•*-]\s/.test(line));
+}
+
+function imageColorTags(altText: string | null) {
+  return Array.from(altText?.matchAll(/\[(?:colou?r):([^\]]+)\]/gi) ?? [])
+    .map((match) => match[1]?.trim())
+    .filter((value): value is string => Boolean(value));
+}
+
+function cleanImageAltText(altText: string | null) {
+  return altText?.replace(/\s*\[(?:colou?r):[^\]]+\]\s*/gi, " ").trim() || null;
 }
 
 function galleryItemFromShopifyImage(
@@ -51,11 +96,73 @@ function galleryItemFromShopifyImage(
     label: fallback?.label ?? `View ${index + 1}`,
     src: image.url,
     alt:
-      image.altText?.trim() ||
+      cleanImageAltText(image.altText) ||
       fallback?.alt ||
       `Product image ${index + 1}`,
     mode: fallback?.mode ?? (index < 2 ? "model" : "full"),
   };
+}
+
+function uniqueGalleryItems(items: ProductGalleryItem[]) {
+  return Array.from(new Map(items.map((item) => [item.src, item])).values());
+}
+
+function buildColorGalleries(
+  product: ShopifyCatalogProduct,
+  gallery: ProductGalleryItem[],
+  colors: ProductColorOption[],
+) {
+  if (colors.length <= 1) return {};
+  const colorNames = new Set(colors.map((color) => normalize(color.name)));
+  const hasTaggedColorMedia = product.images.nodes.some((image) =>
+    imageColorTags(image.altText).some((tag) => colorNames.has(normalize(tag))),
+  );
+  const variantPrimaryImages = colors.flatMap((color) => {
+    const variant = product.variants.nodes.find((candidate) =>
+      candidate.selectedOptions.some(
+        (option) => normalize(option.name) === "color" && normalize(option.value) === normalize(color.name),
+      ) && Boolean(candidate.image),
+    );
+    return variant?.image?.url ? [variant.image.url] : [];
+  });
+  if (!hasTaggedColorMedia && new Set(variantPrimaryImages).size !== colors.length) {
+    return {};
+  }
+  const galleryByUrl = new Map(gallery.map((item) => [item.src, item]));
+  const sharedItems = [
+    ...product.images.nodes.flatMap((image) => {
+      const shared = imageColorTags(image.altText).some((tag) =>
+        ["all", "shared"].includes(normalize(tag)),
+      );
+      const item = galleryByUrl.get(image.url);
+      return shared && item ? [item] : [];
+    }),
+    ...gallery.filter((item) => item.mode === "guide"),
+  ];
+
+  return Object.fromEntries(colors.flatMap((color) => {
+    const taggedItems = product.images.nodes.flatMap((image) => {
+      const matchesColor = imageColorTags(image.altText).some(
+        (tag) => normalize(tag) === normalize(color.name),
+      );
+      const item = galleryByUrl.get(image.url);
+      return matchesColor && item ? [item] : [];
+    });
+    const variantItems = product.variants.nodes.flatMap((variant) => {
+      const matchesColor = variant.selectedOptions.some(
+        (option) => normalize(option.name) === "color" && normalize(option.value) === normalize(color.name),
+      );
+      if (!matchesColor || !variant.image) return [];
+      return [
+        galleryByUrl.get(variant.image.url) ??
+          galleryItemFromShopifyImage(variant.image, 0),
+      ];
+    });
+    const specificItems = taggedItems.length ? taggedItems : variantItems;
+    return specificItems.length
+      ? [[color.name, uniqueGalleryItems([...specificItems, ...sharedItems])]]
+      : [];
+  }));
 }
 
 function mergeGallery(
@@ -95,10 +202,17 @@ export function mapShopifyProduct(
 ): Product {
   const gallery = mergeGallery(product, fallback);
   const sizeValues = optionValues(product, "Size");
-  const colorValues = optionValues(product, "Color");
-  const firstVariantPrice = product.variants.nodes
-    .map((variant) => moneyToPaise(variant.price.amount))
-    .find((price): price is number => price !== null);
+  const shopifyColors = colorOptions(product);
+  const colors = shopifyColors.length ? shopifyColors : (fallback?.colors ?? []);
+  const firstVariant = product.variants.nodes.find(
+    (variant) => moneyToPaise(variant.price.amount) !== null,
+  );
+  const firstVariantPrice = firstVariant
+    ? moneyToPaise(firstVariant.price.amount)
+    : null;
+  const firstVariantCompareAtPrice = firstVariant?.compareAtPrice
+    ? moneyToPaise(firstVariant.compareAtPrice.amount)
+    : null;
   const fallbackCardImageIndex = fallback
     ? fallback.gallery.findIndex((item) => item.src === fallback.image)
     : 0;
@@ -121,21 +235,24 @@ export function mapShopifyProduct(
     name: product.title.trim() || fallback?.name || "DAWN Original",
     subtitle: fallback?.subtitle ?? productType,
     pricePaise: firstVariantPrice ?? fallback?.pricePaise ?? 0,
+    compareAtPricePaise: validCompareAtPrice(
+      firstVariantPrice ?? fallback?.pricePaise ?? 0,
+      firstVariantCompareAtPrice ?? fallback?.compareAtPricePaise ?? null,
+    ),
     image: cardImage?.url ?? gallery[0]?.src ?? fallback?.image ?? "",
     cardImageMode: fallback?.cardImageMode,
     gallery,
-    color:
-      fallback?.color ||
-      colorValues.join(" / ") ||
-      "Colour details coming soon",
+    colorGalleries: buildColorGalleries(product, gallery, colors),
+    color: colors.map((color) => color.name).join(" / ") || "Colour details coming soon",
+    colors,
     badge: product.badge?.value.trim() || fallback?.badge || "New",
     collections: product.collections.nodes,
     sizes: sizeValues.length ? sizeValues : (fallback?.sizes ?? []),
     description,
-    material: fallback?.material ?? "Material details coming soon",
-    fit: fallback?.fit ?? "Fit details coming soon",
-    care: fallback?.care ?? "Care instructions coming soon",
-    details: fallback?.details ?? [],
+    material: metafieldText(product.material) ?? fallback?.material ?? "Material details coming soon",
+    fit: metafieldText(product.fit) ?? fallback?.fit ?? "Fit details coming soon",
+    care: metafieldText(product.care) ?? fallback?.care ?? "Care instructions coming soon",
+    details: metafieldList(product.detailLines) ?? fallback?.details ?? [],
     seoTitle: product.seo.title?.trim() || fallback?.seoTitle,
     seoDescription:
       product.seo.description?.trim() || fallback?.seoDescription,
@@ -156,6 +273,11 @@ export function mapShopifyProduct(
         availableForSale: variant.availableForSale,
         quantityAvailable: variant.quantityAvailable,
         pricePaise: moneyToPaise(variant.price.amount) ?? 0,
+        compareAtPricePaise: validCompareAtPrice(
+          moneyToPaise(variant.price.amount) ?? 0,
+          variant.compareAtPrice ? moneyToPaise(variant.compareAtPrice.amount) : null,
+        ),
+        imageUrl: variant.image?.url ?? null,
       })),
     },
   };

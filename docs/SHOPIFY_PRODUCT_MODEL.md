@@ -197,6 +197,13 @@ future Admin API integration creates and edits it.
 - Shopify supports one assigned image per variant. Keep all additional
   color-specific media in the product gallery; the custom Next.js storefront
   can group and filter that gallery when a color is selected.
+- Assign each colour variant its primary image in Shopify. For additional
+  colour-specific gallery media, include `[colour:Exact Shopify Color value]`
+  in that media item's alt text, for example `[colour:Rose gold] Model front`.
+  Use `[colour:shared]` only for media that should appear for every colour.
+  The storefront removes this marker from customer-facing alt text, switches
+  the complete gallery on colour selection and keeps the size guide shared.
+  Adding another Shopify Color value and tagged media requires no code change.
 - Keep original editable artwork in `source-assets/`; Shopify receives delivery
   copies, not the only master files.
 - Do not remove local fallback images until every Shopify media asset and

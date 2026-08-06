@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
@@ -8,6 +9,11 @@ import { useCart } from "./cart-context";
 
 export default function ProductCard({ product, index = 0, collectionTag }: { product: Product; index?: number; collectionTag?: string }) {
   const cart = useCart();
+  const router = useRouter();
+  const hasMultipleColors = product.colors.length > 1;
+  const discounted =
+    product.compareAtPricePaise !== null &&
+    product.compareAtPricePaise > product.pricePaise;
   const liveVariants =
     product.shopify?.variants.map((variant) => ({
       ...variant,
@@ -46,6 +52,7 @@ export default function ProductCard({ product, index = 0, collectionTag }: { pro
   if (cart.availabilityStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
   if (cart.availabilityStatus === "error") quickAddLabel = "AVAILABILITY UNAVAILABLE";
   if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
+  if (quickAddEnabled && hasMultipleColors) quickAddLabel = "CHOOSE COLOUR";
   if (cart.busy === "add") quickAddLabel = "ADDING...";
 
   return (
@@ -64,7 +71,11 @@ export default function ProductCard({ product, index = 0, collectionTag }: { pro
           className="quick-add"
           disabled={!quickAddEnabled}
           onClick={() => {
-            if (quickAddVariant?.id) void cart.addItem(quickAddVariant.id, 1);
+            if (hasMultipleColors) {
+              router.push(`/products/${product.slug}`);
+            } else if (quickAddVariant?.id) {
+              void cart.addItem(quickAddVariant.id, 1);
+            }
           }}
         >
           {quickAddLabel}
@@ -76,7 +87,10 @@ export default function ProductCard({ product, index = 0, collectionTag }: { pro
           <p>{product.subtitle}</p>
           <p>{product.color}</p>
         </Link>
-        <p className="price">{formatInr(product.pricePaise)}</p>
+        <p className={`price ${discounted ? "is-discounted" : ""}`}>
+          <span>{formatInr(product.pricePaise)}</span>
+          {discounted ? <del>{formatInr(product.compareAtPricePaise!)}</del> : null}
+        </p>
       </div>
     </article>
   );

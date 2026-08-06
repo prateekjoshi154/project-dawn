@@ -48,6 +48,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
   assert.doesNotMatch(catalogue, /grid-heavyweight-hoodie/);
+  assert.doesNotMatch(catalogue, /Vintage cream \/ Cobalt \/ Orange/);
   assert.match(productPage, /generateStaticParams/);
   assert.match(productPage, /<ProductDetail product=\{product\}/);
   assert.match(runtimeCatalogue, /getShopifyCatalogPage/);
@@ -55,11 +56,28 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(runtimeCatalogue, /mergeShopifyCatalog/);
   assert.match(runtimeCatalogue, /fallbackProducts\.flatMap/);
   assert.match(runtimeCatalogue, /Shopify catalogue unavailable; using the local fallback/);
+  assert.match(runtimeCatalogue, /imageColorTags/);
+  assert.match(runtimeCatalogue, /buildColorGalleries/);
+  assert.match(runtimeCatalogue, /\["all", "shared"\]/);
+  assert.match(runtimeCatalogue, /new Set\(variantPrimaryImages\)\.size !== colors\.length/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);
   assert.match(productDetail, /aria-label="Show next product photo"/);
   assert.match(productDetail, /photoScrollerRef/);
   assert.match(productDetail, /scroller\.scrollTo/);
   assert.doesNotMatch(productDetail, /scrollIntoView/);
+  assert.match(productCard, /compareAtPricePaise/);
+  assert.match(productCard, /<del>/);
+  assert.match(productDetail, /displayCompareAtPricePaise/);
+  assert.match(productDetail, /role="radiogroup"/);
+  assert.match(productDetail, /variant\.color/);
+  assert.match(productDetail, /variant\.imageUrl/);
+  assert.match(productDetail, /product\.colorGalleries\[color\] \?\? product\.gallery/);
+  assert.match(productDetail, /displayGallery\.map/);
+  assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
+  assert.doesNotMatch(productDetail, /Secure checkout is handled by Shopify/);
+  assert.doesNotMatch(productDetail, /DELIVERY &amp; RETURNS/);
+  assert.match(globalStyles, /\.colour-options/);
+  assert.match(globalStyles, /--swatch-color/);
   assert.match(globalStyles, /animation-timeline: view\(\)/);
   assert.match(globalStyles, /prefers-reduced-motion: reduce/);
   assert.match(globalStyles, /announcement-marquee/);
@@ -188,11 +206,16 @@ test("uses a typed server-first Shopify Storefront client", async () => {
   assert.match(client, /X-Shopify-Storefront-Access-Token/);
   assert.match(client, /SHOPIFY_STOREFRONT_API_VERSION/);
   assert.match(catalogue, /quantityAvailable/);
+  assert.match(catalogue, /compareAtPrice/);
+  assert.match(catalogue, /swatch \{ color \}/);
+  assert.match(catalogue, /material: metafield\(namespace: "custom", key: "material"\)/);
+  assert.match(catalogue, /detailLines: metafield\(namespace: "custom", key: "detail_lines"\)/);
   assert.match(catalogue, /cache: "no-store"/);
   assert.match(verificationScript, /getShopifyCatalogPage/);
   assert.match(verificationScript, /catalogueGate/);
-  assert.match(verificationScript, /Expected \$\{expectedProducts\.size\} Headless products/);
-  assert.match(verificationScript, /exactly five gallery images/);
+  assert.match(verificationScript, /Expected at least \$\{expectedProducts\.size\} Headless products/);
+  assert.match(verificationScript, /Color × Size combination/);
+  assert.match(verificationScript, /at least one gallery image/);
   assert.equal(
     packageManifest.scripts["shopify:verify"],
     "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",
@@ -358,6 +381,11 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(settingsPage, /DAWN rollback revision/);
   assert.match(settingsPage, /DAWN product card image/);
   assert.match(settingsPage, /DAWN product card badge/);
+  assert.match(settingsPage, /Product material/);
+  assert.match(settingsPage, /Product fit/);
+  assert.match(settingsPage, /Product care/);
+  assert.match(settingsPage, /Product detail lines/);
+  assert.match(settingsPage, /verifies all eight/);
   assert.match(productCardsPage, /Card badge/);
   assert.match(productCardsPage, /Save card presentation/);
   assert.match(deletePageForm, /window\.confirm/);
@@ -394,6 +422,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminContent, /menus\(first: 100\)/);
   assert.match(adminContent, /metafieldsSet/);
   assert.match(adminContent, /DAWN_BADGE_NAMESPACE/);
+  assert.match(adminContent, /PRODUCT_CONTENT_METAFIELD_DEFINITIONS/);
+  assert.match(adminContent, /list\.single_line_text_field/);
   assert.match(adminContent, /stagedUploadsCreate/);
   assert.match(adminContent, /menuUpdate/);
   assert.match(adminContent, /pageCreate/);
@@ -415,10 +445,12 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(actions, /saveShopCollectionGroupAction/);
   assert.match(actions, /deleteShopCollectionGroupAction/);
   assert.match(actions, /deleteContentSectionAction/);
+  assert.match(actions, /8\/8 verified/);
   assert.match(actions, /Date\.now\(\)\.toString\(36\)/);
   assert.match(storefrontCatalog, /buildStorefrontCollectionGroups/);
   assert.match(storefrontCatalog, /product\.collections\?\.some/);
   assert.match(catalogQuery, /badge: metafield\(namespace: "custom", key: "badge"\)/);
+  assert.match(catalogQuery, /care: metafield\(namespace: "custom", key: "care"\)/);
   assert.match(catalogQuery, /collections\(first: 12\)/);
   assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.match(catalogView, /catalog-banner-overlay/);

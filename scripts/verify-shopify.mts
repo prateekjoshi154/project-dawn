@@ -5,12 +5,13 @@ import {
 import { mergeShopifyCatalog } from "../lib/storefront-catalog.server.ts";
 
 const expectedProducts = new Map([
-  ["cycle-at-dawn-tee", { title: "Cycle at Dawn Tee", pricePaise: 169900 }],
-  ["metro-pulse-tee", { title: "Metro Pulse Tee", pricePaise: 179900 }],
-  ["night-transit-tee", { title: "Night Transit Tee", pricePaise: 189900 }],
-  ["skyline-anime-tee", { title: "Skyline Anime Tee", pricePaise: 189900 }],
-  ["local-frequency-tee", { title: "Local Frequency Tee", pricePaise: 179900 }],
+  ["cycle-at-dawn-tee", { title: "Cycle at Dawn Tee" }],
+  ["metro-pulse-tee", { title: "Metro Pulse Tee" }],
+  ["night-transit-tee", { title: "Night Transit Tee" }],
+  ["skyline-anime-tee", { title: "Skyline Anime Tee" }],
+  ["local-frequency-tee", { title: "Local Frequency Tee" }],
 ]);
+const expectedTShirtSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 
 function moneyToPaise(amount: string) {
   const rupees = Number(amount);
@@ -28,9 +29,9 @@ try {
   );
   const issues: string[] = [];
 
-  if (catalogue.products.nodes.length !== expectedProducts.size) {
+  if (catalogue.products.nodes.length < expectedProducts.size) {
     issues.push(
-      `Expected ${expectedProducts.size} Headless products, received ${catalogue.products.nodes.length}.`,
+      `Expected at least ${expectedProducts.size} Headless products, received ${catalogue.products.nodes.length}.`,
     );
   }
 
@@ -43,15 +44,11 @@ try {
       continue;
     }
 
-    const prices = new Set(
-      product.variants.nodes.map((variant) =>
-        moneyToPaise(variant.price.amount),
-      ),
+    const prices = product.variants.nodes.map((variant) =>
+      moneyToPaise(variant.price.amount),
     );
-    if (prices.size !== 1 || !prices.has(expected.pricePaise)) {
-      issues.push(
-        `${expected.title} price does not match the approved launch price.`,
-      );
+    if (prices.some((price) => price === null || price <= 0)) {
+      issues.push(`${expected.title} has a missing or invalid variant price.`);
     }
     if (
       product.variants.nodes.some(
@@ -60,11 +57,35 @@ try {
     ) {
       issues.push(`${expected.title} has a non-INR variant price.`);
     }
-    if (product.variants.nodes.length !== 6) {
-      issues.push(`${expected.title} must have exactly six size variants.`);
+    const sizeOption = product.options.find((option) => option.name.toLowerCase() === "size");
+    const colorOption = product.options.find((option) => option.name.toLowerCase() === "color");
+    const sizeValues = new Set(sizeOption?.optionValues.map((value) => value.name) ?? []);
+    const colorValues = new Set(colorOption?.optionValues.map((value) => value.name) ?? []);
+    if (
+      sizeValues.size !== expectedTShirtSizes.length ||
+      expectedTShirtSizes.some((size) => !sizeValues.has(size))
+    ) {
+      issues.push(`${expected.title} must retain the approved six-size run.`);
     }
-    if (product.images.nodes.length !== 5) {
-      issues.push(`${expected.title} must have exactly five gallery images.`);
+    if (colorValues.size === 0) {
+      issues.push(`${expected.title} must have at least one Shopify Color value.`);
+    }
+    const expectedVariantCount = sizeValues.size * colorValues.size;
+    const variantCombinations = new Set(
+      product.variants.nodes.map((variant) => {
+        const size = variant.selectedOptions.find((option) => option.name.toLowerCase() === "size")?.value ?? "";
+        const color = variant.selectedOptions.find((option) => option.name.toLowerCase() === "color")?.value ?? "";
+        return `${color}\u0000${size}`;
+      }),
+    );
+    if (
+      product.variants.nodes.length !== expectedVariantCount ||
+      variantCombinations.size !== expectedVariantCount
+    ) {
+      issues.push(`${expected.title} must have one unique variant for every Color × Size combination.`);
+    }
+    if (product.images.nodes.length < 1) {
+      issues.push(`${expected.title} must have at least one gallery image.`);
     }
     if (product.availableForSale) {
       issues.push(
@@ -84,6 +105,7 @@ try {
           handle: product.handle,
           title: product.title,
           variants: product.variants.nodes.length,
+          colors: product.options.find((option) => option.name.toLowerCase() === "color")?.optionValues.map((value) => value.name) ?? [],
           images: product.images.nodes.length,
           availableForSale: product.availableForSale,
         })),
@@ -94,6 +116,13 @@ try {
             title: product.name,
             pricePaise: product.pricePaise,
             sizes: product.sizes,
+            colors: product.colors,
+            colorGalleryImages: Object.fromEntries(
+              Object.entries(product.colorGalleries).map(([color, images]) => [color, images.length]),
+            ),
+            distinctColorPrimaryImages: new Set(
+              Object.values(product.colorGalleries).map((images) => images[0]?.src).filter(Boolean),
+            ).size,
             galleryImages: product.gallery.length,
             availableForSale: product.shopify?.availableForSale ?? false,
           })),

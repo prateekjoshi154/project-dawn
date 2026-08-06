@@ -30,6 +30,7 @@ export type ShopifyProductVariant = {
 export type ShopifyCatalogProduct = {
   availableForSale: boolean;
   badge: { value: string } | null;
+  care: { value: string } | null;
   cardImage: {
     reference: {
       id: string;
@@ -38,7 +39,9 @@ export type ShopifyCatalogProduct = {
   } | null;
   description: string;
   descriptionHtml: string;
+  detailLines: { value: string } | null;
   featuredImage: ShopifyImage | null;
+  fit: { value: string } | null;
   handle: string;
   id: string;
   images: {
@@ -48,8 +51,12 @@ export type ShopifyCatalogProduct = {
     name: string;
     optionValues: Array<{
       name: string;
+      swatch: {
+        color: string | null;
+      } | null;
     }>;
   }>;
+  material: { value: string } | null;
   productType: string;
   collections: {
     nodes: Array<{ id: string; handle: string; title: string }>;
@@ -113,6 +120,10 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
         productType
         availableForSale
         badge: metafield(namespace: "custom", key: "badge") { value }
+        material: metafield(namespace: "custom", key: "material") { value }
+        fit: metafield(namespace: "custom", key: "fit") { value }
+        care: metafield(namespace: "custom", key: "care") { value }
+        detailLines: metafield(namespace: "custom", key: "detail_lines") { value }
         cardImage: metafield(namespace: "dawn", key: "card_image") {
           reference {
             ... on MediaImage {
@@ -142,6 +153,7 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
           name
           optionValues {
             name
+            swatch { color }
           }
         }
         seo {
@@ -211,13 +223,17 @@ const COLLECTION_QUERY = `#graphql
         nodes {
           id handle title description descriptionHtml productType availableForSale
           badge: metafield(namespace: "custom", key: "badge") { value }
+          material: metafield(namespace: "custom", key: "material") { value }
+          fit: metafield(namespace: "custom", key: "fit") { value }
+          care: metafield(namespace: "custom", key: "care") { value }
+          detailLines: metafield(namespace: "custom", key: "detail_lines") { value }
           cardImage: metafield(namespace: "dawn", key: "card_image") {
             reference { ... on MediaImage { id image { id url altText width height } } }
           }
           featuredImage { id url altText width height }
           collections(first: 12) { nodes { id handle title } }
           images(first: 12) { nodes { id url altText width height } }
-          options { name optionValues { name } }
+          options { name optionValues { name swatch { color } } }
           seo { title description }
           variants(first: 50) {
             nodes {

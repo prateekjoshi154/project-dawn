@@ -98,8 +98,43 @@ export type DawnContentModelStatus = {
   revision: boolean;
   cardImage: boolean;
   badge: boolean;
+  material: boolean;
+  fit: boolean;
+  care: boolean;
+  detailLines: boolean;
   ready: boolean;
 };
+
+const PRODUCT_CONTENT_METAFIELD_DEFINITIONS = [
+  {
+    statusKey: "material" as const,
+    name: "DAWN product material",
+    key: "material",
+    description: "Product-specific material information displayed by the DAWN storefront.",
+    type: "multi_line_text_field",
+  },
+  {
+    statusKey: "fit" as const,
+    name: "DAWN product fit",
+    key: "fit",
+    description: "Product-specific fit information displayed by the DAWN storefront.",
+    type: "multi_line_text_field",
+  },
+  {
+    statusKey: "care" as const,
+    name: "DAWN product care",
+    key: "care",
+    description: "Product-specific care instructions displayed by the DAWN storefront.",
+    type: "multi_line_text_field",
+  },
+  {
+    statusKey: "detailLines" as const,
+    name: "DAWN product details",
+    key: "detail_lines",
+    description: "Ordered product-detail lines displayed by the DAWN storefront.",
+    type: "list.single_line_text_field",
+  },
+];
 
 const CONTENT_SECTION_DEFINITION = {
   name: "DAWN content section",
@@ -247,6 +282,10 @@ export async function getDawnContentModelStatus(): Promise<DawnContentModelStatu
     revision: { id: string } | null;
     cardImage: { id: string } | null;
     badge: { id: string } | null;
+    material: { id: string } | null;
+    fit: { id: string } | null;
+    care: { id: string } | null;
+    detailLines: { id: string } | null;
   }>(`#graphql
     query DawnContentDefinitions {
       section: metaobjectDefinitionByType(type: "${DAWN_CONTENT_SECTION_TYPE}") { id }
@@ -265,6 +304,18 @@ export async function getDawnContentModelStatus(): Promise<DawnContentModelStatu
           ownerType: PRODUCT
         }
       ) { id }
+      material: metafieldDefinition(
+        identifier: { namespace: "custom" key: "material" ownerType: PRODUCT }
+      ) { id }
+      fit: metafieldDefinition(
+        identifier: { namespace: "custom" key: "fit" ownerType: PRODUCT }
+      ) { id }
+      care: metafieldDefinition(
+        identifier: { namespace: "custom" key: "care" ownerType: PRODUCT }
+      ) { id }
+      detailLines: metafieldDefinition(
+        identifier: { namespace: "custom" key: "detail_lines" ownerType: PRODUCT }
+      ) { id }
     }
   `);
 
@@ -272,12 +323,20 @@ export async function getDawnContentModelStatus(): Promise<DawnContentModelStatu
   const revision = Boolean(definitions.revision);
   const cardImage = Boolean(definitions.cardImage);
   const badge = Boolean(definitions.badge);
+  const material = Boolean(definitions.material);
+  const fit = Boolean(definitions.fit);
+  const care = Boolean(definitions.care);
+  const detailLines = Boolean(definitions.detailLines);
   return {
     section,
     revision,
     cardImage,
     badge,
-    ready: section && revision && cardImage && badge,
+    material,
+    fit,
+    care,
+    detailLines,
+    ready: section && revision && cardImage && badge && material && fit && care && detailLines,
   };
 }
 
@@ -399,10 +458,44 @@ export async function ensureDawnContentModels() {
     );
   }
 
+  for (const definition of PRODUCT_CONTENT_METAFIELD_DEFINITIONS) {
+    if (status[definition.statusKey]) continue;
+    const data = await shopifyAdminRequest<{
+      metafieldDefinitionCreate: {
+        createdDefinition: { id: string } | null;
+        userErrors: ShopifyUserError[];
+      };
+    }, { definition: Record<string, unknown> }>(
+      `#graphql
+        mutation CreateDawnProductContentDefinition($definition: MetafieldDefinitionInput!) {
+          metafieldDefinitionCreate(definition: $definition) {
+            createdDefinition { id }
+            userErrors { field message code }
+          }
+        }
+      `,
+      {
+        definition: {
+          name: definition.name,
+          namespace: "custom",
+          key: definition.key,
+          description: definition.description,
+          ownerType: "PRODUCT",
+          type: definition.type,
+          access: { storefront: "PUBLIC_READ" },
+        },
+      },
+    );
+    requireNoUserErrors(
+      `Create ${definition.name} definition`,
+      data.metafieldDefinitionCreate.userErrors,
+    );
+  }
+
   const verified = await getDawnContentModelStatus();
   if (!verified.ready) {
     throw new ShopifyAdminError(
-      "Shopify did not confirm all four DAWN content models. Check the model status and try once more.",
+      "Shopify did not confirm all eight DAWN content models. Check the model status and try once more.",
       502,
     );
   }

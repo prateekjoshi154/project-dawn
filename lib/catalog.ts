@@ -12,6 +12,13 @@ export type ShopifyProductVariantReference = {
   availableForSale: boolean;
   quantityAvailable: number | null;
   pricePaise: number;
+  compareAtPricePaise: number | null;
+  imageUrl: string | null;
+};
+
+export type ProductColorOption = {
+  name: string;
+  swatch: string | null;
 };
 
 export type ShopifyProductReference = {
@@ -34,10 +41,13 @@ export type Product = {
   name: string;
   subtitle: string;
   pricePaise: number;
+  compareAtPricePaise: number | null;
   image: string;
   cardImageMode?: "model";
   gallery: ProductGalleryItem[];
+  colorGalleries: Record<string, ProductGalleryItem[]>;
   color: string;
+  colors: ProductColorOption[];
   badge: string;
   collections?: ShopifyCollectionReference[];
   sizes: string[];
@@ -67,6 +77,7 @@ export const products: Product[] = [
     name: "Cycle at Dawn Tee",
     subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 169900,
+    compareAtPricePaise: null,
     image: "/images/products/cycle-at-dawn/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -76,7 +87,9 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/cycle-at-dawn/art-back.png", alt: "Close view of the Cycle at Dawn photographic artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed black / Monochrome",
+    colorGalleries: {},
+    color: "Black",
+    colors: [{ name: "Black", swatch: "#111111" }],
     badge: "Photo Study",
     sizes: teeSizes,
     description: "A quiet 4:3 street photograph on the back, balanced by a compact DAWN horizon mark on the chest.",
@@ -92,6 +105,7 @@ export const products: Product[] = [
     name: "Metro Pulse Tee",
     subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 179900,
+    compareAtPricePaise: null,
     image: "/images/products/metro-pulse/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -101,7 +115,9 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/metro-pulse/art-front.png", alt: "Close view of the Metro Pulse map artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Vintage cream / Cobalt / Orange",
+    colorGalleries: {},
+    color: "Beige",
+    colors: [{ name: "Beige", swatch: "#d8c8aa" }],
     badge: "New",
     sizes: teeSizes,
     description: "A neo-brutalist movement map built from signals, arrows and an abstract transit rhythm.",
@@ -117,6 +133,7 @@ export const products: Product[] = [
     name: "Night Transit Tee",
     subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 189900,
+    compareAtPricePaise: null,
     image: "/images/products/night-transit/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -126,7 +143,9 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/night-transit/art-back.png", alt: "Close view of the Night Transit bus artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Deep cobalt / Ice blue / Ember",
+    colorGalleries: {},
+    color: "Blue",
+    colors: [{ name: "Blue", swatch: "#315b8f" }],
     badge: "Limited",
     sizes: teeSizes,
     description: "A late-night bus and flyover rendered like a technical blueprint, with a ticket-sized chest mark.",
@@ -142,6 +161,7 @@ export const products: Product[] = [
     name: "Skyline Anime Tee",
     subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 189900,
+    compareAtPricePaise: null,
     image: "/images/products/skyline-anime/model-front.webp",
     cardImageMode: "model",
     gallery: [
@@ -151,7 +171,9 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/skyline-anime/art-front.png", alt: "Close view of the original Skyline Anime artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed charcoal / Sunset",
+    colorGalleries: {},
+    color: "Gray",
+    colors: [{ name: "Gray", swatch: "#777777" }],
     badge: "Studio Art",
     sizes: teeSizes,
     description: "An entirely original rooftop character study with wind, skyline and the DAWN horizon built into one cinematic front print.",
@@ -167,6 +189,7 @@ export const products: Product[] = [
     name: "Local Frequency Tee",
     subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 179900,
+    compareAtPricePaise: null,
     image: "/images/products/local-frequency/model-front.webp",
     cardImageMode: "model",
     gallery: [
@@ -176,7 +199,9 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/local-frequency/art-front.png", alt: "Close view of the Local Frequency zine artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed burgundy / Cream / Sky",
+    colorGalleries: {},
+    color: "Red",
+    colors: [{ name: "Red", swatch: "#8f2f3d" }],
     badge: "Zine Study",
     sizes: teeSizes,
     description: "Rooftop wires, an analog cassette and a sleepy sunrise drawn like a warm art-school zine.",
