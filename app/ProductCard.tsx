@@ -7,7 +7,7 @@ import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { useCart } from "./cart-context";
 
-export default function ProductCard({ product, index = 0, collectionTag }: { product: Product; index?: number; collectionTag?: string }) {
+export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const cart = useCart();
   const router = useRouter();
   const hasMultipleColors = product.colors.length > 1;
@@ -64,7 +64,6 @@ export default function ProductCard({ product, index = 0, collectionTag }: { pro
         </Link>
         <span className="product-card-tags">
           <span className="product-badge">{product.badge}</span>
-          {collectionTag ? <span className="product-collection-tag">{collectionTag}</span> : null}
         </span>
         <button
           type="button"

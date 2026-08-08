@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogView from "../../CatalogView";
 import { getContentForStorefrontRequest } from "../../../lib/admin/preview.server";
 import { isShopPageLayout } from "../../../lib/admin/content-model";
-import { buildStorefrontCollectionGroups, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
+import { buildStorefrontCollectionGroupsFromShopify, getStorefrontCollection, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
 
 export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN working capsule." };
 
@@ -12,12 +12,13 @@ export default async function HoodiesPage({
   searchParams: Promise<{ "dawn-preview"?: string }>;
 }) {
   const query = await searchParams;
-  const [products, sections] = await Promise.all([
+  const [products, collection, sections] = await Promise.all([
     getStorefrontProducts(),
+    getStorefrontCollection("hoodies").catch(() => null),
     getContentForStorefrontRequest("shop/hoodies", query["dawn-preview"] === "1"),
   ]);
-  const hoodies = products.filter((product) => product.category === "hoodies");
-  const grouping = buildStorefrontCollectionGroups(products, hoodies, sections);
+  const hoodies = collection?.products ?? products.filter((product) => product.category === "hoodies");
+  const grouping = await buildStorefrontCollectionGroupsFromShopify(hoodies, sections);
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
   const desktopImage = presentation?.image ?? presentation?.mobileImage;
   const heroMedia = desktopImage ? {

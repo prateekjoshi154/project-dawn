@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogView from "../../CatalogView";
 import { getContentForStorefrontRequest } from "../../../lib/admin/preview.server";
 import { isShopPageLayout } from "../../../lib/admin/content-model";
-import { buildStorefrontCollectionGroups, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
+import { buildStorefrontCollectionGroupsFromShopify, getStorefrontCollection, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
 
 export const metadata: Metadata = { title: "T-Shirts", description: "Heavyweight oversized T-shirts from the DAWN working capsule." };
 
@@ -12,14 +12,15 @@ export default async function TShirtsPage({
   searchParams: Promise<{ "dawn-preview"?: string }>;
 }) {
   const query = await searchParams;
-  const [products, sections] = await Promise.all([
+  const [products, collection, sections] = await Promise.all([
     getStorefrontProducts(),
+    getStorefrontCollection("t-shirts").catch(() => null),
     getContentForStorefrontRequest("shop/t-shirts", query["dawn-preview"] === "1"),
   ]);
-  const tShirts = products.filter(
+  const tShirts = collection?.products ?? products.filter(
     (product) => product.category === "t-shirts" || product.category === "polos",
   );
-  const grouping = buildStorefrontCollectionGroups(products, tShirts, sections);
+  const grouping = await buildStorefrontCollectionGroupsFromShopify(tShirts, sections);
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
   const desktopImage = presentation?.image ?? presentation?.mobileImage;
   const heroMedia = desktopImage ? {

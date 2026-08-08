@@ -2478,6 +2478,49 @@ Exact stopping point:
 - Exact next action: wait for the latest Cloudflare branch preview, then run QA
   Set 1 and continue one subset at a time. Keep `main` frozen.
 
+### 7 August 2026 - Shopify product improvements and storefront fixes verified
+
+- Implemented and pushed `25d8c02` on the test branch: Shopify compare-at
+  pricing, Shopify-managed product detail/material/fit/care fields, exact
+  Shopify Color swatches/names and tagged color-gallery selection.
+- Implemented and pushed `b1026ec`: the main product viewer now contains every
+  Shopify image on desktop/mobile so color media is not zoomed or cropped.
+- The owner added color-media alt markers in Shopify and verified the gallery,
+  pricing and product-content changes on the Cloudflare test preview.
+- Ran the optimized production build and five safeguard tests for the image-fit
+  fix; both passed. No Admin, inventory, checkout, DNS or production changes
+  were made.
+- Expanded the expected Settings bootstrap from 4/4 to 8/8 definitions by
+  adding public product content fields: material, fit, care and product
+  details. The 8/8 idempotent confirmation is the first remaining Admin QA
+  check.
+- Exact next action: owner runs Set 1 from
+  `docs/PROJECT_DAWN_PENDING_QA.txt`, then reports only the first mismatch or
+  the completed set. Keep `main` frozen.
+
+### 9 August 2026 - Admin QA Sets 2 and 4 fixes completed locally
+
+- Recorded owner PASS for Admin QA Sets 1 and 3.
+- Added repeatable linked Home showcase cards with image/copy/link editing,
+  ordering, six semantic homepage positions and owner removal; fixed single
+  slots now reject duplicate creation while existing records remain editable.
+- Added the requested Below Products position and aligned the three DAWN Worlds
+  cards without changing their existing links.
+- Capped rollback retention at two previous versions per content record, with
+  best-effort deletion of older private revision metaobjects after edits.
+- Changed Shop-page groups to fetch selected Shopify collections independently
+  of parent-page membership and removed collection/group-title product tags.
+- Made Home and `/shop` prefer `new-drop`, and fixed T-Shirts/Hoodies routes
+  prefer their same-named Shopify collections, with safe compatibility fallbacks
+  until those collections are created.
+- Hid View Piece and reduced the Shopify badge footprint on mobile cards.
+- Verified TypeScript, optimized build, five safeguards and lint: all passed;
+  lint has zero errors and existing image-element warnings only.
+- No commit, push, deployment, Shopify mutation or production change occurred.
+  `main` stayed frozen.
+- Exact next action: review/push the scoped test-branch patch, then run focused
+  QA Set 2 before Set 4.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

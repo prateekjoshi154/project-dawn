@@ -27,9 +27,15 @@ prices or inventory. Navigation links use `/shop/{collection-handle}`.
 For a category made of several lines, assign products to line collections in
 Shopify, then choose and order those collections in DAWN Admin Shop pages. The
 T-Shirts page can therefore show DAWN Original, Polos and DAWN Street as
-separate sections. Matching home cards receive that configured section label.
-If a product belongs to multiple configured line collections, the first Admin
-section wins.
+separate sections. Each selected collection loads directly and does not need to
+be a subset of the parent collection. Its title is the section heading, not an
+extra product-card tag. If a product belongs to multiple configured line
+collections, the first Admin section wins.
+
+Create/publish dedicated collection handles `new-drop`, `t-shirts` and
+`hoodies` to control the fixed Home/Shop category routes entirely from Shopify.
+Until a named collection exists, that route keeps its previous safe fallback so
+an incomplete setup does not empty the preview.
 
 ## Current prototype state
 
@@ -154,7 +160,7 @@ Native Shopify fields:
 - Product type
 - Vendor
 - Product media and alt text
-- Variant options, price, optional SKU, weight and inventory
+- Variant options, price, compare-at price, optional SKU, weight and inventory
 - SEO title and meta description
 
 DAWN product metafields under namespace `custom`:
@@ -172,6 +178,14 @@ DAWN product metafields under namespace `custom`:
 Metafield definitions should be created once in Shopify before the storefront
 depends on them. The Storefront API access setting must be enabled only for
 fields that the public product page reads.
+
+### Sale pricing
+
+Shopify's native **Compare-at price** is the original price. Set a variant's
+current **Price** lower than its Compare-at price to show the sale presentation
+on DAWN product cards and the selected product-page variant. For a product-wide
+sale, set consistent values on every color-and-size variant; variants without a
+higher Compare-at price remain unchanged.
 
 ### Storefront query extension
 

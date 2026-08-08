@@ -68,6 +68,10 @@ Settings page shows live Ready/Missing state for both definitions and the two
 product-card metafields. Bootstrap creates only missing models and reports
 success only after a fresh query confirms 4/4.
 
+As of 7 August 2026, the bootstrap additionally creates/checks public product
+content metafields for material, fit, care and product details. The current
+success condition is therefore 8/8; the 4/4 count above is historical.
+
 Admin navigation and preview links disable automatic route prefetch. Unopened
 sections therefore perform no speculative Shopify reads; selected sections
 still load current data directly without a cache or additional storage layer.
@@ -203,9 +207,10 @@ After a save, the editor shows separate labelled desktop and mobile thumbnails
 so both responsive Shopify Files references can be verified without reopening
 the storefront preview.
 The same Shop pages screen includes the fixed `/shop/t-shirts` and
-`/shop/hoodies` routes. Their existing live Shopify product-category filters
-are unchanged; Admin controls only optional copy, layout and desktop/mobile
-presentation. Owners may remove a custom presentation after confirmation. This
+`/shop/hoodies` routes. They prefer dedicated same-named Shopify collections
+and retain the earlier product-category fallback until those collections exist;
+Admin controls only optional copy, layout and desktop/mobile presentation.
+Owners may remove a custom presentation after confirmation. This
 deletes only its DAWN metaobject and returns the route to its code/Shopify
 fallback; collections, products, inventory and Shopify Files are untouched.
 When Shopify has no collections, Admin shows the exact Shopify-first setup
@@ -219,15 +224,25 @@ Optional Shop page collection sections are stored as `collection_group`
 records in the same `dawn_content_section` model. Each record references one
 `/shop/{collection-handle}`, display order, copy and optional desktop/mobile
 Shopify Files. Storefront grouping reads each product's current Shopify
-collection memberships, so moving a product in Shopify updates the page without
-copying or re-saving that product in DAWN Admin. A product assigned to multiple
-configured groups appears in the first ordered group only. Removing a group
-deletes only its presentation record.
+collection directly, so it need not also be a member of the parent page
+collection. Moving a product in Shopify updates the page without copying or
+re-saving it in DAWN Admin. A product assigned to multiple configured groups
+appears in the first ordered group only. Removing a group deletes only its
+presentation record. Group titles are headings, not product-card tags.
+
+Home Content now separates approved fixed slots from repeatable showcase cards.
+Fixed single slots remain editable in place and reject accidental duplicates.
+**Add a showcase banner** creates a linked responsive image-and-copy card with
+ordering, owner removal and six semantic positions: below Hero, above/below
+Products, below DAWN Worlds, or above/below Afterlight. Each content record
+retains only its two newest private rollback snapshots; older snapshots
+are trimmed after a successful edit and are never read by the storefront.
 
 ## Preview QA before deployment
 
 1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.
-2. Sign in as owner and run **Create or verify models** once; confirm 4/4.
+2. Sign in as owner and run **Create or verify models** once; confirm 8/8 and
+   repeat once to confirm the operation is idempotent.
 3. Verify owner/editor/viewer permissions and failed-login throttling.
 4. Upload desktop/mobile test banners, preview, publish, hide, restore and
    rollback; confirm existing animation and responsive layout remain intact.
@@ -240,7 +255,7 @@ deletes only its presentation record.
    revision and confirm collection-product changes appear automatically.
 8. Configure DAWN Original, Polos and DAWN Street as ordered sections on the
    T-Shirts page; confirm headings, optional responsive banners, product order
-   and matching home-card labels on desktop/mobile.
+   without collection-title card tags on desktop/mobile.
 9. Re-run zero-stock card, M-size fallback, product page, BAG and hosted checkout
    regression checks. No admin action should change stock.
 10. Remove the temporary custom presentation in DAWN Admin first, then delete
@@ -261,6 +276,14 @@ locks, owner-only Content/revision cleanup and responsive hero overlays. Build,
 TypeScript, all five safeguards and lint pass. Continue with the compact pending
 matrix in `docs/PROJECT_DAWN_PENDING_QA.txt`.
 
-`/shop`/NEW DROP is not yet collection-scoped: it still reads all Storefront
-products. A later focused change must source a dedicated published Shopify
-collection such as `new-drop`; membership remains Shopify-only.
+Product-field expansion on 7 August 2026 adds the four public product-content
+definitions above. The original 4/4 Admin pass remains historical; confirm the
+new 8/8 status before continuing the remaining Admin QA sets. Product prices,
+discounts, variants, inventory and orders remain Shopify-only.
+
+Admin QA update on 9 August 2026: Sets 1 and 3 passed. The local Set 2/4
+correction adds the repeatable Home cards, independent collection groups,
+two-version retention and mobile card cleanup described above. Home and `/shop`
+prefer `new-drop`; fixed routes prefer `t-shirts` and `hoodies`, with safe
+fallbacks until those collections exist. TypeScript, optimized build, all five
+safeguards and lint pass. Focused preview QA remains pending after branch push.

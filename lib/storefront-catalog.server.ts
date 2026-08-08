@@ -405,3 +405,56 @@ export function buildStorefrontCollectionGroups(
 
   return { groups, ungroupedProducts, displayProducts };
 }
+
+export async function buildStorefrontCollectionGroupsFromShopify(
+  baseProducts: Product[],
+  sections: DawnContentSection[],
+) {
+  const visibleSections = sections.filter(
+    (section) => section.sectionType === SHOP_COLLECTION_GROUP_TYPE && section.visible,
+  );
+  const handles = Array.from(new Set(visibleSections.flatMap((section) => {
+    const handle = shopCollectionHandleFromUrl(section.ctaUrl);
+    return handle ? [handle] : [];
+  })));
+  const collections = await Promise.all(
+    handles.map(async (handle) => {
+      try {
+        return [handle, await getStorefrontCollection(handle)] as const;
+      } catch {
+        return [handle, null] as const;
+      }
+    }),
+  );
+  const productsByHandle = new Map(
+    collections.map(([handle, collection]) => [handle, collection?.products ?? []]),
+  );
+  const assigned = new Set<string>();
+  const groups = visibleSections.flatMap((section): StorefrontCollectionGroup[] => {
+    const handle = shopCollectionHandleFromUrl(section.ctaUrl);
+    if (!handle) return [];
+    const products = (productsByHandle.get(handle) ?? []).filter(
+      (product) => !assigned.has(product.id),
+    );
+    if (!products.length) return [];
+    products.forEach((product) => assigned.add(product.id));
+    return [{
+      id: section.id,
+      handle,
+      title: section.title,
+      eyebrow: section.eyebrow,
+      introduction: section.body,
+      image: section.image ?? section.mobileImage,
+      mobileImage: section.mobileImage,
+      altText: section.altText,
+      products,
+    }];
+  });
+  const ungroupedProducts = baseProducts.filter((product) => !assigned.has(product.id));
+  const displayProducts = [
+    ...groups.flatMap((group) => group.products),
+    ...ungroupedProducts,
+  ];
+
+  return { groups, ungroupedProducts, displayProducts };
+}

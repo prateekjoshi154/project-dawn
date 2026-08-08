@@ -72,12 +72,11 @@ Do not automatically reset, clean, discard, reformat, pull, merge, push, install
 
 Do not assume the current checked-out branch. Verify it. Do not push directly to `main` without the user's explicit approval after preview verification.
 
-Verified Git checkpoint after the 6 August 2026 implementation push: current
-branch `codex/shopify-headless-migration`, `HEAD`/upstream `b11e84f`, ahead/
-behind `0/0`; `origin/main` is still `ba4cfcc`, with the test branch `24` commits
-ahead and `0` behind. Local `main` remains stale at `eb100c4`. This document
-sync is expected to add one documentation-only commit above `b11e84f`; always
-verify the final HEAD instead of assuming it. Keep `main` frozen.
+Verified Git checkpoint on 7 August 2026: current branch
+`codex/shopify-headless-migration`, `HEAD`/upstream `b1026ec`, ahead/behind
+`0/0`; `origin/main` is still `ba4cfcc`, with the test branch `32` commits
+ahead and `0` behind. Local `main` remains stale at `eb100c4`. Always verify
+the final HEAD instead of assuming it. Keep `main` frozen.
 
 The worktree intentionally retains user-owned items that were not staged:
 modified `imports/shopify/README.md`, plus `.pnpm-store/`, `output/`, `tmp/`,
@@ -851,3 +850,47 @@ not hardcode product lists or add product-management controls to DAWN Admin.
 Exact next action: wait for the latest test-branch Cloudflare build, then run
 Pending QA Set 1 from `docs/PROJECT_DAWN_PENDING_QA.txt` and continue one subset
 at a time. Keep `main` frozen.
+
+### Shopify product improvements and image-fit fix - 7 August 2026
+
+Commits `25d8c02` and `b1026ec` are pushed to the test branch and owner-verified
+on its Cloudflare preview. Shopify compare-at pricing now displays a variant's
+current and struck-through original price on cards and product pages. Product
+Details, Material & Fit and Care read public Shopify product metafields; exact
+Shopify Color swatches/names select the matching color-and-size variant and its
+tagged gallery. Shared tagged media remains in each gallery. The main viewer
+uses contain fitting on desktop/mobile so new Shopify images are never zoomed
+or cropped.
+
+The Settings bootstrap now checks eight definitions: content section, revision,
+card image, badge, material, fit, care and product details. The former 4/4
+Admin pass remains valid for the original models, but the owner must run the
+idempotent 8/8 check as the first current Admin QA action. No commerce-write
+path was added to DAWN Admin. Build and safeguards passed; `main` is frozen.
+
+Exact next action: run Set 1 in `docs/PROJECT_DAWN_PENDING_QA.txt`, starting
+with Settings 8/8, then proceed one QA set at a time.
+
+### Admin QA Sets 2 and 4 correction checkpoint - 9 August 2026
+
+The owner passed Sets 1 and 3. Set 2 found that multiple Home Promotion records
+competed for the fixed Afterlight slot. Set 4 found that child groups were
+restricted to products also in the parent collection and repeated their heading
+as an unwanted card tag.
+
+The local, unpushed test-branch correction adds a distinct repeatable Home
+showcase type with responsive image, editable copy/link, ordering, owner removal
+and six semantic homepage positions, including directly below Products. Fixed
+single slots reject duplicates. DAWN Worlds cards use equal aligned columns,
+image ratios and copy baselines without changing their existing links.
+Content history retains the two newest prior snapshots. Shop groups now fetch
+each chosen Shopify collection directly; group tags are removed while Shopify
+product badges remain. Home and `/shop` prefer `new-drop`; fixed routes prefer
+`t-shirts` and `hoodies`, with prior safe fallbacks until each exists. Mobile
+View Piece is hidden and its badge is smaller.
+
+TypeScript, optimized build, five safeguards and lint pass locally. No commit,
+push, deployment or Shopify mutation occurred. `main` remains frozen.
+
+Exact next action: push only the scoped test-branch changes, then run focused
+QA Set 2 before Set 4 from `docs/PROJECT_DAWN_PENDING_QA.txt`.

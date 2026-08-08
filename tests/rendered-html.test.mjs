@@ -38,6 +38,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   ]);
 
   assert.match(page, /<Storefront products=\{products\} sections=\{sections\}/);
+  assert.match(page, /getStorefrontCollection\("new-drop"\)/);
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
@@ -67,6 +68,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.doesNotMatch(productDetail, /scrollIntoView/);
   assert.match(productCard, /compareAtPricePaise/);
   assert.match(productCard, /<del>/);
+  assert.doesNotMatch(productCard, /collectionTag/);
   assert.match(productDetail, /displayCompareAtPricePaise/);
   assert.match(productDetail, /role="radiogroup"/);
   assert.match(productDetail, /variant\.color/);
@@ -87,6 +89,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.afterlight-teaser-copy \{[^}]*min-width: 0;[^}]*max-width: 100%/);
   assert.match(globalStyles, /\.afterlight-teaser-copy h2 \{ font-size: clamp\(48px,15\.5vw,68px\)/);
   assert.match(globalStyles, /\.takeover-chapters h2 \{ min-width: 0; max-width: 100%; font-size: clamp\(38px,11\.8vw,50px\)/);
+  assert.match(globalStyles, /\.product-view \{ display: none; \}/);
+  assert.match(globalStyles, /\.product-card-tags \{ top: 8px; left: 8px; right: 8px;/);
+  assert.match(globalStyles, /\.world-grid \{[^}]*grid-template-columns: repeat\(3,minmax\(0,1fr\)\)/);
+  assert.doesNotMatch(globalStyles, /world-card-large/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /navigation\.map/);
@@ -351,6 +357,10 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.doesNotMatch(contentPage, /name="handle"[^>]*required/);
   assert.match(contentPage, /Saved mobile image/);
   assert.match(contentPage, /ContentDeleteForm/);
+  assert.match(contentPage, /Add a showcase banner/);
+  assert.match(contentPage, /name="showcasePlacement"/);
+  assert.match(contentPage, /homeShowcasePlacements\.map/);
+  assert.match(contentPage, /Destination link/);
   assert.match(shopPagesPage, /stored in Shopify Files automatically/);
   assert.match(shopPagesPage, /Products and collection membership remain Shopify-only/);
   assert.match(shopPagesPage, /getAdminShopPageWorkspace/);
@@ -369,10 +379,13 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(shopCollectionPage, /getStorefrontCollection/);
   assert.match(shopCollectionPage, /getContentForStorefrontRequest/);
   assert.match(shopCollectionPage, /showCategoryTabs=\{false\}/);
+  assert.match(shopCollectionPage, /buildStorefrontCollectionGroupsFromShopify/);
   assert.match(tShirtsPage, /getContentForStorefrontRequest\("shop\/t-shirts"/);
   assert.match(tShirtsPage, /product\.category === "t-shirts"/);
+  assert.match(tShirtsPage, /getStorefrontCollection\("t-shirts"\)/);
   assert.match(hoodiesPage, /getContentForStorefrontRequest\("shop\/hoodies"/);
   assert.match(hoodiesPage, /product\.category === "hoodies"/);
+  assert.match(hoodiesPage, /getStorefrontCollection\("hoodies"\)/);
   assert.match(shopPresentationDeleteForm, /Shopify collection and products will stay untouched/);
   assert.match(navigationPage, /\/shop\/\{collection\.handle\}/);
   assert.match(pagesPage, /Save page changes/);
@@ -431,6 +444,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminContent, /metaobjectDelete/);
   assert.match(adminContent, /deleteAdminContentSection/);
   assert.match(adminContent, /revision\.resourceId === existing\.id/);
+  assert.match(adminContent, /CONTENT_REVISION_RETENTION = 2/);
+  assert.match(adminContent, /Fixed page sections cannot be duplicated/);
   assert.doesNotMatch(adminContent, /collectionCreate|collectionUpdate|collectionDelete|collectionAddProducts|collectionRemoveProducts/);
   assert.match(storefrontContent, /maxWidth: 2400/);
   assert.match(storefrontContent, /preferredContentType: WEBP/);
@@ -438,6 +453,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentModel, /fixedShopPages/);
   assert.match(contentModel, /SHOP_COLLECTION_GROUP_TYPE/);
   assert.match(contentModel, /editorialSectionOptions/);
+  assert.match(contentModel, /HOME_SHOWCASE_TYPE/);
+  assert.match(contentModel, /after_products/);
   assert.match(contentModel, /shop\//);
   assert.match(actions, /saveShopPageAction/);
   assert.match(actions, /restoreShopPageRevisionAction/);
@@ -447,8 +464,12 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(actions, /deleteContentSectionAction/);
   assert.match(actions, /8\/8 verified/);
   assert.match(actions, /Date\.now\(\)\.toString\(36\)/);
+  assert.match(actions, /This fixed page section already exists/);
+  assert.match(actions, /encodeHomeShowcaseSortOrder/);
   assert.match(storefrontCatalog, /buildStorefrontCollectionGroups/);
   assert.match(storefrontCatalog, /product\.collections\?\.some/);
+  assert.match(storefrontCatalog, /buildStorefrontCollectionGroupsFromShopify/);
+  assert.match(storefrontCatalog, /productsByHandle/);
   assert.match(catalogQuery, /badge: metafield\(namespace: "custom", key: "badge"\)/);
   assert.match(catalogQuery, /care: metafield\(namespace: "custom", key: "care"\)/);
   assert.match(catalogQuery, /collections\(first: 12\)/);
@@ -457,6 +478,10 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(catalogView, /catalog-group-heading is-overlay/);
   assert.match(catalogView, /media\.mobile\.url/);
   assert.match(storefront, /afterlight-teaser-media/);
+  assert.match(storefront, /HomeShowcaseCards/);
+  assert.match(storefront, /showcasesAt\("after_products"\)/);
+  assert.doesNotMatch(storefront, /world-card-large/);
+  assert.doesNotMatch(catalogView, /collectionTag/);
   assert.match(afterlightPage, /afterlight-hero-media/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);

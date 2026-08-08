@@ -1,5 +1,5 @@
 PROJECT DAWN — PENDING ADMIN + STOREFRONT QA
-Updated: 6 August 2026
+Updated: 9 August 2026
 Environment: https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev
 
 RULES
@@ -12,43 +12,59 @@ RULES
 ALREADY PASSED — DO NOT REPEAT UNTIL FINAL SMOKE
 - Owner login and refresh/session persistence.
 - Settings Create or verify models: 4/4, including repeated verification.
+  The four new product-content definitions require the focused 8/8 recheck in
+  Set 1 below.
 - Product Cards: product discovery, card-image selection and badge save.
 - New Shopify product automatically appearing in Admin and storefront.
 - Editorial Pages: create, edit, draft/publish and permanent delete.
 - Initial Shop page desktop/mobile upload and responsive image swap.
 - Zero-stock card, live size availability, M fallback, maximum-in-bag, BAG and
   checkout inventory-race tests passed before this milestone.
+- Shopify product-improvement preview: per-variant compare-at pricing, Shopify
+  material/fit/care/detail content, exact color swatches/names, tagged
+  color-gallery switching and full-image contain fitting passed on the test
+  preview. Product and variant management remains Shopify-only.
+- Admin Set 1 passed: deployment/session/sidebar safety, Settings 8/8,
+  duplicate-submit lock and self-clearing notices.
+- Admin Set 3 passed: Shop-page presentation, responsive hero media and layout
+  switching.
 
-SET 1 — DEPLOYMENT AND ADMIN SAFETY
+SET 1 — PASSED 9 AUGUST 2026 — DEPLOYMENT AND ADMIN SAFETY
 1. Wait for the b11e84f-or-later branch preview to show Success in Cloudflare.
 2. Open /admin, sign in, refresh, then open every sidebar page once.
    PASS: no login loop, missing-configuration banner or page-load error.
+2a. In Settings, run Create or verify models once.
+   PASS: all eight statuses are Ready (content section, revision, card image,
+   badge, material, fit, care and product details); a second run is harmless.
 3. On any safe draft form, click Save/Create once and try clicking again while
    it is working.
    PASS: button changes to Saving/Creating and disables; only one record exists.
 4. Confirm success/error notices disappear after about 5–6 seconds.
 
-SET 2 — CONTENT: RESPONSIVE HERO, DRAFT, ROLLBACK, DELETE
-Use an existing duplicate test section if present; otherwise create one draft.
-Example: Home — Promotion, title "DAWN QA PROMO", eyebrow "QA / PREVIEW",
-body "Responsive banner verification", CTA "VIEW SHOP", path "/shop".
-1. Leave Published and visible OFF. Upload clearly different desktop and mobile
-   images, click Create once, and use Preview Home.
-   PASS: draft appears only in signed preview; heading/body/CTA are over the
-   image on desktop and Chrome Ctrl+Shift+M mobile view; mobile image swaps.
-2. Edit the title, publish it, save, then open the preview route without
-   dawn-preview=1.
-   PASS: published copy appears once; no duplicate section was created.
-3. Hide it and preview again; then restore the previous saved version.
-   PASS: hidden content leaves the public view; restore recovers prior content.
-4. As owner, use Permanently delete section on every accidental QA duplicate.
-   Cancel the first confirmation once, then confirm.
-   PASS: cancel changes nothing; confirm removes the section and its rollback
-   records. Uploaded Shopify Files remain available for reuse.
-5. Repeat only the responsive-image check on Studio Hero and Afterlight Hero.
-   PASS: mobile asset swaps and the existing editable hero copy stays in front.
+SET 2 — FOCUSED RETEST AFTER NEXT BRANCH PUSH — CONTENT SHOWCASE CARDS
+Original result: FAIL. Reusing Home Promotion replaced the fixed Afterlight
+slot, and another record replaced the previous test record.
+1. Confirm Hero, Manifesto, Collection cards, Takeover and Home Promotion remain
+   present and editable as their existing approved sections.
+2. Use Content > Add a showcase banner. Add image, title/body, link label,
+   destination /shop/joggers, placement Below Products and order 2. Publish.
+   PASS: a new linked full-width card appears after the complete product grid
+   and before DAWN Worlds without replacing
+   or moving any fixed homepage section.
+3. Add a second showcase with order 1, then edit its copy/image/link.
+   PASS: both cards remain; order 1 precedes order 2 and edits affect only it.
+4. Change one placement to another available homepage position.
+   PASS: only that card moves to the chosen semantic slot.
+5. Remove one showcase as owner and retain the other.
+   PASS: only the chosen card and its rollback snapshots are removed; uploaded
+   Shopify Files and every fixed section remain unchanged.
+6. Edit the retained card three times.
+   PASS: rollback shows and stores only the two newest previous versions.
+7. Confirm the three DAWN Worlds cards on desktop/mobile.
+   PASS: Studio, Signal Line and Afterlight use equal aligned card/image widths
+   and copy baselines; each existing link still opens its intended route.
 
-SET 3 — SHOP PAGE PRESENTATION
+SET 3 — PASSED 9 AUGUST 2026 — SHOP PAGE PRESENTATION
 Use the existing temporary Shopify collection (example: dawn-admin-test) or
 create/publish one in Shopify and assign one test product.
 1. In Shop pages choose Full-width banner. Example heading "DAWN ADMIN TEST",
@@ -67,16 +83,19 @@ images and alt text "DAWN Admin test campaign". Keep custom presentation draft.
    PASS: only DAWN presentation disappears; Shopify collection, product and
    uploaded Files remain untouched.
 
-SET 4 — ORDERED T-SHIRT COLLECTION GROUPS (ADMIN FIRST)
+SET 4 — FOCUSED RETEST AFTER NEXT BRANCH PUSH — SHOPIFY COLLECTION GROUPS
+Original result: FAIL. A group rendered only if its products were also members
+of the parent page collection, and the group heading was repeated as a card tag.
 Use actual Dawn Original, Polos and Dawn Street collections when ready; for QA,
 two temporary published collections with one different product each are enough.
 1. In Shopify assign products to the collections. Do not copy products.
 2. In Shop pages > T-Shirts add each collection group with order 1/2/3,
    heading, optional copy and different desktop/mobile group banners.
-3. Save, preview, then reorder two groups and hide one.
+3. Save, preview, then reorder two groups and hide one. The child/group product
+   does not need to belong to the parent page collection.
    PASS: groups, copy, responsive banners and products follow Admin order;
    hidden group is removed. A product in two configured groups appears only in
-   the first ordered group.
+   the first ordered group. No group/collection-name tag appears on cards.
 4. Remove one group presentation.
    PASS: its Shopify collection and product membership are unchanged.
 
@@ -93,8 +112,8 @@ Pages CRUD already passed; use one short navigation integration check.
 
 SET 6 — STOREFRONT COLLECTION AND PRESENTATION REGRESSION
 Run only after Admin Sets 1–5 pass.
-1. Home: all expected products render; configured T-shirt collection labels and
-   Shopify-backed card badges are correct; sold-out cards remain clickable.
+1. Home: products from Shopify collection `new-drop` render when that collection
+   exists; only Shopify-backed card badges appear; sold-out cards remain clickable.
 2. /shop/t-shirts: ordered groups and any ungrouped T-shirts render once each.
 3. /shop/hoodies and one generic /shop/{handle}: correct Shopify products only.
 4. Home, Studio, Afterlight and tested Shop page on desktop and mobile.
@@ -114,10 +133,10 @@ SET 7 — FINAL COMMERCE SMOKE AND CLEANUP
    only in Shopify Admin. Reset any temporary inventory to zero.
 4. Run build/test/lint and freeze the exact reviewed test-branch commit.
 
-KNOWN REMAINING IMPLEMENTATION — NOT A QA PASS YET
-- /shop (NEW DROP) still reads all storefront products. Before launch it must be
-  switched to a dedicated published Shopify collection such as new-drop, so a
-  product appears there only when Shopify assigns it to that collection.
+KNOWN REMAINING CONFIGURATION — NOT A QA PASS YET
+- Create/publish Shopify collections with handles `new-drop`, `t-shirts` and
+  `hoodies`, then assign the intended products. Until each exists, its fixed
+  route deliberately retains the previous safe product-type/all-product fallback.
 - Completely new visual layout types still require a reviewed code addition;
   all approved existing layouts are Admin-managed.
 - Production promotion, production commerce flags and the one controlled real

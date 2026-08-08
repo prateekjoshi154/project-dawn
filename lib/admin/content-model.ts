@@ -5,6 +5,31 @@ export const DAWN_CARD_IMAGE_KEY = "card_image";
 export const DAWN_BADGE_NAMESPACE = "custom";
 export const DAWN_BADGE_KEY = "badge";
 export const DAWN_MAIN_MENU_HANDLE = "dawn-main-menu";
+export const HOME_SHOWCASE_TYPE = "showcase" as const;
+export const homeShowcasePlacements = [
+  { value: "after_hero", label: "Below Hero", base: 100 },
+  { value: "before_products", label: "Above Products", base: 200 },
+  { value: "after_products", label: "Below Products", base: 300 },
+  { value: "after_worlds", label: "Below DAWN Worlds", base: 400 },
+  { value: "before_afterlight", label: "Above Afterlight", base: 500 },
+  { value: "after_afterlight", label: "Below Afterlight", base: 600 },
+] as const;
+export type HomeShowcasePlacement = (typeof homeShowcasePlacements)[number]["value"];
+
+export function encodeHomeShowcaseSortOrder(placement: string, order: number) {
+  const selected = homeShowcasePlacements.find((candidate) => candidate.value === placement)
+    ?? homeShowcasePlacements[5];
+  return selected.base + Math.min(50, Math.max(1, Math.trunc(order) || 1));
+}
+
+export function decodeHomeShowcaseSortOrder(sortOrder: number) {
+  const selected = homeShowcasePlacements.find(
+    (candidate) => sortOrder > candidate.base && sortOrder <= candidate.base + 50,
+  );
+  if (selected) return { placement: selected.value, order: sortOrder - selected.base };
+  if (sortOrder < 0) return { placement: "before_afterlight" as const, order: Math.max(1, sortOrder + 100) };
+  return { placement: "after_afterlight" as const, order: Math.min(50, Math.max(1, sortOrder || 1)) };
+}
 
 export const contentPages = ["home", "studio", "afterlight"] as const;
 export type EditorialContentPage = (typeof contentPages)[number];
@@ -21,9 +46,11 @@ export const editorialSectionTypes = [
   "takeover",
   "manifesto",
   "promo",
+  HOME_SHOWCASE_TYPE,
 ] as const;
 
 export const editorialSectionOptions = [
+  { page: "home", sectionType: HOME_SHOWCASE_TYPE, label: "Home - Showcase card (repeatable)" },
   { page: "home", sectionType: "hero", label: "Home — Hero banner" },
   { page: "home", sectionType: "manifesto", label: "Home — Manifesto strip" },
   { page: "home", sectionType: "world_card", label: "Home — Collection card" },
@@ -153,6 +180,14 @@ export function isEditorialSectionForPage(
 export function shopCollectionHandleFromUrl(value: string) {
   const match = /^\/shop\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(value.trim());
   return match?.[1] ?? null;
+}
+
+export function isRepeatableEditorialSection(page: string, sectionType: string) {
+  return (
+    (page === "home" && (sectionType === HOME_SHOWCASE_TYPE || sectionType === "world_card")) ||
+    (page === "studio" && sectionType === "look") ||
+    (page === "afterlight" && sectionType === "movement")
+  );
 }
 
 export function isContentPage(value: string): value is ContentPage {

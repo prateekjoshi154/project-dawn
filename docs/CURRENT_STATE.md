@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 6 August 2026 (IST)
+Last updated: 7 August 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -1103,3 +1103,64 @@ Run from the repository root:
 
 Do not run `npm run deploy` until the launch checklist reaches the Cloudflare
 preview step and the user explicitly approves deployment.
+
+## 7 August 2026 - Shopify product improvements verified on the test preview
+
+Commits `25d8c02` and `b1026ec` are pushed to
+`codex/shopify-headless-migration`; `main` remains frozen. The owner verified:
+
+- Shopify per-variant compare-at pricing shows the current price and a
+  struck-through original price on product cards and the selected product-page
+  variant, without changing other products.
+- Product Details, Material & Fit and Care now read Shopify product metafields
+  (`custom.detail_lines`, `custom.material`, `custom.fit` and `custom.care`).
+- Shopify Color option names/swatches render exactly; selecting a color selects
+  its matching variant and color-tagged gallery, while shared media remains.
+- Main product images now use contain fitting on desktop and mobile, preventing
+  newly uploaded color media from being zoomed or cropped.
+
+The model bootstrap now expects eight Ready statuses rather than the historical
+four: content section, revision, card image, badge, material, fit, care and
+product details. Product and variant creation, prices, inventory and discounts
+remain Shopify-only; DAWN Admin still has no commerce-write controls.
+
+Local validation for the final CSS fix passed with the optimized production
+build and all five safeguards. A read-only Shopify catalogue verifier passed
+for the preceding product-data change. No external configuration, inventory or
+deployment setting changed during this documentation update.
+
+**Exact next action:** run Admin QA Set 1 from
+`docs/PROJECT_DAWN_PENDING_QA.txt`, beginning with the Settings 8/8 idempotent
+model check, then continue one set at a time. Keep `main` frozen.
+
+## 9 August 2026 - Admin QA Sets 2 and 4 corrections complete locally
+
+The owner passed Admin QA Sets 1 and 3. Set 2 found that repeated Home Promotion
+records compete for the one fixed Afterlight slot. Set 4 found that configured
+child collections were filtered through the parent collection, and that group
+headings were repeated as unwanted product-card tags.
+
+The local test-branch correction introduces a dedicated repeatable Home
+showcase-card type. Each card has editable desktop/mobile image, title, body,
+link label/destination, publish state, owner removal, order and six semantic
+homepage positions, including directly below the product grid. Single fixed slots reject duplicates;
+existing approved records remain editable. Content rollback retention is now
+the two newest previous versions per record, with older private revisions
+trimmed after a successful edit.
+
+Shop-page groups now fetch their selected Shopify collections independently,
+so child/group products do not need membership in the parent collection. Group
+title tags were removed; the intentional Shopify product badge remains. Home
+and `/shop` prefer the `new-drop` collection, while fixed category routes prefer
+`t-shirts` and `hoodies`; each retains its previous safe fallback until the
+named Shopify collection exists. Mobile cards hide View Piece and use a smaller
+badge. The three DAWN Worlds cards now use equal columns, image ratios and copy
+baselines while preserving their existing destinations.
+
+Local verification passed: TypeScript, optimized production build, all five
+safeguards and lint (zero errors; existing image-element advisories only). No
+commit, push, deployment, Shopify mutation or production change occurred;
+`main` remains frozen.
+
+**Exact next action:** review and push only the intended 9 August test-branch
+changes, then run focused QA Set 2 from `docs/PROJECT_DAWN_PENDING_QA.txt`.

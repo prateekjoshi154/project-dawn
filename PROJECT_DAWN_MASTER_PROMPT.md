@@ -529,6 +529,43 @@ Before launch it must read a dedicated Shopify collection such as `new-drop`,
 so NEW DROP membership stays Shopify-managed. Do not hardcode product lists.
 `main` stays frozen.
 
+### 17. Shopify product improvements and image-fit fix - 7 August 2026
+
+Commits `25d8c02` and `b1026ec` are pushed to
+`codex/shopify-headless-migration` and owner-verified on the test preview.
+Shopify compare-at pricing now displays the current and original struck-through
+price per variant on the custom product cards and product page. Product Details,
+Material & Fit and Care are public Shopify product metafields. Exact Shopify
+Color swatches/names select their matching variant and tagged color gallery,
+with shared media retained. The main product viewer contains Shopify images on
+desktop/mobile to prevent new media from being cropped.
+
+The Settings model check is now 8/8: content section, revision, card image,
+badge, material, fit, care and product details. The original 4/4 Admin pass is
+historical; re-run the idempotent 8/8 Settings check first, then continue Set 1
+in `docs/PROJECT_DAWN_PENDING_QA.txt`. DAWN Admin still has no commerce-write
+controls. Keep `main` frozen.
+
+### 18. Admin QA Sets 2 and 4 correction checkpoint - 9 August 2026
+
+The owner passed Sets 1 and 3. The local test-branch correction for Sets 2 and
+4 adds a separate repeatable Home showcase type without changing fixed slots;
+cards support responsive media, copy/link editing, ordering, removal and
+six semantic homepage positions, including directly below Products. Fixed
+single slots reject duplicates and each content record retains only its two
+newest previous snapshots. The three DAWN Worlds cards are aligned to equal
+columns, image ratios and copy baselines while keeping their existing links.
+
+Configured Shop groups fetch their Shopify collections independently of the
+parent page collection. Collection-title card tags are removed; Shopify product
+badges remain. Home and `/shop` prefer `new-drop`; T-Shirts/Hoodies prefer their
+same-named Shopify collections, with compatibility fallbacks until those
+collections exist. Mobile View Piece is hidden and badges are smaller.
+
+TypeScript, optimized build, all five safeguards and lint pass. No commit,
+push, deployment or Shopify mutation occurred; `main` remains frozen. Push the
+scoped test-branch patch next, then run focused QA Set 2 before Set 4.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

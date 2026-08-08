@@ -81,7 +81,7 @@ export default function CatalogView({
                 {group.introduction ? <p>{group.introduction}</p> : null}
               </header>
             )}
-            <div className="product-grid">{group.products.map((product, index) => <ProductCard product={product} index={index} collectionTag={group.title} key={product.id} />)}</div>
+            <div className="product-grid">{group.products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
           </section>
         ))}
         {products.length ? (

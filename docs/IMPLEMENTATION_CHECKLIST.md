@@ -255,6 +255,12 @@ and initial Shop-page banner QA passed; `main` remains frozen.
 Partner-facing summary: `docs/PARTNER_CHECKLIST.md`; rendered one-page PDF:
 `output/pdf/project-dawn-partner-checklist.pdf`.
 
+**7 August 2026 status:** Shopify product improvements are verified on the test
+preview: per-variant compare-at pricing, public product detail/material/fit/care
+fields, exact color swatches/names, tagged color galleries and contain-fitted
+main product media. The first remaining Admin check is now Settings 8/8, not
+the historical 4/4 model count.
+
 Canonical branch and release workflow approved on 3 August 2026:
 
 - [x] Use `codex/shopify-headless-migration` as the single development and QA
@@ -512,23 +518,46 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Add a generic `/shop/[handle]` route backed by an existing published
   Shopify collection. Collection products remain assigned only in Shopify and
   appear automatically.
-- [ ] Change `/shop`/NEW DROP from all Storefront products to one dedicated
-  published Shopify collection such as `new-drop`; membership must remain
-  Shopify-only and must not be hardcoded or added to DAWN Admin.
+- [x] Prefer the dedicated published Shopify `new-drop` collection on `/shop`
+  and Home, retaining the prior all-product fallback only until that collection
+  exists; membership remains Shopify-only.
 - [x] Add a focused **Shop pages** Admin section for optional desktop/mobile
   Shopify Files banners, heading/introduction, full-banner/split/text-only
   layouts, publish/hide preview and rollback without a new model or scope.
-- [x] Keep existing `/shop/t-shirts` and `/shop/hoodies` product filtering
-  unchanged while exposing presentation-only copy/layout and responsive banner
-  controls in Shop pages; map jogger/pant and polo product types only for
-  appropriate presentation paths and product-page breadcrumbs.
+- [x] Prefer dedicated Shopify `t-shirts` and `hoodies` collections on their
+  fixed routes, retaining the prior product-type fallbacks until those handles
+  exist, while keeping presentation-only Admin controls.
 - [x] Add owner-confirmed removal of a custom Shop page presentation without
   deleting its Shopify collection, products, inventory or uploaded Files.
 - [x] Add ordered, presentation-only Shopify collection sections to any Shop
-  page, with optional responsive banners and product membership sourced only
-  from Shopify; expose their labels on matching home product cards.
+  page, with optional responsive banners; fetch every selected collection
+  independently so it need not also belong to the parent page collection.
+- [x] Remove collection/group-title tags from product cards; retain only each
+  product's intentional Shopify-backed badge.
 - [x] Add the Storefront-readable `custom.badge` product metafield and edit it
   beside card-image selection without exposing product or inventory controls.
+- [x] Add Shopify-driven compare-at pricing to listing cards and product pages;
+  only a variant whose compare-at price is greater than its current price shows
+  a struck-through original price.
+- [x] Add Storefront-readable Shopify product fields for Product Details,
+  Material, Fit and Care, with existing presentation fallbacks until a merchant
+  enters values; normal product editing remains Shopify-only.
+- [x] Render exact Shopify Color option swatches and names, select the matching
+  color-and-size variant, and switch to that color's tagged gallery while
+  retaining tagged shared images.
+- [x] Keep the main product viewer in contain mode so newly uploaded Shopify
+  media is fully visible rather than zoomed/cropped.
+- [x] Re-run the Settings bootstrap after the product-field addition and confirm
+  all eight definitions are Ready and idempotent. The previous 4/4 Settings
+  pass remains historical; the expanded 8/8 check passed on 9 August 2026.
+- [x] Add repeatable Home showcase cards with editable image, copy and link,
+  owner removal, ordering and six semantic homepage positions (including
+  directly below Products) while preventing duplicate fixed page slots.
+- [x] Align the three DAWN Worlds cards to equal desktop columns, image ratios
+  and copy baselines while preserving their links and mobile stacking.
+- [x] Limit each content record to its two newest rollback snapshots and delete
+  older private revision metaobjects after the next successful edit.
+- [x] Hide View Piece and reduce badge sizing on two-column mobile product cards.
 - [x] Restrict editorial Content forms to named page/section combinations and
   generate internal handles automatically.
 - [x] Prevent repeat Admin mutations by disabling submit controls while their
@@ -559,8 +588,11 @@ feature-flagged off. The remaining implementation range is approximately
   Cards passed. Content/Shop QA exposed duplicate slow-click creation and
   below-image full-banner copy. Pushed commit `b11e84f` adds pending submit
   locks, owner-only Content cleanup with revision deletion and responsive hero
-  overlays. Build, TypeScript, all five safeguards and lint pass. The remaining
-  Admin/storefront QA is consolidated in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+  overlays. Admin QA Sets 1 and 3 later passed. Sets 2 and 4 exposed fixed-slot
+  duplication and parent-collection filtering; the local 9 August correction
+  adds repeatable showcases, independent Shopify groups, dedicated fixed-route
+  collection sourcing, two-version retention and mobile card cleanup. Build,
+  TypeScript, all five safeguards and lint pass. Focused preview retests remain.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

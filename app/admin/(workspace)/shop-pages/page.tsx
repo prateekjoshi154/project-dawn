@@ -102,7 +102,7 @@ export default async function ShopPagesAdminPage({
                   revision.snapshot.page === page &&
                   isShopPageLayout(revision.snapshot.sectionType),
               )
-              .slice(0, 3);
+              .slice(0, 2);
             return (
               <section className="admin-panel admin-editor-panel" key={collection.id}>
                 <div className="admin-panel-heading">
@@ -180,7 +180,7 @@ export default async function ShopPagesAdminPage({
                         (revision) =>
                           revision.snapshot.page === page &&
                           revision.snapshot.handle === group.handle,
-                      ).slice(0, 3)}
+                      ).slice(0, 2)}
                       collections={collections}
                       csrf={session.csrf}
                       canEdit={canEdit}

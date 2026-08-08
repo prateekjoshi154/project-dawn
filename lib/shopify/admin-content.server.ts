@@ -1,6 +1,7 @@
 import "server-only";
 
 import {
+  decodeHomeShowcaseSortOrder,
   DAWN_BADGE_KEY,
   DAWN_BADGE_NAMESPACE,
   DAWN_CARD_IMAGE_KEY,
@@ -8,9 +9,12 @@ import {
   DAWN_CONTENT_REVISION_TYPE,
   DAWN_CONTENT_SECTION_TYPE,
   DAWN_MAIN_MENU_HANDLE,
+  encodeHomeShowcaseSortOrder,
+  HOME_SHOWCASE_TYPE,
   isContentPage,
   isEditorialContentPage,
   isEditorialSectionForPage,
+  isRepeatableEditorialSection,
   isSafeStorefrontUrl,
   isSectionType,
   isShopContentPage,
@@ -590,6 +594,11 @@ async function createContentRevision(section: DawnContentSection, actor: string)
     "Create content revision",
     data.metaobjectCreate.userErrors,
   );
+  try {
+    await trimContentRevisions(section.id);
+  } catch {
+    console.warn("Could not trim old content revisions.");
+  }
 }
 
 export async function saveAdminContentSection(input: SaveContentSectionInput) {
@@ -785,7 +794,17 @@ export async function deleteAdminShopPagePresentation(
 export async function duplicateAdminContentSection(id: string, actor: string) {
   const existing = await getAdminContentSectionById(id);
   if (!existing) throw new ShopifyAdminError("Content section was not found.", 404);
+  if (!isRepeatableEditorialSection(existing.page, existing.sectionType)) {
+    throw new ShopifyAdminError("Fixed page sections cannot be duplicated. Edit the existing section instead.", 400);
+  }
   const suffix = Date.now().toString(36).slice(-6);
+  const currentShowcasePosition = decodeHomeShowcaseSortOrder(existing.sortOrder);
+  const duplicateSortOrder = existing.sectionType === HOME_SHOWCASE_TYPE
+    ? encodeHomeShowcaseSortOrder(
+      currentShowcasePosition.placement,
+      currentShowcasePosition.order + 1,
+    )
+    : existing.sortOrder + 1;
   return saveAdminContentSection({
     handle: `${existing.handle}-copy-${suffix}`,
     page: existing.page,
@@ -796,7 +815,7 @@ export async function duplicateAdminContentSection(id: string, actor: string) {
     altText: existing.altText,
     ctaLabel: existing.ctaLabel,
     ctaUrl: existing.ctaUrl,
-    sortOrder: existing.sortOrder + 1,
+    sortOrder: duplicateSortOrder,
     visible: false,
     imageId: existing.image?.id,
     mobileImageId: existing.mobileImage?.id,
@@ -839,12 +858,23 @@ export async function getAdminContentRevisions() {
     metaobjects: { nodes: AdminRevisionMetaobject[] };
   }>(`#graphql
     query DawnContentRevisions {
-      metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 50, sortKey: "updated_at", reverse: true) {
+      metaobjects(type: "${DAWN_CONTENT_REVISION_TYPE}", first: 250, sortKey: "updated_at", reverse: true) {
         nodes { id fields { key value } }
       }
     }
   `);
   return contentRevisionsFromNodes(data.metaobjects.nodes);
+}
+
+const CONTENT_REVISION_RETENTION = 2;
+
+async function trimContentRevisions(resourceId: string) {
+  const revisions = (await getAdminContentRevisions())
+    .filter((revision) => revision.resourceId === resourceId)
+    .slice(CONTENT_REVISION_RETENTION);
+  await Promise.all(
+    revisions.map((revision) => deleteAdminMetaobject(revision.id, "Delete old content revision")),
+  );
 }
 
 export async function getAdminShopPageWorkspace() {

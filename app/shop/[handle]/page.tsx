@@ -8,7 +8,7 @@ import {
   type DawnContentSection,
   type ShopContentPage,
 } from "@/lib/admin/content-model";
-import { buildStorefrontCollectionGroups, getStorefrontCollection } from "@/lib/storefront-catalog.server";
+import { buildStorefrontCollectionGroupsFromShopify, getStorefrontCollection } from "@/lib/storefront-catalog.server";
 
 export async function generateMetadata({
   params,
@@ -50,11 +50,7 @@ export default async function ShopCollectionPage({
     notFound();
   }
   if (!collection) notFound();
-  const grouping = buildStorefrontCollectionGroups(
-    collection.products,
-    collection.products,
-    sections,
-  );
+  const grouping = await buildStorefrontCollectionGroupsFromShopify(collection.products, sections);
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
   const desktopImage = presentation?.image ?? presentation?.mobileImage;
   const heroMedia = desktopImage ? {
@@ -69,7 +65,7 @@ export default async function ShopCollectionPage({
     introduction={presentation?.body || collection.description || `Explore the ${collection.title} collection.`}
     products={grouping.ungroupedProducts}
     groups={grouping.groups}
-    allProducts={collection.products}
+    allProducts={grouping.displayProducts}
     heroMedia={heroMedia}
     heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}
     showCategoryTabs={false}

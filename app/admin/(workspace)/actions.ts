@@ -20,8 +20,11 @@ import {
   uploadAdminImage,
 } from "@/lib/shopify/admin-content.server";
 import {
+  encodeHomeShowcaseSortOrder,
+  HOME_SHOWCASE_TYPE,
   getFixedShopPage,
   isEditorialSectionForPage,
+  isRepeatableEditorialSection,
   isShopPageLayout,
   normalizeHandle,
   SHOP_COLLECTION_GROUP_TYPE,
@@ -61,6 +64,20 @@ export async function saveContentSectionAction(formData: FormData) {
   let error = "";
   try {
     const session = await requireAdminAction(formData);
+    const id = value(formData, "id");
+    const template = value(formData, "template");
+    const [templatePage = "", templateSectionType = ""] = template.split("|");
+    const page = value(formData, "page") || templatePage;
+    const sectionType = value(formData, "sectionType") || templateSectionType;
+    if (!isEditorialSectionForPage(page, sectionType)) {
+      throw new ShopifyAdminError("Choose an approved section for this page.", 400);
+    }
+    if (!id && !isRepeatableEditorialSection(page, sectionType)) {
+      const sections = await getAdminContentSections();
+      if (sections.some((section) => section.page === page && section.sectionType === sectionType)) {
+        throw new ShopifyAdminError("This fixed page section already exists. Edit its existing card below.", 400);
+      }
+    }
     const altText = value(formData, "altText");
     const desktopFile = formData.get("image");
     const mobileFile = formData.get("mobileImage");
@@ -72,17 +89,20 @@ export async function saveContentSectionAction(formData: FormData) {
     if (mobileFile instanceof File && mobileFile.size > 0) {
       mobileImageId = (await uploadAdminImage(mobileFile, altText)).id;
     }
-    const template = value(formData, "template");
-    const [templatePage = "", templateSectionType = ""] = template.split("|");
-    const page = value(formData, "page") || templatePage;
-    const sectionType = value(formData, "sectionType") || templateSectionType;
-    if (!isEditorialSectionForPage(page, sectionType)) {
-      throw new ShopifyAdminError("Choose an approved section for this page.", 400);
-    }
     const title = value(formData, "title");
+    const isShowcase = page === "home" && sectionType === HOME_SHOWCASE_TYPE;
+    const sortOrder = isShowcase
+      ? encodeHomeShowcaseSortOrder(
+        value(formData, "showcasePlacement"),
+        Number(value(formData, "showcaseOrder")),
+      )
+      : Number(value(formData, "sortOrder"));
+    const generatedHandle = isShowcase
+      ? `home-showcase-${normalizeHandle(title)}-${Date.now().toString(36)}`
+      : normalizeHandle(`${page}-${sectionType}-${title}`);
     await saveAdminContentSection({
-      id: value(formData, "id") || undefined,
-      handle: value(formData, "handle") || normalizeHandle(`${page}-${sectionType}-${title}`),
+      id: id || undefined,
+      handle: value(formData, "handle") || generatedHandle,
       page,
       sectionType,
       title,
@@ -91,7 +111,7 @@ export async function saveContentSectionAction(formData: FormData) {
       altText,
       ctaLabel: value(formData, "ctaLabel"),
       ctaUrl: value(formData, "ctaUrl"),
-      sortOrder: Number(value(formData, "sortOrder")),
+      sortOrder,
       visible: formData.get("visible") === "on",
       imageId,
       mobileImageId,

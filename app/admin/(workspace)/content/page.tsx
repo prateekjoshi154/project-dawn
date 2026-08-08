@@ -1,6 +1,10 @@
 import {
+  decodeHomeShowcaseSortOrder,
   editorialSectionOptions,
+  homeShowcasePlacements,
+  HOME_SHOWCASE_TYPE,
   isEditorialContentPage,
+  isRepeatableEditorialSection,
   type DawnContentSection,
   type DawnContentRevision,
 } from "@/lib/admin/content-model";
@@ -51,8 +55,14 @@ export default async function AdminContentPage({
       </nav>
       <p className="admin-help">Choose a named page section below. Preview links include signed-in drafts; “Published and visible” controls whether a block is live. Hero and promotion text overlays their responsive image; cards and split editorial sections retain their approved layout.</p>
       <section className="admin-panel admin-editor-panel">
-        <div className="admin-panel-heading"><div><p className="admin-kicker">NEW BLOCK</p><h2>Add an approved section</h2></div></div>
+        <div className="admin-panel-heading"><div><p className="admin-kicker">EXISTING PAGE LAYOUTS</p><h2>Add an approved section</h2></div></div>
+        <p className="admin-help">Single fixed slots appear once; edit an existing fixed card below. Existing repeatable Collection, Look and Movement layouts keep their current behavior.</p>
         <ContentForm csrf={session.csrf} canEdit={canEdit} />
+      </section>
+      <section className="admin-panel admin-editor-panel">
+        <div className="admin-panel-heading"><div><p className="admin-kicker">REPEATABLE HOMEPAGE CARD</p><h2>Add a showcase banner</h2></div></div>
+        <p className="admin-help">Add a linked image-and-copy card without replacing a fixed section. Choose its homepage position and order, including directly below the product grid.</p>
+        <ContentForm csrf={session.csrf} canEdit={canEdit} showcaseCreate />
       </section>
       <div className="admin-editor-list">
         {sections.map((section) => (
@@ -64,10 +74,12 @@ export default async function AdminContentPage({
             <ContentForm section={section} csrf={session.csrf} canEdit={canEdit} />
             {canEdit ? (
               <div className="admin-section-secondary-actions">
-                <form action={duplicateContentSectionAction}>
-                  <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
-                  <AdminSubmitButton className="" label="Duplicate as draft" pendingLabel="Duplicating…" />
-                </form>
+                {isRepeatableEditorialSection(section.page, section.sectionType) ? (
+                  <form action={duplicateContentSectionAction}>
+                    <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
+                    <AdminSubmitButton className="" label="Duplicate as draft" pendingLabel="Duplicating…" />
+                  </form>
+                ) : null}
                 <form action={archiveContentSectionAction} className="admin-inline-danger">
                   <CsrfField token={session.csrf} /><input type="hidden" name="id" value={section.id} />
                   <AdminSubmitButton className="" label="Hide section and retain rollback snapshot" pendingLabel="Hiding…" />
@@ -99,11 +111,18 @@ function ContentForm({
   section,
   csrf,
   canEdit,
+  showcaseCreate = false,
 }: {
   section?: DawnContentSection;
   csrf: string;
   canEdit: boolean;
+  showcaseCreate?: boolean;
 }) {
+  const isShowcase = showcaseCreate || section?.sectionType === HOME_SHOWCASE_TYPE;
+  const showcasePosition = decodeHomeShowcaseSortOrder(section?.sortOrder ?? 601);
+  const fixedOptions = editorialSectionOptions.filter(
+    (option) => option.sectionType !== HOME_SHOWCASE_TYPE,
+  );
   return (
     <form action={saveContentSectionAction} className="admin-form-grid">
       <CsrfField token={csrf} />
@@ -117,15 +136,28 @@ function ContentForm({
           <input type="hidden" name="handle" value={section.handle} />
           <label className="admin-field-wide">Page section<input value={editorialSectionOptions.find((option) => option.page === section.page && option.sectionType === section.sectionType)?.label ?? `${section.page} — ${section.sectionType}`} readOnly /></label>
         </>
+      ) : showcaseCreate ? (
+        <>
+          <input type="hidden" name="page" value="home" />
+          <input type="hidden" name="sectionType" value={HOME_SHOWCASE_TYPE} />
+          <label className="admin-field-wide">Page section<input value="Home - Showcase card" readOnly /></label>
+        </>
       ) : (
-        <label className="admin-field-wide">Page section<select name="template" defaultValue="home|hero">{editorialSectionOptions.map((option) => <option value={`${option.page}|${option.sectionType}`} key={`${option.page}-${option.sectionType}`}>{option.label}</option>)}</select></label>
+        <label className="admin-field-wide">Page section<select name="template" defaultValue="home|hero">{fixedOptions.map((option) => <option value={`${option.page}|${option.sectionType}`} key={`${option.page}-${option.sectionType}`}>{option.label}</option>)}</select></label>
       )}
-      <label>Display order<input name="sortOrder" type="number" min="0" max="99" defaultValue={section?.sortOrder ?? 0} /></label>
+      {isShowcase ? (
+        <>
+          <label>Placement<select name="showcasePlacement" defaultValue={showcasePosition.placement}>{homeShowcasePlacements.map((placement) => <option value={placement.value} key={placement.value}>{placement.label}</option>)}</select></label>
+          <label>Order at this position<input name="showcaseOrder" type="number" min="1" max="50" defaultValue={showcasePosition.order} /></label>
+        </>
+      ) : (
+        <label>Display order<input name="sortOrder" type="number" min="0" max="99" defaultValue={section?.sortOrder ?? 0} /></label>
+      )}
       <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
       <label className="admin-field-wide">Eyebrow<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
       <label className="admin-field-wide">Body<textarea name="body" defaultValue={section?.body ?? ""} rows={4} maxLength={5000} /></label>
-      <label>CTA label<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} /></label>
-      <label>CTA path<input name="ctaUrl" defaultValue={section?.ctaUrl ?? ""} placeholder="/shop" /></label>
+      <label>{isShowcase ? "Link label" : "CTA label"}<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} placeholder={isShowcase ? "Explore joggers" : undefined} /></label>
+      <label>{isShowcase ? "Destination link" : "CTA path"}<input name="ctaUrl" defaultValue={section?.ctaUrl ?? ""} placeholder="/shop/joggers" /></label>
       <label className="admin-field-wide">Image alt text<input name="altText" defaultValue={section?.altText ?? ""} maxLength={300} /></label>
       <label>Desktop image<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
       <label>Mobile image<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>

@@ -127,14 +127,33 @@ The pushed implementation also adds the same presentation controls to the existi
 T-Shirts/Hoodies routes without changing their product filters, plus owner-only
 removal of the DAWN presentation record. Shopify collection deletion remains
 Shopify-only. Commit `ed4b71e` adds ordered Shopify collection
-sections for pages such as T-Shirts, collection labels on matching home cards,
-and a Shopify-backed editable product-card badge. Content now presents only
+  sections for pages such as T-Shirts and a Shopify-backed editable product-card
+  badge. Content now presents only
 named, supported page-section choices. No product, variant, price, inventory,
 BAG or checkout mutation was added. Settings 4/4 and Product Cards passed live.
 Pushed commit `b11e84f` prevents repeat slow-click submissions, provides
 owner-only Content-section cleanup with rollback-history deletion and overlays
 editable copy on responsive desktop/mobile hero banners. Build/tests/lint pass;
 continue with `docs/PROJECT_DAWN_PENDING_QA.txt` on the branch preview.
+
+Shopify product improvements are also live on the test branch: compare-at sale
+pricing, Shopify-managed detail/material/fit/care fields, exact Color
+swatches/names, tagged color galleries and a full-image product viewer. Commits
+`25d8c02` and `b1026ec` passed owner preview tests. DAWN Admin's next focused
+  check is the expanded idempotent Settings bootstrap (8/8 definitions), then
+  the remaining QA sets. Keep `main` frozen.
+
+Admin QA Sets 1 and 3 passed on 9 August. The local Set 2/4 correction adds
+repeatable linked Home showcase cards without duplicating fixed slots, keeps two
+rollback snapshots per record, loads configured Shopify collection groups
+independently of their parent page, and removes collection-title card tags.
+Showcase cards support six semantic homepage positions, including directly
+below the full product grid. The three DAWN Worlds cards are aligned evenly
+without changing their existing links.
+Home and `/shop` prefer `new-drop`; T-Shirts and Hoodies prefer same-named
+Shopify collections, with compatibility fallbacks until those collections
+exist. Mobile cards hide View Piece and use a smaller badge. Build, tests and
+lint pass locally; focused Set 2 then Set 4 preview QA remains after branch push.
 
 Development/release policy: keep `main` frozen and perform all remaining work
 and QA on `codex/shopify-headless-migration` and its Cloudflare preview. After

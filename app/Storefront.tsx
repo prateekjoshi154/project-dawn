@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import type { Product } from "../lib/catalog";
-import type { DawnContentSection } from "../lib/admin/content-model";
+import {
+  decodeHomeShowcaseSortOrder,
+  HOME_SHOWCASE_TYPE,
+  type DawnContentSection,
+  type HomeShowcasePlacement,
+} from "../lib/admin/content-model";
 import ProductCard from "./ProductCard";
 
 const defaultWorlds = [
@@ -14,17 +19,21 @@ const defaultWorlds = [
 export default function Storefront({
   products,
   sections,
-  collectionTags = {},
 }: {
   products: Product[];
   sections: DawnContentSection[];
-  collectionTags?: Record<string, string>;
 }) {
   const hero = sections.find((section) => section.sectionType === "hero");
   const manifesto = sections.find((section) => section.sectionType === "manifesto");
   const worldSections = sections.filter((section) => section.sectionType === "world_card");
   const takeover = sections.find((section) => section.sectionType === "takeover");
   const promo = sections.find((section) => section.sectionType === "promo");
+  const showcaseSections = sections
+    .filter((section) => section.sectionType === HOME_SHOWCASE_TYPE)
+    .sort((left, right) => left.sortOrder - right.sortOrder);
+  const showcasesAt = (placement: HomeShowcasePlacement) => showcaseSections.filter(
+    (section) => decodeHomeShowcaseSortOrder(section.sortOrder).placement === placement,
+  );
   const worlds = defaultWorlds.map((fallback, index) => {
     const section = worldSections[index];
     return section ? {
@@ -56,6 +65,8 @@ export default function Storefront({
         <div className="scroll-orbit" aria-hidden="true"><span>SCROLL / DISCOVER / SCROLL /</span></div>
       </section>
 
+      <HomeShowcaseCards sections={showcasesAt("after_hero")} />
+
       <section className="manifesto-strip" data-reveal>
         {(manifesto?.body ? manifesto.body.split(/\r?\n/).filter(Boolean) : ["NOT MERCH.", "NOT MASS PRODUCED ENERGY.", "JUST GOOD CLOTHES WITH SOMETHING TO SAY."]).map((line) => <p key={line}>{line}</p>)}
       </section>
@@ -67,13 +78,17 @@ export default function Storefront({
         </div>
       </div>
 
+      <HomeShowcaseCards sections={showcasesAt("before_products")} />
+
       <section className="shop-section" id="shop" aria-labelledby="shop-title">
         <div className="section-heading" data-reveal>
           <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">DROP 001 / FIRST LIGHT</h2></div>
           <div className="section-side"><p className="section-note">Original first-drop concepts built to test graphics, fit, material weight and the complete DAWN shopping experience.</p><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
-        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} collectionTag={collectionTags[product.id]} key={product.id} />)}</div>
+        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
       </section>
+
+      <HomeShowcaseCards sections={showcasesAt("after_products")} />
 
       <section className="collection-worlds" aria-labelledby="worlds-title">
         <div className="collection-worlds-heading" data-reveal>
@@ -82,13 +97,15 @@ export default function Storefront({
         </div>
         <div className="world-grid">
           {worlds.map((world, index) => (
-            <Link className={`world-card ${index === 0 ? "world-card-large" : ""}`} href={world.url} data-reveal key={`${world.title}-${index}`}>
+            <Link className="world-card" href={world.url} data-reveal key={`${world.title}-${index}`}>
               <span className="world-image"><img src={world.image} alt={world.alt} loading="lazy" decoding="async" /></span>
               <span className="world-copy"><span>{world.eyebrow}</span><strong>{world.title}</strong><span>{world.body}</span></span>
             </Link>
           ))}
         </div>
       </section>
+
+      <HomeShowcaseCards sections={showcasesAt("after_worlds")} />
 
       <section className="home-takeover" aria-label="The DAWN design process">
         <div className="takeover-visual" aria-hidden="true">
@@ -127,6 +144,8 @@ export default function Storefront({
         </div>
       </section>
 
+      <HomeShowcaseCards sections={showcasesAt("before_afterlight")} />
+
       <section className={`afterlight-teaser ${promo?.image || promo?.mobileImage ? "has-admin-image" : ""}`} aria-labelledby="afterlight-teaser-title">
         {promo?.image || promo?.mobileImage ? (
           <picture className="afterlight-teaser-media">
@@ -144,6 +163,8 @@ export default function Storefront({
         </div>
       </section>
 
+      <HomeShowcaseCards sections={showcasesAt("after_afterlight")} />
+
       <section className="trust-section" aria-labelledby="trust-title">
         <div className="trust-title" data-reveal><p className="eyebrow dark">BUILT FOR PAN-INDIA CONFIDENCE</p><h2 id="trust-title">THE BORING DETAILS<br />SHOULD FEEL EXCELLENT.</h2></div>
         <div className="trust-list" data-reveal>
@@ -160,5 +181,38 @@ export default function Storefront({
         <p className="consent">Prototype only - no address is currently stored. Consent and unsubscribe controls will be added with the real email provider.</p>
       </section>
     </main>
+  );
+}
+
+function HomeShowcaseCards({ sections }: { sections: DawnContentSection[] }) {
+  if (!sections.length) return null;
+  return (
+    <section className="home-showcases" aria-label="Featured DAWN collections">
+      {sections.map((section) => {
+        const image = section.image ?? section.mobileImage;
+        const content = (
+          <>
+            {image ? (
+              <picture className="home-showcase-media">
+                {section.mobileImage ? <source media="(max-width: 720px)" srcSet={section.mobileImage.url} /> : null}
+                <img src={image.url} alt={section.altText || image.altText || section.title} loading="lazy" decoding="async" />
+              </picture>
+            ) : null}
+            {image ? <span className="home-showcase-shade" aria-hidden="true" /> : null}
+            <span className="home-showcase-copy" data-reveal>
+              {section.eyebrow ? <span className="eyebrow">{section.eyebrow}</span> : null}
+              <strong>{section.title}</strong>
+              {section.body ? <span>{section.body}</span> : null}
+              {section.ctaLabel ? <span className="button button-ghost-light">{section.ctaLabel}</span> : null}
+            </span>
+          </>
+        );
+        return section.ctaUrl ? (
+          <Link className={`home-showcase-card ${image ? "has-image" : ""}`} href={section.ctaUrl} key={section.id}>{content}</Link>
+        ) : (
+          <article className={`home-showcase-card ${image ? "has-image" : ""}`} key={section.id}>{content}</article>
+        );
+      })}
+    </section>
   );
 }
