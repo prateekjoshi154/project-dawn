@@ -14,7 +14,11 @@ export async function getContentForStorefrontRequest(
     if (session) {
       try {
         const sections = await getAdminContentSections();
-        return sections.filter((section) => section.page === page);
+        // An authenticated preview intentionally renders saved drafts while the
+        // public Storefront API path below continues to return live content only.
+        return sections
+          .filter((section) => section.page === page)
+          .map((section) => ({ ...section, visible: true }));
       } catch {
         // A failed private preview falls back to the currently published content.
       }

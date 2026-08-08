@@ -558,6 +558,9 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Limit each content record to its two newest rollback snapshots and delete
   older private revision metaobjects after the next successful edit.
 - [x] Hide View Piece and reduce badge sizing on two-column mobile product cards.
+- [x] Make authenticated Shop-page previews render saved draft collection
+  sections while the normal public Storefront API path continues to exclude
+  unpublished/hidden records.
 - [x] Restrict editorial Content forms to named page/section combinations and
   generate internal handles automatically.
 - [x] Prevent repeat Admin mutations by disabling submit controls while their

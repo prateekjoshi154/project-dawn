@@ -1164,3 +1164,20 @@ commit, push, deployment, Shopify mutation or production change occurred;
 
 **Exact next action:** review and push only the intended 9 August test-branch
 changes, then run focused QA Set 2 from `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+## 9 August 2026 - Admin QA Sets 1–5 passed; draft-group preview fix
+
+The owner confirmed Admin QA Sets 1–5 pass. Sets 6–7 are intentionally deferred
+until real launch products are entered. One final preview mismatch remained:
+an unpublished T-Shirts collection section saved successfully but was removed
+by the grouping visibility check even inside an authenticated Admin preview.
+
+The scoped correction marks sections visible only inside the already
+authenticated `dawn-preview=1` Admin data path. Normal public requests still use
+the Storefront API path, which excludes draft metaobjects and explicitly rejects
+records whose visible field is false. Product membership, public publishing,
+Admin permissions and every commerce path remain unchanged.
+
+**Exact next action:** push this scoped preview correction, confirm one unchecked
+T-Shirts collection section appears only in Preview Page, then proceed with the
+remaining T-shirt collection scenario.

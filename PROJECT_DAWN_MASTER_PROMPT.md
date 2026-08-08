@@ -566,6 +566,14 @@ TypeScript, optimized build, all five safeguards and lint pass. No commit,
 push, deployment or Shopify mutation occurred; `main` remains frozen. Push the
 scoped test-branch patch next, then run focused QA Set 2 before Set 4.
 
+### 19. Admin QA Sets 1–5 pass and draft preview correction - 9 August 2026
+
+Sets 1–5 pass; Sets 6–7 are deferred until real launch products exist. The
+authenticated `dawn-preview=1` path now renders saved unpublished Shop
+collection sections, while normal public requests continue through the
+Storefront API and exclude draft/hidden records. Push this scoped correction,
+confirm one private draft section, then continue the T-shirt collection test.
+
 ## End of migration prompt
 
 When updating this file, add only verified facts, keep secrets out, and preserve enough context that a fresh agent can continue without reading the old chat history.

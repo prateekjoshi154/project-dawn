@@ -28,6 +28,8 @@ ALREADY PASSED — DO NOT REPEAT UNTIL FINAL SMOKE
   duplicate-submit lock and self-clearing notices.
 - Admin Set 3 passed: Shop-page presentation, responsive hero media and layout
   switching.
+- Admin Sets 2, 4 and 5 passed after the focused test-branch fixes. Sets 1–5
+  are complete; defer Sets 6–7 until the real launch products are entered.
 
 SET 1 — PASSED 9 AUGUST 2026 — DEPLOYMENT AND ADMIN SAFETY
 1. Wait for the b11e84f-or-later branch preview to show Success in Cloudflare.
@@ -41,7 +43,7 @@ SET 1 — PASSED 9 AUGUST 2026 — DEPLOYMENT AND ADMIN SAFETY
    PASS: button changes to Saving/Creating and disables; only one record exists.
 4. Confirm success/error notices disappear after about 5–6 seconds.
 
-SET 2 — FOCUSED RETEST AFTER NEXT BRANCH PUSH — CONTENT SHOWCASE CARDS
+SET 2 — PASSED 9 AUGUST 2026 — CONTENT SHOWCASE CARDS
 Original result: FAIL. Reusing Home Promotion replaced the fixed Afterlight
 slot, and another record replaced the previous test record.
 1. Confirm Hero, Manifesto, Collection cards, Takeover and Home Promotion remain
@@ -83,7 +85,7 @@ images and alt text "DAWN Admin test campaign". Keep custom presentation draft.
    PASS: only DAWN presentation disappears; Shopify collection, product and
    uploaded Files remain untouched.
 
-SET 4 — FOCUSED RETEST AFTER NEXT BRANCH PUSH — SHOPIFY COLLECTION GROUPS
+SET 4 — PASSED 9 AUGUST 2026 — SHOPIFY COLLECTION GROUPS
 Original result: FAIL. A group rendered only if its products were also members
 of the parent page collection, and the group heading was repeated as a card tag.
 Use actual Dawn Original, Polos and Dawn Street collections when ready; for QA,
@@ -99,7 +101,7 @@ two temporary published collections with one different product each are enough.
 4. Remove one group presentation.
    PASS: its Shopify collection and product membership are unchanged.
 
-SET 5 — PAGES AND NAVIGATION INTEGRATION
+SET 5 — PASSED 9 AUGUST 2026 — PAGES AND NAVIGATION INTEGRATION
 Pages CRUD already passed; use one short navigation integration check.
 1. Add one temporary menu line, for example:
    DAWN ADMIN TEST | /shop/dawn-admin-test
@@ -110,8 +112,13 @@ Pages CRUD already passed; use one short navigation integration check.
 4. Confirm an existing /pages/contact or other published editorial page opens.
    PASS: DAWN header/footer, page title, copy and SEO route render normally.
 
-SET 6 — STOREFRONT COLLECTION AND PRESENTATION REGRESSION
-Run only after Admin Sets 1–5 pass.
+FOCUSED CONFIRMATION AFTER THE NEXT BRANCH PREVIEW
+1. Save one T-Shirts collection section with Published and visible unchecked,
+   then click Preview Page while signed into DAWN Admin.
+   PASS: the draft section appears in the signed preview but remains absent from
+   the normal public route until published.
+
+SET 6 — DEFER UNTIL REAL PRODUCTS — STOREFRONT REGRESSION
 1. Home: products from Shopify collection `new-drop` render when that collection
    exists; only Shopify-backed card badges appear; sold-out cards remain clickable.
 2. /shop/t-shirts: ordered groups and any ungrouped T-shirts render once each.
@@ -122,7 +129,7 @@ Run only after Admin Sets 1–5 pass.
 5. Open one product from each tested collection.
    PASS: gallery, details, variants and live size availability are unchanged.
 
-SET 7 — FINAL COMMERCE SMOKE AND CLEANUP
+SET 7 — DEFER UNTIL REAL PRODUCTS — FINAL COMMERCE SMOKE AND CLEANUP
 1. Re-run the compact inventory matrix: one in-stock size, M unavailable with
    fallback size, all sizes zero, and final unit already in BAG.
    PASS: quick add, Currently unavailable, grey card and Maximum in bag remain

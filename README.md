@@ -150,6 +150,10 @@ independently of their parent page, and removes collection-title card tags.
 Showcase cards support six semantic homepage positions, including directly
 below the full product grid. The three DAWN Worlds cards are aligned evenly
 without changing their existing links.
+
+Admin QA Sets 1–5 now pass. A final scoped correction makes unpublished Shop
+collection sections visible in the authenticated Preview Page only; normal
+public routes still exclude them. Sets 6–7 wait for real launch products.
 Home and `/shop` prefer `new-drop`; T-Shirts and Hoodies prefer same-named
 Shopify collections, with compatibility fallbacks until those collections
 exist. Mobile cards hide View Piece and use a smaller badge. Build, tests and

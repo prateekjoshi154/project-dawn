@@ -238,6 +238,11 @@ Products, below DAWN Worlds, or above/below Afterlight. Each content record
 retains only its two newest private rollback snapshots; older snapshots
 are trimmed after a successful edit and are never read by the storefront.
 
+Signed Admin Preview Page links intentionally render saved draft presentations
+and collection sections. This override exists only after a valid Admin session
+is confirmed for `dawn-preview=1`; normal public routes continue through the
+Storefront API and exclude draft or hidden records.
+
 ## Preview QA before deployment
 
 1. Configure secrets and minimum scopes on the test-branch Cloudflare preview.

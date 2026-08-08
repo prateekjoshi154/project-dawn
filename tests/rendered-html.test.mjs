@@ -18,6 +18,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     checkoutRoute,
     commerceFlags,
     runtimeCatalogue,
+    previewContent,
     globalStyles,
   ] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
@@ -34,6 +35,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/commerce-flags.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/admin/preview.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
@@ -61,6 +63,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(runtimeCatalogue, /buildColorGalleries/);
   assert.match(runtimeCatalogue, /\["all", "shared"\]/);
   assert.match(runtimeCatalogue, /new Set\(variantPrimaryImages\)\.size !== colors\.length/);
+  assert.match(previewContent, /const session = await getAdminSession\(\)/);
+  assert.match(previewContent, /\.map\(\(section\) => \(\{ \.\.\.section, visible: true \}\)\)/);
+  assert.match(previewContent, /return getStorefrontContent\(page\)/);
   assert.match(productDetail, /aria-label="Show previous product photo"/);
   assert.match(productDetail, /aria-label="Show next product photo"/);
   assert.match(productDetail, /photoScrollerRef/);

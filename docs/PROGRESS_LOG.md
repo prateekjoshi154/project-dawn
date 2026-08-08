@@ -2521,6 +2521,19 @@ Exact stopping point:
 - Exact next action: review/push the scoped test-branch patch, then run focused
   QA Set 2 before Set 4.
 
+### 9 August 2026 - Sets 1–5 passed; authenticated draft-group preview corrected
+
+- Recorded owner PASS for Admin QA Sets 1–5; Sets 6–7 wait for real products.
+- Traced the final draft-group mismatch to the collection builder receiving a
+  saved `visible: false` record from the authenticated preview loader.
+- The authenticated `dawn-preview=1` path now renders its saved draft records;
+  unauthenticated/public requests remain on the Storefront API path, where
+  draft and hidden records are excluded.
+- No product, collection membership, public publish state, inventory, BAG,
+  checkout or production setting changed.
+- Exact next action: push the scoped fix and confirm one unpublished collection
+  section appears only in the signed Preview Page.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

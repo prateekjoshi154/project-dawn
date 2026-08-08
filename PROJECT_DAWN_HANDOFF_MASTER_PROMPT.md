@@ -894,3 +894,12 @@ push, deployment or Shopify mutation occurred. `main` remains frozen.
 
 Exact next action: push only the scoped test-branch changes, then run focused
 QA Set 2 before Set 4 from `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+### Admin QA Sets 1–5 pass and draft preview correction - 9 August 2026
+
+The owner confirmed Sets 1–5 pass; Sets 6–7 wait for real products. A final
+scoped fix makes saved unpublished Shop collection sections render inside an
+authenticated `dawn-preview=1` Preview Page. Public requests remain on the
+Storefront API path, where draft and hidden records are excluded. No commerce
+or Shopify membership behavior changed. Exact next action: push this correction
+and confirm one unchecked T-Shirts section appears only in signed preview.
