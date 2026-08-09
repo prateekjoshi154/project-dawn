@@ -928,3 +928,7 @@ validation and Shopify hosted-checkout enforcement are unchanged. Optimized
 build, TypeScript, five safeguards and full lint pass with zero errors. `main`
 remains frozen. Exact next action: run the focused multi-colour quick-add
 confirmation on the latest test-branch preview.
+
+A focused follow-up keeps the Admin-configured card image before any swatch
+selection, then prioritizes the exact selected Shopify variant image used by
+BAG over the first tagged gallery image. No inventory or network path changed.

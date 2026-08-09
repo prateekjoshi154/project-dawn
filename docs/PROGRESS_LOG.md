@@ -2556,7 +2556,8 @@ Exact stopping point:
 - Reused the existing batched live variants locally, with automatic selection
   when only one colour remains in stock and disabled sold-out swatches.
 - Preserved M-first then next-size fallback and scoped Maximum in Bag to the
-  chosen colour. Colour selection may switch the card image without fetching.
+  chosen colour. The untouched card keeps its Admin image; colour selection
+  switches to the selected Shopify variant/BAG image without fetching.
 - Left availability refresh, BAG APIs, checkout revalidation, Shopify hosted
   checkout and one-colour card behavior unchanged.
 - Optimized build, TypeScript, five safeguards and full lint passed; lint has

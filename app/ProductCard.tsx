@@ -87,13 +87,16 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
   if (cart.busy === "add") quickAddLabel = "ADDING...";
 
-  const selectedColorImage = effectiveSelectedColor
-    ? product.colorGalleries[effectiveSelectedColor]?.[0]?.src ??
+  const selectedVariantImage = selectedColor
+    ? quickAddVariant?.imageUrl ??
       liveVariants.find(
         (variant) =>
           normalizeProductColor(variant.color) ===
-            normalizeProductColor(effectiveSelectedColor) && Boolean(variant.imageUrl),
+            normalizeProductColor(selectedColor) && Boolean(variant.imageUrl),
       )?.imageUrl
+    : null;
+  const selectedColorImage = selectedColor
+    ? selectedVariantImage ?? product.colorGalleries[selectedColor]?.[0]?.src
     : null;
   const cardImage = selectedColorImage ?? product.image;
 

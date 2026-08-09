@@ -319,6 +319,10 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(productCard, /selectedAddableVariants\.find\(\(variant\) => \(variant\.size \?\? ""\)\.toUpperCase\(\) === "M"\)/);
   assert.match(productCard, /normalizeProductColor\(variant\.color\)/);
   assert.match(productCard, /setSelectedColor\(color\.name\)/);
+  assert.match(productCard, /const selectedVariantImage = selectedColor/);
+  assert.match(productCard, /quickAddVariant\?\.imageUrl \?\?/);
+  assert.match(productCard, /selectedVariantImage \?\? product\.colorGalleries\[selectedColor\]/);
+  assert.match(productCard, /const cardImage = selectedColorImage \?\? product\.image/);
   assert.match(productCard, /allAvailableVariantsAtCartLimit/);
   assert.match(productCard, /soldOut/);
   assert.match(productCard, /is-sold-out/);

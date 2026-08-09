@@ -135,8 +135,9 @@ MULTI-COLOUR PRODUCT-CARD QUICK-ADD CONFIRMATION
    colour-name labels, photo overlap or horizontal overflow; sold-out colours
    are disabled.
 2. Select colours with M available, only XS available and M unavailable.
-   PASS: the image changes to that colour and Quick Add chooses M, XS or the
-   next available size respectively; selecting a swatch makes no network call.
+   PASS: the card uses the selected Shopify variant image (the same image used
+   in BAG) and Quick Add chooses M, XS or the next available size respectively;
+   selecting a swatch makes no network call.
 3. Reach the bag limit for every available size in one selected colour.
    PASS: MAXIMUM IN BAG is scoped to that colour; another in-stock colour stays
    addable. A single in-stock colour is selected automatically.

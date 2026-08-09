@@ -1204,7 +1204,9 @@ filters the already-loaded live variant set, keeps the existing M-first and
 next-available-size fallback, and scopes Maximum in Bag to that colour. The one
 remaining in-stock colour auto-selects; sold-out colours are disabled. Swatches
 sit in a slim row below the image on desktop/mobile, never over the product
-photo. Selection can change the card image but performs no network request.
+photo. Before selection the Admin-configured card image remains; after a click,
+the exact selected Shopify variant image used by BAG takes priority over tagged
+gallery media. Selection performs no network request.
 
 The live availability refresh, BAG mutations, server-side checkout revalidation
 and Shopify hosted-checkout protection are unchanged. Optimized build,
