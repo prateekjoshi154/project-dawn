@@ -118,6 +118,16 @@ FOCUSED CONFIRMATION AFTER THE NEXT BRANCH PREVIEW
    PASS: the draft section appears in the signed preview but remains absent from
    the normal public route until published.
 
+FINAL SHOP CATALOGUE LAYOUT CONFIRMATION
+1. Open /shop, /shop/t-shirts, /shop/hoodies and one new /shop/{handle} route.
+   PASS: none shows the ALL / T-SHIRTS / HOODIES count strip.
+2. Check one text-only, one full-width banner and one split Shop presentation
+   on desktop and mobile.
+   PASS: the Shop heading/banner is compact and product cards begin inside the
+   first viewport without overlap, overflow or cropped copy.
+3. Open Home, Studio and Afterlight.
+   PASS: their existing hero and editorial layouts are unchanged.
+
 SET 6 — DEFER UNTIL REAL PRODUCTS — STOREFRONT REGRESSION
 1. Home: products from Shopify collection `new-drop` render when that collection
    exists; only Shopify-backed card badges appear; sold-out cards remain clickable.

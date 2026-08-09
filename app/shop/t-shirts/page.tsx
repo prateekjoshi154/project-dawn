@@ -38,5 +38,7 @@ export default async function TShirtsPage({
     allProducts={products}
     heroMedia={heroMedia}
     heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}
+    showCategoryTabs={false}
+    compactShopLayout
   />;
 }

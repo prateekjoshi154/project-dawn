@@ -69,5 +69,6 @@ export default async function ShopCollectionPage({
     heroMedia={heroMedia}
     heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}
     showCategoryTabs={false}
+    compactShopLayout
   />;
 }

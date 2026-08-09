@@ -903,3 +903,15 @@ authenticated `dawn-preview=1` Preview Page. Public requests remain on the
 Storefront API path, where draft and hidden records are excluded. No commerce
 or Shopify membership behavior changed. Exact next action: push this correction
 and confirm one unchecked T-Shirts section appears only in signed preview.
+
+### Shop catalogue layout refinement - 9 August 2026
+
+The legacy ALL/T-SHIRTS/HOODIES count strip is removed from `/shop`, fixed Shop
+routes and every dynamic `/shop/{handle}` page. A route-only compact flag reduces
+text, full-banner, split and optional group-banner height on desktop/mobile so
+products begin inside the first viewport. The shared component keeps its prior
+default outside `/shop`; Home, Studio, Afterlight, product pages and
+`/collections/{handle}` remain unchanged. TypeScript, all five safeguards and
+scoped lint pass locally; `main` remains frozen. Exact next action: push only the
+test branch and run the Final Shop Catalogue Layout Confirmation in the pending
+QA file.

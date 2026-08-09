@@ -596,6 +596,10 @@ feature-flagged off. The remaining implementation range is approximately
   adds repeatable showcases, independent Shopify groups, dedicated fixed-route
   collection sourcing, two-version retention and mobile card cleanup. Build,
   TypeScript, all five safeguards and lint pass. Focused preview retests remain.
+- [x] Remove the legacy category-count strip from `/shop` and every current or
+  future `/shop/{handle}` catalogue. Compact all Shop hero modes and optional
+  group banners on desktop/mobile so products enter the first viewport; keep
+  Home, Studio, Afterlight, product and non-Shop collection layouts unchanged.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

@@ -2534,6 +2534,20 @@ Exact stopping point:
 - Exact next action: push the scoped fix and confirm one unpublished collection
   section appears only in the signed Preview Page.
 
+### 9 August 2026 - Shop catalogue headers compacted for final QA
+
+- Removed the legacy ALL/T-SHIRTS/HOODIES count strip from `/shop`, fixed Shop
+  routes and dynamic `/shop/{handle}` routes.
+- Added a Shop-only compact layout for text, banner and split heroes plus group
+  banners on desktop/mobile, allowing product cards into the first viewport.
+- Kept the shared catalogue defaults intact for `/collections/{handle}` and did
+  not change Home, Studio, Afterlight, product, commerce or Admin behavior.
+- Added route and CSS regression safeguards; TypeScript, five safeguards and
+  scoped lint passed locally.
+- `main` remained frozen and unrelated user files were preserved.
+- Exact next action: push the test branch and run the Final Shop Catalogue
+  Layout Confirmation in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

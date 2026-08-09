@@ -98,6 +98,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-card-tags \{ top: 8px; left: 8px; right: 8px;/);
   assert.match(globalStyles, /\.world-grid \{[^}]*grid-template-columns: repeat\(3,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(globalStyles, /world-card-large/);
+  assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: clamp\(260px,28vw,360px\)/);
+  assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-hero \{ min-height: 250px/);
+  assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: min\(60vw,280px\)/);
+  assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-hero-media \{ height: 220px/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /navigation\.map/);
@@ -313,11 +317,12 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
 });
 
 test("keeps the custom admin limited to Shopify-backed content operations", async () => {
-  const [shell, overview, contentPage, shopPagesPage, shopCollectionPage, tShirtsPage, hoodiesPage, shopPresentationDeleteForm, pagesPage, navigationPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, storefrontContent, contentModel, actions, nextConfig, storefrontCatalog, catalogQuery, productCardsPage, adminSubmitButton, contentDeleteForm, catalogView, storefront, afterlightPage] = await Promise.all([
+  const [shell, overview, contentPage, shopPagesPage, shopIndexPage, shopCollectionPage, tShirtsPage, hoodiesPage, shopPresentationDeleteForm, pagesPage, navigationPage, settingsPage, adminNotice, deletePageForm, layout, login, auth, adminClient, adminContent, storefrontContent, contentModel, actions, nextConfig, storefrontCatalog, catalogQuery, productCardsPage, adminSubmitButton, contentDeleteForm, catalogView, storefront, afterlightPage] = await Promise.all([
     readFile(new URL("../app/admin/AdminShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/content/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/(workspace)/shop-pages/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shop/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shop/[handle]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shop/t-shirts/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shop/hoodies/page.tsx", import.meta.url), "utf8"),
@@ -381,16 +386,23 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(shopPagesPage, /restoreShopPageRevisionAction/);
   assert.match(shopPagesPage, /OPTIONAL PRODUCT GROUPS/);
   assert.match(shopPagesPage, /saveShopCollectionGroupAction/);
+  assert.match(shopIndexPage, /showCategoryTabs=\{false\}/);
+  assert.match(shopIndexPage, /compactShopLayout/);
   assert.match(shopCollectionPage, /getStorefrontCollection/);
   assert.match(shopCollectionPage, /getContentForStorefrontRequest/);
   assert.match(shopCollectionPage, /showCategoryTabs=\{false\}/);
+  assert.match(shopCollectionPage, /compactShopLayout/);
   assert.match(shopCollectionPage, /buildStorefrontCollectionGroupsFromShopify/);
   assert.match(tShirtsPage, /getContentForStorefrontRequest\("shop\/t-shirts"/);
   assert.match(tShirtsPage, /product\.category === "t-shirts"/);
   assert.match(tShirtsPage, /getStorefrontCollection\("t-shirts"\)/);
+  assert.match(tShirtsPage, /showCategoryTabs=\{false\}/);
+  assert.match(tShirtsPage, /compactShopLayout/);
   assert.match(hoodiesPage, /getContentForStorefrontRequest\("shop\/hoodies"/);
   assert.match(hoodiesPage, /product\.category === "hoodies"/);
   assert.match(hoodiesPage, /getStorefrontCollection\("hoodies"\)/);
+  assert.match(hoodiesPage, /showCategoryTabs=\{false\}/);
+  assert.match(hoodiesPage, /compactShopLayout/);
   assert.match(shopPresentationDeleteForm, /Shopify collection and products will stay untouched/);
   assert.match(navigationPage, /\/shop\/\{collection\.handle\}/);
   assert.match(pagesPage, /Save page changes/);
@@ -408,6 +420,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(productCardsPage, /Save card presentation/);
   assert.match(deletePageForm, /window\.confirm/);
   assert.match(contentDeleteForm, /rollback history/);
+  assert.match(catalogView, /compactShopLayout = false/);
+  assert.match(catalogView, /compactShopLayout \? "is-shop-compact" : ""/);
+  assert.match(catalogView, /showCategoryTabs \?/);
   assert.match(adminSubmitButton, /useFormStatus/);
   assert.match(adminSubmitButton, /disabled \|\| pending/);
   assert.match(adminNotice, /5500/);

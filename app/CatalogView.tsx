@@ -19,6 +19,7 @@ export default function CatalogView({
   heroMedia,
   heroLayout = "shop_banner",
   showCategoryTabs = true,
+  compactShopLayout = false,
   groups = [],
 }: {
   eyebrow: string;
@@ -29,10 +30,11 @@ export default function CatalogView({
   heroMedia?: CatalogHeroMedia | null;
   heroLayout?: ShopPageLayout;
   showCategoryTabs?: boolean;
+  compactShopLayout?: boolean;
   groups?: StorefrontCollectionGroup[];
 }) {
   return (
-    <main className="catalog-page page-shell">
+    <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""}`}>
       {heroMedia && heroLayout === "shop_banner" ? (
         <header className="catalog-banner catalog-banner-overlay" data-reveal>
           <CatalogPicture media={heroMedia} />

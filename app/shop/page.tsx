@@ -10,5 +10,5 @@ export default async function ShopPage() {
     getStorefrontCollection("new-drop").catch(() => null),
   ]);
   const products = collection?.products ?? allProducts;
-  return <CatalogView eyebrow="DROP 001 / ALL PIECES" title="THE CURRENT CAPSULE." introduction="Six sampling concepts establishing the fit, artwork and product experience for DAWN." products={products} allProducts={allProducts} />;
+  return <CatalogView eyebrow="DROP 001 / ALL PIECES" title="THE CURRENT CAPSULE." introduction="Six sampling concepts establishing the fit, artwork and product experience for DAWN." products={products} allProducts={allProducts} showCategoryTabs={false} compactShopLayout />;
 }

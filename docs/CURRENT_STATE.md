@@ -1181,3 +1181,18 @@ Admin permissions and every commerce path remain unchanged.
 **Exact next action:** push this scoped preview correction, confirm one unchecked
 T-Shirts collection section appears only in Preview Page, then proceed with the
 remaining T-shirt collection scenario.
+
+## 9 August 2026 - Shop catalogue hierarchy compacted for final QA
+
+All current and future `/shop` catalogue routes now suppress the legacy
+ALL/T-SHIRTS/HOODIES count strip. A Shop-only layout flag compacts text-only,
+full-width banner and split heroes on desktop/mobile, plus optional collection
+group banners, so products begin within the first viewport. The shared catalogue
+component retains its original default for non-Shop callers; Home, Studio,
+Afterlight, product pages and `/collections/{handle}` are unchanged.
+
+TypeScript, all five safeguards and scoped lint pass locally. `main` remains
+frozen and the existing user-owned working-tree files are untouched.
+
+**Exact next action:** push only this scoped test-branch change, then run the
+Final Shop Catalogue Layout Confirmation in `docs/PROJECT_DAWN_PENDING_QA.txt`.
