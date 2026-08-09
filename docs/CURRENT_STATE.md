@@ -1196,3 +1196,20 @@ frozen and the existing user-owned working-tree files are untouched.
 
 **Exact next action:** push only this scoped test-branch change, then run the
 Final Shop Catalogue Layout Confirmation in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+## 9 August 2026 - Multi-colour card quick-add prepared locally
+
+Multi-colour product cards now use compact swatch-only controls. A chosen colour
+filters the already-loaded live variant set, keeps the existing M-first and
+next-available-size fallback, and scopes Maximum in Bag to that colour. The one
+remaining in-stock colour auto-selects; sold-out colours are disabled. Swatches
+sit in a slim row below the image on desktop/mobile, never over the product
+photo. Selection can change the card image but performs no network request.
+
+The live availability refresh, BAG mutations, server-side checkout revalidation
+and Shopify hosted-checkout protection are unchanged. Optimized build,
+TypeScript, five safeguards and full lint pass with zero errors (existing image
+advisories only). The change is confined to the test branch; `main` remains frozen.
+
+**Exact next action:** run the Multi-colour Product-card Quick-add Confirmation
+on the latest test-branch preview.

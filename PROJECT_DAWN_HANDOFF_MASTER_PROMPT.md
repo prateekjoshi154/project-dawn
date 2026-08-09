@@ -915,3 +915,16 @@ default outside `/shop`; Home, Studio, Afterlight, product pages and
 scoped lint pass locally; `main` remains frozen. Exact next action: push only the
 test branch and run the Final Shop Catalogue Layout Confirmation in the pending
 QA file.
+
+### Multi-colour product-card quick-add - 9 August 2026
+
+A scoped refinement replaces the multi-colour card redirect with
+compact swatch-only selection in a slim row below the image, never over it. It
+filters the already-loaded live variants,
+preserves M-first/next-size fallback, scopes Maximum in Bag per colour,
+auto-selects the sole in-stock colour and disables sold-out colours. Swatch
+selection performs no fetch. BAG, live availability refresh, server checkout
+validation and Shopify hosted-checkout enforcement are unchanged. Optimized
+build, TypeScript, five safeguards and full lint pass with zero errors. `main`
+remains frozen. Exact next action: run the focused multi-colour quick-add
+confirmation on the latest test-branch preview.

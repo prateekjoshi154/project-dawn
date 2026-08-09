@@ -2548,6 +2548,24 @@ Exact stopping point:
 - Exact next action: push the test branch and run the Final Shop Catalogue
   Layout Confirmation in `docs/PROJECT_DAWN_PENDING_QA.txt`.
 
+### 9 August 2026 - Multi-colour card quick-add prepared locally
+
+- Added a compact, accessible swatch-only selector for multi-colour product
+  cards in a slim row below the image; no visible colour-name labels cover the
+  product photo.
+- Reused the existing batched live variants locally, with automatic selection
+  when only one colour remains in stock and disabled sold-out swatches.
+- Preserved M-first then next-size fallback and scoped Maximum in Bag to the
+  chosen colour. Colour selection may switch the card image without fetching.
+- Left availability refresh, BAG APIs, checkout revalidation, Shopify hosted
+  checkout and one-colour card behavior unchanged.
+- Optimized build, TypeScript, five safeguards and full lint passed; lint has
+  zero errors and existing image-element advisories only.
+- No production or Shopify mutation occurred; `main` stayed frozen and
+  unrelated files remain untouched.
+- Exact next action: run the multi-colour quick-add confirmation in the pending
+  QA file on the latest test-branch preview.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

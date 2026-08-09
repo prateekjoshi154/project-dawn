@@ -600,6 +600,9 @@ feature-flagged off. The remaining implementation range is approximately
   future `/shop/{handle}` catalogue. Compact all Shop hero modes and optional
   group banners on desktop/mobile so products enter the first viewport; keep
   Home, Studio, Afterlight, product and non-Shop collection layouts unchanged.
+- [x] Add compact swatch-only multi-colour card selection without per-click
+  network requests. Preserve M-first/next-size fallback, per-colour bag limits,
+  live availability, BAG mutations and both checkout stock validations.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,

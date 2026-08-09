@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
+import { normalizeProductColor, productColorSwatch } from "../lib/product-color";
 import { useCart } from "./cart-context";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const cart = useCart();
-  const router = useRouter();
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const hasMultipleColors = product.colors.length > 1;
   const discounted =
     product.compareAtPricePaise !== null &&
@@ -31,10 +31,37 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       quantityInBag < variant.quantityAvailable
     );
   });
+  const availableColors = product.colors.filter((color) =>
+    availableVariants.some(
+      (variant) =>
+        normalizeProductColor(variant.color) === normalizeProductColor(color.name),
+    ),
+  );
+  const effectiveSelectedColor =
+    selectedColor ?? (availableColors.length === 1 ? availableColors[0]?.name ?? null : null);
+  const selectedAvailableVariants = hasMultipleColors
+    ? effectiveSelectedColor
+      ? availableVariants.filter(
+          (variant) =>
+            normalizeProductColor(variant.color) ===
+            normalizeProductColor(effectiveSelectedColor),
+        )
+      : []
+    : availableVariants;
+  const selectedAddableVariants = hasMultipleColors
+    ? effectiveSelectedColor
+      ? addableVariants.filter(
+          (variant) =>
+            normalizeProductColor(variant.color) ===
+            normalizeProductColor(effectiveSelectedColor),
+        )
+      : []
+    : addableVariants;
   const quickAddVariant =
-    addableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ?? addableVariants[0];
+    selectedAddableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ??
+    selectedAddableVariants[0];
   const allAvailableVariantsAtCartLimit =
-    availableVariants.length > 0 && addableVariants.length === 0;
+    selectedAvailableVariants.length > 0 && selectedAddableVariants.length === 0;
   const soldOut =
     cart.availabilityStatus === "ready" &&
     liveVariants.length > 0 &&
@@ -51,15 +78,30 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   if (cart.featureStatus === "disabled") quickAddLabel = "ORDERS OPENING SOON";
   if (cart.availabilityStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
   if (cart.availabilityStatus === "error") quickAddLabel = "AVAILABILITY UNAVAILABLE";
+  if (
+    hasMultipleColors &&
+    !effectiveSelectedColor &&
+    cart.featureStatus === "enabled" &&
+    cart.availabilityStatus === "ready"
+  ) quickAddLabel = "CHOOSE COLOUR";
   if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
-  if (quickAddEnabled && hasMultipleColors) quickAddLabel = "CHOOSE COLOUR";
   if (cart.busy === "add") quickAddLabel = "ADDING...";
+
+  const selectedColorImage = effectiveSelectedColor
+    ? product.colorGalleries[effectiveSelectedColor]?.[0]?.src ??
+      liveVariants.find(
+        (variant) =>
+          normalizeProductColor(variant.color) ===
+            normalizeProductColor(effectiveSelectedColor) && Boolean(variant.imageUrl),
+      )?.imageUrl
+    : null;
+  const cardImage = selectedColorImage ?? product.image;
 
   return (
     <article className={`product-card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
       <div className="product-image-wrap">
         <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
-          <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={product.image} alt={`${product.name} in ${product.color}`} loading="lazy" />
+          <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={cardImage} alt={`${product.name} in ${effectiveSelectedColor ?? product.color}`} loading="lazy" />
           <span className="product-view">VIEW PIECE <span aria-hidden="true">&#8599;</span></span>
         </Link>
         <span className="product-card-tags">
@@ -70,9 +112,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           className="quick-add"
           disabled={!quickAddEnabled}
           onClick={() => {
-            if (hasMultipleColors) {
-              router.push(`/products/${product.slug}`);
-            } else if (quickAddVariant?.id) {
+            if (quickAddVariant?.id) {
               void cart.addItem(quickAddVariant.id, 1);
             }
           }}
@@ -80,6 +120,37 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           {quickAddLabel}
         </button>
       </div>
+      {hasMultipleColors ? (
+        <div className="product-card-colours" role="radiogroup" aria-label={`Choose a colour for ${product.name}`}>
+          {product.colors.map((color) => {
+            const colorAvailable = availableColors.some(
+              (availableColor) =>
+                normalizeProductColor(availableColor.name) ===
+                normalizeProductColor(color.name),
+            );
+            const selected =
+              normalizeProductColor(effectiveSelectedColor) ===
+              normalizeProductColor(color.name);
+            return (
+              <button
+                type="button"
+                className={selected ? "is-selected" : ""}
+                role="radio"
+                aria-checked={selected}
+                aria-label={`Select ${color.name}`}
+                disabled={!colorAvailable}
+                onClick={() => setSelectedColor(color.name)}
+                key={color.name}
+              >
+                <span
+                  style={{ "--swatch-color": productColorSwatch(color.name, color.swatch) } as CSSProperties}
+                  aria-hidden="true"
+                />
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="product-info">
         <Link href={`/products/${product.slug}`}>
           <h3>{product.name}</h3>

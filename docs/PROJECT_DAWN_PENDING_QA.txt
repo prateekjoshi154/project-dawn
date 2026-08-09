@@ -128,6 +128,21 @@ FINAL SHOP CATALOGUE LAYOUT CONFIRMATION
 3. Open Home, Studio and Afterlight.
    PASS: their existing hero and editorial layouts are unchanged.
 
+MULTI-COLOUR PRODUCT-CARD QUICK-ADD CONFIRMATION
+1. On desktop and mobile, open Home and one /shop page containing a product
+   with 3–5 colours.
+   PASS: compact swatches fit in one slim row below the image without visible
+   colour-name labels, photo overlap or horizontal overflow; sold-out colours
+   are disabled.
+2. Select colours with M available, only XS available and M unavailable.
+   PASS: the image changes to that colour and Quick Add chooses M, XS or the
+   next available size respectively; selecting a swatch makes no network call.
+3. Reach the bag limit for every available size in one selected colour.
+   PASS: MAXIMUM IN BAG is scoped to that colour; another in-stock colour stays
+   addable. A single in-stock colour is selected automatically.
+4. Repeat the zero-stock BAG and hosted-checkout stock-race checks.
+   PASS: live availability refresh and both checkout blocking layers are intact.
+
 SET 6 — DEFER UNTIL REAL PRODUCTS — STOREFRONT REGRESSION
 1. Home: products from Shopify collection `new-drop` render when that collection
    exists; only Shopify-backed card badges appear; sold-out cards remain clickable.

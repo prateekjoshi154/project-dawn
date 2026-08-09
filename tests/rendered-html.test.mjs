@@ -73,6 +73,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.doesNotMatch(productDetail, /scrollIntoView/);
   assert.match(productCard, /compareAtPricePaise/);
   assert.match(productCard, /<del>/);
+  assert.match(productCard, /className="product-card-colours"/);
+  assert.match(productCard, /aria-label=\{`Select \$\{color\.name\}`\}/);
+  assert.match(productCard, /className="quick-add"[\s\S]*?<\/button>\s*<\/div>\s*\{hasMultipleColors/);
+  assert.doesNotMatch(productCard, /router\.push/);
+  assert.doesNotMatch(productCard, /\bfetch\(/);
   assert.doesNotMatch(productCard, /collectionTag/);
   assert.match(productDetail, /displayCompareAtPricePaise/);
   assert.match(productDetail, /role="radiogroup"/);
@@ -96,6 +101,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.takeover-chapters h2 \{ min-width: 0; max-width: 100%; font-size: clamp\(38px,11\.8vw,50px\)/);
   assert.match(globalStyles, /\.product-view \{ display: none; \}/);
   assert.match(globalStyles, /\.product-card-tags \{ top: 8px; left: 8px; right: 8px;/);
+  assert.match(globalStyles, /\.product-card-colours \{ min-height: 38px; max-width: 100%;/);
+  assert.match(globalStyles, /\.product-card-colours \{[^}]*border-bottom: 1px solid var\(--line\)/);
+  assert.doesNotMatch(globalStyles, /\.product-card-colours \{ position: absolute/);
+  assert.match(globalStyles, /\.product-card-colours button \{[^}]*width: 24px; height: 24px/);
+  assert.match(globalStyles, /\.product-card-colours button \{ width: 22px; height: 22px/);
   assert.match(globalStyles, /\.world-grid \{[^}]*grid-template-columns: repeat\(3,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(globalStyles, /world-card-large/);
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: clamp\(260px,28vw,360px\)/);
@@ -305,6 +315,10 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);
+  assert.match(productCard, /availableColors\.length === 1/);
+  assert.match(productCard, /selectedAddableVariants\.find\(\(variant\) => \(variant\.size \?\? ""\)\.toUpperCase\(\) === "M"\)/);
+  assert.match(productCard, /normalizeProductColor\(variant\.color\)/);
+  assert.match(productCard, /setSelectedColor\(color\.name\)/);
   assert.match(productCard, /allAvailableVariantsAtCartLimit/);
   assert.match(productCard, /soldOut/);
   assert.match(productCard, /is-sold-out/);
