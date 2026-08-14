@@ -206,12 +206,18 @@ Planning estimate:
 | --- | ---: | --- |
 | Phase 1 — Browse-only soft launch and infrastructure | Complete | Complete |
 | Phase 2A — Pre-inventory commerce build and testing | Final release step only | Cart/checkout and stock-race QA complete; `/cart` production promotion pending |
-| Phase 2B — Legal and store operations | External-input dependent | Shopify-admin configuration complete; legal/GST/return-address publication fields pending |
+| Phase 2B — Legal and store operations | Website release verification | Shopify configuration and matching policy/contact implementation complete; courier/return operations deferred to launch |
 | Phase 2C — Real-payment setup | External provider dependent | Razorpay onboarding and Video KYC submitted; approval pending |
 | Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 deployed to test preview; storefront regression, admin configuration and admin QA pending |
 | Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 Canonical remaining roadmap, consolidated into seven owner-selectable topics:
+
+**Current phase summary (12 August 2026):** Phase 2C test-mode gateway and
+order-lifecycle QA is complete; the controlled live-payment/refund remains a
+final launch gate. Phase 3A content admin and Admin QA Sets 1-5 are complete;
+the remaining Phase 3A work is storefront UX, accessibility, performance,
+technical SEO and analytics. Sets 6-7 wait for the real launch catalogue.
 
 1. **Phase 2A — Production commerce-fix release:** promote the already tested
    `/cart` compatibility behavior to production and smoke-test the exact build.
@@ -379,23 +385,26 @@ feature-flagged off. The remaining implementation range is approximately
   intended proprietor's matching legal name, PAN, address and settlement bank
   details; submit the supported unregistered-business onboarding without using
   temporary or mismatched identity details.
-- [ ] Complete Razorpay approval. Identity, bank and business details were
-  submitted and Video KYC was completed on 2 August 2026; provider review is
-  pending.
-- [ ] After the same proprietor receives GSTIN, add the GST certificate to the
-  existing MID and ask Razorpay Support to change the entity type from
-  unregistered individual to registered sole proprietorship. Keep the same PAN
-  and do not create a replacement MID unless Razorpay explicitly requires it.
-- [ ] Install and connect **All-in-one Razorpay Payment Gateway** for full UPI,
-  card, wallet and netbanking support; do not use the card-only Direct/Cards
-  Onsite integration.
-- [ ] Verify enabled payment methods, fees, settlement settings and payment
-  reconciliation in Razorpay and Shopify.
-- [ ] Deactivate Bogus Gateway before live payment acceptance.
-- [ ] Use provider-supported testing if available, then perform one explicitly
-  approved low-value real payment and refund.
-- [ ] After payment integration, finalize any deferred legal/tax fields and run
-  the controlled provider test before the launch gate.
+- [x] Complete Razorpay approval and register the business. The GST certificate
+  was added in Razorpay and the merchant is active.
+- [x] Install, authorize and activate **All-in-one Razorpay Payment Gateway**
+  in Shopify for UPI, cards, wallets and netbanking; do not use the card-only
+  Direct/Cards Onsite integration.
+- [x] Verify the Shopify provider connection in Razorpay test mode. A Netbanking
+  failure remained recoverable; a separate Netbanking success was captured in
+  Razorpay Test dashboard and created the matching paid Shopify test order.
+- [x] Verify test-mode inventory and order operations: a paid order moved the
+  selected variant to Committed, fulfillment with dummy tracking sent the
+  shipping notification and updated order status, and cancellation/refund with
+  Restock inventory restored available stock. Customer order-confirmation,
+  shipping-confirmation, cancellation/refund and order-status flows passed.
+- [x] Keep Shopify Bogus Gateway deactivated while Razorpay is the active test
+  provider.
+- [ ] Before launch, review Razorpay enabled methods, fees, settlement account
+  and reconciliation settings in live mode; do not change test-mode state yet.
+- [ ] At the final launch gate, enter approved real catalogue data, turn Shopify
+  Razorpay Test mode off, then run one explicitly approved low-value real
+  payment and refund.
 
 ### Phase 2B — Non-blocked store operations — proceed during KYC wait
 
@@ -417,7 +426,7 @@ feature-flagged off. The remaining implementation range is approximately
 - [x] Draft replacement/exchange, cancellation, shipping, privacy, terms and
   contact policies; insert final legal identity/tax details only when confirmed.
   Confirmed inputs: customer care is `dawncares@dawnclothing.in`; replacement
-  requests must be made within five calendar days after delivery;
+  requests must be made within seven calendar days after delivery;
   customer-requested cancellation is unavailable after dispatch; and
   replacement/exchange is the primary post-delivery remedy. Refund wording
   must preserve mandatory consumer-law remedies and allow a refund when an
@@ -429,34 +438,42 @@ feature-flagged off. The remaining implementation range is approximately
   free DAWN replacement shipment, and make DAWN responsible for wrong/damaged/
   defective-item return shipping. The complete internal draft is in
   `docs/SHOPIFY_POLICY_DRAFTS.md`; the legal operator and individual Grievance
-  Officer need appear only in the Contact/Legal Notice disclosures, not every
-  policy, but cannot be omitted before live publication. The return address and
-  applicable GST fields must also be resolved before the corresponding launch
-  gates.
-- [x] Keep the preview/testing-stage public setup minimal: `DAWN CLOTHING`,
-  `dawncares@dawnclothing.in`, the two confirmed customer-care numbers and
-  Monday–Friday 10:00 AM–5:00 PM IST. Do not add a nonexistent GSTIN or an
-  unconfirmed return address, and do not publish placeholder-bearing policies.
-- [ ] Before live policy publication/orders, add the actual legal e-commerce
+  Officer appear in the About/Legal disclosure and do not need to be repeated
+  in every policy. Shopify and the headless storefront use the same approved
+  seven-day exchange, no-routine-return and email-only cancellation model.
+- [x] Publish the confirmed public identity and support details: `DAWN
+  CLOTHING`, proprietor Kajal Joshi, the Shopify-accepted Sarvottam Complex
+  Road Adarsh Nagar principal address, `dawncares@dawnclothing.in`, +91 63765
+  67432 and Monday–Friday 10:00 AM–5:00 PM IST. No placeholder-bearing policy
+  content is published.
+- [x] Before live policy publication/orders, add the actual legal e-commerce
   operator and a named Grievance Officer (the same customer-care email and
   numbers may be used) on one clear Contact/Legal Notice disclosure. They do
-  not need to be repeated in every policy. Razorpay's `Unregistered` merchant
-  category is not an exemption from these disclosure duties.
+  not need to be repeated in every policy. The About page now carries the
+  proprietor, principal office, customer-care and Grievance Officer details.
 - [ ] Confirm the vendor-approved Gurugram return address and verify the full
   vendor fulfilment/dispatch address in Shopify Locations, the General shipping
   profile, the policy pack and the eventual courier account before launch.
-- [ ] After GSTIN is issued for the finalized proprietor structure, add it to
-  the policy/legal notice, Shopify tax/invoice settings and the existing
-  Razorpay MID through the supported provider-review path.
+- [x] Record the issued GSTIN for the finalized proprietor structure in the
+  applicable Shopify billing/business configuration and Razorpay verification.
+  Do not expose the number in storefront copy unless the final tax/invoice
+  review requires it.
 - [ ] Before accepting live pan-India orders, obtain written CA/GST-practitioner
   confirmation of the required GST registration and correct State/place-of-
   business treatment for inventory dispatched by the Gurugram vendor. Treat
   inter-State taxable clothing shipments as blocked until this is resolved;
   Razorpay's unregistered-merchant approval is not a GST exemption.
-- [ ] Add matching customer-facing policy/contact routes to the headless
+- [x] Add matching customer-facing policy/contact routes to the headless
   storefront and link them in the footer after the final text is approved.
   Shopify checkout policies and `dawnclothing.in` must show the same text;
-  never publish bracketed placeholders.
+  never publish bracketed placeholders. About, Privacy, Terms, Return /
+  Exchange, Shipping and Contact routes are implemented and linked.
+- [x] Add a production contact form posting only to the same-origin Worker
+  endpoint. It validates required fields, uses a honeypot, sends through the
+  verified `forms.dawnclothing.in` Resend domain to
+  `dawncares@dawnclothing.in`, and sets Reply-To to the customer email. The API
+  credential is a Cloudflare secret named `RESEND_API_KEY` and is never stored
+  in source or Wrangler text variables.
 - [x] Configure the Zoho sender/order-notification address and verify test-mail
   delivery without exposing credentials. Shopify email-domain authentication
   is now complete for `dawncares@dawnclothing.in`; all six additive CNAME
@@ -474,6 +491,15 @@ feature-flagged off. The remaining implementation range is approximately
   Customer accounts, and **Buy again** is off in the active checkout/accounts
   editor configuration. These controls must remain off for DAWN's supported
   replacement-by-support flow and headless storefront.
+- [x] Keep Shopify Default return rules and cancellation rules off. DAWN uses
+  email-only support: no customer self-serve return/cancellation controls,
+  no cancellation after dispatch, and manual approved replacement/exchange.
+- [x] Publish matching policy rules in Shopify and the headless storefront:
+  no routine change-of-mind returns; 7-calendar-day size-exchange requests by
+  email; replacement/remedy for eligible wrong, damaged or defective items;
+  refund only when an approved replacement cannot be supplied or law requires;
+  and cancellation requests only within 24 hours or before dispatch, whichever
+  is earlier. Keep Shopify self-serve returns and cancellations off.
 - [x] Keep Shopify Store credit enabled in Customer accounts. It creates no
   customer balance automatically and affects checkout only after DAWN
   deliberately issues credit; do not use it instead of a legally required
@@ -591,11 +617,9 @@ feature-flagged off. The remaining implementation range is approximately
   Cards passed. Content/Shop QA exposed duplicate slow-click creation and
   below-image full-banner copy. Pushed commit `b11e84f` adds pending submit
   locks, owner-only Content cleanup with revision deletion and responsive hero
-  overlays. Admin QA Sets 1 and 3 later passed. Sets 2 and 4 exposed fixed-slot
-  duplication and parent-collection filtering; the local 9 August correction
-  adds repeatable showcases, independent Shopify groups, dedicated fixed-route
-  collection sourcing, two-version retention and mobile card cleanup. Build,
-  TypeScript, all five safeguards and lint pass. Focused preview retests remain.
+  overlays. Admin QA Sets 1-5 passed after the scoped corrections. Sets 6-7
+  are intentionally deferred until the real launch catalogue is entered. Build,
+  TypeScript, all five safeguards and lint pass.
 - [x] Remove the legacy category-count strip from `/shop` and every current or
   future `/shop/{handle}` catalogue. Compact all Shop hero modes and optional
   group banners on desktop/mobile so products enter the first viewport; keep

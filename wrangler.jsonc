@@ -19,7 +19,8 @@
       "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
       "SHOPIFY_ADMIN_CLIENT_SECRET",
       "ADMIN_SESSION_SECRET",
-      "ADMIN_PASSWORD"
+      "ADMIN_PASSWORD",
+      "RESEND_API_KEY"
     ]
   },
   "observability": {

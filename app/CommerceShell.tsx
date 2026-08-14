@@ -14,6 +14,11 @@ const storeBenefits = [
   "ORIGINAL DAWN DESIGN",
 ];
 
+const socialLinks = [
+  { label: "Instagram", href: "https://www.instagram.com/dawnclothingin/", icon: <InstagramIcon /> },
+  { label: "Facebook", href: "https://www.facebook.com/dawnclothingin/", icon: <FacebookIcon /> },
+];
+
 export default function CommerceShell({
   children,
   products,
@@ -239,38 +244,22 @@ function CommerceShellContent({
         {children}
       </div>
 
-      <footer>
-        <div className="footer-brand">
-          <Link className="wordmark footer-wordmark" href="/">
-            DAWN
-          </Link>
-          <p>A new beginning, built for everyday India.</p>
-        </div>
-        <div className="footer-links">
-          <div>
-            <p>SHOP</p>
-            <Link href="/shop">New drop</Link>
-            <Link href="/shop/t-shirts">T-shirts</Link>
-            <Link href="/shop/hoodies">Hoodies</Link>
-            <Link href="/studio">Studio collection</Link>
-          </div>
-          <div>
-            <p>DISCOVER</p>
-            <Link href="/story">Our story</Link>
-            <Link href="/collections/afterlight">
-              Afterlight / Collection 002
-            </Link>
-            <Link href="/help/size-guide">Size guide</Link>
-          </div>
-          <div>
-            <p>LEGAL / PROTOTYPE</p>
-            <Link href="/story#security">Privacy approach</Link>
-            <Link href="/story#security">Payment security</Link>
-            <Link href="/story#service">Shipping and returns</Link>
-          </div>
+      <footer className="site-footer">
+        <p className="footer-label">COMPANY</p>
+        <nav className="footer-policy-links" aria-label="Footer navigation">
+          <Link href="/about">About us</Link>
+          <Link href="/privacy-policy">Privacy policy</Link>
+          <Link href="/terms-and-conditions">Terms &amp; conditions</Link>
+          <Link href="/return-exchange-policy">Return / Exchange policy</Link>
+          <Link href="/shipping-policy">Shipping policy</Link>
+          <Link href="/contact-us">Contact us</Link>
+        </nav>
+        <div className="footer-socials">
+          <p>FOLLOW DAWN</p>
+          <div>{socialLinks.map((social) => <a href={social.href} key={social.label} target="_blank" rel="noreferrer" aria-label={`DAWN on ${social.label}`}>{social.icon}</a>)}</div>
         </div>
         <div className="footer-bottom">
-          <span>&copy; 2026 DAWN / WORKING CONCEPT</span>
+          <span>&copy; 2026 DAWN CLOTHING</span>
           <span>DESIGNED FOR INDIA</span>
         </div>
       </footer>
@@ -488,6 +477,14 @@ function CommerceShellContent({
       </aside>
     </>
   );
+}
+
+function InstagramIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle className="social-dot" cx="17.3" cy="6.8" r="1" /></svg>;
+}
+
+function FacebookIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 21v-8h2.8l.4-3.1h-3.2V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.1H7.7V13h2.9v8h3.2Z" /></svg>;
 }
 
 function formatCartMoney(

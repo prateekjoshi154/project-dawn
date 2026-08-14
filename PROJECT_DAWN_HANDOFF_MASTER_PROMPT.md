@@ -340,7 +340,7 @@ provider approval is pending. Phase 2B shipping is confirmed: `DAWN
 Fulfilment` uses the vendor's Gurugram dispatch address, Domestic India offers
 `Dawn Delivery` at ₹99 with a 3–5 business-day estimate, and the international
 zone is inactive. Customer care is `dawncares@dawnclothing.in`, replacement
-requests have a five-calendar-day post-delivery window, cancellation is not
+requests have a seven-calendar-day post-delivery window, cancellation is not
 allowed after dispatch, and replacement/exchange is the primary remedy, with
 refunds preserved when an eligible replacement cannot be supplied or law
 requires one. The owner approved no cancellation fee at launch, customer-paid
@@ -349,8 +349,8 @@ shipment, and DAWN-paid return shipping for wrong/damaged/defective items. The
 complete internal draft is `docs/SHOPIFY_POLICY_DRAFTS.md`. Next complete its
 marked legal/contact/grievance/return-address fields; the effective date is
 confirmed as 3 August 2026; public customer-care/grievance mobiles, Monday–
-Friday 10:00 AM–5:00 PM IST hours and the Sector-4, Hiran Magri, Udaipur public
-address are entered; and GSTIN/chosen jurisdiction are omitted for now. The
+Friday 10:00 AM–5:00 PM IST hours and the Shopify-accepted Sarvottam Complex
+Road Adarsh Nagar, Udaipur, Rajasthan, 313002 public address are entered. The
 legal entity name and individual Grievance Officer name cannot be skipped
 before live publication, but need appear only in the Contact/Legal Notice, not
 every policy; the vendor return address remains TBD. GSTIN is omitted during
@@ -932,3 +932,45 @@ confirmation on the latest test-branch preview.
 A focused follow-up keeps the Admin-configured card image before any swatch
 selection, then prioritizes the exact selected Shopify variant image used by
 BAG over the first tagged gallery image. No inventory or network path changed.
+
+### 12 August 2026 - Payment/order test phase complete
+
+Razorpay is approved and active, with the GST certificate recorded. The Shopify
+All-in-one Razorpay Payment Gateway is authorized and active in Test mode; Bogus
+Gateway is deactivated. Owner-verified test results: recoverable Netbanking
+failure; captured Netbanking success visible in Razorpay Test dashboard; matching
+paid Shopify order; correct committed/available inventory; separate fulfillment
+with dummy tracking and shipping-confirmation email; and Shopify
+cancellation/refund with Restock inventory and customer notification. No real
+money moved.
+
+Shopify Self-serve returns/cancellations and Default return/cancellation rules
+remain off. DAWN uses email-only support for approved exchange/replacement and
+does not allow cancellation after dispatch. The internal procedure is
+`docs/REPLACEMENT_EXCHANGE_WORKFLOW.txt`.
+
+Admin QA Sets 1-5 passed. Sets 6-7 remain deferred until real catalogue data is
+entered. Current test branch is `codex/shopify-headless-migration` at `a859d8a`;
+`main` remains frozen. The next phase is remaining Phase 3A storefront
+hardening: responsive UX, accessibility, performance, SEO and analytics. Final
+catalogue/inventory entry and live-mode payment/refund testing remain launch
+gates.
+
+### 14 August 2026 - Phase 2B legal/contact release ready
+
+Shopify business, policy, checkout, domestic shipping and tax configuration is
+complete. Matching headless About, Privacy, Terms, Return / Exchange, Shipping
+and Contact routes use the Shopify-accepted Sarvottam Complex Road Adarsh Nagar
+principal address, a seven-day exchange window, no routine returns, no
+cancellation after dispatch, and the confirmed processing/delivery estimates.
+Legal headings are bold and title case. The Snitch-style six-link footer is
+balanced on desktop, stacks centrally on mobile, and centers Instagram/Facebook
+icons.
+
+The Contact form sends from `website@forms.dawnclothing.in` through Resend to
+`dawncares@dawnclothing.in`, with customer Reply-To, server validation,
+same-origin enforcement and a honeypot. `RESEND_API_KEY` is a required
+Cloudflare secret and is not stored in source. TypeScript, six safeguards,
+optimized Next build and the full OpenNext bundle pass locally. Exact next
+action: push the test branch, verify all six pages/footer on preview desktop and
+mobile, then submit one real Contact message and confirm inbox/Reply-To.

@@ -2567,6 +2567,39 @@ Exact stopping point:
 - Exact next action: run the multi-colour quick-add confirmation in the pending
   QA file on the latest test-branch preview.
 
+### 12 August 2026 - Razorpay test-mode payment and order-lifecycle pass
+
+- Recorded the owner-completed Razorpay Shopify test: recoverable Netbanking
+  failure, captured Netbanking success in Razorpay Test dashboard, matching paid
+  Shopify order and correctly committed inventory.
+- Recorded separate fulfillment QA with dummy tracking/carrier, automated
+  shipping confirmation, paid/fulfilled customer order status, and cancellation/
+  refund QA with restock and customer notification. No real money moved.
+- Confirmed email-only exchange/replacement operations: Shopify self-serve
+  returns/cancellations and Default return/cancellation rules remain off; Bogus
+  Gateway remains deactivated while Razorpay is the active test provider.
+- Updated the phase checklist and deferred remaining real-product and real-mode
+  testing to the final launch gate. No code, Cloudflare setting, Shopify product
+  data, commit, push or production deployment was changed. `main` remains frozen.
+- Exact next action: begin Phase 3A storefront hardening (responsive UX,
+  accessibility, performance, SEO and analytics planning).
+
+### 14 August 2026 - Phase 2B storefront policies and Contact release ready
+
+- Synchronized the website legal address with the completed Shopify business
+  configuration and finalized the seven-day exchange, no-routine-return,
+  email-only cancellation and India-only shipping copy.
+- Added responsive, bold title-case policy/About/Contact pages and a balanced
+  six-link footer with centered Instagram/Facebook links on desktop and mobile.
+- Wired the polished Contact form to a same-origin Worker endpoint and Resend;
+  messages go to Dawn Cares and use the customer's email as Reply-To. The API
+  key remains a Cloudflare secret and is not committed.
+- Added focused regression safeguards. TypeScript, six safeguards, optimized
+  Next production build and full OpenNext Cloudflare bundle passed locally.
+- `main` remained frozen and unrelated user-owned files were not staged.
+- Exact next action: verify the branch preview on desktop/mobile and submit one
+  real Contact message to confirm inbox delivery and Reply-To.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

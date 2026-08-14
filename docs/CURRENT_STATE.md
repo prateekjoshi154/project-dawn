@@ -410,7 +410,7 @@ Future Cloudflare configuration classification:
 | --- | ---: | --- |
 | Phase 1 — Browse-only soft launch and infrastructure | Complete | Complete |
 | Phase 2A — Pre-inventory commerce build and testing | Final release step only | Implementation and QA complete; `/cart` production promotion pending |
-| Phase 2B — Legal and store operations | External-input dependent | Non-blocked Shopify-admin configuration complete |
+| Phase 2B — Legal and store operations | Website release verification | Shopify configuration and matching policy/contact implementation complete; courier/return operations deferred to launch |
 | Phase 2C — Real-payment setup | External provider dependent | Razorpay Video KYC submitted; approval pending |
 | Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 deployed; storefront regression passed; stable-alias login, model bootstrap and admin QA next |
 | Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
@@ -721,7 +721,7 @@ is complete for the current launch plan.
 
 Phase 2B policy inputs now confirmed are customer care at
 `dawncares@dawnclothing.in` (already created in Zoho), replacement requests
-within five calendar days after delivery, no customer cancellation after
+within seven calendar days after delivery, no customer cancellation after
 dispatch, and replacement/exchange as the primary post-delivery remedy. A
 refund remains available when an eligible replacement/exchange cannot be
 supplied and wherever applicable law requires one. The requested ₹49
@@ -1215,3 +1215,53 @@ advisories only). The change is confined to the test branch; `main` remains froz
 
 **Exact next action:** run the Multi-colour Product-card Quick-add Confirmation
 on the latest test-branch preview.
+
+## 12 August 2026 - Razorpay test-mode and order-lifecycle QA passed
+
+- Razorpay is approved/active with the GST certificate recorded. The Shopify
+  All-in-one Razorpay Payment Gateway is authorized and active; Shopify Test
+  mode was used, with Bogus Gateway remaining deactivated.
+- A Netbanking failure was recoverable and a separate Netbanking success was
+  captured in the Razorpay **Test** dashboard. No real money moved.
+- Shopify correctly created the paid test order, moved its stock to Committed,
+  and showed Available zero for the final available unit.
+- A second paid test order was fulfilled with dummy tracking/carrier. Shopify
+  sent the shipping-confirmation email and the customer order-status flow showed
+  the correct paid/fulfilled state.
+- The original successful order was cancelled/refunded through Shopify with
+  Restock inventory enabled. The cancellation/refund notification and restored
+  inventory passed. The failed payment created no paid order or permanent stock
+  reduction.
+- DAWN keeps Shopify self-serve returns, self-serve cancellations, Default
+  return rules and Default cancellation rules off. The agreed operational model
+  is email-only support for approved replacement/exchange; no cancellation after
+  dispatch. The internal workflow is `docs/REPLACEMENT_EXCHANGE_WORKFLOW.txt`.
+
+**Exact next action:** begin the remaining Phase 3A storefront hardening pass:
+review desktop/mobile hierarchy, navigation, product/BAG UX, accessibility,
+performance and technical SEO. Keep real catalogue entry, final inventory and
+launch QA for the final Shopify launch gate; keep `main` frozen.
+
+## 14 August 2026 - Phase 2B policy and contact release verified locally
+
+The owner completed the matching Shopify business, policy, checkout, domestic
+shipping and tax configuration. The headless storefront now has title-case,
+bold legal headings; responsive About, Privacy, Terms, Return / Exchange,
+Shipping and Contact routes; a six-link Snitch-style desktop footer that becomes
+a centered mobile column; and centered Instagram/Facebook icons. Public legal
+copy uses the Shopify-accepted Sarvottam Complex Road Adarsh Nagar principal
+address, a seven-day exchange-request window, no routine returns, email-only
+cancellation requests before dispatch, 2–3-business-day processing and
+3–5-business-day delivery after dispatch.
+
+The Contact form posts to a same-origin Worker route, validates Name, Email,
+Phone and message, rejects the honeypot, and sends through Resend from the
+verified `forms.dawnclothing.in` domain to `dawncares@dawnclothing.in` with the
+customer address as Reply-To. `RESEND_API_KEY` remains a Cloudflare secret;
+Wrangler preserves dashboard bindings and requires the secret without storing
+its value. TypeScript, six safeguards, the optimized Next build and the full
+OpenNext Cloudflare bundle pass locally. `main` remains frozen.
+
+**Exact next action:** verify the latest branch preview on desktop and mobile,
+then submit one real Contact message and reply to the received Dawn Cares email
+to confirm delivery and Reply-To end to end.

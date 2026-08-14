@@ -149,6 +149,70 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   );
 });
 
+test("keeps legal pages, footer links and the contact flow launch-ready", async () => {
+  const [
+    shell,
+    styles,
+    legalContent,
+    policyPage,
+    aboutPage,
+    contactPage,
+    contactForm,
+    contactRoute,
+  ] = await Promise.all([
+    readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../lib/legal-content.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/PolicyPage.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/about/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/contact-us/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/contact-us/ContactForm.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/contact/route.ts", import.meta.url), "utf8"),
+  ]);
+
+  for (const href of [
+    "/about",
+    "/privacy-policy",
+    "/terms-and-conditions",
+    "/return-exchange-policy",
+    "/shipping-policy",
+    "/contact-us",
+  ]) {
+    assert.match(shell, new RegExp(`href="${href}"`));
+  }
+  assert.match(shell, /instagram\.com\/dawnclothingin/);
+  assert.match(shell, /facebook\.com\/dawnclothingin/);
+  assert.match(styles, /\.footer-policy-links \{[^}]*grid-template-columns: repeat\(6/);
+  assert.match(styles, /@media \(max-width: 680px\)[\s\S]*?\.footer-policy-links \{ grid-template-columns: 1fr; justify-items: center/);
+  assert.match(styles, /\.footer-socials \{[^}]*justify-items: center/);
+  assert.match(styles, /\.legal-hero h1 \{[^}]*font-weight: 700;[^}]*text-transform: none/);
+  assert.match(styles, /\.legal-content h2 \{[^}]*font-weight: 700/);
+
+  assert.match(legalContent, /effectiveDate: "14 August 2026"/);
+  assert.match(legalContent, /Sarvottam Complex Road Adarsh Nagar, Udaipur, Rajasthan, 313002, India/);
+  assert.match(legalContent, /within 7 calendar days of delivery/);
+  assert.match(legalContent, /Cancellation is unavailable after dispatch/);
+  assert.match(legalContent, /processed and shipped within 2–3 business days/);
+  assert.match(legalContent, /takes 3–5 business days after dispatch/);
+  assert.match(legalContent, /International delivery is not available/);
+  assert.match(policyPage, /<h2>\{section\.heading\}<\/h2>/);
+  assert.match(aboutPage, /Principal office address/);
+  assert.match(aboutPage, /Grievance contact details/);
+  assert.match(contactPage, /<ContactForm \/>/);
+
+  for (const field of ["name", "email", "phone", "comment", "company"]) {
+    assert.match(contactForm, new RegExp(`name="${field}"`));
+  }
+  assert.match(contactForm, /aria-busy=\{status === "sending"\}/);
+  assert.match(contactForm, /role=\{status === "error" \? "alert" : "status"\}/);
+  assert.match(contactRoute, /RESEND_API_KEY/);
+  assert.match(contactRoute, /website@forms\.dawnclothing\.in/);
+  assert.match(contactRoute, /to: \["dawncares@dawnclothing\.in"\]/);
+  assert.match(contactRoute, /reply_to: email/);
+  assert.match(contactRoute, /origin !== request\.nextUrl\.origin/);
+  assert.match(contactRoute, /clean\(data\.company, 100\)/);
+});
+
 test("uses the minimal OpenNext Cloudflare runtime without legacy services", async () => {
   const [packageSource, wranglerSource, openNextSource, nextConfig, envExample] =
     await Promise.all([
@@ -181,6 +245,7 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
     "SHOPIFY_ADMIN_CLIENT_SECRET",
     "ADMIN_SESSION_SECRET",
     "ADMIN_PASSWORD",
+    "RESEND_API_KEY",
   ]);
   assert.equal(wrangler.d1_databases, undefined);
   assert.equal(wrangler.env, undefined);
