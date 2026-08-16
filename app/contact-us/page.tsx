@@ -25,7 +25,6 @@ export default function ContactUsPage() {
           <a href={`mailto:${legalDetails.supportEmail}`}>
             {legalDetails.supportEmail}
           </a>
-          <a href="tel:+916376567432">{legalDetails.supportPhone}</a>
           <p>{legalDetails.supportHours}</p>
           <p>For an existing order, please include your order number.</p>
         </div>

@@ -31,7 +31,9 @@ export default function ContactForm() {
       if (!response.ok) throw new Error(result.error || "Please try again.");
       form.reset();
       setStatus("sent");
-      setMessage("Thanks — Dawn Cares has received your message.");
+      setMessage(
+        "Thanks — Dawn Cares has received your message. We’ll get back to you within 1–2 business days.",
+      );
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Please try again.");

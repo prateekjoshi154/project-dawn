@@ -48,8 +48,6 @@ export default function AboutPage() {
                 {legalDetails.supportEmail}
               </a>
               <br />
-              <a href="tel:+916376567432">{legalDetails.supportPhone}</a>
-              <br />
               {legalDetails.supportHours}
             </p>
           </div>

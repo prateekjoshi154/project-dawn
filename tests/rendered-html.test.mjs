@@ -205,6 +205,12 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   }
   assert.match(contactForm, /aria-busy=\{status === "sending"\}/);
   assert.match(contactForm, /role=\{status === "error" \? "alert" : "status"\}/);
+  assert.match(contactForm, /get back to you within 1–2 business days/);
+  assert.doesNotMatch(contactPage, /tel:\+916376567432/);
+  assert.equal((aboutPage.match(/tel:\+916376567432/g) ?? []).length, 1);
+  assert.match(styles, /\.afterlight-teaser-copy \{[^}]*justify-items: center;[^}]*text-align: center/);
+  assert.match(styles, /\.home-showcase-card \{[^}]*align-items: center;[^}]*justify-content: center/);
+  assert.match(styles, /\.home-showcase-copy \{[^}]*align-items: center;[^}]*text-align: center/);
   assert.match(contactRoute, /RESEND_API_KEY/);
   assert.match(contactRoute, /website@forms\.dawnclothing\.in/);
   assert.match(contactRoute, /to: \["dawncares@dawnclothing\.in"\]/);
