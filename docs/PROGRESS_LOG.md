@@ -2616,6 +2616,18 @@ Exact stopping point:
 - Exact next action: begin the Phase 3A read-only storefront hardening baseline
   audit, then address one confirmed issue at a time on the test branch.
 
+### 16 August 2026 - Workers Builds documentation exclusions confirmed
+
+- Owner configured the `dawn-clothing` build trigger with include `*` and
+  excludes `docs/*`, `*.md` and `*.txt`.
+- Confirmed the setting only skips pushes containing documentation/text changes;
+  mixed or application/configuration pushes continue to build.
+- Production branch `main`, non-production branch builds, runtime configuration,
+  variables, secrets, API token, routes, domains and deployments were not
+  changed. Old versions were deliberately retained for rollback.
+- Exact next action: start Phase 3A with the documented read-only storefront
+  hardening baseline audit.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

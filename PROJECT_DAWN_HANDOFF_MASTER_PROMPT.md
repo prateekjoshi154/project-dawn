@@ -998,3 +998,19 @@ payment/refund.
 Exact next action: begin Phase 3A storefront hardening with a read-only
 desktop/mobile baseline audit of UX, accessibility, performance and technical
 SEO, then implement only the first confirmed issue on the test branch.
+
+### 16 August 2026 - Cloudflare build-minute optimization complete
+
+Workers Builds for `dawn-clothing` now includes `*` and excludes `docs/*`,
+`*.md` and `*.txt`. Documentation-only pushes are skipped, while any push that
+contains application or configuration changes continues through the existing
+production/non-production build flow. The owner supplied a confirming dashboard
+screenshot. Nothing else changed: production branch remains `main`, preview
+branch builds remain enabled, and runtime code, variables, secrets, API token,
+routes, domains, active deployments, Shopify and `main` are untouched. Do not
+delete old Worker versions merely to save quota; they do not consume build
+minutes or request quota and remain useful for rollback.
+
+Exact next action: begin Phase 3A storefront hardening with the required
+read-only startup audit, then implement only the first confirmed issue on
+`codex/shopify-headless-migration`.

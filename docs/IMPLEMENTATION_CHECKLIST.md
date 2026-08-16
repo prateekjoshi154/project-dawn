@@ -172,6 +172,10 @@ Verified permission set:
 - [ ] Add sitemap, robots, canonical URLs and product structured data.
 - [ ] Validate accessibility, mobile performance and reduced-motion behaviour.
 - [x] Configure Cloudflare Git builds and preview/production variables.
+- [x] Configure Workers Builds watch paths with include `*` and excludes
+  `docs/*`, `*.md` and `*.txt`. Documentation-only pushes are skipped while
+  every push containing application/configuration files still builds normally.
+  This changes no runtime, variable, secret, route, domain or deployment.
 - [x] Confirm no existing DAWN Worker/Pages deployment or remote variables need
   to be migrated.
 - [x] Declare the private Storefront token as a required Cloudflare secret.

@@ -12,3 +12,8 @@ Report only: verified Git checkpoint, any mismatch, completed phase/status,
 remaining work, and one exact next QA/action. Then follow the master handoff one
 small owner-approved step at a time. Keep main frozen and protect every Shopify
 inventory, BAG and checkout safeguard.
+
+Phase 2B policy/contact work, Admin QA Sets 1-5 and Razorpay test-mode lifecycle
+QA are complete. Begin the remaining Phase 3A storefront hardening. Real
+catalogue/inventory, Shiprocket/courier, Admin Sets 6-7, one controlled live
+payment/refund and final launch QA remain deferred to the launch gate.

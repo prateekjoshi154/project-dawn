@@ -1288,3 +1288,17 @@ remain final launch work.
 **Exact next action:** begin Phase 3A storefront hardening with a read-only
 desktop/mobile baseline audit of UX, accessibility, performance and technical
 SEO; implement only the first confirmed issue on the test branch.
+
+## 16 August 2026 - Cloudflare documentation-only builds excluded
+
+The owner configured `dawn-clothing` Workers Builds with include path `*` and
+exclude paths `docs/*`, `*.md` and `*.txt`. Cloudflare evaluates exclusions
+first, so a documentation/text-only push is skipped; any push that also changes
+an application or configuration file still builds normally. The screenshot
+confirms production branch `main` and non-production branch builds are otherwise
+unchanged. No runtime code, variables, secrets, API token, routes, domains,
+active deployment, Shopify setting or production behavior changed. Old Worker
+versions remain available for rollback and require no cleanup.
+
+**Exact next action:** begin Phase 3A storefront hardening with the master
+handoff's read-only startup protocol and one baseline audit before editing.
