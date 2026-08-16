@@ -2688,3 +2688,13 @@ At the end of every future checklist step:
   inventory, BAG, checkout and Admin behavior remain unchanged.
 - Exact next action: push the combined hardening checkpoint, then owner-QA Home
   and one product page on desktop and mobile.
+
+### 16 August 2026 - Combined Phase 3A checkpoint pushed
+
+- Committed the approved accessibility, SEO, 4:5 product layout and final
+  spacing refinements as `0943f2f`.
+- Pushed only to `codex/shopify-headless-migration`; `main` stayed frozen.
+- Kept user-owned Shopify import notes, archives, temporary files and local
+  1600x2000 test examples unstaged and unpushed.
+- Exact next action: after the preview build completes, owner-QA Home and one
+  product page on desktop and mobile.

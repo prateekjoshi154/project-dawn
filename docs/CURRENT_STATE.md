@@ -1362,3 +1362,14 @@ unchanged.
 
 **Exact next action:** push the combined Phase 3A checkpoint to the test branch,
 then owner-QA Home and one product page on desktop and mobile.
+
+## 16 August 2026 - Combined Phase 3A checkpoint pushed
+
+Commit `0943f2f` is pushed to `codex/shopify-headless-migration`. It combines
+keyboard accessibility, technical SEO, the responsive 4:5 product gallery,
+professional product-content spacing, Home manifesto removal and the final
+Home/product gap refinements. `main` remains frozen. User-owned files and the
+local Shopify image examples remain unstaged and unpushed.
+
+**Exact next action:** when the Cloudflare branch preview finishes, owner-QA
+Home and one product page at desktop and mobile widths.

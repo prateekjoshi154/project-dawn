@@ -1059,3 +1059,14 @@ safeguards are unchanged.
 Exact next action: push this combined Phase 3A checkpoint to
 `codex/shopify-headless-migration`, then owner-QA Home and one product page on
 desktop and mobile.
+
+### 16 August 2026 - Combined Phase 3A checkpoint pushed
+
+The verified combined code checkpoint is `0943f2f` on
+`codex/shopify-headless-migration`. It contains keyboard accessibility,
+technical SEO, the responsive 4:5 product gallery and the approved Home/product
+spacing refinements. `main` remains frozen. User-owned files and local Shopify
+image examples were not staged or pushed.
+
+Exact next action: after the Cloudflare branch preview completes, owner-QA Home
+and one product page at desktop and mobile widths.
