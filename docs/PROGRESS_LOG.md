@@ -2711,3 +2711,11 @@ At the end of every future checklist step:
   push, deployment, browser or external mutation occurred.
 - Exact next action: owner-review Home, one product page and Admin on desktop
   and mobile, then approve the combined test-branch push.
+
+### 16 August 2026 - Typography checkpoint pushed
+
+- Pushed verified code commit `3fb9a3c` only to
+  `codex/shopify-headless-migration`; remote `main` remains `ba4cfcc`.
+- User-owned files remain unstaged and unpushed.
+- Exact next action: after preview deployment, owner-QA Home, one product page
+  and Admin on desktop and mobile.

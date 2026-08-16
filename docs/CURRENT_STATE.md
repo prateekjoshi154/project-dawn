@@ -1391,3 +1391,12 @@ build pass. Nothing was committed, pushed, deployed or changed externally.
 
 **Exact next action:** owner-review Home, one product page and Admin at desktop
 and mobile widths, then approve the single test-branch push.
+
+## 16 August 2026 - Typography checkpoint pushed
+
+Verified code commit `3fb9a3c` is pushed to
+`codex/shopify-headless-migration`. Remote `main` remains frozen at `ba4cfcc`.
+User-owned files remain unstaged and unpushed.
+
+**Exact next action:** after the preview finishes, owner-QA Home, one product
+page and Admin at desktop and mobile widths.
