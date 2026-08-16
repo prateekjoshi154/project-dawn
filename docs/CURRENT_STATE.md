@@ -1448,3 +1448,13 @@ unchanged. `main` remains frozen and user-owned files remain untouched.
 
 **Exact next action:** push this scoped checkpoint, add/approve `read_discounts`
 on the installed DAWN Shopify app, then run the revised focused QA.
+
+## 16 August 2026 - Shopify-only discount/layout checkpoint pushed
+
+Verified commit `e04d928` is pushed to
+`codex/shopify-headless-migration`; remote `main` remains frozen at `ba4cfcc`.
+User-owned files remain unstaged and unpushed.
+
+**Exact next action:** add `read_discounts` to the installed DAWN Shopify app,
+release/approve the updated scope, add `storefront` to SUPER10, then verify the
+offer cards and BAG price details on the branch preview.

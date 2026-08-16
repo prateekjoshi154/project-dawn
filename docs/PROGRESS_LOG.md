@@ -2756,3 +2756,12 @@ At the end of every future checklist step:
   inventory, variant, BAG mutation or checkout safeguard changed.
 - Exact next action: push the test branch, approve `read_discounts` on the
   installed Shopify app, then run the focused tag/discount/layout QA.
+
+### 16 August 2026 - Shopify-only discount/layout checkpoint pushed
+
+- Pushed verified commit `e04d928` only to
+  `codex/shopify-headless-migration`.
+- Remote `main` remains frozen at `ba4cfcc`; user-owned files remain unstaged
+  and unpushed.
+- Exact next action: approve `read_discounts` for the installed DAWN Shopify
+  app, tag SUPER10 with `storefront`, then QA public offers and BAG totals.

@@ -1136,3 +1136,13 @@ inventory, quantity, BAG mutation and checkout-stock protections remain intact.
 
 Exact next action: push this scoped checkpoint, approve `read_discounts` for
 the installed DAWN Shopify app, then run `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+### 16 August 2026 - Shopify-only discount/layout checkpoint pushed
+
+Verified commit `e04d928` is pushed only to
+`codex/shopify-headless-migration`; remote `main` remains frozen at `ba4cfcc`.
+User-owned files remain unstaged and unpushed.
+
+Exact next action: add `read_discounts` to the DAWN Shopify app, release and
+approve the scope change, tag SUPER10 with `storefront`, then run the focused
+discount/layout preview QA.
