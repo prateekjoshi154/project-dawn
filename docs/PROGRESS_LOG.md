@@ -2731,3 +2731,11 @@ At the end of every future checklist step:
   stock validation and hosted checkout ownership.
 - TypeScript, seven safeguards, lint and production build pass.
 - Exact next action: push the test branch and run focused discount preview QA.
+
+### 16 August 2026 - Discount/offer checkpoint pushed
+
+- Pushed verified code commit `8336fc3` only to
+  `codex/shopify-headless-migration`; remote `main` remains `ba4cfcc`.
+- User-owned files remain unstaged and unpushed.
+- Exact next action: run empty-offer, single-code and automatic-discount QA on
+  the completed branch preview.

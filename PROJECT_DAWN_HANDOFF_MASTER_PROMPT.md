@@ -1109,3 +1109,12 @@ remain unchanged. TypeScript, seven safeguards, lint and production build pass.
 
 Exact next action: push the scoped test-branch checkpoint, then run the focused
 discount/offer preview QA documented in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+### 16 August 2026 - Discount/offer checkpoint pushed
+
+Verified code commit `8336fc3` is pushed to
+`codex/shopify-headless-migration`; remote `main` remains frozen at `ba4cfcc`.
+User-owned files remain unstaged and unpushed.
+
+Exact next action: after the preview finishes, run the focused empty-offer,
+single-code and automatic-discount QA in the pending QA file.

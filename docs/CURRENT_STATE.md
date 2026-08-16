@@ -1418,3 +1418,12 @@ errors; existing image warnings only) and production build pass.
 
 **Exact next action:** push the scoped test-branch checkpoint, then run the
 discount/offer preview QA in `docs/PROJECT_DAWN_PENDING_QA.txt`.
+
+## 16 August 2026 - Discount/offer checkpoint pushed
+
+Verified code commit `8336fc3` is pushed to
+`codex/shopify-headless-migration`. Remote `main` remains frozen at `ba4cfcc`;
+user-owned files remain unstaged and unpushed.
+
+**Exact next action:** after the preview finishes, run the focused empty-offer,
+single-code and automatic-discount QA documented in the pending QA file.
