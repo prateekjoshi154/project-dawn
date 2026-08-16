@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
+import { DM_Serif_Display, Manrope } from "next/font/google";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const dmSerifDisplay = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-dm-serif-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -40,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-IN">
-      <body><AppShell products={products} navigation={navigation}>{children}</AppShell></body>
+      <body className={`${manrope.variable} ${dmSerifDisplay.variable} font-system`}><AppShell products={products} navigation={navigation}>{children}</AppShell></body>
     </html>
   );
 }

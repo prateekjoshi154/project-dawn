@@ -2698,3 +2698,16 @@ At the end of every future checklist step:
   1600x2000 test examples unstaged and unpushed.
 - Exact next action: after the preview build completes, owner-QA Home and one
   product page on desktop and mobile.
+
+### 16 August 2026 - Typography and product-density refinement complete locally
+
+- Added DM Serif Display for headings/product names and Manrope for navigation,
+  prices, descriptions, options, buttons and Admin supporting text.
+- Reduced responsive display sizes across page families; removed the product
+  breadcrumb/drop rows and compacted mobile gallery/purchase-panel spacing.
+- Changed no variant, inventory, BAG, checkout, payment, Shopify or Admin action
+  logic. Shopify-hosted checkout branding remains controlled in Shopify.
+- TypeScript, seven safeguards, lint and production build pass. No commit,
+  push, deployment, browser or external mutation occurred.
+- Exact next action: owner-review Home, one product page and Admin on desktop
+  and mobile, then approve the combined test-branch push.

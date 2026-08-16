@@ -20,6 +20,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     runtimeCatalogue,
     previewContent,
     globalStyles,
+    adminStyles,
   ] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -37,6 +38,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/admin/preview.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/admin.css", import.meta.url), "utf8"),
   ]);
 
   assert.match(page, /<Storefront products=\{products\} sections=\{sections\}/);
@@ -44,6 +46,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
+  assert.match(layout, /DM_Serif_Display, Manrope/);
+  assert.match(layout, /variable: "--font-manrope"/);
+  assert.match(layout, /variable: "--font-dm-serif-display"/);
+  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{dmSerifDisplay\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover-story/);
@@ -87,6 +93,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productDetail, /variant\.imageUrl/);
   assert.match(productDetail, /product\.colorGalleries\[color\] \?\? product\.gallery/);
   assert.match(productDetail, /displayGallery\.map/);
+  assert.doesNotMatch(productDetail, /className="breadcrumb"/);
+  assert.doesNotMatch(productDetail, /DROP 001 \/ \{product\.badge/);
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
   assert.doesNotMatch(productDetail, /Secure checkout is handled by Shopify/);
   assert.doesNotMatch(productDetail, /DELIVERY &amp; RETURNS/);
@@ -119,6 +127,14 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-detail \{[^}]*grid-template-columns: minmax\(0,760px\) minmax\(360px,520px\)/);
   assert.match(globalStyles, /\.shop-section \{ padding: 56px 2vw 130px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
+  assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
+  assert.match(globalStyles, /--font-dm-serif-display/);
+  assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(46px,3\.5vw,58px\)/);
+  assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(34px,9\.5vw,40px\)/);
+  assert.match(globalStyles, /\.product-photo-scroller button > \.gallery-media \{ height: 72px; \}/);
+  assert.match(adminStyles, /--font-manrope/);
+  assert.match(adminStyles, /--font-dm-serif-display/);
+  assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(42px,5vw,62px\); \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /navigation\.map/);

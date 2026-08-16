@@ -1373,3 +1373,21 @@ local Shopify image examples remain unstaged and unpushed.
 
 **Exact next action:** when the Cloudflare branch preview finishes, owner-QA
 Home and one product page at desktop and mobile widths.
+
+## 16 August 2026 - Phase 3A typography refinement complete locally
+
+DM Serif Display now covers display headings and product names; Manrope covers
+navigation, prices, descriptions, options, buttons and supporting storefront
+and Admin text. Responsive headline sizes are reduced across page families.
+The product breadcrumb/drop rows are removed and mobile product controls plus
+the purchase panel are compacted.
+
+Only presentation and the two approved product text rows changed. Variant,
+inventory, BAG, checkout and Admin action logic remains untouched. The local
+BAG/cart surface is covered; external Shopify-hosted checkout typography must
+be matched separately in Shopify Checkout branding. TypeScript, seven
+safeguards, lint (zero errors; existing image warnings only) and production
+build pass. Nothing was committed, pushed, deployed or changed externally.
+
+**Exact next action:** owner-review Home, one product page and Admin at desktop
+and mobile widths, then approve the single test-branch push.

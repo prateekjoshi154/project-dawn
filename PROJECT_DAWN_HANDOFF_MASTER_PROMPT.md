@@ -1070,3 +1070,18 @@ image examples were not staged or pushed.
 
 Exact next action: after the Cloudflare branch preview completes, owner-QA Home
 and one product page at desktop and mobile widths.
+
+### 16 August 2026 - Phase 3A typography local checkpoint
+
+DM Serif Display covers storefront/Admin headings and product names; Manrope
+covers navigation, prices, descriptions, options, buttons and supporting text.
+Responsive display sizes are reduced, product breadcrumb/drop rows are removed
+and the mobile product panel is compacted. Product, inventory, BAG, checkout and
+Admin action logic is unchanged. Headless BAG/cart styling is included, while
+Shopify-hosted checkout typography remains a Shopify Checkout branding task.
+
+TypeScript, seven safeguards, lint and production build pass. Nothing was
+committed, pushed, deployed or changed externally; `main` remains frozen.
+
+Exact next action: owner-review Home, one product page and Admin at desktop and
+mobile widths, then approve the single test-branch push.

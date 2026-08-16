@@ -1131,3 +1131,29 @@
   .admin-boundary-list li { grid-template-columns: 1fr; gap: 6px; }
   .admin-collection-reference li { flex-direction: column; gap: 6px; }
 }
+
+/* Typography only: storefront-approved fonts, with Admin behavior untouched. */
+.admin-app,
+.admin-login-page,
+.admin-app *,
+.admin-login-page * {
+  font-family: var(--font-manrope), Arial, sans-serif !important;
+}
+
+.admin-app :is(h1, h2, h3),
+.admin-login-page :is(h1, h2, h3) {
+  font-family: var(--font-dm-serif-display), Georgia, serif !important;
+  font-weight: 400;
+}
+
+.admin-page-heading h1 { font-size: clamp(42px,5vw,62px); }
+.admin-panel-heading h2 { font-size: 23px; }
+.admin-form-intro h2 { font-size: 25px; }
+.admin-login-card h1 { font-size: 48px; }
+
+@media (max-width: 720px) {
+  .admin-page-heading h1 { font-size: clamp(38px,11vw,50px); }
+  .admin-panel-heading h2,
+  .admin-form-intro h2 { font-size: 22px; }
+  .admin-login-card h1 { font-size: 42px; }
+}

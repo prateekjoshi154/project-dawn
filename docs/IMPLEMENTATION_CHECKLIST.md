@@ -654,6 +654,11 @@ feature-flagged off. The remaining implementation range is approximately
   variant, inventory, BAG, checkout or Admin behavior.
 - [x] Remove the unused Home manifesto statement and compact the responsive
   marquee-to-products and product-accordions-to-related-products spacing.
+- [x] Apply the owner-approved DM Serif Display heading / Manrope interface
+  typography across storefront and Admin, reduce responsive display sizes,
+  remove the product breadcrumb/drop rows and compact the product purchase
+  panel without changing commerce or Admin actions. Shopify-hosted checkout
+  branding remains a launch/settings task outside the headless stylesheet.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,
   product, size selection, cart, checkout handoff, return/back and scroll.
 - [ ] Review every hero, banner and editorial block at desktop, tablet and

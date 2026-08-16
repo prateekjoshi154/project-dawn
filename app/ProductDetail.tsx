@@ -134,8 +134,6 @@ export default function ProductDetail({ product }: { product: Product }) {
       </div>
 
       <div className="product-buy-panel">
-        <nav className="breadcrumb" aria-label="Breadcrumb"><Link href="/shop">SHOP</Link><span>/</span><Link href={`/shop/${product.category}`}>{product.category.toUpperCase()}</Link></nav>
-        <p className="eyebrow dark">DROP 001 / {product.badge.toUpperCase()}</p>
         <h1 id="product-title">{product.name}</h1>
         <p className={`product-price ${discounted ? "is-discounted" : ""}`}>
           <span className="current-price">{formatInr(displayPricePaise)}</span>
