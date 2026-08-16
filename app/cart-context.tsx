@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { CartView } from "../lib/cart";
 import type { Product } from "../lib/catalog";
+import type { PublicOffer } from "../lib/offers";
 
 type CartFeatureStatus = "checking" | "enabled" | "disabled";
 type AvailabilityStatus = "checking" | "ready" | "error";
@@ -23,12 +24,14 @@ export type VariantAvailability = {
 
 type CartContextValue = {
   cart: CartView | null;
+  offers: PublicOffer[];
   cartOpen: boolean;
   error: string | null;
   featureStatus: CartFeatureStatus;
   availabilityStatus: AvailabilityStatus;
   variantAvailability: Record<string, VariantAvailability>;
   busy: string | null;
+  discountNotice: { kind: "success" | "error"; text: string } | null;
   openCart: () => void;
   closeCart: () => void;
   reportError: (message: string) => void;
@@ -36,6 +39,8 @@ type CartContextValue = {
   addItem: (merchandiseId: string, quantity?: number) => Promise<void>;
   updateLine: (lineId: string, quantity: number) => Promise<void>;
   removeLine: (lineId: string) => Promise<void>;
+  applyDiscountCode: (code: string) => Promise<boolean>;
+  removeDiscountCode: (code: string) => Promise<void>;
   startCheckout: () => Promise<void>;
 };
 
@@ -114,9 +119,11 @@ function availabilityFromPayload(payload: unknown) {
 export function CartProvider({
   children,
   products,
+  offers,
 }: {
   children: ReactNode;
   products: Product[];
+  offers: PublicOffer[];
 }) {
   const [cart, setCart] = useState<CartView | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -129,6 +136,10 @@ export function CartProvider({
     Record<string, VariantAvailability>
   >(() => availabilityFromProducts(products));
   const [busy, setBusy] = useState<string | null>(null);
+  const [discountNotice, setDiscountNotice] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
   const availabilityRequest = useRef(0);
 
   const syncAvailabilityFromCart = useCallback((nextCart: CartView | null) => {
@@ -198,6 +209,12 @@ export function CartProvider({
     const timer = window.setTimeout(() => setError(null), 6000);
     return () => window.clearTimeout(timer);
   }, [error]);
+
+  useEffect(() => {
+    if (!discountNotice) return;
+    const timer = window.setTimeout(() => setDiscountNotice(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [discountNotice]);
 
   useEffect(() => {
     let cancelled = false;
@@ -312,6 +329,68 @@ export function CartProvider({
     [mutateCart],
   );
 
+  const updateDiscount = useCallback(
+    async (method: "POST" | "DELETE", code: string) => {
+      const normalizedCode = code.trim().toLocaleUpperCase("en-IN");
+      setBusy(`discount:${normalizedCode}`);
+      setDiscountNotice(null);
+      try {
+        const response = await fetch("/api/cart/discount", {
+          method,
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: normalizedCode }),
+        });
+        const payload = await readJson(response);
+        if (payload && typeof payload === "object" && "cart" in payload) {
+          const nextCart = payload.cart ?? null;
+          setCart(nextCart);
+          syncAvailabilityFromCart(nextCart);
+        }
+        if (!response.ok) {
+          throw new Error(
+            responseError(payload, "Discount could not be updated."),
+          );
+        }
+        setDiscountNotice({
+          kind: "success",
+          text:
+            payload && typeof payload === "object" && "message" in payload &&
+            typeof payload.message === "string"
+              ? payload.message
+              : method === "POST"
+                ? "Discount applied successfully."
+                : "Discount removed.",
+        });
+        return true;
+      } catch (caught) {
+        setDiscountNotice({
+          kind: "error",
+          text:
+            caught instanceof Error
+              ? caught.message
+              : "Discount could not be updated.",
+        });
+        return false;
+      } finally {
+        setBusy(null);
+      }
+    },
+    [syncAvailabilityFromCart],
+  );
+
+  const applyDiscountCode = useCallback(
+    (code: string) => updateDiscount("POST", code),
+    [updateDiscount],
+  );
+
+  const removeDiscountCode = useCallback(
+    async (code: string) => {
+      await updateDiscount("DELETE", code);
+    },
+    [updateDiscount],
+  );
+
   const startCheckout = useCallback(async () => {
     setBusy("checkout");
     setError(null);
@@ -357,12 +436,14 @@ export function CartProvider({
   const value = useMemo<CartContextValue>(
     () => ({
       cart,
+      offers,
       cartOpen,
       error,
       featureStatus,
       availabilityStatus,
       variantAvailability,
       busy,
+      discountNotice,
       openCart,
       closeCart,
       reportError,
@@ -370,20 +451,26 @@ export function CartProvider({
       addItem,
       updateLine,
       removeLine,
+      applyDiscountCode,
+      removeDiscountCode,
       startCheckout,
     }),
     [
       addItem,
+      applyDiscountCode,
       availabilityStatus,
       busy,
       cart,
       cartOpen,
       closeCart,
+      discountNotice,
       error,
       featureStatus,
       openCart,
+      offers,
       refreshAvailability,
       removeLine,
+      removeDiscountCode,
       reportError,
       startCheckout,
       updateLine,

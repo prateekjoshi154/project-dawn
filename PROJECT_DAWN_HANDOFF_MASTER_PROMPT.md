@@ -1094,3 +1094,18 @@ User-owned files remain unstaged and unpushed.
 
 Exact next action: after the preview finishes, owner-QA Home, one product page
 and Admin at desktop and mobile widths.
+
+### 16 August 2026 - Phase 3A discount/offer local checkpoint
+
+The local branch now has Shopify Cart API discount-code apply/remove,
+deduplication, invalid-code rollback, automatic/code discount display and
+Shopify-calculated BAG totals. Repeatable Shopify-backed Public Promotions feed
+compact product/BAG offer cards; code cards Copy on product and Apply in BAG,
+while blank-code records label automatic offers. Product size controls are
+circular and stay in one responsive row.
+
+Inventory limits, unavailable-line recovery and both checkout stock validations
+remain unchanged. TypeScript, seven safeguards, lint and production build pass.
+
+Exact next action: push the scoped test-branch checkpoint, then run the focused
+discount/offer preview QA documented in `docs/PROJECT_DAWN_PENDING_QA.txt`.

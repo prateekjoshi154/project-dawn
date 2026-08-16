@@ -171,6 +171,20 @@ on the installed DAWN app. Client credentials remain encrypted; generated
 ## Content mapping and fallback
 
 Home supports `hero`, `manifesto`, `world_card`, `takeover` and `promo` blocks.
+
+The Content workspace also supports repeatable **Public Promotions**. Create the
+real code or automatic discount in Shopify Discounts first, then add its public
+presentation record under `Admin > Content > Add an available offer`:
+
+- Title: compact customer-facing offer text.
+- Discount code: exact Shopify code; leave blank for an automatic discount.
+- Offer details: optional eligibility/help text.
+- Published and visible: controls product-page and BAG visibility.
+
+This intentionally separates safe public marketing copy from Shopify's private
+discount definitions. Hiding/deleting the presentation does not delete or edit
+the Shopify discount. Applying a code always uses Shopify's Storefront Cart API;
+Shopify remains authoritative for eligibility, combinations and checkout totals.
 Studio supports `hero`, `hero_image`, `look` and `material`. Afterlight supports
 `hero`, `movement` and `manifesto`. Admin presents only these named combinations
 and rejects mismatched page/type values server-side.

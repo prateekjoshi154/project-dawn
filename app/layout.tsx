@@ -3,6 +3,7 @@ import { DM_Serif_Display, Manrope } from "next/font/google";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
+import { getStorefrontOffers } from "../lib/storefront-offers.server";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -48,14 +49,15 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [products, navigation] = await Promise.all([
+  const [products, navigation, offers] = await Promise.all([
     getStorefrontProducts(),
     getStorefrontNavigation(),
+    getStorefrontOffers(),
   ]);
 
   return (
     <html lang="en-IN">
-      <body className={`${manrope.variable} ${dmSerifDisplay.variable} font-system`}><AppShell products={products} navigation={navigation}>{children}</AppShell></body>
+      <body className={`${manrope.variable} ${dmSerifDisplay.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
     </html>
   );
 }

@@ -1400,3 +1400,21 @@ User-owned files remain unstaged and unpushed.
 
 **Exact next action:** after the preview finishes, owner-QA Home, one product
 page and Admin at desktop and mobile widths.
+
+## 16 August 2026 - Phase 3A discounts/offers ready to push
+
+Implemented a compact BAG discount field with Shopify validation, duplicate
+protection, removable applied codes, automatic/code discount lines and updated
+estimated totals. Invalid codes are rolled back and their message clears after
+4.5 seconds. Public offer copy is managed through repeatable Shopify-backed
+Public Promotions in DAWN Admin; no record means no Available Offers UI. Product
+pages provide Copy for codes and automatic-offer labels. Size controls are now
+circular and remain one row across desktop/mobile.
+
+Shopify still owns discount eligibility, combination rules and hosted-checkout
+revalidation. Existing inventory limits, unavailable-line recovery and both
+checkout stock checks are unchanged. TypeScript, seven safeguards, lint (zero
+errors; existing image warnings only) and production build pass.
+
+**Exact next action:** push the scoped test-branch checkpoint, then run the
+discount/offer preview QA in `docs/PROJECT_DAWN_PENDING_QA.txt`.

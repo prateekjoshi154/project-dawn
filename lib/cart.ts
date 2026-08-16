@@ -26,9 +26,19 @@ export type CartLineView = {
   total: CartMoney;
 };
 
+export type CartDiscountView = {
+  type: "automatic" | "code" | "custom";
+  title: string;
+  code: string | null;
+  amount: CartMoney;
+};
+
 export type CartView = {
   totalQuantity: number;
   lines: CartLineView[];
   subtotal: CartMoney;
   total: CartMoney;
+  discounts: CartDiscountView[];
+  discountTotal: CartMoney;
+  appliedCodes: string[];
 };

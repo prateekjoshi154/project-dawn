@@ -198,3 +198,27 @@ RESULT: PASS — owner verified all items below on the pushed branch preview.
    PASS: public support phone lines are removed while the Grievance phone is
    retained; the success response promises a reply within 1–2 business days;
    showcase content is centered and long headings wrap without overflow.
+
+PHASE 3A DISCOUNT / OFFER PREVIEW QA
+1. With no Public Promotions records in DAWN Admin > Content:
+   PASS: no Available Offers section appears on product pages or in BAG; the
+   manual BAG discount field remains available when BAG has an item.
+2. Create one active code in Shopify Discounts. In DAWN Admin > Content > Add
+   an available offer, enter its title/details and exact code, then publish it.
+   PASS: the compact offer appears on product desktop/mobile and in BAG; Copy
+   works on product and Apply works in BAG.
+3. Apply the valid code, apply it again, remove it, then try an invalid or
+   currently ineligible code.
+   PASS: Shopify controls applicability; totals update once, duplicates do not
+   multiply, removal restores totals and the temporary invalid message clears.
+4. Continue to hosted checkout.
+   PASS: the same applied code and Shopify-calculated discount are present and
+   revalidated. Inventory/availability blocking remains unchanged.
+5. Add Shopify automatic offers for two eligible tees / 10% and ₹1,500 / 10%.
+   Add matching Public Promotions with blank discount-code fields.
+   PASS: offer cards say Applied automatically; Shopify applies/removes each
+   discount as BAG quantity/subtotal crosses its requirement and combinations
+   follow Shopify settings.
+6. Product desktop/mobile:
+   PASS: XS–XXL are circular, remain in one row, show selected/unavailable
+   states correctly and do not change variant or inventory behavior.

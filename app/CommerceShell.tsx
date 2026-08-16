@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
+import type { PublicOffer } from "../lib/offers";
 import { CartProvider, useCart } from "./cart-context";
+import OfferCards from "./OfferCards";
 
 const storeBenefits = [
   "DAWN DROP 001 / PREVIEW",
@@ -23,13 +25,15 @@ export default function CommerceShell({
   children,
   products,
   navigation,
+  offers,
 }: {
   products: Product[];
   navigation: StorefrontNavigationItem[];
+  offers: PublicOffer[];
   children: ReactNode;
 }) {
   return (
-    <CartProvider products={products}>
+    <CartProvider products={products} offers={offers}>
       <CommerceShellContent products={products} navigation={navigation}>{children}</CommerceShellContent>
     </CartProvider>
   );
@@ -46,14 +50,18 @@ function CommerceShellContent({
   const pathname = usePathname();
   const {
     cart,
+    offers,
     cartOpen,
     error: cartError,
     featureStatus,
     busy: cartBusy,
+    discountNotice,
     openCart,
     closeCart,
     updateLine,
     removeLine,
+    applyDiscountCode,
+    removeDiscountCode,
     reportError,
     startCheckout,
   } = useCart();
@@ -71,6 +79,7 @@ function CommerceShellContent({
       ),
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [discountCode, setDiscountCode] = useState("");
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
   const lastScrollY = useRef(0);
@@ -489,6 +498,73 @@ function CommerceShellContent({
                 <span>SUBTOTAL</span>
                 <strong>{formatCartMoney(cart?.subtotal)}</strong>
               </div>
+              {cart?.discounts.map((discount, index) => (
+                <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>
+                  <span>
+                    {discount.type === "automatic" ? "AUTO / " : ""}
+                    {discount.code ?? discount.title}
+                  </span>
+                  <span>
+                    -{formatCartMoney(discount.amount)}
+                    {discount.code ? (
+                      <button
+                        type="button"
+                        disabled={isCartBusy}
+                        aria-label={`Remove discount ${discount.code}`}
+                        onClick={() => void removeDiscountCode(discount.code!)}
+                      >
+                        REMOVE
+                      </button>
+                    ) : null}
+                  </span>
+                </div>
+              ))}
+              {cart && cart.discounts.length > 0 ? (
+                <div className="cart-estimated-total">
+                  <span>ESTIMATED TOTAL</span>
+                  <strong>{formatCartMoney(cart.total)}</strong>
+                </div>
+              ) : null}
+              {cart && cart.lines.length > 0 ? (
+                <>
+                  <form
+                    className="discount-code-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const code = discountCode.trim();
+                      if (!code) return;
+                      void applyDiscountCode(code).then((applied) => {
+                        if (applied) setDiscountCode("");
+                      });
+                    }}
+                  >
+                    <label htmlFor="bag-discount-code">DISCOUNT CODE</label>
+                    <div>
+                      <input
+                        id="bag-discount-code"
+                        value={discountCode}
+                        onChange={(event) => setDiscountCode(event.target.value.toLocaleUpperCase("en-IN"))}
+                        maxLength={50}
+                        autoComplete="off"
+                        placeholder="Enter code"
+                      />
+                      <button type="submit" disabled={isCartBusy || !discountCode.trim()}>APPLY</button>
+                    </div>
+                  </form>
+                  {discountNotice ? (
+                    <p className={`discount-notice is-${discountNotice.kind}`} role={discountNotice.kind === "error" ? "alert" : "status"}>
+                      {discountNotice.text}
+                    </p>
+                  ) : null}
+                  <OfferCards
+                    offers={offers}
+                    mode="bag"
+                    appliedCodes={cart.appliedCodes}
+                    busy={isCartBusy}
+                    onApply={(code) => void applyDiscountCode(code)}
+                  />
+                </>
+              ) : null}
               <p>Taxes and delivery are calculated during secure Shopify checkout.</p>
               <button
                 className="checkout-button"

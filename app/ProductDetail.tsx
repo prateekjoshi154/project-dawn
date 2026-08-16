@@ -6,6 +6,7 @@ import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { productColorSwatch } from "../lib/product-color";
 import { useCart } from "./cart-context";
+import OfferCards from "./OfferCards";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const cart = useCart();
@@ -204,6 +205,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               : "PREVIEW ONLY"}
           </span>
         </button>
+        <OfferCards offers={cart.offers} mode="product" />
         <div className="product-accordions">
           <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
           <details><summary>MATERIAL &amp; FIT <span>+</span></summary><p>{product.material}. {product.fit}.</p></details>

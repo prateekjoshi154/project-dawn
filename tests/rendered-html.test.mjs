@@ -14,6 +14,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     commerceShell,
     productPage,
     productDetail,
+    offerCards,
     productCard,
     checkoutRoute,
     commerceFlags,
@@ -32,6 +33,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/commerce-flags.server.ts", import.meta.url), "utf8"),
@@ -98,6 +100,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
   assert.doesNotMatch(productDetail, /Secure checkout is handled by Shopify/);
   assert.doesNotMatch(productDetail, /DELIVERY &amp; RETURNS/);
+  assert.match(productDetail, /<OfferCards offers=\{cart\.offers\} mode="product"/);
+  assert.match(offerCards, /AVAILABLE OFFERS/);
+  assert.match(offerCards, /navigator\.clipboard\.writeText/);
   assert.match(globalStyles, /\.colour-options/);
   assert.match(globalStyles, /--swatch-color/);
   assert.match(globalStyles, /animation-timeline: view\(\)/);
@@ -132,6 +137,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(46px,3\.5vw,58px\)/);
   assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(34px,9\.5vw,40px\)/);
   assert.match(globalStyles, /\.product-photo-scroller button > \.gallery-media \{ height: 72px; \}/);
+  assert.match(globalStyles, /\.size-options \{[^}]*grid-template-columns: repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(globalStyles, /\.size-options button \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
+  assert.match(globalStyles, /\.available-offers-product/);
+  assert.match(globalStyles, /\.discount-code-form/);
   assert.match(adminStyles, /--font-manrope/);
   assert.match(adminStyles, /--font-dm-serif-display/);
   assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(42px,5vw,62px\); \}/);
@@ -388,6 +397,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
     catalogue,
     cartServer,
     cartRoute,
+    discountRoute,
     cartCompatibilityRoute,
     checkoutRoute,
     cartContext,
@@ -395,6 +405,8 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
     availabilityRoute,
     productCard,
     productDetail,
+    offerCards,
+    storefrontOffers,
   ] =
     await Promise.all([
       readFile(
@@ -406,6 +418,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
         "utf8",
       ),
       readFile(new URL("../app/api/cart/route.ts", import.meta.url), "utf8"),
+      readFile(new URL("../app/api/cart/discount/route.ts", import.meta.url), "utf8"),
       readFile(new URL("../app/cart/page.tsx", import.meta.url), "utf8"),
       readFile(
         new URL("../app/api/checkout/route.ts", import.meta.url),
@@ -419,6 +432,8 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
       ),
       readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../lib/storefront-offers.server.ts", import.meta.url), "utf8"),
     ]);
 
   assert.match(catalogue, /cache: "no-store"/);
@@ -428,10 +443,20 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartServer, /getUnavailableShopifyCartLineIds/);
   assert.match(cartServer, /removeShopifyCartLines/);
   assert.match(cartServer, /allowAvailabilityWarnings: true/);
+  assert.match(cartServer, /cartDiscountCodesUpdate/);
+  assert.match(cartServer, /discountApplications/);
+  assert.match(cartServer, /CartAutomaticDiscountApplication/);
+  assert.match(cartServer, /CartCodeDiscountApplication/);
   assert.match(cartRoute, /ShopifyCartAvailabilityError/);
   assert.match(cartRoute, /status: 409/);
   assert.match(cartRoute, /getUnavailableShopifyCartLineIds\(cart\)/);
   assert.match(cartRoute, /removeShopifyCartLines/);
+  assert.match(discountRoute, /getCommerceFeatureFlags/);
+  assert.match(discountRoute, /isSameOrigin/);
+  assert.match(discountRoute, /existingCodes/);
+  assert.match(discountRoute, /Discount code is not applicable to this bag/);
+  assert.match(discountRoute, /updateShopifyCartDiscountCodes\([\s\S]*?existingCodes/);
+  assert.match(discountRoute, /\.slice\(0, 5\)/);
   assert.match(cartCompatibilityRoute, /redirect\("\/\?bag=open"\)/);
   assert.match(checkoutRoute, /cartView\.totalQuantity <= 0/);
   assert.match(checkoutRoute, /!line\.merchandise\.availableForSale/);
@@ -447,6 +472,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartContext, /pageshow/);
   assert.match(cartContext, /response\.status === 409/);
   assert.match(cartContext, /setTimeout\(\(\) => setError\(null\), 6000\)/);
+  assert.match(cartContext, /setTimeout\(\(\) => setDiscountNotice\(null\), 4500\)/);
+  assert.match(cartContext, /fetch\("\/api\/cart\/discount"/);
+  assert.match(commerceShell, /className="discount-code-form"/);
+  assert.match(commerceShell, /cart\?\.discounts\.map/);
+  assert.match(commerceShell, /removeDiscountCode/);
+  assert.match(offerCards, /appliedCodes\.some/);
+  assert.match(storefrontOffers, /getStorefrontContent\("offers"\)/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);
@@ -521,6 +553,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /Saved mobile image/);
   assert.match(contentPage, /ContentDeleteForm/);
   assert.match(contentPage, /Add a showcase banner/);
+  assert.match(contentPage, /Add an available offer/);
+  assert.match(contentPage, /Discount code \(blank for automatic\)/);
   assert.match(contentPage, /name="showcasePlacement"/);
   assert.match(contentPage, /homeShowcasePlacements\.map/);
   assert.match(contentPage, /Destination link/);

@@ -2719,3 +2719,15 @@ At the end of every future checklist step:
 - User-owned files remain unstaged and unpushed.
 - Exact next action: after preview deployment, owner-QA Home, one product page
   and Admin on desktop and mobile.
+
+### 16 August 2026 - Shopify discount and public-offer flow ready to push
+
+- Added Shopify Cart API code apply/remove with invalid-code rollback,
+  deduplication, temporary status messaging and Shopify-calculated totals.
+- Added Shopify-backed Public Promotions to Admin Content, compact product/BAG
+  offer cards, product Copy and BAG Apply actions, and automatic-offer display.
+- Replaced product size pills with responsive one-row circular controls.
+- Preserved product variants, quantity limits, inventory recovery, checkout
+  stock validation and hosted checkout ownership.
+- TypeScript, seven safeguards, lint and production build pass.
+- Exact next action: push the test branch and run focused discount preview QA.

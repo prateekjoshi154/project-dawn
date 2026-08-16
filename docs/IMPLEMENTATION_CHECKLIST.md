@@ -659,6 +659,10 @@ feature-flagged off. The remaining implementation range is approximately
   remove the product breadcrumb/drop rows and compact the product purchase
   panel without changing commerce or Admin actions. Shopify-hosted checkout
   branding remains a launch/settings task outside the headless stylesheet.
+- [x] Add compact Shopify-cart discount code application/removal, authoritative
+  applied/automatic discount totals, Shopify-managed public offer cards on
+  product pages and BAG, and one-row circular size controls. Preserve live
+  inventory limits and both checkout stock validations.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,
   product, size selection, cart, checkout handoff, return/back and scroll.
 - [ ] Review every hero, banner and editorial block at desktop, tablet and

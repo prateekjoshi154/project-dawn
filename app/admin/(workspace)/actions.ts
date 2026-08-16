@@ -91,14 +91,15 @@ export async function saveContentSectionAction(formData: FormData) {
     }
     const title = value(formData, "title");
     const isShowcase = page === "home" && sectionType === HOME_SHOWCASE_TYPE;
+    const isOffer = page === "offers" && sectionType === "offer";
     const sortOrder = isShowcase
       ? encodeHomeShowcaseSortOrder(
         value(formData, "showcasePlacement"),
         Number(value(formData, "showcaseOrder")),
       )
       : Number(value(formData, "sortOrder"));
-    const generatedHandle = isShowcase
-      ? `home-showcase-${normalizeHandle(title)}-${Date.now().toString(36)}`
+    const generatedHandle = isShowcase || isOffer
+      ? `${page}-${sectionType}-${normalizeHandle(title)}-${Date.now().toString(36)}`
       : normalizeHandle(`${page}-${sectionType}-${title}`);
     await saveAdminContentSection({
       id: id || undefined,
@@ -117,7 +118,7 @@ export async function saveContentSectionAction(formData: FormData) {
       mobileImageId,
       actor: session.email,
     });
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
   } catch (cause) {
@@ -133,7 +134,7 @@ export async function archiveContentSectionAction(formData: FormData) {
   try {
     const session = await requireAdminAction(formData);
     await archiveAdminContentSection(value(formData, "id"), session.email);
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
   } catch (cause) {
@@ -149,7 +150,7 @@ export async function deleteContentSectionAction(formData: FormData) {
   try {
     await requireAdminAction(formData, "owner");
     await deleteAdminContentSection(value(formData, "id"), value(formData, "page"));
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
   } catch (cause) {
@@ -178,7 +179,7 @@ export async function restoreContentRevisionAction(formData: FormData) {
   try {
     const session = await requireAdminAction(formData);
     await restoreAdminContentRevision(value(formData, "revisionId"), session.email);
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
   } catch (cause) {

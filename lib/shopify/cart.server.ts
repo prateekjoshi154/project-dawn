@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { CartLineView, CartView } from "@/lib/cart";
+import type { CartDiscountView, CartLineView, CartView } from "@/lib/cart";
 import { shopifyStorefrontRequest } from "@/lib/shopify/storefront.server";
 
 type ShopifyMoney = {
@@ -39,6 +39,16 @@ type ShopifyCartLine = {
   };
 };
 
+type ShopifyCartDiscountApplication = {
+  __typename:
+    | "CartAutomaticDiscountApplication"
+    | "CartCodeDiscountApplication"
+    | "CartCustomDiscountApplication";
+  title?: string;
+  code?: string;
+  totalAllocatedAmount: ShopifyMoney;
+};
+
 export type ShopifyCart = {
   id: string;
   checkoutUrl: string;
@@ -47,6 +57,8 @@ export type ShopifyCart = {
     subtotalAmount: ShopifyMoney;
     totalAmount: ShopifyMoney;
   };
+  discountCodes: Array<{ code: string; applicable: boolean }>;
+  discountApplications: ShopifyCartDiscountApplication[];
   lines: {
     nodes: ShopifyCartLine[];
   };
@@ -96,6 +108,17 @@ const CART_FIELDS = `
         amount
         currencyCode
       }
+    }
+    discountCodes {
+      code
+      applicable
+    }
+    discountApplications {
+      __typename
+      totalAllocatedAmount { amount currencyCode }
+      ... on CartAutomaticDiscountApplication { title }
+      ... on CartCodeDiscountApplication { code }
+      ... on CartCustomDiscountApplication { title }
     }
     lines(first: 100) {
       nodes {
@@ -227,6 +250,17 @@ const CART_LINES_REMOVE_MUTATION = `
         target
         message
       }
+    }
+  }
+`;
+
+const CART_DISCOUNT_CODES_UPDATE_MUTATION = `
+  ${CART_FIELDS}
+  mutation DawnCartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart { ...DawnCart }
+      userErrors { field message code }
+      warnings { code target message }
     }
   }
 `;
@@ -370,6 +404,25 @@ export async function removeShopifyCartLines(
   return requireCart(data.cartLinesRemove, { allowAvailabilityWarnings: true });
 }
 
+export async function updateShopifyCartDiscountCodes(
+  cartId: string,
+  discountCodes: string[],
+  buyerIp?: string,
+): Promise<ShopifyCart> {
+  const data = await shopifyStorefrontRequest<
+    { cartDiscountCodesUpdate: CartMutationPayload },
+    { cartId: string; discountCodes: string[] }
+  >(
+    CART_DISCOUNT_CODES_UPDATE_MUTATION,
+    { cartId, discountCodes },
+    { buyerIp, cache: "no-store" },
+  );
+
+  return requireCart(data.cartDiscountCodesUpdate, {
+    allowAvailabilityWarnings: true,
+  });
+}
+
 export function getUnavailableShopifyCartLineIds(cart: ShopifyCart): string[] {
   return cart.lines.nodes
     .filter(
@@ -400,10 +453,37 @@ export function toCartView(cart: ShopifyCart): CartView {
       total: line.cost.totalAmount,
     }));
 
+  const discounts: CartDiscountView[] = cart.discountApplications.map(
+    (discount) => ({
+      type:
+        discount.__typename === "CartCodeDiscountApplication"
+          ? "code"
+          : discount.__typename === "CartAutomaticDiscountApplication"
+            ? "automatic"
+            : "custom",
+      title:
+        discount.title?.trim() || discount.code?.trim() || "Shopify discount",
+      code: discount.code?.trim() || null,
+      amount: discount.totalAllocatedAmount,
+    }),
+  );
+  const discountAmount = discounts.reduce(
+    (total, discount) => total + Number(discount.amount.amount || 0),
+    0,
+  );
+
   return {
     totalQuantity: lines.reduce((total, line) => total + line.quantity, 0),
     lines,
     subtotal: cart.cost.subtotalAmount,
     total: cart.cost.totalAmount,
+    discounts,
+    discountTotal: {
+      amount: discountAmount.toFixed(2),
+      currencyCode: cart.cost.totalAmount.currencyCode,
+    },
+    appliedCodes: cart.discountCodes
+      .filter((discount) => discount.applicable)
+      .map((discount) => discount.code),
   };
 }
