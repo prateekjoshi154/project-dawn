@@ -2739,3 +2739,20 @@ At the end of every future checklist step:
 - User-owned files remain unstaged and unpushed.
 - Exact next action: run empty-offer, single-code and automatic-discount QA on
   the completed branch preview.
+
+### 16 August 2026 - Shopify-only offer management and compact totals complete
+
+- Replaced DAWN Admin Public Promotions with active Shopify Discounts tagged
+  `storefront`, read server-side using minimum `read_discounts` access.
+- Kept untagged DAWN Exclusive and influencer discounts private while retaining
+  Shopify code validation, automatic discounting and checkout authority.
+- Converted the BAG code field to a collapsed +/close control above Bag Total,
+  Coupon Discount and Grand Total rows.
+- Reduced Home Drop 001 and product Other Pieces heading sizes and surrounding
+  whitespace; removed the obsolete first-drop explanatory line.
+- Left old offer content records untouched but removed their Admin creation/edit
+  UI and storefront dependency.
+- TypeScript, seven safeguards, lint and optimized production build pass. No
+  inventory, variant, BAG mutation or checkout safeguard changed.
+- Exact next action: push the test branch, approve `read_discounts` on the
+  installed Shopify app, then run the focused tag/discount/layout QA.

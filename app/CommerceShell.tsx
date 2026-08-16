@@ -494,63 +494,35 @@ function CommerceShellContent({
               )}
             </div>
             <div className="drawer-footer">
-              <div className="subtotal">
-                <span>SUBTOTAL</span>
-                <strong>{formatCartMoney(cart?.subtotal)}</strong>
-              </div>
-              {cart?.discounts.map((discount, index) => (
-                <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>
-                  <span>
-                    {discount.type === "automatic" ? "AUTO / " : ""}
-                    {discount.code ?? discount.title}
-                  </span>
-                  <span>
-                    -{formatCartMoney(discount.amount)}
-                    {discount.code ? (
-                      <button
-                        type="button"
-                        disabled={isCartBusy}
-                        aria-label={`Remove discount ${discount.code}`}
-                        onClick={() => void removeDiscountCode(discount.code!)}
-                      >
-                        REMOVE
-                      </button>
-                    ) : null}
-                  </span>
-                </div>
-              ))}
-              {cart && cart.discounts.length > 0 ? (
-                <div className="cart-estimated-total">
-                  <span>ESTIMATED TOTAL</span>
-                  <strong>{formatCartMoney(cart.total)}</strong>
-                </div>
-              ) : null}
               {cart && cart.lines.length > 0 ? (
                 <>
-                  <form
-                    className="discount-code-form"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const code = discountCode.trim();
-                      if (!code) return;
-                      void applyDiscountCode(code).then((applied) => {
-                        if (applied) setDiscountCode("");
-                      });
-                    }}
-                  >
-                    <label htmlFor="bag-discount-code">DISCOUNT CODE</label>
-                    <div>
-                      <input
-                        id="bag-discount-code"
-                        value={discountCode}
-                        onChange={(event) => setDiscountCode(event.target.value.toLocaleUpperCase("en-IN"))}
-                        maxLength={50}
-                        autoComplete="off"
-                        placeholder="Enter code"
-                      />
-                      <button type="submit" disabled={isCartBusy || !discountCode.trim()}>APPLY</button>
-                    </div>
-                  </form>
+                  <details className="discount-code-panel">
+                    <summary><span>DISCOUNT CODE</span><span aria-hidden="true">+</span></summary>
+                    <form
+                      className="discount-code-form"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const code = discountCode.trim();
+                        if (!code) return;
+                        void applyDiscountCode(code).then((applied) => {
+                          if (applied) setDiscountCode("");
+                        });
+                      }}
+                    >
+                      <label className="sr-only" htmlFor="bag-discount-code">Discount code</label>
+                      <div>
+                        <input
+                          id="bag-discount-code"
+                          value={discountCode}
+                          onChange={(event) => setDiscountCode(event.target.value.toLocaleUpperCase("en-IN"))}
+                          maxLength={50}
+                          autoComplete="off"
+                          placeholder="Enter code"
+                        />
+                        <button type="submit" disabled={isCartBusy || !discountCode.trim()}>APPLY</button>
+                      </div>
+                    </form>
+                  </details>
                   {discountNotice ? (
                     <p className={`discount-notice is-${discountNotice.kind}`} role={discountNotice.kind === "error" ? "alert" : "status"}>
                       {discountNotice.text}
@@ -565,6 +537,42 @@ function CommerceShellContent({
                   />
                 </>
               ) : null}
+              <div className="cart-price-details" aria-label="Price details">
+                <div className="subtotal">
+                  <span>BAG TOTAL</span>
+                  <strong>{formatCartMoney(cart?.subtotal)}</strong>
+                </div>
+                {cart?.discounts.length ? cart.discounts.map((discount, index) => (
+                  <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>
+                    <span>
+                      <span>COUPON DISCOUNT</span>
+                      <small>{discount.type === "automatic" ? "AUTO / " : ""}{discount.code ?? discount.title}</small>
+                    </span>
+                    <span>
+                      -{formatCartMoney(discount.amount)}
+                      {discount.code ? (
+                        <button
+                          type="button"
+                          disabled={isCartBusy}
+                          aria-label={`Remove discount ${discount.code}`}
+                          onClick={() => void removeDiscountCode(discount.code!)}
+                        >
+                          REMOVE
+                        </button>
+                      ) : null}
+                    </span>
+                  </div>
+                )) : (
+                  <div className="cart-discount-line">
+                    <span>COUPON DISCOUNT</span>
+                    <span>- ₹0</span>
+                  </div>
+                )}
+                <div className="cart-estimated-total">
+                  <span>GRAND TOTAL</span>
+                  <strong>{formatCartMoney(cart?.total)}</strong>
+                </div>
+              </div>
               <p>Taxes and delivery are calculated during secure Shopify checkout.</p>
               <button
                 className="checkout-button"

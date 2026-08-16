@@ -91,14 +91,13 @@ export async function saveContentSectionAction(formData: FormData) {
     }
     const title = value(formData, "title");
     const isShowcase = page === "home" && sectionType === HOME_SHOWCASE_TYPE;
-    const isOffer = page === "offers" && sectionType === "offer";
     const sortOrder = isShowcase
       ? encodeHomeShowcaseSortOrder(
         value(formData, "showcasePlacement"),
         Number(value(formData, "showcaseOrder")),
       )
       : Number(value(formData, "sortOrder"));
-    const generatedHandle = isShowcase || isOffer
+    const generatedHandle = isShowcase
       ? `${page}-${sectionType}-${normalizeHandle(title)}-${Date.now().toString(36)}`
       : normalizeHandle(`${page}-${sectionType}-${title}`);
     await saveAdminContentSection({

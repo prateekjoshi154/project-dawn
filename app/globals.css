@@ -862,13 +862,20 @@ body.font-system :is(
 .offer-card-action button { min-height: 32px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--white); cursor: pointer; font-size: 10px; font-weight: 700; }
 .offer-card-action button:disabled { opacity: .5; cursor: default; }
 
+.cart-price-details { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .cart-discount-line,
-.cart-estimated-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px; font-size: 11px; }
+.cart-estimated-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 11px; }
+.cart-discount-line > span:first-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cart-discount-line small { overflow: hidden; color: rgba(16,16,15,.58); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .cart-discount-line > span:last-child { display: flex; align-items: center; gap: 8px; }
 .cart-discount-line button { padding: 0; border: 0; border-bottom: 1px solid currentColor; background: transparent; cursor: pointer; font-size: 8px; }
 .cart-estimated-total { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; }
-.discount-code-form { margin-top: 16px; }
-.discount-code-form > label { display: block; margin-bottom: 7px; font-size: 10px; letter-spacing: .04em; }
+.discount-code-panel { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.discount-code-panel summary { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: .025em; }
+.discount-code-panel summary::-webkit-details-marker { display: none; }
+.discount-code-panel summary span:last-child { font-size: 18px; font-weight: 400; transition: transform .25s ease; }
+.discount-code-panel[open] summary span:last-child { transform: rotate(45deg); }
+.discount-code-form { padding: 0 0 14px; }
 .discount-code-form > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; }
 .discount-code-form input { min-width: 0; height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 12px; text-transform: uppercase; }
 .discount-code-form button { min-width: 76px; border: 0; border-radius: 12px; background: var(--ink); color: var(--white); cursor: pointer; font-size: 11px; font-weight: 700; }
@@ -879,6 +886,14 @@ body.font-system :is(
 .available-offers-bag { margin-top: 14px; }
 .available-offers-bag .offer-card-scroller { grid-auto-columns: minmax(210px,82%); }
 .available-offers-bag .offer-card { min-height: 94px; padding: 10px; }
+
+/* Final compact product/home section rhythm. */
+.shop-section { padding-top: 28px; }
+.shop-section .section-heading { margin-bottom: 26px; gap: 20px; }
+.shop-section .section-heading h2 { font-size: clamp(36px,4.4vw,62px); }
+.related-section { padding-top: 28px; }
+.related-section .section-heading { margin-bottom: 28px; }
+.related-section .section-heading h2 { font-size: clamp(34px,4.2vw,54px); }
 
 @media (max-width: 680px) {
   .desktop-nav,
@@ -910,7 +925,12 @@ body.font-system :is(
   .colour-options,
   .size-options { margin-top: 10px; }
   .product-add-button { min-height: 50px; margin-bottom: 20px; font-size: 13px; }
-  .related-section .section-heading h2 { font-size: clamp(38px,11vw,48px); }
+  .shop-section { padding-top: 22px; }
+  .shop-section .section-heading { margin-bottom: 22px; gap: 16px; }
+  .shop-section .section-heading h2 { font-size: clamp(32px,9.5vw,40px); }
+  .related-section { padding-top: 22px; }
+  .related-section .section-heading { margin-bottom: 22px; gap: 16px; }
+  .related-section .section-heading h2 { font-size: clamp(30px,9vw,38px); }
   .studio-hero-copy h1 { font-size: clamp(72px,22vw,104px); line-height: .76; }
   .studio-intro h2,
   .studio-material-copy h2,

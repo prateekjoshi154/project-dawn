@@ -616,6 +616,10 @@ feature-flagged off. The remaining implementation range is approximately
   Hero; keep intentional card and split layouts unchanged.
 - [x] Keep custom content administration completely separate from Shopify
   commerce operations.
+- [x] Keep public discount management Shopify-only: active discounts tagged
+  `storefront` feed public offer cards through server-only `read_discounts`;
+  untagged DAWN Exclusive/influencer discounts remain private, and the DAWN
+  Content Admin contains no discount-entry workflow.
 - [ ] Configure and initialize the Shopify-backed platform on the test-branch
   preview, then complete authenticated role/upload/content/card-image/page/menu/
   rollback QA. Dev Dashboard installation and runtime configuration are

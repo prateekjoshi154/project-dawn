@@ -1118,3 +1118,21 @@ User-owned files remain unstaged and unpushed.
 
 Exact next action: after the preview finishes, run the focused empty-offer,
 single-code and automatic-discount QA in the pending QA file.
+
+### 16 August 2026 - Shopify-only discounts and compact price details ready
+
+Public offer discovery now reads only active Shopify discounts tagged
+`storefront` through the server-only Admin API (`read_discounts`). DAWN
+Exclusive and influencer discounts stay private when untagged. The prior DAWN
+Admin Public Promotions interface/save path is removed; existing records remain
+untouched and unused. Shopify still owns eligibility, combinations, calculated
+amounts and hosted checkout display.
+
+The BAG has a closed expandable Discount Code control above Bag Total, Coupon
+Discount and Grand Total. Home Drop 001 and product Other Pieces typography and
+spacing are compacted, and the obsolete first-drop description is removed.
+TypeScript, seven safeguards, lint and optimized production build pass; all
+inventory, quantity, BAG mutation and checkout-stock protections remain intact.
+
+Exact next action: push this scoped checkpoint, approve `read_discounts` for
+the installed DAWN Shopify app, then run `docs/PROJECT_DAWN_PENDING_QA.txt`.

@@ -31,7 +31,7 @@ export function decodeHomeShowcaseSortOrder(sortOrder: number) {
   return { placement: "after_afterlight" as const, order: Math.min(50, Math.max(1, sortOrder || 1)) };
 }
 
-export const contentPages = ["home", "studio", "afterlight", "offers"] as const;
+export const contentPages = ["home", "studio", "afterlight"] as const;
 export type EditorialContentPage = (typeof contentPages)[number];
 export type ShopContentPage = `shop/${string}`;
 export type ContentPage = EditorialContentPage | ShopContentPage;
@@ -46,7 +46,6 @@ export const editorialSectionTypes = [
   "takeover",
   "manifesto",
   "promo",
-  "offer",
   HOME_SHOWCASE_TYPE,
 ] as const;
 
@@ -57,7 +56,6 @@ export const editorialSectionOptions = [
   { page: "home", sectionType: "world_card", label: "Home — Collection card" },
   { page: "home", sectionType: "takeover", label: "Home — Feature takeover" },
   { page: "home", sectionType: "promo", label: "Home — Promotion" },
-  { page: "offers", sectionType: "offer", label: "Offers — Public discount offer" },
   { page: "studio", sectionType: "hero", label: "Studio — Hero" },
   { page: "studio", sectionType: "hero_image", label: "Studio — Hero image" },
   { page: "studio", sectionType: "look", label: "Studio — Look" },
@@ -186,7 +184,6 @@ export function shopCollectionHandleFromUrl(value: string) {
 
 export function isRepeatableEditorialSection(page: string, sectionType: string) {
   return (
-    (page === "offers" && sectionType === "offer") ||
     (page === "home" && (sectionType === HOME_SHOWCASE_TYPE || sectionType === "world_card")) ||
     (page === "studio" && sectionType === "look") ||
     (page === "afterlight" && sectionType === "movement")

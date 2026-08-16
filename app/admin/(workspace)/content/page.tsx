@@ -64,11 +64,6 @@ export default async function AdminContentPage({
         <p className="admin-help">Add a linked image-and-copy card without replacing a fixed section. Choose its homepage position and order, including directly below the product grid.</p>
         <ContentForm csrf={session.csrf} canEdit={canEdit} showcaseCreate />
       </section>
-      <section className="admin-panel admin-editor-panel">
-        <div className="admin-panel-heading"><div><p className="admin-kicker">PUBLIC PROMOTIONS</p><h2>Add an available offer</h2></div></div>
-        <p className="admin-help">Create the matching discount in Shopify first. Enter its exact code here, or leave the code blank for a Shopify automatic discount. Hidden offers never appear on product pages or in BAG.</p>
-        <ContentForm csrf={session.csrf} canEdit={canEdit} offerCreate />
-      </section>
       <div className="admin-editor-list">
         {sections.map((section) => (
           <section className="admin-panel admin-editor-panel" key={section.id}>
@@ -117,19 +112,16 @@ function ContentForm({
   csrf,
   canEdit,
   showcaseCreate = false,
-  offerCreate = false,
 }: {
   section?: DawnContentSection;
   csrf: string;
   canEdit: boolean;
   showcaseCreate?: boolean;
-  offerCreate?: boolean;
 }) {
   const isShowcase = showcaseCreate || section?.sectionType === HOME_SHOWCASE_TYPE;
-  const isOffer = offerCreate || section?.sectionType === "offer";
   const showcasePosition = decodeHomeShowcaseSortOrder(section?.sortOrder ?? 601);
   const fixedOptions = editorialSectionOptions.filter(
-    (option) => option.sectionType !== HOME_SHOWCASE_TYPE && option.sectionType !== "offer",
+    (option) => option.sectionType !== HOME_SHOWCASE_TYPE,
   );
   return (
     <form action={saveContentSectionAction} className="admin-form-grid">
@@ -150,12 +142,6 @@ function ContentForm({
           <input type="hidden" name="sectionType" value={HOME_SHOWCASE_TYPE} />
           <label className="admin-field-wide">Page section<input value="Home - Showcase card" readOnly /></label>
         </>
-      ) : offerCreate ? (
-        <>
-          <input type="hidden" name="page" value="offers" />
-          <input type="hidden" name="sectionType" value="offer" />
-          <label className="admin-field-wide">Page section<input value="Public discount offer" readOnly /></label>
-        </>
       ) : (
         <label className="admin-field-wide">Page section<select name="template" defaultValue="home|hero">{fixedOptions.map((option) => <option value={`${option.page}|${option.sectionType}`} key={`${option.page}-${option.sectionType}`}>{option.label}</option>)}</select></label>
       )}
@@ -167,21 +153,15 @@ function ContentForm({
       ) : (
         <label>Display order<input name="sortOrder" type="number" min="0" max="99" defaultValue={section?.sortOrder ?? 0} /></label>
       )}
-      <label className="admin-field-wide">{isOffer ? "Offer title" : "Title"}<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
-      <label className="admin-field-wide">{isOffer ? "Discount code (blank for automatic)" : "Eyebrow"}<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
-      <label className="admin-field-wide">{isOffer ? "Offer details" : "Body"}<textarea name="body" defaultValue={section?.body ?? ""} rows={isOffer ? 2 : 4} maxLength={5000} /></label>
-      {isOffer ? (
-        <><input type="hidden" name="ctaLabel" value="" /><input type="hidden" name="ctaUrl" value="" /><input type="hidden" name="altText" value="" /></>
-      ) : (
-        <>
-          <label>{isShowcase ? "Link label" : "CTA label"}<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} placeholder={isShowcase ? "Explore joggers" : undefined} /></label>
-          <label>{isShowcase ? "Destination link" : "CTA path"}<input name="ctaUrl" defaultValue={section?.ctaUrl ?? ""} placeholder="/shop/joggers" /></label>
-          <label className="admin-field-wide">Image alt text<input name="altText" defaultValue={section?.altText ?? ""} maxLength={300} /></label>
-          <label>Desktop image<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
-          <label>Mobile image<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
-        </>
-      )}
-      {!isOffer && (section?.image || section?.mobileImage) ? (
+      <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
+      <label className="admin-field-wide">Eyebrow<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
+      <label className="admin-field-wide">Body<textarea name="body" defaultValue={section?.body ?? ""} rows={4} maxLength={5000} /></label>
+      <label>{isShowcase ? "Link label" : "CTA label"}<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} placeholder={isShowcase ? "Explore joggers" : undefined} /></label>
+      <label>{isShowcase ? "Destination link" : "CTA path"}<input name="ctaUrl" defaultValue={section?.ctaUrl ?? ""} placeholder="/shop/joggers" /></label>
+      <label className="admin-field-wide">Image alt text<input name="altText" defaultValue={section?.altText ?? ""} maxLength={300} /></label>
+      <label>Desktop image<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+      <label>Mobile image<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+      {section?.image || section?.mobileImage ? (
         <div className="admin-banner-thumbnails admin-field-wide">
           {section.image ? (
             <figure>

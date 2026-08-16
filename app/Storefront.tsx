@@ -78,7 +78,7 @@ export default function Storefront({
       <section className="shop-section" id="shop" aria-labelledby="shop-title">
         <div className="section-heading" data-reveal>
           <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">DROP 001 / FIRST LIGHT</h2></div>
-          <div className="section-side"><p className="section-note">Original first-drop concepts built to test graphics, fit, material weight and the complete DAWN shopping experience.</p><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
+          <div className="section-side"><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
         <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
       </section>

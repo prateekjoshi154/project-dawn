@@ -57,6 +57,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(storefront, /takeover-story/);
   assert.doesNotMatch(storefront, /manifesto-strip/);
   assert.doesNotMatch(storefront, /NOT MASS PRODUCED ENERGY/);
+  assert.doesNotMatch(storefront, /Original first-drop concepts built to test graphics/);
   assert.match(studioPage, /studio-lookbook/);
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
@@ -132,6 +133,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-detail \{[^}]*grid-template-columns: minmax\(0,760px\) minmax\(360px,520px\)/);
   assert.match(globalStyles, /\.shop-section \{ padding: 56px 2vw 130px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
+  assert.match(globalStyles, /\.shop-section \{ padding-top: 28px; \}/);
+  assert.match(globalStyles, /\.related-section \{ padding-top: 28px; \}/);
+  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(34px,4\.2vw,54px\); \}/);
   assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
   assert.match(globalStyles, /--font-dm-serif-display/);
   assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(46px,3\.5vw,58px\)/);
@@ -475,10 +479,17 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartContext, /setTimeout\(\(\) => setDiscountNotice\(null\), 4500\)/);
   assert.match(cartContext, /fetch\("\/api\/cart\/discount"/);
   assert.match(commerceShell, /className="discount-code-form"/);
-  assert.match(commerceShell, /cart\?\.discounts\.map/);
+  assert.match(commerceShell, /className="discount-code-panel"/);
+  assert.match(commerceShell, /BAG TOTAL/);
+  assert.match(commerceShell, /COUPON DISCOUNT/);
+  assert.match(commerceShell, /GRAND TOTAL/);
+  assert.match(commerceShell, /cart\.discounts\.map/);
   assert.match(commerceShell, /removeDiscountCode/);
   assert.match(offerCards, /appliedCodes\.some/);
-  assert.match(storefrontOffers, /getStorefrontContent\("offers"\)/);
+  assert.match(storefrontOffers, /shopifyAdminRequest/);
+  assert.match(storefrontOffers, /status:active tag:/);
+  assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
+  assert.match(storefrontOffers, /Public offer discovery must never block catalogue, BAG or checkout/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);
@@ -553,8 +564,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /Saved mobile image/);
   assert.match(contentPage, /ContentDeleteForm/);
   assert.match(contentPage, /Add a showcase banner/);
-  assert.match(contentPage, /Add an available offer/);
-  assert.match(contentPage, /Discount code \(blank for automatic\)/);
+  assert.doesNotMatch(contentPage, /Add an available offer/);
+  assert.doesNotMatch(contentPage, /Discount code \(blank for automatic\)/);
   assert.match(contentPage, /name="showcasePlacement"/);
   assert.match(contentPage, /homeShowcasePlacements\.map/);
   assert.match(contentPage, /Destination link/);
