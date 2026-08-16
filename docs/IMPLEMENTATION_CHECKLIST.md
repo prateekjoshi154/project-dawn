@@ -648,16 +648,28 @@ feature-flagged off. The remaining implementation range is approximately
   live availability, BAG mutations and both checkout stock validations.
 - [ ] Review and refine desktop hierarchy, spacing, navigation, product and
   cart UX.
+- [x] Standardize the product gallery viewport to a portrait 4:5 ratio on
+  desktop, tablet and mobile; rebalance the desktop gallery/buy-panel columns
+  and product heading, price and description spacing without changing product,
+  variant, inventory, BAG, checkout or Admin behavior.
+- [x] Remove the unused Home manifesto statement and compact the responsive
+  marquee-to-products and product-accordions-to-related-products spacing.
 - [ ] Test and refine complete mobile flows: home, navigation, shop/search,
   product, size selection, cart, checkout handoff, return/back and scroll.
 - [ ] Review every hero, banner and editorial block at desktop, tablet and
   phone widths, including crop, focal point, text safe zones and CTA placement.
 - [ ] Refine motion and transitions and provide appropriate reduced-motion
   behaviour.
+- [x] Add storefront keyboard accessibility foundations: a visible skip link,
+  consistent focus-visible treatment, inert closed drawers, modal dialog
+  semantics, focus trapping, Escape close and focus restoration for BAG and
+  mobile navigation. Cart mutations and checkout safeguards are unchanged.
 - [ ] Fix responsive overflow, touch targets, accessibility and performance
   issues found during the pass.
-- [ ] Add and verify sitemap, robots rules, canonical URLs and product
-  structured-data templates.
+- [x] Add and locally verify generated sitemap and robots routes, canonical
+  URLs for public static/dynamic pages and Shopify-backed Product/Offer JSON-LD.
+- [ ] Verify keyboard drawer behavior, canonical tags, robots, sitemap and
+  product structured data on the Cloudflare test-branch preview.
 - [ ] Configure analytics and marketing tracking in debug/test mode.
 
 ### Official-launch gate — Vendor and commerce finalization

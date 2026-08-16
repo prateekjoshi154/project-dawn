@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { legalDetails } from "@/lib/legal-content";
 import ContactForm from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact us", description: "Contact Dawn Cares for product, order, delivery or exchange help." };
+export const metadata: Metadata = { title: "Contact us", description: "Contact Dawn Cares for product, order, delivery or exchange help.", alternates: { canonical: "/contact-us" } };
 
 export default function ContactUsPage() {
   return (

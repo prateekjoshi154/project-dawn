@@ -13,6 +13,8 @@ export async function generateMetadata({
     return page ? {
       title: page.seo.title || page.title,
       description: page.seo.description || page.bodySummary,
+      alternates: { canonical: `/pages/${page.handle}` },
+      openGraph: { url: `/pages/${page.handle}` },
     } : { title: "Page" };
   } catch {
     return { title: "Page" };

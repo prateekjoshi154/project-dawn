@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Size Guide", description: "Prototype garment measurements and fit guidance for DAWN." };
+export const metadata: Metadata = { title: "Size Guide", description: "Prototype garment measurements and fit guidance for DAWN.", alternates: { canonical: "/help/size-guide" } };
 
 const teeRows = [
   ["XS", "40", "27"], ["S", "42", "28"], ["M", "44", "29"], ["L", "46", "30"], ["XL", "48", "31"], ["XXL", "50", "32"],

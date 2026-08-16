@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN." };
+export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN.", alternates: { canonical: "/story" } };
 
 export default function StoryPage() {
   return (

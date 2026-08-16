@@ -6,6 +6,7 @@ import { getContentForStorefrontRequest } from "../lib/admin/preview.server";
 export const metadata: Metadata = {
   title: "DAWN — Originals for Everyday India",
   description: "A temporary working concept for an original Pan-India streetwear label.",
+  alternates: { canonical: "/" },
 };
 
 export default async function Home({

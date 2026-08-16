@@ -2638,3 +2638,53 @@ At the end of every future checklist step:
 4. Report verification results and anything deliberately left unchanged.
 5. State whether a local commit, push or deployment occurred.
 6. Give one exact next action.
+
+### 16 August 2026 - Keyboard accessibility and technical SEO completed locally
+
+- Audited global navigation, BAG/mobile drawers, reduced-motion behavior,
+  metadata, canonical coverage, crawl routes and product structured data.
+- Added a skip-to-content link and consistent keyboard focus indicators.
+- Made closed BAG/mobile drawers inert and open drawers modal: focus enters and
+  remains inside, Escape closes them, and focus returns to the opening control.
+- Added generated robots and sitemap routes, public-route canonical URLs and
+  Shopify-backed Product/Offer JSON-LD using INR price and variant availability.
+- Kept `/admin`, `/api` and `/cart` out of crawl rules. No product, inventory,
+  BAG mutation, checkout, payment or Shopify Admin behavior changed.
+- TypeScript, seven source safeguards, lint and optimized production build pass.
+  The build generated `/robots.txt` and `/sitemap.xml`; local Shopify fallback
+  and missing Cloudflare-only secret warnings are expected in this environment.
+- No commit, push, deployment, browser or external service operation occurred.
+  `main` remains frozen and unrelated user-owned files remain untouched.
+- Exact next action: include this milestone in the later combined hardening
+  preview, then owner-test keyboard drawer behavior and inspect one product's
+  canonical/structured data before the final hardening push.
+
+### 16 August 2026 - Product detail 4:5 layout completed locally
+
+- Replaced the mismatched desktop/mobile product gallery heights with one 4:5
+  portrait ratio at every breakpoint while retaining non-cropping `contain`
+  rendering.
+- Rebalanced the desktop product page to a capped 760px gallery and 520px buy
+  panel, and refined breadcrumb, heading, price and description spacing.
+- Created three exact 1600x2000 WebP Local Frequency examples for Shopify test
+  upload in `output/shopify-product-examples/`.
+- Added a source safeguard for the 4:5 ratio, non-cropping media and desktop
+  column boundary. TypeScript, seven safeguards, lint and optimized build pass.
+- Product/variant state, colour and size selection, inventory protection, BAG,
+  checkout and Admin/Shopify code were not changed. No commit, push, deployment
+  or external mutation occurred; `main` remains frozen.
+- Exact next action: complete the remaining Phase 3A performance hardening,
+  then push one combined checkpoint and QA the product layout with a 1600x2000
+  Shopify image on desktop and mobile.
+
+### 16 August 2026 - Homepage and product spacing refinement ready to push
+
+- Removed the Home-only manifesto statement from storefront rendering while
+  leaving the Admin content model and Afterlight manifesto untouched.
+- Reduced marquee-to-products spacing to 56px desktop / 48px mobile and
+  product-accordions-to-related spacing to 64px desktop / 52px mobile.
+- Added regression assertions for the removed copy and responsive spacing.
+- TypeScript, seven safeguards, lint and optimized build pass. Product,
+  inventory, BAG, checkout and Admin behavior remain unchanged.
+- Exact next action: push the combined hardening checkpoint, then owner-QA Home
+  and one product page on desktop and mobile.

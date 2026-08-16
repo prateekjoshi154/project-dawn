@@ -6,6 +6,7 @@ import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 export const metadata: Metadata = {
   title: "Afterlight / Collection 002",
   description: "A kinetic digital preview of DAWN Afterlight, the second collection world.",
+  alternates: { canonical: "/collections/afterlight" },
 };
 
 const movements = [

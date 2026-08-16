@@ -74,6 +74,12 @@ function CommerceShellContent({
   const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
   const lastScrollY = useRef(0);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const cartTriggerRef = useRef<HTMLButtonElement>(null);
+  const cartDrawerRef = useRef<HTMLElement>(null);
+  const menuDrawerRef = useRef<HTMLElement>(null);
+  const activeOverlayRef = useRef<"cart" | "menu" | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -123,17 +129,77 @@ function CommerceShellContent({
       "no-scroll",
       cartOpen || menuOpen,
     );
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closeCart();
-        setMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.classList.remove("no-scroll");
-      window.removeEventListener("keydown", closeOnEscape);
     };
+  }, [cartOpen, menuOpen]);
+
+  useEffect(() => {
+    const activeOverlay = cartOpen ? "cart" : menuOpen ? "menu" : null;
+    const previousOverlay = activeOverlayRef.current;
+
+    if (activeOverlay && activeOverlay !== previousOverlay) {
+      if (!previousOverlay) {
+        returnFocusRef.current =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : activeOverlay === "cart"
+              ? cartTriggerRef.current
+              : menuTriggerRef.current;
+      }
+      const drawer = activeOverlay === "cart" ? cartDrawerRef.current : menuDrawerRef.current;
+      window.requestAnimationFrame(() => {
+        drawer?.querySelector<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])")?.focus();
+      });
+    } else if (!activeOverlay && previousOverlay) {
+      const returnTarget = returnFocusRef.current;
+      window.requestAnimationFrame(() => {
+        if (returnTarget?.isConnected) returnTarget.focus();
+      });
+      returnFocusRef.current = null;
+    }
+
+    activeOverlayRef.current = activeOverlay;
+  }, [cartOpen, menuOpen]);
+
+  useEffect(() => {
+    const drawer = cartOpen ? cartDrawerRef.current : menuOpen ? menuDrawerRef.current : null;
+    if (!drawer) return;
+
+    const handleOverlayKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (cartOpen) closeCart();
+        else setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
+        ),
+      );
+      if (!focusable.length) {
+        event.preventDefault();
+        drawer.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const activeElement = document.activeElement;
+      if (event.shiftKey && (activeElement === first || !drawer.contains(activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (activeElement === last || !drawer.contains(activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleOverlayKeyDown);
+    return () => window.removeEventListener("keydown", handleOverlayKeyDown);
   }, [cartOpen, closeCart, menuOpen]);
 
   useEffect(() => {
@@ -170,6 +236,7 @@ function CommerceShellContent({
 
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="announcement" aria-label={storeBenefits.join(". ")}>
         <div className="announcement-track" aria-hidden="true">
           {[0, 1].map((set) => (
@@ -191,6 +258,7 @@ function CommerceShellContent({
         }`}
       >
         <button
+          ref={menuTriggerRef}
           className="menu-trigger mobile-only"
           type="button"
           aria-label="Open navigation"
@@ -218,6 +286,7 @@ function CommerceShellContent({
             SEARCH
           </Link>
           <button
+            ref={cartTriggerRef}
             type="button"
             className="cart-trigger"
             aria-label={
@@ -240,7 +309,7 @@ function CommerceShellContent({
         </div>
       </header>
 
-      <div className="route-stage" key={pathname}>
+      <div className="route-stage" id="main-content" tabIndex={-1} key={pathname}>
         {children}
       </div>
 
@@ -276,12 +345,17 @@ function CommerceShellContent({
       />
 
       <aside
+        ref={cartDrawerRef}
         className={`cart-drawer ${cartOpen ? "is-open" : ""}`}
         aria-hidden={!cartOpen}
-        aria-label={featureStatus === "enabled" ? "Shopping bag" : "Ordering coming soon"}
+        aria-labelledby="bag-drawer-title"
+        aria-modal={cartOpen ? "true" : undefined}
+        role="dialog"
+        inert={!cartOpen}
+        tabIndex={-1}
       >
         <div className="drawer-header">
-          <h2>
+          <h2 id="bag-drawer-title">
             {featureStatus === "enabled"
               ? `YOUR BAG / ${cart?.totalQuantity ?? 0}`
               : "DROP 001 / PREVIEW"}
@@ -457,13 +531,18 @@ function CommerceShellContent({
       </aside>
 
       <aside
+        ref={menuDrawerRef}
         className={`mobile-menu ${menuOpen ? "is-open" : ""}`}
         aria-hidden={!menuOpen}
-        aria-label="Mobile navigation"
+        aria-labelledby="mobile-navigation-title"
+        aria-modal={menuOpen ? "true" : undefined}
+        role="dialog"
+        inert={!menuOpen}
+        tabIndex={-1}
       >
         <div className="drawer-header">
-          <span className="wordmark">DAWN</span>
-          <button type="button" onClick={() => setMenuOpen(false)}>
+          <h2 className="wordmark" id="mobile-navigation-title">DAWN</h2>
+          <button type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}>
             CLOSE
           </button>
         </div>

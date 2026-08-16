@@ -5,6 +5,7 @@ import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 export const metadata: Metadata = {
   title: "DAWN Studio",
   description: "Premium DAWN clothing studies exploring form, line, colour and heavyweight material.",
+  alternates: { canonical: "/studio" },
 };
 
 const studioLooks = [

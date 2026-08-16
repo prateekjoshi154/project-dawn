@@ -1302,3 +1302,63 @@ versions remain available for rollback and require no cleanup.
 
 **Exact next action:** begin Phase 3A storefront hardening with the master
 handoff's read-only startup protocol and one baseline audit before editing.
+
+## 16 August 2026 - Keyboard accessibility and technical SEO complete locally
+
+The first Phase 3A hardening implementation adds a keyboard-visible skip link,
+consistent focus indicators and modal behavior for the BAG/mobile-navigation
+drawers. Closed drawers are inert; an opened drawer receives and traps focus,
+Escape closes it, and focus returns to the control that opened it. Shopify cart
+mutations, inventory limits, BAG recovery and checkout validation are unchanged.
+
+Technical SEO now includes generated `/robots.txt` and `/sitemap.xml`, canonical
+URLs on public static and dynamic routes, and Shopify-backed Product/Offer JSON-LD
+with INR price and live variant availability. Admin, API and cart-return routes
+are excluded from crawling. TypeScript, seven source safeguards, lint and the
+optimized production build pass. The build generated both SEO routes and used
+the expected local catalogue fallback because external Shopify access and
+Cloudflare-only secrets are unavailable locally.
+
+No commit, push, deployment or external service change occurred. `main` remains
+frozen and every pre-existing user-owned file remains untouched.
+
+**Exact next action:** owner-verify keyboard Tab/Shift+Tab/Escape/focus return
+for BAG and mobile navigation on a later combined hardening preview, then inspect
+one product's canonical and structured data before the final hardening push.
+
+## 16 August 2026 - Product gallery 4:5 hardening complete locally
+
+Every product detail gallery now uses the same 4:5 portrait viewport on desktop,
+tablet and mobile. Desktop content is centered in a capped 760px gallery plus a
+520px buy panel, with professional spacing and typography for the breadcrumb,
+heading, price and description. Images remain `object-fit: contain`, so the
+storefront does not crop or artificially zoom product media; 1600x2000 source
+images fill the viewport naturally.
+
+Three 1600x2000 WebP Shopify test examples were created under
+`output/shopify-product-examples/`. Product state, colour and size selection,
+live variant availability, inventory limits, BAG mutations, checkout
+revalidation and all Admin/Shopify connections are unchanged. TypeScript, seven
+source safeguards, lint and the optimized production build pass. Expected local
+Shopify fallback and missing Cloudflare-only secret warnings remain unchanged.
+
+No commit, push, deployment or external mutation occurred. `main` remains
+frozen.
+
+**Exact next action:** continue the remaining Phase 3A performance hardening,
+then include this layout in the single combined test-branch push and preview QA.
+
+## 16 August 2026 - Homepage and product continuation spacing refined
+
+The unused Home manifesto statement is no longer rendered. The marquee now
+flows into the product section with 56px desktop and 48px mobile spacing.
+Product accordions now flow into Other Pieces with 64px desktop and 52px mobile
+spacing instead of the former oversized gap. Afterlight manifesto content and
+the Shopify-backed Admin content model are unchanged.
+
+TypeScript, seven safeguards, lint and the optimized production build pass.
+Product, colour/size selection, inventory, BAG, checkout and Admin behavior are
+unchanged.
+
+**Exact next action:** push the combined Phase 3A checkpoint to the test branch,
+then owner-QA Home and one product page on desktop and mobile.

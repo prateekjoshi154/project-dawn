@@ -24,7 +24,6 @@ export default function Storefront({
   sections: DawnContentSection[];
 }) {
   const hero = sections.find((section) => section.sectionType === "hero");
-  const manifesto = sections.find((section) => section.sectionType === "manifesto");
   const worldSections = sections.filter((section) => section.sectionType === "world_card");
   const takeover = sections.find((section) => section.sectionType === "takeover");
   const promo = sections.find((section) => section.sectionType === "promo");
@@ -66,10 +65,6 @@ export default function Storefront({
       </section>
 
       <HomeShowcaseCards sections={showcasesAt("after_hero")} />
-
-      <section className="manifesto-strip" data-reveal>
-        {(manifesto?.body ? manifesto.body.split(/\r?\n/).filter(Boolean) : ["NOT MERCH.", "NOT MASS PRODUCED ENERGY.", "JUST GOOD CLOTHES WITH SOMETHING TO SAY."]).map((line) => <p key={line}>{line}</p>)}
-      </section>
 
       <div className="motion-marquee" aria-hidden="true">
         <div className="motion-marquee-track">

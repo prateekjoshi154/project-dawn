@@ -12,9 +12,12 @@ export async function generateMetadata({
   try {
     const collection = await getStorefrontCollection(handle);
     if (!collection) return { title: "Collection" };
+    const canonical = `/shop/${collection.handle}`;
     return {
       title: collection.seo.title || collection.title,
       description: collection.seo.description || collection.description,
+      alternates: { canonical },
+      openGraph: { url: canonical },
     };
   } catch {
     return { title: "Collection" };

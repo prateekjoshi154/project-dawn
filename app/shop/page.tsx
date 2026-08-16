@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogView from "../CatalogView";
 import { getStorefrontCollection, getStorefrontProducts } from "../../lib/storefront-catalog.server";
 
-export const metadata: Metadata = { title: "Shop Drop 001", description: "Explore every piece in the DAWN First Light capsule." };
+export const metadata: Metadata = { title: "Shop Drop 001", description: "Explore every piece in the DAWN First Light capsule.", alternates: { canonical: "/shop" } };
 
 export default async function ShopPage() {
   const [allProducts, collection] = await Promise.all([

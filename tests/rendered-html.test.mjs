@@ -47,6 +47,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover-story/);
+  assert.doesNotMatch(storefront, /manifesto-strip/);
+  assert.doesNotMatch(storefront, /NOT MASS PRODUCED ENERGY/);
   assert.match(studioPage, /studio-lookbook/);
   assert.match(afterlightPage, /kinetic-sequence/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
@@ -112,6 +114,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-hero \{ min-height: 250px/);
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: min\(60vw,280px\)/);
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-hero-media \{ height: 220px/);
+  assert.match(globalStyles, /\.product-gallery-main \{[^}]*aspect-ratio: 4 \/ 5/);
+  assert.match(globalStyles, /\.product-gallery \.product-gallery-main \.gallery-media img \{[^}]*object-fit: contain/);
+  assert.match(globalStyles, /\.product-detail \{[^}]*grid-template-columns: minmax\(0,760px\) minmax\(360px,520px\)/);
+  assert.match(globalStyles, /\.shop-section \{ padding: 56px 2vw 130px; \}/);
+  assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /navigation\.map/);
@@ -147,6 +154,47 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   await Promise.all(
     requiredArtwork.map((path) => access(new URL(path, import.meta.url))),
   );
+});
+
+test("keeps keyboard overlays accessible and publishes technical SEO signals", async () => {
+  const [shell, styles, rootLayout, homePage, productPage, robots, sitemap, seo] = await Promise.all([
+    readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/robots.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/sitemap.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/seo.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(shell, /className="skip-link" href="#main-content"/);
+  assert.match(shell, /id="main-content" tabIndex=\{-1\}/);
+  assert.match(shell, /role="dialog"/);
+  assert.match(shell, /inert=\{!cartOpen\}/);
+  assert.match(shell, /inert=\{!menuOpen\}/);
+  assert.match(shell, /handleOverlayKeyDown/);
+  assert.match(shell, /event\.key === "Escape"/);
+  assert.match(shell, /event\.key !== "Tab"/);
+  assert.match(shell, /returnFocusRef/);
+  assert.match(styles, /\.skip-link:focus-visible/);
+  assert.match(styles, /:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible/);
+
+  assert.match(rootLayout, /metadataBase/);
+  assert.match(homePage, /alternates: \{ canonical: "\/" \}/);
+  assert.match(robots, /disallow: \["\/admin", "\/api", "\/cart"\]/);
+  assert.match(robots, /\/sitemap\.xml/);
+  assert.match(sitemap, /getStorefrontProducts/);
+  assert.match(sitemap, /getStorefrontNavigation/);
+  assert.match(sitemap, /`\/products\/\$\{product\.slug\}`/);
+  assert.match(sitemap, /`\/shop\/\$\{collection\.handle\}`/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /type="application\/ld\+json"/);
+  assert.match(productPage, /"@type": "Product"/);
+  assert.match(productPage, /"@type": "Offer"/);
+  assert.match(productPage, /https:\/\/schema\.org\/OutOfStock/);
+  assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
+  assert.match(seo, /NEXT_PUBLIC_SITE_URL/);
 });
 
 test("keeps legal pages, footer links and the contact flow launch-ready", async () => {

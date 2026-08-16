@@ -1014,3 +1014,48 @@ minutes or request quota and remain useful for rollback.
 Exact next action: begin Phase 3A storefront hardening with the required
 read-only startup audit, then implement only the first confirmed issue on
 `codex/shopify-headless-migration`.
+
+### 16 August 2026 - Phase 3A keyboard accessibility and SEO local checkpoint
+
+The approved local hardening adds a skip link, visible keyboard focus, inert
+closed drawers, modal BAG/mobile-navigation focus trapping, Escape close and
+focus restoration. It also adds generated robots/sitemap routes, canonical URLs
+and Shopify-backed Product/Offer JSON-LD. Product, inventory, BAG mutation,
+checkout and payment safeguards are unchanged. TypeScript, seven source
+safeguards, lint and the optimized build pass; the build generated both SEO
+routes using the expected local Shopify fallback. Nothing was committed,
+pushed, deployed or changed externally; `main` remains frozen.
+
+Exact next action: continue remaining Phase 3A hardening locally, then use one
+combined test-branch push and preview for keyboard and SEO owner QA.
+
+### 16 August 2026 - Phase 3A product gallery 4:5 local checkpoint
+
+Product detail galleries now use one 4:5 portrait viewport across desktop,
+tablet and mobile. The desktop layout is centered with a capped 760px media
+column and 520px buy panel; breadcrumb, heading, price and description spacing
+were refined. Media remains `object-fit: contain`, so there is no storefront
+crop or artificial zoom. Three exact 1600x2000 WebP Shopify test examples are
+in `output/shopify-product-examples/`.
+
+No ProductDetail behavior, Shopify catalogue query, variant/inventory logic,
+BAG mutation, checkout safeguard or Admin code changed. TypeScript, seven
+source safeguards, lint and optimized build pass. Nothing was committed,
+pushed, deployed or changed externally; `main` remains frozen.
+
+Exact next action: complete remaining Phase 3A performance hardening, then make
+the owner-approved combined test-branch push and QA keyboard/SEO/product layout
+on the preview.
+
+### 16 August 2026 - Phase 3A final pre-push spacing refinement
+
+The Home-only manifesto statement was removed from storefront rendering. The
+marquee-to-products gap is now 56px desktop / 48px mobile, and the product
+accordions-to-related-products gap is 64px desktop / 52px mobile. The
+Afterlight manifesto and Shopify-backed Admin content model remain unchanged.
+TypeScript, seven safeguards, lint and optimized build pass. Commerce and Admin
+safeguards are unchanged.
+
+Exact next action: push this combined Phase 3A checkpoint to
+`codex/shopify-headless-migration`, then owner-QA Home and one product page on
+desktop and mobile.

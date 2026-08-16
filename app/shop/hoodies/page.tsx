@@ -4,7 +4,7 @@ import { getContentForStorefrontRequest } from "../../../lib/admin/preview.serve
 import { isShopPageLayout } from "../../../lib/admin/content-model";
 import { buildStorefrontCollectionGroupsFromShopify, getStorefrontCollection, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
 
-export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN working capsule." };
+export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN working capsule.", alternates: { canonical: "/shop/hoodies" } };
 
 export default async function HoodiesPage({
   searchParams,
