@@ -2600,6 +2600,22 @@ Exact stopping point:
 - Exact next action: verify the branch preview on desktop/mobile and submit one
   real Contact message to confirm inbox delivery and Reply-To.
 
+### 16 August 2026 - Phase 2B preview and Contact-email QA passed
+
+- Recorded the owner-confirmed desktop/mobile pass for all six legal/contact
+  pages, bold title-case headings, footer alignment and centered social links.
+- Recorded successful Contact validation, one-time success messaging, Resend
+  delivery to Dawn Cares and customer Reply-To verification. The public message
+  now sets a 1–2-business-day response expectation.
+- Confirmed public support phone removal from Contact and About customer care;
+  retained the required Grievance contact phone.
+- Confirmed Afterlight and repeatable homepage showcase content is centered on
+  desktop/mobile with safe long-title wrapping.
+- Code checkpoint `8b06f16` is pushed on `codex/shopify-headless-migration`;
+  `main` remains frozen and unrelated user files remain untouched.
+- Exact next action: begin the Phase 3A read-only storefront hardening baseline
+  audit, then address one confirmed issue at a time on the test branch.
+
 ## Step-completion reporting format
 
 At the end of every future checklist step:

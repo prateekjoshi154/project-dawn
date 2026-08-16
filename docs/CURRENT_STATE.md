@@ -1254,8 +1254,8 @@ address, a seven-day exchange-request window, no routine returns, email-only
 cancellation requests before dispatch, 2–3-business-day processing and
 3–5-business-day delivery after dispatch.
 
-The Contact form posts to a same-origin Worker route, validates Name, Email,
-Phone and message, rejects the honeypot, and sends through Resend from the
+The Contact form posts to a same-origin Worker route, validates Name, Email
+and message, rejects the honeypot, and sends through Resend from the
 verified `forms.dawnclothing.in` domain to `dawncares@dawnclothing.in` with the
 customer address as Reply-To. `RESEND_API_KEY` remains a Cloudflare secret;
 Wrangler preserves dashboard bindings and requires the secret without storing
@@ -1265,3 +1265,26 @@ OpenNext Cloudflare bundle pass locally. `main` remains frozen.
 **Exact next action:** verify the latest branch preview on desktop and mobile,
 then submit one real Contact message and reply to the received Dawn Cares email
 to confirm delivery and Reply-To end to end.
+
+## 16 August 2026 - Phase 2B preview and Contact-email QA passed
+
+The owner confirmed the complete focused release check passed. About, Privacy,
+Terms, Return / Exchange, Shipping and Contact render correctly on desktop and
+mobile with bold title-case headings, aligned footer links and centered social
+icons. The Contact form validation, one-time success response, Resend delivery
+to Dawn Cares and customer Reply-To flow are verified. The success response now
+states that DAWN will reply within 1–2 business days.
+
+Public support phone lines are absent from Contact and the About customer-care
+block; the legally required Grievance contact phone remains. Afterlight and all
+repeatable homepage showcase content are centered on desktop/mobile and long
+headings wrap safely. The verified code checkpoint is commit `8b06f16` on
+`codex/shopify-headless-migration`; `main` remains frozen. Admin QA Sets 1–5,
+Razorpay test-mode order lifecycle, Shopify policy configuration and Phase 2B
+website/email QA are complete. Real catalogue/inventory entry, courier/
+Shiprocket integration, Admin Sets 6–7 and one controlled live payment/refund
+remain final launch work.
+
+**Exact next action:** begin Phase 3A storefront hardening with a read-only
+desktop/mobile baseline audit of UX, accessibility, performance and technical
+SEO; implement only the first confirmed issue on the test branch.

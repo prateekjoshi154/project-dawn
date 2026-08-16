@@ -180,7 +180,8 @@ KNOWN REMAINING CONFIGURATION — NOT A QA PASS YET
   Live-mode payment-method/settlement review and one controlled low-value real
   Razorpay payment/refund remain final launch gates.
 
-PHASE 2B POLICY / CONTACT PREVIEW CONFIRMATION
+PHASE 2B POLICY / CONTACT PREVIEW CONFIRMATION — PASSED 16 AUGUST 2026
+RESULT: PASS — owner verified all items below on the pushed branch preview.
 1. Open About, Privacy policy, Terms & conditions, Return / Exchange policy,
    Shipping policy and Contact us on desktop and a 400px mobile viewport.
    PASS: every page loads, all main/section headings are bold and title case,
@@ -188,7 +189,12 @@ PHASE 2B POLICY / CONTACT PREVIEW CONFIRMATION
 2. Inspect the footer on desktop and mobile.
    PASS: six page links form one balanced row on desktop and one centered mobile
    column; Instagram and Facebook icons remain centered and open DAWN accounts.
-3. Submit the Contact form with real Name, Email, Phone and message values.
+3. Submit the Contact form with real Name, Email and message values.
    PASS: a success message appears once, Dawn Cares receives the email, and
    replying targets the submitted customer email. Also confirm required-field
    validation and one deliberately invalid email fail without sending.
+4. Check Contact/About public details and the homepage Afterlight/repeatable
+   showcase sections on desktop and mobile.
+   PASS: public support phone lines are removed while the Grievance phone is
+   retained; the success response promises a reply within 1–2 business days;
+   showcase content is centered and long headings wrap without overflow.

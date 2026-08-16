@@ -161,12 +161,14 @@ Verified permission set:
 - [x] Configure production branch `main`, non-production branch builds, the
   reviewed OpenNext build/deploy/upload commands, root directory, public build
   values and encrypted private Storefront token.
-- [ ] Configure Shopify payment provider for India.
+- [x] Configure Shopify payment provider for India. Razorpay is authorized and
+  active; failure, success, fulfillment, cancellation/refund and inventory
+  behavior passed in Shopify/Razorpay Test mode on 12 August 2026.
 - [x] Keep COD disabled for launch.
 - [x] Configure the current India-only shipping rates, taxes, customer-account
   controls and notifications in Shopify. Final GST/policy fields remain part
   of the official launch gate.
-- [ ] Add legal, privacy, shipping, return and contact pages.
+- [x] Add legal, privacy, shipping, return and contact pages.
 - [ ] Add sitemap, robots, canonical URLs and product structured data.
 - [ ] Validate accessibility, mobile performance and reduced-motion behaviour.
 - [x] Configure Cloudflare Git builds and preview/production variables.
@@ -206,14 +208,16 @@ Planning estimate:
 | --- | ---: | --- |
 | Phase 1 — Browse-only soft launch and infrastructure | Complete | Complete |
 | Phase 2A — Pre-inventory commerce build and testing | Final release step only | Cart/checkout and stock-race QA complete; `/cart` production promotion pending |
-| Phase 2B — Legal and store operations | Website release verification | Shopify configuration and matching policy/contact implementation complete; courier/return operations deferred to launch |
-| Phase 2C — Real-payment setup | External provider dependent | Razorpay onboarding and Video KYC submitted; approval pending |
-| Phase 3A — Pre-launch hardening and custom content admin | 3–4 focused days | Content-admin v1 deployed to test preview; storefront regression, admin configuration and admin QA pending |
+| Phase 2B — Legal and store operations | Complete except launch-deferred courier/return operations | Shopify configuration, matching policy/contact implementation, responsive preview QA and real Contact-email delivery passed |
+| Phase 2C — Real-payment setup | Final live release step only | Razorpay approved/active and test-mode payment/order lifecycle passed; one controlled live payment/refund remains a launch gate |
+| Phase 3A — Pre-launch hardening and custom content admin | Storefront hardening remains | Content-admin v1 and Admin QA Sets 1–5 passed; Sets 6–7 wait for real products |
 | Official-launch gate — Vendor and commerce finalization | 1–2 focused days plus external KYC time | Waiting for vendor and final catalogue |
 
 Canonical remaining roadmap, consolidated into seven owner-selectable topics:
 
-**Current phase summary (12 August 2026):** Phase 2C test-mode gateway and
+**Current phase summary (16 August 2026):** Phase 2B Shopify/policy/contact
+configuration, responsive preview QA and real Contact-email delivery are
+complete; courier/return integration remains intentionally deferred. Phase 2C test-mode gateway and
 order-lifecycle QA is complete; the controlled live-payment/refund remains a
 final launch gate. Phase 3A content admin and Admin QA Sets 1-5 are complete;
 the remaining Phase 3A work is storefront UX, accessibility, performance,
@@ -474,6 +478,16 @@ feature-flagged off. The remaining implementation range is approximately
   `dawncares@dawnclothing.in`, and sets Reply-To to the customer email. The API
   credential is a Cloudflare secret named `RESEND_API_KEY` and is never stored
   in source or Wrangler text variables.
+- [x] Owner-verify the complete Phase 2B storefront release on desktop and
+  mobile. All six legal/contact pages, bold title-case headings, balanced
+  desktop footer, centered mobile links/social icons, Contact validation,
+  one-time success response and Resend inbox/Reply-To flow passed on
+  16 August 2026. The success response promises a reply within 1–2 business
+  days. Public support phone lines were removed from Contact and the About
+  customer-care block while the required Grievance contact phone remains.
+- [x] Owner-verify the Afterlight and repeatable homepage showcase alignment on
+  desktop and mobile. Section copy is centered consistently and long headings
+  wrap without overflow.
 - [x] Configure the Zoho sender/order-notification address and verify test-mail
   delivery without exposing credentials. Shopify email-domain authentication
   is now complete for `dawncares@dawnclothing.in`; all six additive CNAME
@@ -504,8 +518,9 @@ feature-flagged off. The remaining implementation range is approximately
   customer balance automatically and affects checkout only after DAWN
   deliberately issues credit; do not use it instead of a legally required
   monetary refund, and review Shopify transaction fees before issuing credit.
-- [ ] Add final Shopify legal business, address, tax and invoice details after
-  the proprietor/GST structure is confirmed and before launch.
+- [x] Add final Shopify legal business, principal address, GST billing and tax
+  configuration for the confirmed proprietor structure. Final real-order
+  invoice output remains part of the launch transaction check.
 
 ### Phase 3A — Pre-launch hardening and custom content admin
 

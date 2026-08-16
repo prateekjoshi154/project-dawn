@@ -974,3 +974,27 @@ Cloudflare secret and is not stored in source. TypeScript, six safeguards,
 optimized Next build and the full OpenNext bundle pass locally. Exact next
 action: push the test branch, verify all six pages/footer on preview desktop and
 mobile, then submit one real Contact message and confirm inbox/Reply-To.
+
+### 16 August 2026 - Phase 2B policy/contact QA complete
+
+The owner confirmed every focused desktop/mobile check passed for About,
+Privacy, Terms, Return / Exchange, Shipping and Contact, including bold
+title-case headings, the six-link footer, centered social icons, validation and
+real Resend delivery/Reply-To. The Contact success response promises a reply
+within 1–2 business days. Public support phone lines are removed from Contact
+and About customer care; the Grievance contact phone remains. Afterlight and
+repeatable homepage showcase content is centered on desktop/mobile with safe
+long-title wrapping.
+
+The verified code checkpoint is `8b06f16` on
+`codex/shopify-headless-migration`; documentation closeout follows it on the
+same branch. `main` remains frozen. Completed: Admin QA Sets 1–5, Razorpay
+test-mode payment/order lifecycle, Shopify policy configuration, Phase 2B
+website QA and Contact-email verification. Deferred to the launch gate: real
+catalogue/inventory, vendor-approved courier/return address and Shiprocket,
+Admin Sets 6–7, final real-order notifications and one controlled live
+payment/refund.
+
+Exact next action: begin Phase 3A storefront hardening with a read-only
+desktop/mobile baseline audit of UX, accessibility, performance and technical
+SEO, then implement only the first confirmed issue on the test branch.
