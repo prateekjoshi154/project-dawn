@@ -2797,3 +2797,16 @@ At the end of every future checklist step:
 - Exact next action: verify the Cloudflare runtime has the Shopify Admin client
   ID, encrypted client secret and Admin API version, redeploy, then confirm the
   tagged SUPER10 card appears and turns green with two eligible items.
+
+### 17 August 2026 - Public-offer Admin token scope retry
+
+- Public Shopify offer discovery now requires `read_discounts` on its existing
+  server-only Admin API request. The Worker checks the scope returned with a
+  client-credentials token and renews that token once if Shopify returns a
+  scope/authentication denial.
+- This changes neither Storefront Cart API discount application nor inventory,
+  BAG line mutations, checkout validation, payment or DAWN Admin content
+  operations. The extra token request occurs only after an authentication or
+  required-scope failure.
+- Exact next action: deploy this scoped branch checkpoint, hard-refresh the
+  preview and confirm tagged SUPER10/SUPER20 appear in product and BAG offers.

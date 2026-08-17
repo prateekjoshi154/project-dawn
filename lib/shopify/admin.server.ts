@@ -10,6 +10,7 @@ type ShopifyAdminGraphQLResponse<TData> = {
 type ShopifyAdminAccessTokenResponse = {
   access_token?: unknown;
   expires_in?: unknown;
+  scope?: unknown;
 };
 
 type ShopifyAdminConfiguration = {
@@ -24,11 +25,13 @@ type CachedAdminAccessToken = {
   clientId: string;
   domain: string;
   expiresAt: number;
+  scopes: string[] | null;
   token: string;
 };
 
 type AdminAccessTokenResult = {
   refreshable: boolean;
+  scopes: string[] | null;
   token: string;
 };
 
@@ -36,6 +39,10 @@ type PendingAdminAccessToken = {
   clientId: string;
   domain: string;
   promise: Promise<AdminAccessTokenResult>;
+};
+
+type ShopifyAdminRequestOptions = {
+  requiredScopes?: readonly string[];
 };
 
 let cachedAdminAccessToken: CachedAdminAccessToken | undefined;
@@ -123,7 +130,7 @@ async function getShopifyAdminAccessToken(
   forceRefresh = false,
 ): Promise<AdminAccessTokenResult> {
   if (configuration.staticToken) {
-    return { refreshable: false, token: configuration.staticToken };
+    return { refreshable: false, scopes: null, token: configuration.staticToken };
   }
 
   const clientId = configuration.clientId;
@@ -141,7 +148,11 @@ async function getShopifyAdminAccessToken(
     cachedAdminAccessToken.clientId === clientId &&
     cachedAdminAccessToken.expiresAt > Date.now()
   ) {
-    return { refreshable: true, token: cachedAdminAccessToken.token };
+    return {
+      refreshable: true,
+      scopes: cachedAdminAccessToken.scopes,
+      token: cachedAdminAccessToken.token,
+    };
   }
 
   if (
@@ -183,6 +194,12 @@ async function getShopifyAdminAccessToken(
       typeof payload.access_token === "string" ? payload.access_token.trim() : "";
     const expiresIn =
       typeof payload.expires_in === "number" ? payload.expires_in : Number.NaN;
+    const scopes = typeof payload.scope === "string"
+      ? payload.scope
+        .split(",")
+        .map((scope) => scope.trim().toLocaleLowerCase("en-IN"))
+        .filter(Boolean)
+      : null;
 
     if (!response.ok || !token || !Number.isFinite(expiresIn) || expiresIn <= 0) {
       throw new ShopifyAdminError(
@@ -200,10 +217,11 @@ async function getShopifyAdminAccessToken(
       domain: configuration.domain,
       expiresAt:
         Date.now() + Math.max(0, expiresIn - refreshBufferSeconds) * 1000,
+      scopes,
       token,
     };
 
-    return { refreshable: true, token };
+    return { refreshable: true, scopes, token };
   })();
 
   pendingAdminAccessToken = { clientId, domain: configuration.domain, promise };
@@ -214,6 +232,25 @@ async function getShopifyAdminAccessToken(
       pendingAdminAccessToken = undefined;
     }
   }
+}
+
+function missingRequiredScopes(
+  authentication: AdminAccessTokenResult,
+  requiredScopes: readonly string[],
+) {
+  if (!authentication.scopes?.length) return [];
+  return requiredScopes.filter(
+    (scope) => !authentication.scopes!.includes(scope.toLocaleLowerCase("en-IN")),
+  );
+}
+
+function isRequiredScopeError(
+  errors: ShopifyAdminGraphQLResponse<unknown>["errors"],
+  requiredScopes: readonly string[],
+) {
+  const message = errors?.map((error) => error.message).join(" ").toLocaleLowerCase("en-IN") ?? "";
+  return requiredScopes.some((scope) => message.includes(scope.toLocaleLowerCase("en-IN"))) ||
+    /access denied|not authorized|permission|scope/.test(message);
 }
 
 function sendShopifyAdminRequest<TVariables extends Record<string, unknown>>(
@@ -240,42 +277,72 @@ function sendShopifyAdminRequest<TVariables extends Record<string, unknown>>(
 export async function shopifyAdminRequest<
   TData,
   TVariables extends Record<string, unknown> = Record<string, never>,
->(query: string, variables?: TVariables): Promise<TData> {
+>(
+  query: string,
+  variables?: TVariables,
+  options: ShopifyAdminRequestOptions = {},
+): Promise<TData> {
   const configuration = getShopifyAdminConfiguration();
-  let authentication = await getShopifyAdminAccessToken(configuration);
-  let response = await sendShopifyAdminRequest(
-    configuration,
-    authentication.token,
-    query,
-    variables,
-  );
+  const requiredScopes = options.requiredScopes ?? [];
+  let forceRefresh = false;
 
-  if (response.status === 401 && authentication.refreshable) {
-    authentication = await getShopifyAdminAccessToken(configuration, true);
-    response = await sendShopifyAdminRequest(
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const authentication = await getShopifyAdminAccessToken(
+      configuration,
+      forceRefresh,
+    );
+    const missingScopes = missingRequiredScopes(authentication, requiredScopes);
+    if (missingScopes.length) {
+      if (authentication.refreshable && !forceRefresh) {
+        forceRefresh = true;
+        continue;
+      }
+      throw new ShopifyAdminError(
+        `Shopify Admin API token is missing required scope(s): ${missingScopes.join(", ")}.`,
+        403,
+      );
+    }
+
+    const response = await sendShopifyAdminRequest(
       configuration,
       authentication.token,
       query,
       variables,
     );
-  }
 
-  let payload: ShopifyAdminGraphQLResponse<TData>;
-  try {
-    payload = (await response.json()) as ShopifyAdminGraphQLResponse<TData>;
-  } catch {
-    throw new ShopifyAdminError(
-      `Shopify Admin API returned an invalid response (HTTP ${response.status}).`,
-      response.status,
+    let payload: ShopifyAdminGraphQLResponse<TData>;
+    try {
+      payload = (await response.json()) as ShopifyAdminGraphQLResponse<TData>;
+    } catch {
+      throw new ShopifyAdminError(
+        `Shopify Admin API returned an invalid response (HTTP ${response.status}).`,
+        response.status,
+      );
+    }
+
+    const retryForAuthentication = response.status === 401;
+    const retryForRequiredScope = isRequiredScopeError(
+      payload.errors,
+      requiredScopes,
     );
+    if (
+      authentication.refreshable &&
+      !forceRefresh &&
+      (retryForAuthentication || retryForRequiredScope)
+    ) {
+      forceRefresh = true;
+      continue;
+    }
+
+    if (!response.ok || payload.errors?.length || !payload.data) {
+      const message = payload.errors?.length
+        ? payload.errors.map((error) => error.message).join("; ")
+        : `Shopify Admin API request failed (HTTP ${response.status}).`;
+      throw new ShopifyAdminError(message, response.status);
+    }
+
+    return payload.data;
   }
 
-  if (!response.ok || payload.errors?.length || !payload.data) {
-    const message = payload.errors?.length
-      ? payload.errors.map((error) => error.message).join("; ")
-      : `Shopify Admin API request failed (HTTP ${response.status}).`;
-    throw new ShopifyAdminError(message, response.status);
-  }
-
-  return payload.data;
+  throw new ShopifyAdminError("Shopify Admin API authentication retry failed.");
 }

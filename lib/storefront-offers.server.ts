@@ -50,7 +50,9 @@ export async function getStorefrontOffers(): Promise<PublicOffer[]> {
           }
         }
       }
-    `, { query: `status:active tag:${PUBLIC_DISCOUNT_TAG}` });
+    `, { query: `status:active tag:${PUBLIC_DISCOUNT_TAG}` }, {
+      requiredScopes: ["read_discounts"],
+    });
 
     return data.discountNodes.nodes.map(({ id, discount }) => {
       const code = discount.__typename.startsWith("DiscountCode")

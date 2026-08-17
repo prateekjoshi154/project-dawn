@@ -498,6 +498,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
   assert.match(storefrontOffers, /status:active tag:/);
   assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
+  assert.match(storefrontOffers, /requiredScopes: \["read_discounts"\]/);
   assert.match(storefrontOffers, /Shopify public offer discovery failed/);
   assert.doesNotMatch(storefrontOffers, /taggedForStorefront|discount\.status/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
@@ -650,6 +651,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(adminClient, /grant_type: "client_credentials"/);
   assert.match(adminClient, /\/admin\/oauth\/access_token/);
   assert.match(adminClient, /response\.status === 401/);
+  assert.match(adminClient, /requiredScopes/);
+  assert.match(adminClient, /Shopify Admin API token is missing required scope/);
   assert.match(adminClient, /pendingAdminAccessToken/);
   assert.match(adminClient, /shopifyAdminErrorMessage/);
   assert.match(adminContent, /metaobjectDefinitionCreate/);
