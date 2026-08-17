@@ -38,6 +38,7 @@ export type CartView = {
   totalQuantity: number;
   lines: CartLineView[];
   subtotal: CartMoney;
+  preDiscountSubtotal: CartMoney;
   total: CartMoney;
   discounts: CartDiscountView[];
   discountTotal: CartMoney;

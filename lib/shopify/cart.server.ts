@@ -474,11 +474,19 @@ export function toCartView(cart: ShopifyCart): CartView {
     (total, discount) => total + Number(discount.amount.amount || 0),
     0,
   );
+  const preDiscountSubtotal = lines.reduce(
+    (total, line) => total + Number(line.unitPrice.amount || 0) * line.quantity,
+    0,
+  );
 
   return {
     totalQuantity: lines.reduce((total, line) => total + line.quantity, 0),
     lines,
     subtotal: cart.cost.subtotalAmount,
+    preDiscountSubtotal: {
+      amount: preDiscountSubtotal.toFixed(2),
+      currencyCode: cart.cost.subtotalAmount.currencyCode,
+    },
     total: cart.cost.totalAmount,
     discounts,
     discountTotal: {

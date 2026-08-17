@@ -545,7 +545,7 @@ function CommerceShellContent({
               <div className="cart-price-details" aria-label="Price details">
                 <div className="subtotal">
                   <span>BAG TOTAL</span>
-                  <strong>{formatCartMoney(cart?.subtotal)}</strong>
+                  <strong>{formatCartMoney(cart?.preDiscountSubtotal)}</strong>
                 </div>
                 {visibleCartDiscounts.length ? visibleCartDiscounts.map((discount, index) => (
                   <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>

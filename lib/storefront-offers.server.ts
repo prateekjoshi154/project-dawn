@@ -34,7 +34,7 @@ const PUBLIC_DISCOUNT_QUERY = `#graphql
             codes(first: 1) { nodes { code } }
           }
           ... on DiscountCodeBxgy {
-            title shortSummary tags
+            title shortSummary: summary tags
             codes(first: 1) { nodes { code } }
           }
           ... on DiscountCodeFreeShipping {

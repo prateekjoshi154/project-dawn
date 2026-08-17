@@ -484,11 +484,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(commerceShell, /className="discount-code-form"/);
   assert.match(commerceShell, /className="discount-code-panel"/);
   assert.match(commerceShell, /BAG TOTAL/);
+  assert.match(commerceShell, /preDiscountSubtotal/);
   assert.match(commerceShell, /COUPON DISCOUNT/);
   assert.match(commerceShell, /GRAND TOTAL/);
   assert.match(commerceShell, /visibleCartDiscounts\.map/);
   assert.match(commerceShell, /targetType !== "SHIPPING_LINE"/);
   assert.match(cartServer, /targetType/);
+  assert.match(cartServer, /preDiscountSubtotal/);
   assert.match(commerceShell, /removeDiscountCode/);
   assert.match(offerCards, /appliedCodes\.some/);
   assert.match(offerCards, /appliedDiscounts\.some/);
@@ -498,6 +500,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartContext, /normalizedDiscountName\(discount\.title\)/);
   assert.match(storefrontOffers, /shopifyAdminRequest/);
   assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
+  assert.match(storefrontOffers, /DiscountCodeBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
   assert.match(storefrontOffers, /query: "status:active"/);
   assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
   assert.match(storefrontOffers, /taggedForStorefront/);

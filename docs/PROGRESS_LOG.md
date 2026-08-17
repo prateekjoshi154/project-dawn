@@ -2838,3 +2838,19 @@ At the end of every future checklist step:
 - Exact next action: deploy the diagnostic, open it while signed in as a DAWN
   Admin user, record its five displayed values, then make only the indicated
   public-offer fix.
+
+### 17 August 2026 - Public offer query fault isolated
+
+- The protected diagnostic proved that the live Shopify Admin token is ready,
+  reports scopes and has `read_discounts`. It isolated one schema-validation
+  fault: `DiscountCodeBxgy` does not expose `shortSummary`; its supported
+  `summary` field is now aliased to the shared public-offer shape.
+- The failure had made Shopify reject the entire mixed discount query, which is
+  why no public offer cards were returned. No Shopify configuration, inventory,
+  BAG mutation, checkout or payment behavior was changed.
+- Corrected the BAG display calculation so Bag Total is always the sum of the
+  current item prices before discounts, while Grand Total remains Shopify's
+  final cart total. This makes automatic and manual discounts display
+  consistently without changing Shopify's authoritative calculations.
+- Exact next action: deploy this one-field query correction and re-open the
+  diagnostic; active and tagged counts must populate before storefront UI QA.
