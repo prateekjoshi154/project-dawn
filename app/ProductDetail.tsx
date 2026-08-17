@@ -205,7 +205,12 @@ export default function ProductDetail({ product }: { product: Product }) {
               : "PREVIEW ONLY"}
           </span>
         </button>
-        <OfferCards offers={cart.offers} mode="product" />
+        <OfferCards
+          offers={cart.offers}
+          mode="product"
+          appliedCodes={cart.cart?.appliedCodes ?? []}
+          appliedDiscounts={cart.cart?.discounts ?? []}
+        />
         <div className="product-accordions">
           <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
           <details><summary>MATERIAL &amp; FIT <span>+</span></summary><p>{product.material}. {product.fit}.</p></details>

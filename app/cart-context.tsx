@@ -62,6 +62,10 @@ function responseError(payload: unknown, fallback: string) {
   return fallback;
 }
 
+function normalizedDiscountName(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLocaleUpperCase("en-IN");
+}
+
 function availabilityFromProducts(products: Product[]) {
   const availability: Record<string, VariantAvailability> = {};
 
@@ -380,8 +384,25 @@ export function CartProvider({
   );
 
   const applyDiscountCode = useCallback(
-    (code: string) => updateDiscount("POST", code),
-    [updateDiscount],
+    async (code: string) => {
+      const normalizedCode = normalizedDiscountName(code);
+      const automaticDiscount = cart?.discounts.find(
+        (discount) =>
+          discount.type === "automatic" &&
+          normalizedDiscountName(discount.title) === normalizedCode,
+      );
+
+      if (automaticDiscount) {
+        setDiscountNotice({
+          kind: "success",
+          text: "This offer is already applied automatically.",
+        });
+        return true;
+      }
+
+      return updateDiscount("POST", code);
+    },
+    [cart, updateDiscount],
   );
 
   const removeDiscountCode = useCallback(

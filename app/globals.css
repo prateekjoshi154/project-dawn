@@ -854,6 +854,8 @@ body.font-system :is(
 .available-offers-heading > span { min-width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-size: 10px; }
 .offer-card-scroller { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px,1fr); gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scroll-snap-type: x proximity; }
 .offer-card { min-height: 106px; padding: 12px; display: flex; flex-direction: column; border: 1px dashed rgba(16,16,15,.32); border-radius: 14px; background: rgba(255,255,255,.28); scroll-snap-align: start; }
+.offer-card.is-applied { border-style: solid; border-color: rgba(49,85,30,.5); background: rgba(75,124,49,.09); box-shadow: inset 0 0 0 1px rgba(75,124,49,.08); }
+.offer-card.is-applied .offer-auto { color: #31551e; }
 .offer-card-title { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; }
 .offer-card-description { margin: 5px 0 10px; color: rgba(16,16,15,.62); font-size: 11px; line-height: 1.35; }
 .offer-card-action { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }

@@ -101,7 +101,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
   assert.doesNotMatch(productDetail, /Secure checkout is handled by Shopify/);
   assert.doesNotMatch(productDetail, /DELIVERY &amp; RETURNS/);
-  assert.match(productDetail, /<OfferCards offers=\{cart\.offers\} mode="product"/);
+  assert.match(
+    productDetail,
+    /<OfferCards[\s\S]*?offers=\{cart\.offers\}[\s\S]*?mode="product"/,
+  );
   assert.match(offerCards, /AVAILABLE OFFERS/);
   assert.match(offerCards, /navigator\.clipboard\.writeText/);
   assert.match(globalStyles, /\.colour-options/);
@@ -486,6 +489,11 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(commerceShell, /cart\.discounts\.map/);
   assert.match(commerceShell, /removeDiscountCode/);
   assert.match(offerCards, /appliedCodes\.some/);
+  assert.match(offerCards, /appliedDiscounts\.some/);
+  assert.match(offerCards, /discount\.type === "automatic"/);
+  assert.match(offerCards, /is-applied/);
+  assert.match(cartContext, /This offer is already applied automatically\./);
+  assert.match(cartContext, /normalizedDiscountName\(discount\.title\)/);
   assert.match(storefrontOffers, /shopifyAdminRequest/);
   assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
   assert.match(storefrontOffers, /status:active tag:/);

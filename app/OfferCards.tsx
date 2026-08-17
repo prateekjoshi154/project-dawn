@@ -1,18 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CartDiscountView } from "../lib/cart";
 import type { PublicOffer } from "../lib/offers";
+
+function normalizedOfferName(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLocaleUpperCase("en-IN");
+}
 
 export default function OfferCards({
   offers,
   mode,
   appliedCodes = [],
+  appliedDiscounts = [],
   busy = false,
   onApply,
 }: {
   offers: PublicOffer[];
   mode: "product" | "bag";
   appliedCodes?: string[];
+  appliedDiscounts?: CartDiscountView[];
   busy?: boolean;
   onApply?: (code: string) => void;
 }) {
@@ -50,25 +57,51 @@ export default function OfferCards({
       </div>
       <div className="offer-card-scroller">
         {offers.map((offer) => {
-          const applied = Boolean(
-            offer.code &&
-            appliedCodes.some(
-              (code) => code.toLocaleUpperCase("en-IN") === offer.code,
-            ),
-          );
+          const applied = offer.code
+            ? appliedCodes.some(
+                (code) =>
+                  normalizedOfferName(code) ===
+                  normalizedOfferName(offer.code!),
+              )
+            : appliedDiscounts.some(
+                (discount) =>
+                  discount.type === "automatic" &&
+                  normalizedOfferName(discount.title) === normalizedOfferName(offer.title),
+              );
           return (
-            <article className="offer-card" key={offer.id}>
+            <article
+              className={`offer-card ${applied ? "is-applied" : ""}`}
+              key={offer.id}
+            >
               <p className="offer-card-title">{offer.title}</p>
               {offer.description ? <p className="offer-card-description">{offer.description}</p> : null}
               <div className="offer-card-action">
-                {offer.code ? <code>{offer.code}</code> : <span className="offer-auto">APPLIED AUTOMATICALLY</span>}
+                {offer.code ? (
+                  <code>{offer.code}</code>
+                ) : (
+                  <span className="offer-auto">
+                    {applied ? "APPLIED" : "APPLIES AUTOMATICALLY"}
+                  </span>
+                )}
                 {offer.code ? (
                   mode === "product" ? (
-                    <button type="button" onClick={() => void copyCode(offer.code!)}>
-                      {copiedCode === offer.code ? "COPIED" : "COPY"}
+                    <button
+                      type="button"
+                      disabled={applied}
+                      onClick={() => void copyCode(offer.code!)}
+                    >
+                      {applied
+                        ? "APPLIED"
+                        : copiedCode === offer.code
+                          ? "COPIED"
+                          : "COPY"}
                     </button>
                   ) : (
-                    <button type="button" disabled={busy || applied} onClick={() => onApply?.(offer.code!)}>
+                    <button
+                      type="button"
+                      disabled={busy || applied}
+                      onClick={() => onApply?.(offer.code!)}
+                    >
                       {applied ? "APPLIED" : "APPLY"}
                     </button>
                   )

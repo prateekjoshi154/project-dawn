@@ -532,6 +532,7 @@ function CommerceShellContent({
                     offers={offers}
                     mode="bag"
                     appliedCodes={cart.appliedCodes}
+                    appliedDiscounts={cart.discounts}
                     busy={isCartBusy}
                     onApply={(code) => void applyDiscountCode(code)}
                   />

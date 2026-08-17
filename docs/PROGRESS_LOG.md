@@ -2782,3 +2782,18 @@ At the end of every future checklist step:
   and the optimized Cloudflare production build pass.
 - Exact next action: push this scoped checkpoint, then verify SUPER10 appears
   on one product page and in BAG before quantity/applicability QA.
+
+### 17 August 2026 - Applied-offer state refined
+
+- Tagged Shopify offers now compare against the live Shopify cart discount
+  allocations on product pages and in BAG. A successfully applied code or
+  automatic offer receives a subtle green applied state.
+- Automatic offers are labelled `APPLIES AUTOMATICALLY` and cannot be applied
+  like coupon codes. Entering the exact title of an already-applied automatic
+  offer now returns a clear success notice without sending a redundant Shopify
+  mutation.
+- Inventory, line mutation, discount validation and hosted-checkout authority
+  remain unchanged.
+- Exact next action: verify the Cloudflare runtime has the Shopify Admin client
+  ID, encrypted client secret and Admin API version, redeploy, then confirm the
+  tagged SUPER10 card appears and turns green with two eligible items.
