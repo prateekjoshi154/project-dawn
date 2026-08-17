@@ -2810,3 +2810,18 @@ At the end of every future checklist step:
   required-scope failure.
 - Exact next action: deploy this scoped branch checkpoint, hard-refresh the
   preview and confirm tagged SUPER10/SUPER20 appear in product and BAG offers.
+
+### 17 August 2026 - Public offer filtering and free-shipping BAG display refined
+
+- Changed public-offer discovery to retrieve active Shopify discounts once and
+  apply the exact `storefront` tag rule locally. This keeps untagged DAWN
+  Exclusive and influencer offers out of product and BAG offer cards without a
+  second DAWN Admin promotion system.
+- BAG price details now omit `SHIPPING_LINE` discount allocations. DAWN
+  Exclusive free shipping remains Shopify-owned and continues to apply and show
+  at hosted Shopify checkout; product and code discounts remain in the BAG.
+- No inventory, cart-line, discount-application, checkout or payment behavior
+  changed.
+- Exact next action: deploy this scoped branch checkpoint, hard-refresh the
+  preview, confirm only tagged offers show as cards, then confirm DAWN Exclusive
+  appears only at Shopify checkout.

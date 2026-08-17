@@ -30,6 +30,7 @@ export type CartDiscountView = {
   type: "automatic" | "code" | "custom";
   title: string;
   code: string | null;
+  targetType: "LINE_ITEM" | "SHIPPING_LINE";
   amount: CartMoney;
 };
 

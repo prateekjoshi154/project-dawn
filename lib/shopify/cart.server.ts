@@ -46,6 +46,7 @@ type ShopifyCartDiscountApplication = {
     | "CartCustomDiscountApplication";
   title?: string;
   code?: string;
+  targetType: "LINE_ITEM" | "SHIPPING_LINE";
   totalAllocatedAmount: ShopifyMoney;
 };
 
@@ -115,6 +116,7 @@ const CART_FIELDS = `
     }
     discountApplications {
       __typename
+      targetType
       totalAllocatedAmount { amount currencyCode }
       ... on CartAutomaticDiscountApplication { title }
       ... on CartCodeDiscountApplication { code }
@@ -464,6 +466,7 @@ export function toCartView(cart: ShopifyCart): CartView {
       title:
         discount.title?.trim() || discount.code?.trim() || "Shopify discount",
       code: discount.code?.trim() || null,
+      targetType: discount.targetType,
       amount: discount.totalAllocatedAmount,
     }),
   );

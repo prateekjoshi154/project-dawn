@@ -486,7 +486,9 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(commerceShell, /BAG TOTAL/);
   assert.match(commerceShell, /COUPON DISCOUNT/);
   assert.match(commerceShell, /GRAND TOTAL/);
-  assert.match(commerceShell, /cart\.discounts\.map/);
+  assert.match(commerceShell, /visibleCartDiscounts\.map/);
+  assert.match(commerceShell, /targetType !== "SHIPPING_LINE"/);
+  assert.match(cartServer, /targetType/);
   assert.match(commerceShell, /removeDiscountCode/);
   assert.match(offerCards, /appliedCodes\.some/);
   assert.match(offerCards, /appliedDiscounts\.some/);
@@ -496,11 +498,13 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(cartContext, /normalizedDiscountName\(discount\.title\)/);
   assert.match(storefrontOffers, /shopifyAdminRequest/);
   assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
-  assert.match(storefrontOffers, /status:active tag:/);
+  assert.match(storefrontOffers, /query: "status:active"/);
   assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
+  assert.match(storefrontOffers, /taggedForStorefront/);
+  assert.match(storefrontOffers, /tags\.some/);
   assert.match(storefrontOffers, /requiredScopes: \["read_discounts"\]/);
   assert.match(storefrontOffers, /Shopify public offer discovery failed/);
-  assert.doesNotMatch(storefrontOffers, /taggedForStorefront|discount\.status/);
+  assert.doesNotMatch(storefrontOffers, /tag:storefront/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);

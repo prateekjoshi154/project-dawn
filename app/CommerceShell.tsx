@@ -66,6 +66,10 @@ function CommerceShellContent({
     startCheckout,
   } = useCart();
   const isCartBusy = Boolean(cartBusy);
+  // Shipping discounts remain Shopify checkout-only. Product/code savings still
+  // appear in the BAG price breakdown.
+  const visibleCartDiscounts =
+    cart?.discounts.filter((discount) => discount.targetType !== "SHIPPING_LINE") ?? [];
   const cartCanCheckout = Boolean(
     cart &&
       cart.totalQuantity > 0 &&
@@ -543,7 +547,7 @@ function CommerceShellContent({
                   <span>BAG TOTAL</span>
                   <strong>{formatCartMoney(cart?.subtotal)}</strong>
                 </div>
-                {cart?.discounts.length ? cart.discounts.map((discount, index) => (
+                {visibleCartDiscounts.length ? visibleCartDiscounts.map((discount, index) => (
                   <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>
                     <span>
                       <span>COUPON DISCOUNT</span>
