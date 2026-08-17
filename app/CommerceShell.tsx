@@ -367,21 +367,22 @@ function CommerceShellContent({
         inert={!cartOpen}
         tabIndex={-1}
       >
-        <div className="drawer-header">
-          <h2 id="bag-drawer-title">
-            {featureStatus === "enabled"
-              ? `YOUR BAG / ${cart?.totalQuantity ?? 0}`
-              : "DROP 001 / PREVIEW"}
-          </h2>
-          <button
-            type="button"
-            onClick={closeCart}
-            aria-label="Close bag"
-          >
-            CLOSE
-          </button>
-        </div>
-        {featureStatus === "enabled" ? (
+        <div className="cart-drawer-scroll">
+          <div className="drawer-header">
+            <h2 id="bag-drawer-title">
+              {featureStatus === "enabled"
+                ? `YOUR BAG / ${cart?.totalQuantity ?? 0}`
+                : "DROP 001 / PREVIEW"}
+            </h2>
+            <button
+              type="button"
+              onClick={closeCart}
+              aria-label="Close bag"
+            >
+              CLOSE
+            </button>
+          </div>
+          {featureStatus === "enabled" ? (
           <>
             <div className="cart-lines">
               {cartError ? (
@@ -616,7 +617,8 @@ function CommerceShellContent({
               </button>
             </div>
           </>
-        )}
+          )}
+        </div>
       </aside>
 
       <aside

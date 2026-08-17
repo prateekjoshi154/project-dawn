@@ -15,6 +15,21 @@ type ShopifyPublicDiscount = {
   shortSummary: string;
   tags: string[];
   codes?: { nodes: Array<{ code: string }> };
+  minimumRequirement?:
+    | {
+        __typename: "DiscountMinimumQuantity";
+        greaterThanOrEqualToQuantity: string;
+      }
+    | {
+        __typename: "DiscountMinimumSubtotal";
+        greaterThanOrEqualToSubtotal: { amount: string; currencyCode: string };
+      }
+    | null;
+  customerBuys?: {
+    value:
+      | { __typename: "DiscountQuantity"; quantity: string }
+      | { __typename: "DiscountPurchaseAmount"; amount: string };
+  };
 };
 
 type ShopifyPublicDiscountNode = {
@@ -31,24 +46,58 @@ const PUBLIC_DISCOUNT_QUERY = `#graphql
           __typename
           ... on DiscountCodeBasic {
             title shortSummary tags
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+            }
             codes(first: 1) { nodes { code } }
           }
           ... on DiscountCodeBxgy {
             title shortSummary: summary tags
+            customerBuys {
+              value {
+                __typename
+                ... on DiscountQuantity { quantity }
+                ... on DiscountPurchaseAmount { amount }
+              }
+            }
             codes(first: 1) { nodes { code } }
           }
           ... on DiscountCodeFreeShipping {
             title shortSummary tags
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+            }
             codes(first: 1) { nodes { code } }
           }
           ... on DiscountAutomaticBasic {
             title shortSummary tags
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+            }
           }
           ... on DiscountAutomaticBxgy {
             title shortSummary: summary tags
+            customerBuys {
+              value {
+                __typename
+                ... on DiscountQuantity { quantity }
+                ... on DiscountPurchaseAmount { amount }
+              }
+            }
           }
           ... on DiscountAutomaticFreeShipping {
             title shortSummary tags
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+            }
           }
         }
       }
@@ -71,6 +120,28 @@ function taggedForStorefront(discount: ShopifyPublicDiscount) {
   );
 }
 
+function formatMinimumAmount(amount: string, currencyCode: string) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: currencyCode,
+    maximumFractionDigits: 0,
+  }).format(Number(amount));
+}
+
+function storefrontRequirement(discount: ShopifyPublicDiscount) {
+  if (discount.minimumRequirement?.__typename === "DiscountMinimumQuantity") {
+    return `Minimum quantity of ${discount.minimumRequirement.greaterThanOrEqualToQuantity}`;
+  }
+  if (discount.minimumRequirement?.__typename === "DiscountMinimumSubtotal") {
+    const minimum = discount.minimumRequirement.greaterThanOrEqualToSubtotal;
+    return `Minimum purchase of ${formatMinimumAmount(minimum.amount, minimum.currencyCode)}`;
+  }
+  if (discount.customerBuys?.value.__typename === "DiscountQuantity") {
+    return `Minimum quantity of ${discount.customerBuys.value.quantity}`;
+  }
+  return discount.shortSummary.trim();
+}
+
 function toPublicOffer({ id, discount }: ShopifyPublicDiscountNode): PublicOffer {
   const code = discount.__typename.startsWith("DiscountCode")
     ? discount.codes?.nodes[0]?.code.trim().toLocaleUpperCase("en-IN") || null
@@ -78,7 +149,7 @@ function toPublicOffer({ id, discount }: ShopifyPublicDiscountNode): PublicOffer
   return {
     id,
     title: discount.title.trim(),
-    description: discount.shortSummary.trim(),
+    description: storefrontRequirement(discount),
     code,
   };
 }

@@ -501,6 +501,9 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(storefrontOffers, /shopifyAdminRequest/);
   assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
   assert.match(storefrontOffers, /DiscountCodeBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
+  assert.match(storefrontOffers, /Minimum quantity of \$\{discount\.minimumRequirement\.greaterThanOrEqualToQuantity\}/);
+  assert.match(storefrontOffers, /Minimum purchase of \$\{formatMinimumAmount\(minimum\.amount, minimum\.currencyCode\)\}/);
+  assert.match(storefrontOffers, /customerBuys\s*\{[\s\S]*?DiscountQuantity\s*\{ quantity \}/);
   assert.match(storefrontOffers, /query: "status:active"/);
   assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
   assert.match(storefrontOffers, /taggedForStorefront/);

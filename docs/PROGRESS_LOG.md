@@ -2854,3 +2854,18 @@ At the end of every future checklist step:
   consistently without changing Shopify's authoritative calculations.
 - Exact next action: deploy this one-field query correction and re-open the
   diagnostic; active and tagged counts must populate before storefront UI QA.
+
+### 17 August 2026 - Storefront offer copy and BAG scrolling refined
+
+- Public `storefront` offer cards now read Shopify's structured minimum rule,
+  rather than showing its technical summary. Quantity rules display as
+  `Minimum quantity of N`; subtotal rules display as `Minimum purchase of ₹N`.
+  Shopify remains the sole discount authority and no Admin content setting was
+  introduced.
+- Removed the extra product-offer section dividers and made the BAG a single
+  natural scroll surface. Header, items, discount controls, offers, totals and
+  checkout now travel together for longer BAGs on desktop and mobile.
+- No inventory, line-item, discount application, cart total, checkout, payment
+  or Shopify mutation logic changed.
+- Verification: TypeScript, seven rendered safeguard tests and ESLint pass;
+  ESLint retains 18 pre-existing image optimisation warnings and no errors.
