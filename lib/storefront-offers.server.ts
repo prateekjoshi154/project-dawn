@@ -7,10 +7,8 @@ const PUBLIC_DISCOUNT_TAG = "storefront";
 
 type ShopifyPublicDiscount = {
   __typename: string;
-  title?: string;
-  shortSummary?: string;
-  status?: string;
-  tags?: string[];
+  title: string;
+  shortSummary: string;
   codes?: { nodes: Array<{ code: string }> };
 };
 
@@ -28,25 +26,25 @@ export async function getStorefrontOffers(): Promise<PublicOffer[]> {
             discount {
               __typename
               ... on DiscountCodeBasic {
-                title shortSummary status tags
+                title shortSummary
                 codes(first: 1) { nodes { code } }
               }
               ... on DiscountCodeBxgy {
-                title shortSummary status tags
+                title shortSummary
                 codes(first: 1) { nodes { code } }
               }
               ... on DiscountCodeFreeShipping {
-                title shortSummary status tags
+                title shortSummary
                 codes(first: 1) { nodes { code } }
               }
               ... on DiscountAutomaticBasic {
-                title shortSummary status tags
+                title shortSummary
               }
               ... on DiscountAutomaticBxgy {
-                title shortSummary status tags
+                title shortSummary: summary
               }
               ... on DiscountAutomaticFreeShipping {
-                title shortSummary status tags
+                title shortSummary
               }
             }
           }
@@ -54,25 +52,20 @@ export async function getStorefrontOffers(): Promise<PublicOffer[]> {
       }
     `, { query: `status:active tag:${PUBLIC_DISCOUNT_TAG}` });
 
-    return data.discountNodes.nodes.flatMap(({ id, discount }) => {
-      const title = discount.title?.trim() ?? "";
-      const taggedForStorefront = discount.tags?.some(
-        (tag) => tag.toLocaleLowerCase("en-IN") === PUBLIC_DISCOUNT_TAG,
-      );
-      if (!title || discount.status !== "ACTIVE" || !taggedForStorefront) return [];
-
+    return data.discountNodes.nodes.map(({ id, discount }) => {
       const code = discount.__typename.startsWith("DiscountCode")
         ? discount.codes?.nodes[0]?.code.trim().toLocaleUpperCase("en-IN") || null
         : null;
-      return [{
+      return {
         id,
-        title,
-        description: discount.shortSummary?.trim() ?? "",
+        title: discount.title.trim(),
+        description: discount.shortSummary.trim(),
         code,
-      }];
+      };
     });
-  } catch {
-    // Public offer discovery must never block catalogue, BAG or checkout.
+  } catch (error) {
+    console.error("Shopify public offer discovery failed.", error);
+    // Keep catalogue, BAG and secure checkout available during an upstream failure.
     return [];
   }
 }

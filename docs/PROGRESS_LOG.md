@@ -2765,3 +2765,20 @@ At the end of every future checklist step:
   and unpushed.
 - Exact next action: approve `read_discounts` for the installed DAWN Shopify
   app, tag SUPER10 with `storefront`, then QA public offers and BAG totals.
+
+### 17 August 2026 - Shopify offer query and BAG separators corrected
+
+- Fixed the Shopify Admin GraphQL offer query: automatic Buy X Get Y uses
+  `summary`, aliased to the shared `shortSummary` response shape. The previous
+  invalid field caused Shopify to reject the whole query and the safety path to
+  hide every tagged offer.
+- Simplified public discovery to one Shopify query rule: active discounts with
+  exact tag `storefront` are displayed. Duplicate local tag/status checks were
+  removed; untagged codes remain available only through manual BAG entry.
+- Removed internal BAG drawer separators and retained one divider immediately
+  above Grand Total. No cart mutation, inventory, discount application or
+  hosted-checkout logic changed.
+- TypeScript, seven safeguards, lint (zero errors; 18 existing image warnings)
+  and the optimized Cloudflare production build pass.
+- Exact next action: push this scoped checkpoint, then verify SUPER10 appears
+  on one product page and in BAG before quantity/applicability QA.

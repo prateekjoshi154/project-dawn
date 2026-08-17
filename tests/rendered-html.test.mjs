@@ -487,9 +487,11 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(commerceShell, /removeDiscountCode/);
   assert.match(offerCards, /appliedCodes\.some/);
   assert.match(storefrontOffers, /shopifyAdminRequest/);
+  assert.match(storefrontOffers, /DiscountAutomaticBxgy\s*\{[\s\S]*?shortSummary:\s*summary/);
   assert.match(storefrontOffers, /status:active tag:/);
   assert.match(storefrontOffers, /PUBLIC_DISCOUNT_TAG = "storefront"/);
-  assert.match(storefrontOffers, /Public offer discovery must never block catalogue, BAG or checkout/);
+  assert.match(storefrontOffers, /Shopify public offer discovery failed/);
+  assert.doesNotMatch(storefrontOffers, /taggedForStorefront|discount\.status/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
   assert.match(productCard, /addableVariants/);
