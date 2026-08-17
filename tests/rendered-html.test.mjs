@@ -503,6 +503,8 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(storefrontOffers, /taggedForStorefront/);
   assert.match(storefrontOffers, /tags\.some/);
   assert.match(storefrontOffers, /requiredScopes: \["read_discounts"\]/);
+  assert.match(storefrontOffers, /getStorefrontOfferDiagnostic/);
+  assert.match(storefrontOffers, /getShopifyAdminScopeStatus/);
   assert.match(storefrontOffers, /Shopify public offer discovery failed/);
   assert.doesNotMatch(storefrontOffers, /tag:storefront/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);

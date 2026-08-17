@@ -12,6 +12,7 @@ const navigation = [
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/navigation", label: "Navigation" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/discount-diagnostic", label: "Discount diagnostic" },
 ];
 
 type ContentAdminSession = {

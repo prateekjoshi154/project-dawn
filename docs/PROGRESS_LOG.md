@@ -2825,3 +2825,16 @@ At the end of every future checklist step:
 - Exact next action: deploy this scoped branch checkpoint, hard-refresh the
   preview, confirm only tagged offers show as cards, then confirm DAWN Exclusive
   appears only at Shopify checkout.
+
+### 17 August 2026 - Protected Shopify offer diagnostic prepared
+
+- Added the signed-in DAWN Admin-only `/admin/discount-diagnostic` page. It
+  performs a read-only live check of the existing Shopify Admin token,
+  `read_discounts` scope, active-discount count, exact `storefront` tag result
+  and safe upstream error text.
+- It returns neither client credentials nor access tokens and does not create,
+  edit, apply or remove any Shopify discount. Inventory, BAG, checkout and
+  payment flows remain unchanged.
+- Exact next action: deploy the diagnostic, open it while signed in as a DAWN
+  Admin user, record its five displayed values, then make only the indicated
+  public-offer fix.

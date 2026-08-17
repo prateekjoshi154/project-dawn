@@ -45,6 +45,14 @@ type ShopifyAdminRequestOptions = {
   requiredScopes?: readonly string[];
 };
 
+export type ShopifyAdminScopeStatus = {
+  accessTokenAvailable: boolean;
+  scopesReported: boolean;
+  requiredScopesGranted: boolean;
+  missingScopes: string[];
+  error: string | null;
+};
+
 let cachedAdminAccessToken: CachedAdminAccessToken | undefined;
 let pendingAdminAccessToken: PendingAdminAccessToken | undefined;
 
@@ -242,6 +250,31 @@ function missingRequiredScopes(
   return requiredScopes.filter(
     (scope) => !authentication.scopes!.includes(scope.toLocaleLowerCase("en-IN")),
   );
+}
+
+export async function getShopifyAdminScopeStatus(
+  requiredScopes: readonly string[],
+): Promise<ShopifyAdminScopeStatus> {
+  try {
+    const configuration = getShopifyAdminConfiguration();
+    const authentication = await getShopifyAdminAccessToken(configuration);
+    const missingScopes = missingRequiredScopes(authentication, requiredScopes);
+    return {
+      accessTokenAvailable: true,
+      scopesReported: authentication.scopes !== null,
+      requiredScopesGranted: missingScopes.length === 0,
+      missingScopes,
+      error: null,
+    };
+  } catch (cause) {
+    return {
+      accessTokenAvailable: false,
+      scopesReported: false,
+      requiredScopesGranted: false,
+      missingScopes: [...requiredScopes],
+      error: cause instanceof Error ? cause.message : "Shopify Admin authentication could not be checked.",
+    };
+  }
 }
 
 function isRequiredScopeError(
