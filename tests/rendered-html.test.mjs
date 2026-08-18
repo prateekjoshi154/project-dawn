@@ -71,6 +71,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(runtimeCatalogue, /fallbackProducts\.flatMap/);
   assert.match(runtimeCatalogue, /Shopify catalogue unavailable; using the local fallback/);
   assert.match(runtimeCatalogue, /imageColorTags/);
+  assert.match(runtimeCatalogue, /imageGalleryOrder/);
+  assert.match(runtimeCatalogue, /\[order:\\s\*\(\\d\+\)\\\]/);
+  assert.match(runtimeCatalogue, /label: configuredLabel \?\? fallback\?\.label \?\? `View \$\{index \+ 1\}`/);
+  assert.match(runtimeCatalogue, /orderGalleryItems/);
+  assert.match(runtimeCatalogue, /if \(!items\.some\(\(item\) => orderByUrl\.has\(item\.src\)\)\) return items/);
   assert.match(runtimeCatalogue, /buildColorGalleries/);
   assert.match(runtimeCatalogue, /\["all", "shared"\]/);
   assert.match(runtimeCatalogue, /new Set\(variantPrimaryImages\)\.size !== colors\.length/);

@@ -83,8 +83,19 @@ function imageColorTags(altText: string | null) {
     .filter((value): value is string => Boolean(value));
 }
 
+function imageGalleryOrder(altText: string | null) {
+  const value = altText?.match(/\[order:\s*(\d+)\]/i)?.[1];
+  if (!value) return null;
+  const order = Number(value);
+  return Number.isSafeInteger(order) ? order : null;
+}
+
 function cleanImageAltText(altText: string | null) {
-  return altText?.replace(/\s*\[(?:colou?r):[^\]]+\]\s*/gi, " ").trim() || null;
+  return altText
+    ?.replace(/\s*\[(?:colou?r):[^\]]+\]\s*/gi, " ")
+    .replace(/\s*\[order:\s*\d+\]\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim() || null;
 }
 
 function galleryItemFromShopifyImage(
@@ -92,8 +103,14 @@ function galleryItemFromShopifyImage(
   index: number,
   fallback?: ProductGalleryItem,
 ): ProductGalleryItem {
+  const hasGalleryMetadata =
+    imageColorTags(image.altText).length > 0 ||
+    imageGalleryOrder(image.altText) !== null;
+  const configuredLabel = hasGalleryMetadata
+    ? cleanImageAltText(image.altText)
+    : null;
   return {
-    label: fallback?.label ?? `View ${index + 1}`,
+    label: configuredLabel ?? fallback?.label ?? `View ${index + 1}`,
     src: image.url,
     alt:
       cleanImageAltText(image.altText) ||
@@ -105,6 +122,30 @@ function galleryItemFromShopifyImage(
 
 function uniqueGalleryItems(items: ProductGalleryItem[]) {
   return Array.from(new Map(items.map((item) => [item.src, item])).values());
+}
+
+function orderGalleryItems(
+  items: ProductGalleryItem[],
+  images: ShopifyImage[],
+) {
+  const orderByUrl = new Map(
+    images.flatMap((image) => {
+      const order = imageGalleryOrder(image.altText);
+      return order === null ? [] : [[image.url, order] as const];
+    }),
+  );
+  if (!items.some((item) => orderByUrl.has(item.src))) return items;
+
+  return items
+    .map((item, sourceIndex) => ({
+      item,
+      sourceIndex,
+      order: orderByUrl.get(item.src) ?? Number.POSITIVE_INFINITY,
+    }))
+    .sort((left, right) =>
+      left.order - right.order || left.sourceIndex - right.sourceIndex,
+    )
+    .map(({ item }) => item);
 }
 
 function buildColorGalleries(
@@ -160,7 +201,13 @@ function buildColorGalleries(
     });
     const specificItems = taggedItems.length ? taggedItems : variantItems;
     return specificItems.length
-      ? [[color.name, uniqueGalleryItems([...specificItems, ...sharedItems])]]
+      ? [[
+          color.name,
+          orderGalleryItems(
+            uniqueGalleryItems([...specificItems, ...sharedItems]),
+            product.images.nodes,
+          ),
+        ]]
       : [];
   }));
 }
@@ -177,7 +224,7 @@ function mergeGallery(
     return [galleryItemFromShopifyImage(product.featuredImage, 0)];
   }
 
-  return Array.from({ length: galleryLength }, (_, index) => {
+  const mergedGallery = Array.from({ length: galleryLength }, (_, index) => {
     const remoteImage = remoteImages[index];
     const fallbackItem = fallbackGallery[index];
 
@@ -187,6 +234,8 @@ function mergeGallery(
 
     return fallbackItem;
   }).filter((item): item is ProductGalleryItem => Boolean(item));
+
+  return orderGalleryItems(mergedGallery, remoteImages);
 }
 
 function categoryFromProductType(productType: string): Product["category"] {

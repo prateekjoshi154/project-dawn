@@ -2869,3 +2869,16 @@ At the end of every future checklist step:
   or Shopify mutation logic changed.
 - Verification: TypeScript, seven rendered safeguard tests and ESLint pass;
   ESLint retains 18 pre-existing image optimisation warnings and no errors.
+
+### 18 August 2026 - Shopify gallery labels and ordering made metadata-driven
+
+- Added optional `[order:NN]` image-alt metadata for deterministic product
+  gallery ordering, independently within each selected colour gallery. Shared
+  images participate in the same order sequence.
+- Colour/order-tagged Shopify images now use the remaining clean alt text as
+  their visible gallery label, so `[colour:Rose gold][order:01] Front` renders
+  as `Front` instead of a positional `View 6` fallback.
+- The change is opt-in: galleries without order metadata retain their current
+  Shopify sequence, and untagged image labels retain existing DAWN fallbacks.
+  No extra request, client work, layout change, inventory, variant, BAG,
+  checkout or payment behavior was introduced.
