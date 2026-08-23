@@ -120,6 +120,7 @@ export async function saveContentSectionAction(formData: FormData) {
     revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
+    revalidatePath("/story");
   } catch (cause) {
     error = publicError(cause);
   }
@@ -136,6 +137,7 @@ export async function archiveContentSectionAction(formData: FormData) {
     revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
+    revalidatePath("/story");
   } catch (cause) {
     error = publicError(cause);
   }
@@ -152,6 +154,7 @@ export async function deleteContentSectionAction(formData: FormData) {
     revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
+    revalidatePath("/story");
   } catch (cause) {
     error = publicError(cause);
   }
@@ -181,6 +184,7 @@ export async function restoreContentRevisionAction(formData: FormData) {
     revalidatePath("/", "layout");
     revalidatePath("/studio");
     revalidatePath("/collections/afterlight");
+    revalidatePath("/story");
   } catch (cause) {
     error = publicError(cause);
   }

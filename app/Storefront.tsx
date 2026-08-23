@@ -104,7 +104,10 @@ export default function Storefront({
 
       <section className="home-takeover" aria-label="The DAWN design process">
         <div className="takeover-visual" aria-hidden="true">
-          <img src={takeover?.image?.url || "/images/editorial/hero-dawn.webp"} alt="" loading="lazy" decoding="async" />
+          <picture>
+            {takeover?.mobileImage ? <source media="(max-width: 720px)" srcSet={takeover.mobileImage.url} /> : null}
+            <img src={(takeover?.image ?? takeover?.mobileImage)?.url || "/images/editorial/hero-dawn.webp"} alt="" loading="lazy" decoding="async" />
+          </picture>
           <span className="takeover-shade" />
           <span className="takeover-word">DAWN</span>
         </div>

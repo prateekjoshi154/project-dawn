@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 
 export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN.", alternates: { canonical: "/story" } };
 
-export default function StoryPage() {
+export default async function StoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ "dawn-preview"?: string }>;
+}) {
+  const query = await searchParams;
+  const sections = await getContentForStorefrontRequest("story", query["dawn-preview"] === "1");
+  const hero = sections.find((section) => section.sectionType === "hero");
+  const heroImage = hero?.image ?? hero?.mobileImage;
   return (
     <main className="story-page page-shell">
-      <header className="editorial-hero">
-        <p className="eyebrow">WORKING MANIFESTO / VERSION 01</p>
-        <h1>A QUIET SYSTEM<br />FOR LOUD IDEAS.</h1>
-        <p>DAWN is an India-first clothing studio built around original design, honest product information and an experience that respects attention.</p>
+      <header className={`editorial-hero ${heroImage ? "has-admin-image" : ""}`}>
+        {heroImage ? (
+          <picture className="editorial-hero-media">
+            {hero?.mobileImage ? <source media="(max-width: 720px)" srcSet={hero.mobileImage.url} /> : null}
+            <img src={heroImage.url} alt={hero?.altText || heroImage.altText || ""} fetchPriority="high" />
+          </picture>
+        ) : null}
+        {heroImage ? <span className="editorial-hero-shade" aria-hidden="true" /> : null}
+        <p className="eyebrow">{hero?.eyebrow || "WORKING MANIFESTO / VERSION 01"}</p>
+        <h1>{hero?.title || <>A QUIET SYSTEM<br />FOR LOUD IDEAS.</>}</h1>
+        <p>{hero?.body || "DAWN is an India-first clothing studio built around original design, honest product information and an experience that respects attention."}</p>
       </header>
 
       <section className="editorial-statement" data-reveal>

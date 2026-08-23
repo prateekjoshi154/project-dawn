@@ -2892,3 +2892,13 @@ At the end of every future checklist step:
 - Added a focused rendered safeguard for responsive movement media and the
   fallback chain. No Admin mutation, Shopify, inventory, BAG, checkout or
   payment behavior changed.
+
+### 23 August 2026 - Responsive takeover and Story hero Admin slot
+
+- Connected Home Feature Takeover mobile media to its existing Admin upload,
+  with desktop, mobile-only and bundled-image fallbacks.
+- Added a fixed Story Hero banner section to Content Admin, including desktop
+  and mobile images, alt text, hero copy and authenticated Story preview.
+- The Story page keeps its current design and copy when no Admin section is
+  saved. Shopify commerce, inventory, BAG, checkout and payment logic remain
+  unchanged.

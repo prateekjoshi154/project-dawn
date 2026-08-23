@@ -31,7 +31,7 @@ export function decodeHomeShowcaseSortOrder(sortOrder: number) {
   return { placement: "after_afterlight" as const, order: Math.min(50, Math.max(1, sortOrder || 1)) };
 }
 
-export const contentPages = ["home", "studio", "afterlight"] as const;
+export const contentPages = ["home", "studio", "afterlight", "story"] as const;
 export type EditorialContentPage = (typeof contentPages)[number];
 export type ShopContentPage = `shop/${string}`;
 export type ContentPage = EditorialContentPage | ShopContentPage;
@@ -63,6 +63,7 @@ export const editorialSectionOptions = [
   { page: "afterlight", sectionType: "hero", label: "Afterlight — Hero" },
   { page: "afterlight", sectionType: "movement", label: "Afterlight — Movement" },
   { page: "afterlight", sectionType: "manifesto", label: "Afterlight — Manifesto" },
+  { page: "story", sectionType: "hero", label: "Story — Hero banner" },
 ] as const satisfies ReadonlyArray<{
   page: EditorialContentPage;
   sectionType: (typeof editorialSectionTypes)[number];

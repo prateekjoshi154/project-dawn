@@ -52,6 +52,7 @@ export default async function AdminContentPage({
         <Link href="/?dawn-preview=1" prefetch={false}>Preview Home</Link>
         <Link href="/studio?dawn-preview=1" prefetch={false}>Preview Studio</Link>
         <Link href="/collections/afterlight?dawn-preview=1" prefetch={false}>Preview Afterlight</Link>
+        <Link href="/story?dawn-preview=1" prefetch={false}>Preview Story</Link>
       </nav>
       <p className="admin-help">Choose a named page section below. Preview links include signed-in drafts; “Published and visible” controls whether a block is live. Hero and promotion text overlays their responsive image; cards and split editorial sections retain their approved layout.</p>
       <section className="admin-panel admin-editor-panel">

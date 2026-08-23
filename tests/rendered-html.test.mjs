@@ -9,6 +9,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     storefront,
     studioPage,
     afterlightPage,
+    storyPage,
     catalogue,
     appShell,
     commerceShell,
@@ -28,6 +29,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/Storefront.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/studio/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/collections/afterlight/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/story/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/catalog.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/AppShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
@@ -54,12 +56,16 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{dmSerifDisplay\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
+  assert.match(storefront, /takeover\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
   assert.match(storefront, /takeover-story/);
   assert.doesNotMatch(storefront, /manifesto-strip/);
   assert.doesNotMatch(storefront, /NOT MASS PRODUCED ENERGY/);
   assert.doesNotMatch(storefront, /Original first-drop concepts built to test graphics/);
   assert.match(studioPage, /studio-lookbook/);
   assert.match(afterlightPage, /kinetic-sequence/);
+  assert.match(storyPage, /getContentForStorefrontRequest\("story"/);
+  assert.match(storyPage, /editorial-hero-media/);
+  assert.match(storyPage, /hero\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
   assert.match(catalogue, /cycle-at-dawn-oversized-tee/);
   assert.doesNotMatch(catalogue, /grid-heavyweight-hoodie/);
   assert.doesNotMatch(catalogue, /Vintage cream \/ Cobalt \/ Orange/);
@@ -590,6 +596,7 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentPage, /editorialSectionOptions/);
   assert.doesNotMatch(contentPage, /name="handle"[^>]*required/);
   assert.match(contentPage, /Saved mobile image/);
+  assert.match(contentPage, /Preview Story/);
   assert.match(contentPage, /ContentDeleteForm/);
   assert.match(contentPage, /Add a showcase banner/);
   assert.doesNotMatch(contentPage, /Add an available offer/);
@@ -703,6 +710,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentModel, /editorialSectionOptions/);
   assert.match(contentModel, /HOME_SHOWCASE_TYPE/);
   assert.match(contentModel, /after_products/);
+  assert.match(contentModel, /"story"/);
+  assert.match(contentModel, /Story — Hero banner/);
   assert.match(contentModel, /shop\//);
   assert.match(actions, /saveShopPageAction/);
   assert.match(actions, /restoreShopPageRevisionAction/);
@@ -713,6 +722,7 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(actions, /8\/8 verified/);
   assert.match(actions, /Date\.now\(\)\.toString\(36\)/);
   assert.match(actions, /This fixed page section already exists/);
+  assert.match(actions, /revalidatePath\("\/story"\)/);
   assert.match(actions, /encodeHomeShowcaseSortOrder/);
   assert.match(storefrontCatalog, /buildStorefrontCollectionGroups/);
   assert.match(storefrontCatalog, /product\.collections\?\.some/);
