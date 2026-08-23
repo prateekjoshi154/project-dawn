@@ -2902,3 +2902,16 @@ At the end of every future checklist step:
 - The Story page keeps its current design and copy when no Admin section is
   saved. Shopify commerce, inventory, BAG, checkout and payment logic remain
   unchanged.
+
+### 23 August 2026 - Main Shop editor and legacy frontpage redirect
+
+- Confirmed `/shop/frontpage` was exposing Shopify's legacy default `frontpage`
+  collection as a normal dynamic collection route. It now redirects to the
+  canonical `/shop` page instead of presenting a duplicate "Home page" shop.
+- Added a dedicated Main Shop entry in Admin → Shop pages. Its heading, copy,
+  layout and responsive desktop/mobile hero media now drive `/shop`, while the
+  existing `/shop` defaults remain unchanged until an owner saves a custom
+  presentation.
+- The legacy `frontpage` collection is hidden only from DAWN's shop-page editor;
+  genuine Shopify collections and all Shopify product membership remain intact.
+  No inventory, BAG, discount, checkout or payment behavior changed.

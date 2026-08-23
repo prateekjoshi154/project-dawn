@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import CatalogView from "@/app/CatalogView";
 import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 import {
   isShopPageLayout,
+  LEGACY_SHOPIFY_FRONTPAGE_HANDLE,
+  MAIN_SHOP_PAGE_HANDLE,
   normalizeHandle,
   type DawnContentSection,
   type ShopContentPage,
@@ -16,6 +18,9 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { handle } = await params;
+  if (handle === LEGACY_SHOPIFY_FRONTPAGE_HANDLE || handle === MAIN_SHOP_PAGE_HANDLE) {
+    return { title: "Shop Drop 001", alternates: { canonical: "/shop" } };
+  }
   if (!handle || normalizeHandle(handle) !== handle) return { title: "Collection" };
   try {
     const collection = await getStorefrontCollection(handle);
@@ -40,6 +45,7 @@ export default async function ShopCollectionPage({
   searchParams: Promise<{ "dawn-preview"?: string }>;
 }) {
   const [{ handle }, query] = await Promise.all([params, searchParams]);
+  if (handle === LEGACY_SHOPIFY_FRONTPAGE_HANDLE || handle === MAIN_SHOP_PAGE_HANDLE) redirect("/shop");
   if (!handle || normalizeHandle(handle) !== handle) notFound();
   const contentPage = `shop/${handle}` as ShopContentPage;
   let collection: Awaited<ReturnType<typeof getStorefrontCollection>> = null;

@@ -612,6 +612,10 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(shopPagesPage, /Saved desktop banner/);
   assert.match(shopPagesPage, /Saved mobile banner/);
   assert.match(shopPagesPage, /fixedShopPages/);
+  assert.match(shopPagesPage, /MAIN_SHOP_PAGE_HANDLE/);
+  assert.match(shopPagesPage, /isHiddenShopifyCollectionHandle/);
+  assert.match(shopPagesPage, /shopPagePublicPath/);
+  assert.match(shopPagesPage, /Main Shop/);
   assert.match(shopPagesPage, /ShopPresentationDeleteForm/);
   assert.match(shopPagesPage, /Full-width banner/);
   assert.match(shopPagesPage, /Split image and copy/);
@@ -621,7 +625,11 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(shopPagesPage, /saveShopCollectionGroupAction/);
   assert.match(shopIndexPage, /showCategoryTabs=\{false\}/);
   assert.match(shopIndexPage, /compactShopLayout/);
+  assert.match(shopIndexPage, /getContentForStorefrontRequest\(`shop\/\$\{MAIN_SHOP_PAGE_HANDLE\}`/);
+  assert.match(shopIndexPage, /heroMedia=\{heroMedia\}/);
   assert.match(shopCollectionPage, /getStorefrontCollection/);
+  assert.match(shopCollectionPage, /redirect\("\/shop"\)/);
+  assert.match(shopCollectionPage, /LEGACY_SHOPIFY_FRONTPAGE_HANDLE/);
   assert.match(shopCollectionPage, /getContentForStorefrontRequest/);
   assert.match(shopCollectionPage, /showCategoryTabs=\{false\}/);
   assert.match(shopCollectionPage, /compactShopLayout/);
@@ -706,6 +714,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(storefrontContent, /preferredContentType: WEBP/);
   assert.match(contentModel, /shopPageLayouts/);
   assert.match(contentModel, /fixedShopPages/);
+  assert.match(contentModel, /MAIN_SHOP_PAGE_HANDLE/);
+  assert.match(contentModel, /LEGACY_SHOPIFY_FRONTPAGE_HANDLE/);
+  assert.match(contentModel, /shopPagePublicPath/);
   assert.match(contentModel, /SHOP_COLLECTION_GROUP_TYPE/);
   assert.match(contentModel, /editorialSectionOptions/);
   assert.match(contentModel, /HOME_SHOWCASE_TYPE/);
@@ -714,6 +725,7 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(contentModel, /Story — Hero banner/);
   assert.match(contentModel, /shop\//);
   assert.match(actions, /saveShopPageAction/);
+  assert.match(actions, /revalidatePath\(shopPagePublicPath\(collectionHandle\)\)/);
   assert.match(actions, /restoreShopPageRevisionAction/);
   assert.match(actions, /deleteShopPagePresentationAction/);
   assert.match(actions, /saveShopCollectionGroupAction/);

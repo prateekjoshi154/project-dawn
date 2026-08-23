@@ -2,11 +2,14 @@ import Link from "next/link";
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import {
   fixedShopPages,
+  isHiddenShopifyCollectionHandle,
   isShopPageLayout,
   isShopContentPage,
   shopCollectionHandleFromUrl,
   shopPageLayouts,
   SHOP_COLLECTION_GROUP_TYPE,
+  MAIN_SHOP_PAGE_HANDLE,
+  shopPagePublicPath,
   type DawnContentRevision,
   type DawnContentSection,
 } from "@/lib/admin/content-model";
@@ -47,15 +50,15 @@ export default async function ShopPagesAdminPage({
   if (configured) {
     try {
       const workspace = await getAdminShopPageWorkspace();
-      collections = workspace.collections;
-      hasShopifyCollections = workspace.collections.length > 0;
+      collections = workspace.collections.filter((collection) => !isHiddenShopifyCollectionHandle(collection.handle));
+      hasShopifyCollections = collections.length > 0;
       sections = workspace.sections;
       revisions = workspace.revisions;
       sections = sections.filter((section) => isShopContentPage(section.page));
       revisions = revisions.filter((revision) => isShopContentPage(revision.snapshot.page));
       shopPages = [
         ...fixedShopPages.map((page) => ({ ...page, source: "dawn" as const })),
-        ...workspace.collections
+        ...collections
           .filter((collection) => !fixedShopPages.some((page) => page.handle === collection.handle))
           .map((collection) => ({ ...collection, source: "shopify" as const })),
       ];
@@ -87,6 +90,8 @@ export default async function ShopPagesAdminPage({
         <div className="admin-editor-list">
           {shopPages.map((collection) => {
             const page = `shop/${collection.handle}`;
+            const publicPath = shopPagePublicPath(collection.handle);
+            const isMainShop = collection.handle === MAIN_SHOP_PAGE_HANDLE;
             const presentation = sections.find(
               (section) =>
                 section.page === page && isShopPageLayout(section.sectionType),
@@ -106,20 +111,20 @@ export default async function ShopPagesAdminPage({
             return (
               <section className="admin-panel admin-editor-panel" key={collection.id}>
                 <div className="admin-panel-heading">
-                  <div><p className="admin-kicker">/shop/{collection.handle}</p><h2>{collection.title}</h2></div>
+                  <div><p className="admin-kicker">{publicPath}</p><h2>{isMainShop ? "Main Shop" : collection.title}</h2></div>
                   <span>{presentation ? (presentation.visible && presentation.status === "ACTIVE" ? "Custom live" : "Custom draft") : collection.source === "shopify" ? "Shopify default" : "DAWN default"}</span>
                 </div>
                 <nav className="admin-preview-links" aria-label={`${collection.title} preview`}>
-                  <Link href={`/shop/${collection.handle}?dawn-preview=1`} prefetch={false} target="_blank">Preview page</Link>
+                  <Link href={`${publicPath}?dawn-preview=1`} prefetch={false} target="_blank">Preview page</Link>
                   {collection.source === "shopify" ? <Link href={`/collections/${collection.handle}`} prefetch={false} target="_blank">View Shopify collection route</Link> : null}
                 </nav>
                 <form action={saveShopPageAction} className="admin-form-grid">
                   <CsrfField token={session.csrf} />
                   <input type="hidden" name="collectionHandle" value={collection.handle} />
                   <label>Layout<select name="layout" defaultValue={presentation?.sectionType ?? "shop_banner"}>{shopPageLayouts.map((layout) => <option value={layout} key={layout}>{layout === "shop_banner" ? "Full-width banner" : layout === "shop_split" ? "Split image and copy" : "Text only (hide banner)"}</option>)}</select></label>
-                  <label className="admin-field-wide">Heading<input name="title" defaultValue={presentation?.title ?? collection.title} maxLength={160} required /></label>
-                  <label>Eyebrow<input name="eyebrow" defaultValue={presentation?.eyebrow ?? "SHOP COLLECTION"} maxLength={160} /></label>
-                  <label className="admin-field-wide">Introduction<textarea name="body" defaultValue={presentation?.body ?? ""} rows={4} maxLength={5000} /></label>
+                  <label className="admin-field-wide">Heading<input name="title" defaultValue={presentation?.title ?? (isMainShop ? "THE CURRENT CAPSULE." : collection.title)} maxLength={160} required /></label>
+                  <label>Eyebrow<input name="eyebrow" defaultValue={presentation?.eyebrow ?? (isMainShop ? "DROP 001 / ALL PIECES" : "SHOP COLLECTION")} maxLength={160} /></label>
+                  <label className="admin-field-wide">Introduction<textarea name="body" defaultValue={presentation?.body ?? (isMainShop ? "Six sampling concepts establishing the fit, artwork and product experience for DAWN." : "")} rows={4} maxLength={5000} /></label>
                   <label className="admin-field-wide">Banner alt text<input name="altText" defaultValue={presentation?.altText ?? ""} maxLength={300} /></label>
                   <label>Desktop banner<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
                   <label>Mobile banner (optional)<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
@@ -164,7 +169,7 @@ export default async function ShopPagesAdminPage({
                     ))}
                   </div>
                 ) : null}
-                <div className="admin-shop-groups">
+                {!isMainShop ? <div className="admin-shop-groups">
                   <div className="admin-shop-groups-heading">
                     <div>
                       <p className="admin-kicker">OPTIONAL PRODUCT GROUPS</p>
@@ -204,7 +209,7 @@ export default async function ShopPagesAdminPage({
                   ) : (
                     <p className="admin-help">Create and publish the line collections in Shopify first; they will appear here automatically.</p>
                   )}
-                </div>
+                </div> : null}
               </section>
             );
           })}

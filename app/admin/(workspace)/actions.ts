@@ -23,11 +23,13 @@ import {
   encodeHomeShowcaseSortOrder,
   HOME_SHOWCASE_TYPE,
   getFixedShopPage,
+  isHiddenShopifyCollectionHandle,
   isEditorialSectionForPage,
   isRepeatableEditorialSection,
   isShopPageLayout,
   normalizeHandle,
   SHOP_COLLECTION_GROUP_TYPE,
+  shopPagePublicPath,
 } from "@/lib/admin/content-model";
 import { ShopifyAdminError } from "@/lib/shopify/admin.server";
 
@@ -221,6 +223,9 @@ export async function saveShopPageAction(formData: FormData) {
     if (!collectionHandle || collectionHandle !== requestedHandle) {
       throw new ShopifyAdminError("Choose a valid Shopify collection.", 400);
     }
+    if (isHiddenShopifyCollectionHandle(collectionHandle)) {
+      throw new ShopifyAdminError("Use the Main Shop presentation for the storefront home collection.", 400);
+    }
     const layout = value(formData, "layout");
     if (!isShopPageLayout(layout)) {
       throw new ShopifyAdminError("Choose an approved shop-page layout.", 400);
@@ -268,7 +273,7 @@ export async function saveShopPageAction(formData: FormData) {
       mobileImageId,
       actor: session.email,
     });
-    revalidatePath(`/shop/${collectionHandle}`);
+    revalidatePath(shopPagePublicPath(collectionHandle));
   } catch (cause) {
     error = publicError(cause);
   }
@@ -290,7 +295,7 @@ export async function deleteShopPagePresentationAction(formData: FormData) {
       value(formData, "id"),
       `shop/${collectionHandle}`,
     );
-    revalidatePath(`/shop/${collectionHandle}`);
+    revalidatePath(shopPagePublicPath(collectionHandle));
   } catch (cause) {
     error = publicError(cause);
   }
@@ -377,7 +382,7 @@ export async function saveShopCollectionGroupAction(formData: FormData) {
       mobileImageId,
       actor: session.email,
     });
-    revalidatePath(`/shop/${pageHandle}`);
+    revalidatePath(shopPagePublicPath(pageHandle));
     revalidatePath("/", "layout");
   } catch (cause) {
     error = publicError(cause);
@@ -399,7 +404,7 @@ export async function deleteShopCollectionGroupAction(formData: FormData) {
       `shop/${pageHandle}`,
       SHOP_COLLECTION_GROUP_TYPE,
     );
-    revalidatePath(`/shop/${pageHandle}`);
+    revalidatePath(shopPagePublicPath(pageHandle));
     revalidatePath("/", "layout");
   } catch (cause) {
     error = publicError(cause);
@@ -421,7 +426,7 @@ export async function restoreShopPageRevisionAction(formData: FormData) {
       session.email,
       `shop/${collectionHandle}`,
     );
-    revalidatePath(`/shop/${collectionHandle}`);
+    revalidatePath(shopPagePublicPath(collectionHandle));
   } catch (cause) {
     error = publicError(cause);
   }

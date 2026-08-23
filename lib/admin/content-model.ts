@@ -73,14 +73,25 @@ export const editorialSectionOptions = [
 export const shopPageLayouts = ["shop_banner", "shop_split", "shop_text"] as const;
 export type ShopPageLayout = (typeof shopPageLayouts)[number];
 export const SHOP_COLLECTION_GROUP_TYPE = "collection_group" as const;
+export const MAIN_SHOP_PAGE_HANDLE = "main-shop" as const;
+export const LEGACY_SHOPIFY_FRONTPAGE_HANDLE = "frontpage" as const;
 
 export const fixedShopPages = [
+  { id: "dawn-shop-main", handle: MAIN_SHOP_PAGE_HANDLE, title: "Main Shop" },
   { id: "dawn-shop-t-shirts", handle: "t-shirts", title: "T-Shirts" },
   { id: "dawn-shop-hoodies", handle: "hoodies", title: "Hoodies" },
 ] as const;
 
 export function getFixedShopPage(handle: string) {
   return fixedShopPages.find((page) => page.handle === handle);
+}
+
+export function shopPagePublicPath(handle: string) {
+  return handle === MAIN_SHOP_PAGE_HANDLE ? "/shop" : `/shop/${handle}`;
+}
+
+export function isHiddenShopifyCollectionHandle(handle: string) {
+  return handle === LEGACY_SHOPIFY_FRONTPAGE_HANDLE;
 }
 
 export const sectionTypes = [
