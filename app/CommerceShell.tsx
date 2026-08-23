@@ -10,10 +10,10 @@ import { CartProvider, useCart } from "./cart-context";
 import OfferCards from "./OfferCards";
 
 const storeBenefits = [
-  "DAWN DROP 001 / PREVIEW",
-  "230 GSM OVERSIZED T-SHIRTS",
-  "ORDERS OPENING SOON",
-  "ORIGINAL DAWN DESIGN",
+  "Oversized fits for everyday streetwear",
+  "240 GSM heavyweight cotton",
+  "Free shipping on every order",
+  "Drop 001 available now",
 ];
 
 const socialLinks = [
@@ -257,7 +257,7 @@ function CommerceShellContent({
               {storeBenefits.map((benefit) => (
                 <span key={`${set}-${benefit}`}>
                   {benefit}
-                  <i>/</i>
+                  <i aria-hidden="true">✦</i>
                 </span>
               ))}
             </div>

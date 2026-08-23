@@ -28,12 +28,24 @@ function moneyToPaise(amount: string) {
   return Number.isFinite(rupees) ? Math.round(rupees * 100) : null;
 }
 
-function optionValues(product: ShopifyCatalogProduct, optionName: string) {
-  const option = product.options.find(
-    (candidate) => normalize(candidate.name) === normalize(optionName),
-  );
+function variantOptionValues(
+  product: ShopifyCatalogProduct,
+  optionName: string,
+) {
+  const values = product.variants.nodes.flatMap((variant) => {
+    const value = variant.selectedOptions.find(
+      (option) => normalize(option.name) === normalize(optionName),
+    )?.value.trim();
+    return value ? [value] : [];
+  });
+  const seen = new Set<string>();
 
-  return option?.optionValues.map((value) => value.name.trim()).filter(Boolean) ?? [];
+  return values.filter((value) => {
+    const normalizedValue = normalize(value);
+    if (seen.has(normalizedValue)) return false;
+    seen.add(normalizedValue);
+    return true;
+  });
 }
 
 function colorOptions(product: ShopifyCatalogProduct): ProductColorOption[] {
@@ -250,7 +262,7 @@ export function mapShopifyProduct(
   fallback?: Product,
 ): Product {
   const gallery = mergeGallery(product, fallback);
-  const sizeValues = optionValues(product, "Size");
+  const sizeValues = variantOptionValues(product, "Size");
   const shopifyColors = colorOptions(product);
   const colors = shopifyColors.length ? shopifyColors : (fallback?.colors ?? []);
   const firstVariant = product.variants.nodes.find(
@@ -296,7 +308,7 @@ export function mapShopifyProduct(
     colors,
     badge: product.badge?.value.trim() || fallback?.badge || "New",
     collections: product.collections.nodes,
-    sizes: sizeValues.length ? sizeValues : (fallback?.sizes ?? []),
+    sizes: sizeValues,
     description,
     material: metafieldText(product.material) ?? fallback?.material ?? "Material details coming soon",
     fit: metafieldText(product.fit) ?? fallback?.fit ?? "Fit details coming soon",

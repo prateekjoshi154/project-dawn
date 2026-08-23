@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { productColorSwatch } from "../lib/product-color";
 import { useCart } from "./cart-context";
 import OfferCards from "./OfferCards";
+import SizeGuideModal from "./SizeGuideModal";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const cart = useCart();
-  const [size, setSize] = useState(product.sizes.includes("M") ? "M" : product.sizes[0]);
+  const [size, setSize] = useState(product.sizes.includes("M") ? "M" : (product.sizes[0] ?? ""));
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -19,7 +19,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const galleryItem = displayGallery[activeImage] ?? displayGallery[0];
   const baseSelectedVariant = product.shopify?.variants.find(
     (variant) =>
-      (variant.size ?? "").toUpperCase() === size.toUpperCase() &&
+      (!size || (variant.size ?? "").toUpperCase() === size.toUpperCase()) &&
       (!color || (variant.color ?? "").toLocaleLowerCase("en-IN") === color.toLocaleLowerCase("en-IN")),
   );
   const selectedVariant = baseSelectedVariant
@@ -168,10 +168,12 @@ export default function ProductDetail({ product }: { product: Product }) {
           </div>
         ) : null}
 
-        <div className="product-choice size-choice">
-          <div className="choice-label"><span>SELECT SIZE</span><Link href="/help/size-guide">SIZE GUIDE</Link></div>
-          <div className="size-options">{product.sizes.map((productSize) => <button type="button" className={size === productSize ? "is-selected" : ""} aria-pressed={size === productSize} onClick={() => setSize(productSize)} key={productSize}>{productSize}</button>)}</div>
-        </div>
+        {product.sizes.length ? (
+          <div className="product-choice size-choice">
+            <div className="choice-label"><span>SELECT SIZE</span><SizeGuideModal /></div>
+            <div className="size-options">{product.sizes.map((productSize) => <button type="button" className={size === productSize ? "is-selected" : ""} aria-pressed={size === productSize} onClick={() => setSize(productSize)} key={productSize}>{productSize}</button>)}</div>
+          </div>
+        ) : null}
 
         <button
           className="product-add-button"

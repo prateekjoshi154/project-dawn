@@ -15,6 +15,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     commerceShell,
     productPage,
     productDetail,
+    sizeGuideModal,
+    sizeGuideData,
+    sizeGuidePage,
     offerCards,
     productCard,
     checkoutRoute,
@@ -35,6 +38,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/SizeGuideModal.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/size-guide.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/help/size-guide/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
@@ -107,6 +113,23 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productDetail, /variant\.imageUrl/);
   assert.match(productDetail, /product\.colorGalleries\[color\] \?\? product\.gallery/);
   assert.match(productDetail, /displayGallery\.map/);
+  assert.match(productDetail, /<SizeGuideModal \/>/);
+  assert.doesNotMatch(productDetail, /href="\/help\/size-guide">SIZE GUIDE/);
+  assert.match(sizeGuideModal, /role="dialog"/);
+  assert.match(sizeGuideModal, /aria-modal="true"/);
+  assert.match(sizeGuideModal, /event\.target === event\.currentTarget/);
+  assert.match(sizeGuideModal, /event\.key === "Escape"/);
+  assert.match(sizeGuideModal, /event\.key !== "Tab"/);
+  assert.match(sizeGuideModal, /returnTarget\?\.focus/);
+  assert.match(sizeGuideModal, /href="\/help\/size-guide"/);
+  assert.match(sizeGuideModal, /VIEW MORE DETAILS/);
+  assert.match(sizeGuideModal, /INCHES/);
+  assert.match(sizeGuideModal, />CM</);
+  assert.match(sizeGuideData, /\{ size: "S", chest: 40, frontLength: 27\.5, shoulder: 19 \}/);
+  assert.match(sizeGuideData, /\{ size: "XXL", chest: 48, frontLength: 30\.5, shoulder: 23 \}/);
+  assert.match(sizeGuideData, /value \* 2\.54/);
+  assert.match(sizeGuidePage, /240 GSM OVERSIZED T-SHIRTS/);
+  assert.match(sizeGuidePage, /ACROSS SHOULDER/);
   assert.doesNotMatch(productDetail, /className="breadcrumb"/);
   assert.doesNotMatch(productDetail, /DROP 001 \/ \{product\.badge/);
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
@@ -123,6 +146,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /animation-timeline: view\(\)/);
   assert.match(globalStyles, /prefers-reduced-motion: reduce/);
   assert.match(globalStyles, /announcement-marquee/);
+  assert.match(commerceShell, /Oversized fits for everyday streetwear/);
+  assert.match(commerceShell, /240 GSM heavyweight cotton/);
+  assert.match(commerceShell, /Free shipping on every order/);
+  assert.match(commerceShell, /Drop 001 available now/);
+  assert.match(commerceShell, /aria-hidden="true">✦<\/i>/);
   assert.match(globalStyles, /html \{ overflow-x: clip;/);
   assert.match(globalStyles, /body \{ min-width: 0;[^}]*overflow-x: clip;/);
   assert.match(globalStyles, /\.afterlight-teaser \{[^}]*grid-template-columns: minmax\(0,1fr\)/);
@@ -157,6 +185,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-photo-scroller button > \.gallery-media \{ height: 72px; \}/);
   assert.match(globalStyles, /\.size-options \{[^}]*grid-template-columns: repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(globalStyles, /\.size-options button \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
+  assert.match(globalStyles, /\.size-guide-backdrop/);
+  assert.match(globalStyles, /\.size-guide-dialog/);
+  assert.match(globalStyles, /\.announcement \{[^}]*background: #252433;[^}]*color: #f8f5ee;[^}]*font-size: 14px/);
+  assert.match(globalStyles, /\.announcement-set i \{[^}]*color: #d7866c/);
   assert.match(globalStyles, /\.available-offers-product/);
   assert.match(globalStyles, /\.discount-code-form/);
   assert.match(adminStyles, /--font-manrope/);
@@ -425,6 +457,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
     productDetail,
     offerCards,
     storefrontOffers,
+    storefrontCatalog,
   ] =
     await Promise.all([
       readFile(
@@ -452,6 +485,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
       readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
       readFile(new URL("../lib/storefront-offers.server.ts", import.meta.url), "utf8"),
+      readFile(new URL("../lib/storefront-catalog.server.ts", import.meta.url), "utf8"),
     ]);
 
   assert.match(catalogue, /cache: "no-store"/);
@@ -526,6 +560,14 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.doesNotMatch(storefrontOffers, /tag:storefront/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
+  assert.match(storefrontCatalog, /function variantOptionValues/);
+  assert.match(storefrontCatalog, /product\.variants\.nodes\.flatMap/);
+  assert.match(storefrontCatalog, /const sizeValues = variantOptionValues\(product, "Size"\)/);
+  assert.match(storefrontCatalog, /sizes: sizeValues,/);
+  assert.doesNotMatch(storefrontCatalog, /const sizeValues = optionValues/);
+  assert.match(productDetail, /product\.sizes\[0\] \?\? ""/);
+  assert.match(productDetail, /\(!size \|\| \(variant\.size \?\? ""\)\.toUpperCase\(\) === size\.toUpperCase\(\)\)/);
+  assert.match(productDetail, /product\.sizes\.length \?/);
   assert.match(productCard, /addableVariants/);
   assert.match(productCard, /availableColors\.length === 1/);
   assert.match(productCard, /selectedAddableVariants\.find\(\(variant\) => \(variant\.size \?\? ""\)\.toUpperCase\(\) === "M"\)/);

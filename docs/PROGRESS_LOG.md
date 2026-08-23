@@ -2915,3 +2915,28 @@ At the end of every future checklist step:
 - The legacy `frontpage` collection is hidden only from DAWN's shop-page editor;
   genuine Shopify collections and all Shopify product membership remain intact.
   No inventory, BAG, discount, checkout or payment behavior changed.
+
+### 23 August 2026 - Product size guide modal
+
+- Product-page Size Guide now opens an in-page responsive dialog instead of
+  navigating customers away. It closes by its close control, backdrop click or
+  Escape, traps keyboard focus while open and restores focus to its trigger.
+- Added Inches/CM tabs using the latest S–XXL 240 GSM chart for chest, front
+  length and shoulder measurements; centimetres are calculated from the inch
+  source at 2.54 cm per inch. The full Help size guide uses the same shared data.
+- Added a final `View more details` link to `/help/size-guide`. No product,
+  variant, inventory, BAG, checkout or payment logic changed.
+
+### 23 August 2026 - Shopify variant sizes control product-page size buttons
+
+- Product-page size buttons are now derived from the actual Shopify variants returned with the existing catalogue request.
+- Adding or removing a Shopify Size value therefore adds or removes that size button without another API call.
+- Preserved Shopify order while de-duplicating repeated sizes across colour variants.
+- Left product-card quick add, live variant availability refresh, BAG limits, colour selection and checkout logic unchanged.
+
+### 23 August 2026 - Announcement ticker refinement
+
+- Replaced the four preview-era ticker messages with current launch and product benefits.
+- Changed the lime strip to midnight navy with warm-white DM Serif Display text
+  and dusty-terracotta star separators.
+- Kept the existing marquee behaviour and reduced-motion safeguard unchanged.
