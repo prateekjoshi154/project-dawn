@@ -28,12 +28,13 @@ export default async function AfterlightPage({
   const manifesto = sections.find((section) => section.sectionType === "manifesto");
   const resolvedMovements = movements.map((fallback, index) => {
     const section = editableMovements[index];
-    return section ? {
+    return {
       ...fallback,
-      title: section.title || fallback.title,
-      note: section.body || fallback.note,
-      image: section.image?.url || fallback.image,
-    } : fallback;
+      title: section?.title || fallback.title,
+      note: section?.body || fallback.note,
+      image: section?.image?.url || section?.mobileImage?.url || fallback.image,
+      mobileImage: section?.mobileImage?.url,
+    };
   });
   return (
     <main className="afterlight-page page-shell">
@@ -56,7 +57,10 @@ export default async function AfterlightPage({
         {resolvedMovements.map((movement) => (
           <article className="kinetic-step" key={movement.letter}>
             <div className="kinetic-frame">
-              <img src={movement.image} alt="" style={{ objectPosition: movement.position }} loading="lazy" decoding="async" />
+              <picture>
+                {movement.mobileImage ? <source media="(max-width: 720px)" srcSet={movement.mobileImage} /> : null}
+                <img src={movement.image} alt="" style={{ objectPosition: movement.position }} loading="lazy" decoding="async" />
+              </picture>
               <span className="kinetic-letter" aria-hidden="true">{movement.letter}</span>
               <div className="kinetic-meta"><span>{movement.index} / 04</span><h2>{movement.title}</h2><p>{movement.note}</p></div>
             </div>

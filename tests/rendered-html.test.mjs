@@ -731,6 +731,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.doesNotMatch(storefront, /world-card-large/);
   assert.doesNotMatch(catalogView, /collectionTag/);
   assert.match(afterlightPage, /afterlight-hero-media/);
+  assert.match(afterlightPage, /movement\.mobileImage \? <source media="\(max-width: 720px\)" srcSet=\{movement\.mobileImage\}/);
+  assert.match(afterlightPage, /section\?\.image\?\.url \|\| section\?\.mobileImage\?\.url \|\| fallback\.image/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);
 });

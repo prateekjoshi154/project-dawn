@@ -2882,3 +2882,13 @@ At the end of every future checklist step:
   Shopify sequence, and untagged image labels retain existing DAWN fallbacks.
   No extra request, client work, layout change, inventory, variant, BAG,
   checkout or payment behavior was introduced.
+
+### 23 August 2026 - Afterlight movement mobile images connected
+
+- Fixed the Afterlight movement storefront renderer so the optional mobile
+  image already saved by DAWN Admin is selected at widths up to 720px.
+- Desktop images remain unchanged; when only a mobile image exists it also
+  serves as the safe desktop fallback, followed by the existing bundled image.
+- Added a focused rendered safeguard for responsive movement media and the
+  fallback chain. No Admin mutation, Shopify, inventory, BAG, checkout or
+  payment behavior changed.
