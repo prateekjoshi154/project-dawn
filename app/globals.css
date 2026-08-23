@@ -341,25 +341,27 @@ img { display: block; max-width: 100%; }
 .size-options button { min-height: 42px; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; font: 10px/1 "Courier New", monospace; transition: background .25s ease, color .25s ease; }
 .size-options button:hover, .size-options button.is-selected { background: var(--ink); color: var(--white); }
 .size-guide-trigger { padding: 0; border: 0; border-bottom: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; font: inherit; }
-.size-guide-backdrop { position: fixed; z-index: 80; inset: 0; padding: 24px; display: grid; place-items: center; background: rgba(16,16,15,.58); backdrop-filter: blur(4px); }
-.size-guide-dialog { width: min(760px,100%); max-height: min(760px,calc(100svh - 48px)); padding: clamp(24px,4vw,42px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(16,16,15,.16); border-radius: 18px; background: var(--paper); box-shadow: 0 28px 90px rgba(16,16,15,.3); }
-.size-guide-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-.size-guide-dialog-header h2 { margin: 8px 0 6px; font-size: clamp(38px,5vw,58px); line-height: .92; letter-spacing: -.035em; }
-.size-guide-dialog-header > div > p:last-child { max-width: 48ch; margin: 0; color: rgba(16,16,15,.6); font-size: 13px; line-height: 1.5; }
-.size-guide-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 24px; line-height: 1; transition: background .2s ease, color .2s ease; }
+.size-guide-backdrop { position: fixed; z-index: 120; inset: 0; padding: 20px; display: grid; place-items: center; background: rgba(16,16,15,.58); backdrop-filter: blur(4px); }
+.size-guide-dialog { width: min(680px,100%); max-height: min(610px,calc(100svh - 40px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(16,16,15,.16); border-radius: 18px; background: var(--paper); box-shadow: 0 28px 90px rgba(16,16,15,.3); }
+.size-guide-dialog-scroll { min-height: 0; padding: 28px 30px 18px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.size-guide-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.size-guide-dialog-header h2 { margin: 7px 0 5px; font-size: clamp(36px,4vw,46px); line-height: .92; letter-spacing: -.035em; }
+.size-guide-dialog-header > div > p:last-child { max-width: 48ch; margin: 0; color: rgba(16,16,15,.6); font-size: 12px; line-height: 1.45; }
+.size-guide-close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 22px; line-height: 1; transition: background .2s ease, color .2s ease; }
 .size-guide-close:hover { background: var(--ink); color: var(--white); }
-.size-guide-unit-tabs { width: max-content; margin: 24px 0 12px auto; display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.size-guide-unit-tabs button { min-width: 76px; min-height: 38px; padding: 0 14px; border: 0; background: transparent; color: rgba(16,16,15,.55); cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.size-guide-unit-tabs { width: max-content; margin: 16px 0 8px auto; display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.size-guide-unit-tabs button { min-width: 68px; min-height: 34px; padding: 0 12px; border: 0; background: transparent; color: rgba(16,16,15,.55); cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
 .size-guide-unit-tabs button.is-active { background: var(--ink); color: var(--white); }
 .size-guide-table-wrap { overflow-x: auto; }
-.size-guide-table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
-.size-guide-table-wrap th, .size-guide-table-wrap td { padding: 16px 12px; border-bottom: 1px solid rgba(16,16,15,.12); text-align: center; }
-.size-guide-table-wrap thead th { color: rgba(16,16,15,.55); font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+.size-guide-table-wrap table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12px; }
+.size-guide-table-wrap th, .size-guide-table-wrap td { padding: 11px 8px; border-bottom: 1px solid rgba(16,16,15,.12); text-align: center; }
+.size-guide-table-wrap thead th { color: rgba(16,16,15,.55); font-size: 9px; font-weight: 700; letter-spacing: .06em; }
 .size-guide-table-wrap th:first-child { text-align: left; }
 .size-guide-table-wrap tbody th { font-weight: 700; }
-.size-guide-fit-note { margin-top: 20px; padding: 16px; display: flex; flex-wrap: wrap; gap: 5px 8px; border: 1px solid rgba(16,16,15,.12); border-radius: 12px; font-size: 13px; line-height: 1.45; }
+.size-guide-fit-note { margin-top: 14px; padding: 12px; display: flex; flex-wrap: wrap; gap: 5px 8px; border: 1px solid rgba(16,16,15,.12); border-radius: 12px; font-size: 12px; line-height: 1.4; }
 .size-guide-fit-note strong { color: var(--sunrise); }
-.size-guide-more { width: max-content; margin: 22px 0 0 auto; padding-bottom: 4px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid currentColor; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.size-guide-dialog-footer { flex: none; padding: 12px 30px 16px; display: flex; justify-content: flex-end; border-top: 1px solid rgba(16,16,15,.12); background: var(--paper); }
+.size-guide-more { width: max-content; margin: 0; padding-bottom: 4px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid currentColor; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
 .product-add-button { width: 100%; min-height: 54px; margin: 6px 0 30px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 999px; background: var(--ink); color: var(--white); cursor: pointer; font: 11px/1 "Courier New", monospace; transition: background .3s ease, color .3s ease, transform .35s var(--ease-editorial); }
 .product-add-button:hover { transform: translateY(-2px); background: var(--voltage); color: var(--ink); }
 .product-add-button:disabled { cursor: not-allowed; opacity: .72; }
@@ -617,18 +619,21 @@ img { display: block; max-width: 100%; }
   .menu-trigger { justify-self: start; font: 10px/1 "Courier New", monospace; }
   .hero-copy { padding: 150px 20px 52px; }
   .hero-copy h1 { font-size: clamp(50px,15vw,74px); }
-  .size-guide-backdrop { padding: 12px; }
-  .size-guide-dialog { max-height: calc(100svh - 24px); padding: 22px 16px; border-radius: 14px; }
-  .size-guide-dialog-header { gap: 12px; }
-  .size-guide-dialog-header h2 { font-size: 38px; }
-  .size-guide-close { width: 36px; height: 36px; }
-  .size-guide-unit-tabs { margin-top: 18px; }
-  .size-guide-unit-tabs button { min-width: 68px; min-height: 36px; }
+  .size-guide-backdrop { padding: 16px; }
+  .size-guide-dialog { width: 100%; max-height: min(560px,calc(100svh - 72px)); border-radius: 14px; }
+  .size-guide-dialog-scroll { padding: 18px 14px 14px; }
+  .size-guide-dialog-header { gap: 10px; }
+  .size-guide-dialog-header h2 { font-size: 32px; }
+  .size-guide-dialog-header > div > p:last-child { font-size: 11px; }
+  .size-guide-close { width: 34px; height: 34px; font-size: 20px; }
+  .size-guide-unit-tabs { margin-top: 14px; }
+  .size-guide-unit-tabs button { min-width: 64px; min-height: 34px; }
   .size-guide-table-wrap table { min-width: 0; table-layout: fixed; font-size: 11px; }
-  .size-guide-table-wrap th, .size-guide-table-wrap td { padding: 13px 4px; }
+  .size-guide-table-wrap th, .size-guide-table-wrap td { padding: 10px 3px; }
   .size-guide-table-wrap thead th { font-size: 8px; line-height: 1.25; white-space: normal; }
-  .size-guide-table-wrap th:first-child { width: 46px; }
-  .size-guide-fit-note { font-size: 12px; }
+  .size-guide-table-wrap th:first-child { width: 42px; }
+  .size-guide-fit-note { font-size: 11px; }
+  .size-guide-dialog-footer { padding: 11px 14px 13px; }
   .hero-intro { max-width: 88%; }
   .hero-actions { width: 100%; flex-direction: column; align-items: stretch; }
   .scroll-orbit { width: 72px; height: 72px; right: 16px; bottom: 18px; }

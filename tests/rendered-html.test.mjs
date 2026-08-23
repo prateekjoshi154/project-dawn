@@ -121,6 +121,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(sizeGuideModal, /event\.key === "Escape"/);
   assert.match(sizeGuideModal, /event\.key !== "Tab"/);
   assert.match(sizeGuideModal, /returnTarget\?\.focus/);
+  assert.match(sizeGuideModal, /createPortal/);
+  assert.match(sizeGuideModal, /document\.body/);
+  assert.match(sizeGuideModal, /size-guide-dialog-scroll/);
+  assert.match(sizeGuideModal, /size-guide-dialog-footer/);
   assert.match(sizeGuideModal, /href="\/help\/size-guide"/);
   assert.match(sizeGuideModal, /VIEW MORE DETAILS/);
   assert.match(sizeGuideModal, /INCHES/);
@@ -187,6 +191,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.size-options button \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
   assert.match(globalStyles, /\.size-guide-backdrop/);
   assert.match(globalStyles, /\.size-guide-dialog/);
+  assert.match(globalStyles, /\.size-guide-dialog-scroll \{[^}]*overflow-y: auto/);
+  assert.match(globalStyles, /\.size-guide-dialog-footer/);
   assert.match(globalStyles, /\.announcement \{[^}]*background: #252433;[^}]*color: #f8f5ee;[^}]*font-size: 14px/);
   assert.match(globalStyles, /\.announcement-set i \{[^}]*color: #d7866c/);
   assert.match(globalStyles, /\.available-offers-product/);

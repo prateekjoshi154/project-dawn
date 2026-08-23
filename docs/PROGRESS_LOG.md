@@ -2940,3 +2940,14 @@ At the end of every future checklist step:
 - Changed the lime strip to midnight navy with warm-white DM Serif Display text
   and dusty-terracotta star separators.
 - Kept the existing marquee behaviour and reduced-motion safeguard unchanged.
+
+### 23 August 2026 - Size guide viewport-centering correction
+
+- Portalled the product Size Guide dialog to the document body so the animated
+  product route can no longer make it position against a page section. It now
+  opens in the viewport centre at every page scroll position.
+- Reduced the desktop and mobile dialog footprint, made its main content
+  internally scrollable and kept `View more details` in a persistent footer.
+- Preserved backdrop, close-button and Escape dismissal, keyboard focus trap,
+  trigger-focus restoration and body scroll lock. No product, variant,
+  inventory, BAG, discount, checkout or payment logic changed.
