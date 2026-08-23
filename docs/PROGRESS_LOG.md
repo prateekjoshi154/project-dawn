@@ -2951,3 +2951,12 @@ At the end of every future checklist step:
 - Preserved backdrop, close-button and Escape dismissal, keyboard focus trap,
   trigger-focus restoration and body scroll lock. No product, variant,
   inventory, BAG, discount, checkout or payment logic changed.
+
+### 24 August 2026 - Full product gallery retrieval
+
+- Added a focused Shopify product-detail query that reads up to 50 product
+  images, allowing later colour-tagged media to reach the product gallery.
+- Kept catalogue, collection and product-card queries capped at 12 images so
+  home and listing payloads do not grow.
+- Preserved the existing variant, live inventory, quick-add, BAG, checkout and
+  optional `dawn.card_image` Admin/Shopify product-card paths unchanged.

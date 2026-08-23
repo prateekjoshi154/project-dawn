@@ -7,6 +7,7 @@ import {
 import {
   getShopifyCatalogPage,
   getShopifyCollection,
+  getShopifyProductDetail,
   type ShopifyCatalogProduct,
   type ShopifyImage,
 } from "./shopify/catalog.server.ts";
@@ -394,12 +395,34 @@ export async function getStorefrontProducts() {
 }
 
 export async function getStorefrontProductBySlug(slug: string) {
+  try {
+    const detail = await getShopifyProductDetail(slug);
+    if (detail.product) {
+      return mapShopifyProduct(
+        detail.product,
+        findFallbackProduct(detail.product),
+      );
+    }
+  } catch {
+    console.warn(`Shopify product detail unavailable for ${slug}; using catalogue data.`);
+  }
+
   const products = await getStorefrontProducts();
-  return products.find(
-    (product) =>
-      product.slug === slug ||
-      product.shopify?.handle === slug,
+  const product = products.find(
+    (candidate) =>
+      candidate.slug === slug ||
+      candidate.shopify?.handle === slug,
   );
+  if (!product?.shopify?.handle || product.shopify.handle === slug) return product;
+
+  try {
+    const detail = await getShopifyProductDetail(product.shopify.handle);
+    return detail.product
+      ? mapShopifyProduct(detail.product, findFallbackProduct(detail.product))
+      : product;
+  } catch {
+    return product;
+  }
 }
 
 export async function getStorefrontCollection(handle: string) {

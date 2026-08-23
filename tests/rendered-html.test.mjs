@@ -435,6 +435,9 @@ test("uses a typed server-first Shopify Storefront client", async () => {
   assert.match(catalogue, /swatch \{ color \}/);
   assert.match(catalogue, /material: metafield\(namespace: "custom", key: "material"\)/);
   assert.match(catalogue, /detailLines: metafield\(namespace: "custom", key: "detail_lines"\)/);
+  assert.match(catalogue, /query DawnProductDetail\(\$handle: String!\)/);
+  assert.match(catalogue, /DawnProductDetail[\s\S]*?images\(first: 50\)/);
+  assert.equal((catalogue.match(/images\(first: 12\)/g) ?? []).length, 2);
   assert.match(catalogue, /cache: "no-store"/);
   assert.match(verificationScript, /getShopifyCatalogPage/);
   assert.match(verificationScript, /catalogueGate/);

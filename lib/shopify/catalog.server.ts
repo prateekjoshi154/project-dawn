@@ -108,6 +108,10 @@ export type ShopifyCollectionPage = {
   } | null;
 };
 
+export type ShopifyProductDetail = {
+  product: ShopifyCatalogProduct | null;
+};
+
 const CATALOG_PRODUCTS_QUERY = `#graphql
   query DawnCatalogProducts($first: Int!, $after: String) {
     products(first: $first, after: $after, sortKey: CREATED_AT, reverse: true) {
@@ -196,6 +200,55 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
   }
 `;
 
+const PRODUCT_DETAIL_QUERY = `#graphql
+  query DawnProductDetail($handle: String!) {
+    product(handle: $handle) {
+      id
+      handle
+      title
+      description
+      descriptionHtml
+      productType
+      availableForSale
+      badge: metafield(namespace: "custom", key: "badge") { value }
+      material: metafield(namespace: "custom", key: "material") { value }
+      fit: metafield(namespace: "custom", key: "fit") { value }
+      care: metafield(namespace: "custom", key: "care") { value }
+      detailLines: metafield(namespace: "custom", key: "detail_lines") { value }
+      cardImage: metafield(namespace: "dawn", key: "card_image") {
+        reference {
+          ... on MediaImage {
+            id
+            image { id url altText width height }
+          }
+        }
+      }
+      featuredImage { id url altText width height }
+      collections(first: 12) { nodes { id handle title } }
+      images(first: 50) {
+        nodes { id url altText width height }
+      }
+      options {
+        name
+        optionValues { name swatch { color } }
+      }
+      seo { title description }
+      variants(first: 50) {
+        nodes {
+          id
+          title
+          availableForSale
+          quantityAvailable
+          selectedOptions { name value }
+          price { amount currencyCode }
+          compareAtPrice { amount currencyCode }
+          image { id url altText width height }
+        }
+      }
+    }
+  }
+`;
+
 const CONNECTION_SUMMARY_QUERY = `#graphql
   query DawnShopifyConnectionSummary {
     shop {
@@ -273,6 +326,14 @@ export function getShopifyConnectionSummary() {
     {
       cache: "no-store",
     },
+  );
+}
+
+export function getShopifyProductDetail(handle: string) {
+  return shopifyStorefrontRequest<ShopifyProductDetail, { handle: string }>(
+    PRODUCT_DETAIL_QUERY,
+    { handle },
+    { cache: "no-store" },
   );
 }
 
