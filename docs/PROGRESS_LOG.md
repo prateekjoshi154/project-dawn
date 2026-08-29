@@ -2969,3 +2969,9 @@ At the end of every future checklist step:
 - Retained `new-drop` and newest-product fallbacks for continuity if the Home
   page collection is unavailable. Product cards, inventory, BAG and checkout
   logic are unchanged.
+# 2026-08-29 — Newsreader typography and compact product purchase panel
+
+- Replaced DM Serif Display with the approved Newsreader heading font across the storefront and DAWN admin while retaining Manrope for navigation, prices, descriptions, options and buttons.
+- Reduced product-title sizing and kept product names on one line on desktop and mobile.
+- Removed the colour/size section dividers and tightened vertical spacing without reducing option-label text.
+- Kept colour choices in one horizontally scrollable row and retained Shopify-driven sizes, variant availability, BAG and checkout behavior unchanged.

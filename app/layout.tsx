@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Manrope } from "next/font/google";
+import { Manrope, Newsreader } from "next/font/google";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
@@ -15,10 +15,10 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const dmSerifDisplay = DM_Serif_Display({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-dm-serif-display",
+  weight: ["400", "500", "600"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-IN">
-      <body className={`${manrope.variable} ${dmSerifDisplay.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
+      <body className={`${manrope.variable} ${newsreader.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
     </html>
   );
 }
