@@ -14,7 +14,9 @@ export default async function ShopPage({
   const query = await searchParams;
   const [allProducts, collection, sections] = await Promise.all([
     getStorefrontProducts(),
-    getStorefrontCollection("new-drop").catch(() => null),
+    getStorefrontCollection("frontpage")
+      .catch(() => null)
+      .then((frontpage) => frontpage ?? getStorefrontCollection("new-drop").catch(() => null)),
     getContentForStorefrontRequest(`shop/${MAIN_SHOP_PAGE_HANDLE}`, query["dawn-preview"] === "1"),
   ]);
   const products = collection?.products ?? allProducts;

@@ -52,6 +52,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   ]);
 
   assert.match(page, /<Storefront products=\{products\} sections=\{sections\}/);
+  assert.match(page, /getStorefrontCollection\("frontpage"\)/);
   assert.match(page, /getStorefrontCollection\("new-drop"\)/);
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);

@@ -2960,3 +2960,12 @@ At the end of every future checklist step:
   home and listing payloads do not grow.
 - Preserved the existing variant, live inventory, quick-add, BAG, checkout and
   optional `dawn.card_image` Admin/Shopify product-card paths unchanged.
+
+### 29 August 2026 - Shopify Home page collection ordering
+
+- Pointed the storefront home page and `/shop` at Shopify's existing
+  `frontpage` ("Home page") collection, so its Manual sort order controls the
+  displayed product-card order.
+- Retained `new-drop` and newest-product fallbacks for continuity if the Home
+  page collection is unavailable. Product cards, inventory, BAG and checkout
+  logic are unchanged.
