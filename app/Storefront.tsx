@@ -53,7 +53,7 @@ export default function Storefront({
         </picture>
         <div className="hero-shade" />
         <div className="hero-copy">
-          <p className="eyebrow">{hero?.eyebrow || "DROP 001 / FIRST LIGHT"}</p>
+          <p className="eyebrow">{hero?.eyebrow || "Drop 001 / First Light"}</p>
           <h1 id="hero-title">{hero?.title || <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
           <p className="hero-intro">{hero?.body || "A real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home."}</p>
           <div className="hero-actions">
@@ -68,8 +68,8 @@ export default function Storefront({
 
       <div className="motion-marquee" aria-hidden="true">
         <div className="motion-marquee-track">
-          <span>HEAVYWEIGHT / ORIGINAL / INDIA-FIRST / DROP 001 / </span>
-          <span>HEAVYWEIGHT / ORIGINAL / INDIA-FIRST / DROP 001 / </span>
+          <span>Heavyweight / Original / India-first / Drop 001 / </span>
+          <span>Heavyweight / Original / India-first / Drop 001 / </span>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ export default function Storefront({
 
       <section className="shop-section" id="shop" aria-labelledby="shop-title">
         <div className="section-heading" data-reveal>
-          <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">DROP 001 / FIRST LIGHT</h2></div>
+          <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">Drop 001 / First Light</h2></div>
           <div className="section-side"><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
         <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>

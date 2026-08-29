@@ -1142,7 +1142,7 @@
 
 .admin-app :is(h1, h2, h3),
 .admin-login-page :is(h1, h2, h3) {
-  font-family: var(--font-newsreader), Georgia, serif !important;
+  font-family: var(--font-spectral), Georgia, serif !important;
   font-weight: 400;
 }
 

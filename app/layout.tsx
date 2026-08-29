@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Newsreader } from "next/font/google";
+import { Manrope, Spectral } from "next/font/google";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
@@ -15,10 +15,10 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const spectral = Spectral({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-newsreader",
+  variable: "--font-spectral",
   display: "swap",
 });
 
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-IN">
-      <body className={`${manrope.variable} ${newsreader.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
+      <body className={`${manrope.variable} ${spectral.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
     </html>
   );
 }
