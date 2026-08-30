@@ -4,9 +4,9 @@ This is the human-readable activity history. It records pages visited and
 operations performed without storing secrets, private addresses, customer
 data, or payment data.
 
-## 30 August 2026 - Spectral typography and storefront rhythm
+## 30 August 2026 - Marcellus typography and storefront rhythm
 
-- Replaced the storefront and DAWN Admin heading face with approved Spectral,
+- Replaced the storefront and DAWN Admin heading face with approved Marcellus,
   while retaining Manrope for navigation, product details, prices, options and
   controls. Next's local font pipeline keeps the font subset self-hosted.
 - Reduced the shared collection-title scale so current and future `/shop/*`
@@ -14,12 +14,14 @@ data, or payment data.
 - Tightened the product description-to-choice spacing and added safe vertical
   clearance around horizontal colour swatches so the selected-ring outline is
   never clipped on desktop or mobile.
-- Restyled the home moving strip with Spectral and title case, and changed the
+- Restyled the home moving strip with Marcellus and title case, and changed the
   default home capsule label to title case. No Shopify, inventory, BAG,
   discount, checkout, payment or API logic changed.
-- Refined the approved Spectral treatment to its lighter 400 weight across
+- Refined the approved heading treatment to its lighter 400 weight across
   storefront and Admin headings. The product "Other pieces." heading is now
   title case and smaller on desktop and mobile. No commerce behavior changed.
+- Corrected the static home design-process copy to `240 GSM heavyweight cotton`.
+  Product data, Shopify inventory and commerce behavior were not changed.
 
 ## 27 July 2026 - Shopify Headless foundation
 

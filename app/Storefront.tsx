@@ -115,7 +115,7 @@ export default function Storefront({
           <article data-reveal>
             <p>01 / THE GARMENT</p>
             <h2>WEIGHT YOU CAN FEEL.</h2>
-            <span>230 GSM compact cotton, dropped shoulders and an oversized shape designed to hold its line through everyday wear.</span>
+            <span>240 GSM heavyweight cotton, dropped shoulders and an oversized shape designed to hold its line through everyday wear.</span>
           </article>
           <article data-reveal>
             <p>02 / THE IMAGE</p>
