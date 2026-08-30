@@ -30,8 +30,11 @@ export const metadata: Metadata = {
   },
   description: "A temporary working concept for an original Pan-India streetwear label.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/images/dawn-sunrise-white.svg", type: "image/svg+xml" },
+      { url: "/images/dawn-sunrise-white.png", type: "image/png" },
+    ],
+    shortcut: "/images/dawn-sunrise-white.svg",
   },
   openGraph: {
     title: "DAWN — Originals for Everyday India",
