@@ -787,7 +787,7 @@ img { display: block; max-width: 100%; }
   .mobile-menu nav a { padding: 15px 0; font-size: 30px; }
 }
 
-/* Approved customer-facing typography system: Instrument Serif + Manrope. */
+/* Approved customer-facing typography system: Source Serif 4 Medium + Manrope. */
 body.font-system,
 body.font-system * {
   font-family: var(--font-manrope), Arial, sans-serif !important;
@@ -808,8 +808,8 @@ body.font-system :is(
   .kinetic-letter,
   .afterlight-end-word
 ) {
-  font-family: var(--font-instrument-serif), Georgia, serif !important;
-  font-weight: 400;
+  font-family: var(--font-source-serif), Georgia, serif !important;
+  font-weight: 500;
 }
 
 .desktop-nav,

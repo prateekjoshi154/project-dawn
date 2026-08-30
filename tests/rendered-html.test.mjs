@@ -57,10 +57,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
-  assert.match(layout, /Instrument_Serif, Manrope/);
+  assert.match(layout, /Manrope, Source_Serif_4/);
   assert.match(layout, /variable: "--font-manrope"/);
-  assert.match(layout, /variable: "--font-instrument-serif"/);
-  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{instrumentSerif\.variable\} font-system`\}/);
+  assert.match(layout, /variable: "--font-source-serif"/);
+  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{sourceSerif\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
@@ -182,10 +182,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
   assert.match(globalStyles, /\.shop-section \{ padding-top: 28px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding-top: 28px; \}/);
-  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(32px,3\.8vw,48px\); \}/);
+  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(40px,5vw,70px\); \}/);
   assert.match(globalStyles, /font-weight: 400;/);
   assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
-  assert.match(globalStyles, /--font-instrument-serif/);
+  assert.match(globalStyles, /--font-source-serif/);
   assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(34px,2\.65vw,44px\)[^}]*white-space: nowrap/);
   assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(27px,7\.2vw,32px\)[^}]*white-space: nowrap/);
   assert.match(globalStyles, /\.product-choice \{ padding: 6px 0; border-top: 0; \}/);
@@ -202,7 +202,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.available-offers-product/);
   assert.match(globalStyles, /\.discount-code-form/);
   assert.match(adminStyles, /--font-manrope/);
-  assert.match(adminStyles, /--font-instrument-serif/);
+  assert.match(adminStyles, /--font-source-serif/);
   assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(38px,4\.6vw,56px\); \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);

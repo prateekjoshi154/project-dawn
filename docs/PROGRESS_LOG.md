@@ -4,9 +4,10 @@ This is the human-readable activity history. It records pages visited and
 operations performed without storing secrets, private addresses, customer
 data, or payment data.
 
-## 30 August 2026 - Instrument Serif typography and storefront rhythm
+## 30 August 2026 - Source Serif 4 typography and storefront rhythm
 
-- Replaced the storefront and DAWN Admin heading face with approved Instrument Serif,
+- Replaced the storefront and DAWN Admin heading face with approved Source Serif 4
+  Medium,
   while retaining Manrope for navigation, product details, prices, options and
   controls. Next's local font pipeline keeps the font subset self-hosted.
 - Reduced the shared collection-title scale so current and future `/shop/*`
@@ -22,9 +23,9 @@ data, or payment data.
   title case and smaller on desktop and mobile. No commerce behavior changed.
 - Corrected the static home design-process copy to `240 GSM heavyweight cotton`.
   Product data, Shopify inventory and commerce behavior were not changed.
-- Reduced the shared Instrument Serif heading scale and relaxed its line rhythm
-  so headings retain the approved refined proportions without appearing tall or
-  stretched. Manrope and all commerce behavior remain unchanged.
+- Replaced the tall Instrument Serif heading treatment with Source Serif 4 Medium:
+  a more natural-width, compact serif paired with Manrope. All commerce behavior
+  remains unchanged.
 
 ## 27 July 2026 - Shopify Headless foundation
 

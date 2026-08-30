@@ -1142,8 +1142,8 @@
 
 .admin-app :is(h1, h2, h3),
 .admin-login-page :is(h1, h2, h3) {
-  font-family: var(--font-instrument-serif), Georgia, serif !important;
-  font-weight: 400;
+  font-family: var(--font-source-serif), Georgia, serif !important;
+  font-weight: 500;
 }
 
 .admin-page-heading h1 { font-size: clamp(38px,4.6vw,56px); }
