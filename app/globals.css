@@ -787,7 +787,7 @@ img { display: block; max-width: 100%; }
   .mobile-menu nav a { padding: 15px 0; font-size: 30px; }
 }
 
-/* Approved customer-facing typography system: Marcellus + Manrope. */
+/* Approved customer-facing typography system: Instrument Serif + Manrope. */
 body.font-system,
 body.font-system * {
   font-family: var(--font-manrope), Arial, sans-serif !important;
@@ -808,7 +808,7 @@ body.font-system :is(
   .kinetic-letter,
   .afterlight-end-word
 ) {
-  font-family: var(--font-marcellus), Georgia, serif !important;
+  font-family: var(--font-instrument-serif), Georgia, serif !important;
   font-weight: 400;
 }
 
@@ -833,10 +833,10 @@ body.font-system :is(
 .footer-socials p,
 .footer-bottom { font-size: 11px; }
 
-.hero-copy h1 { font-size: clamp(52px,6.6vw,96px); line-height: .9; letter-spacing: -.035em; }
+.hero-copy h1 { font-size: clamp(48px,6.1vw,88px); line-height: .96; letter-spacing: -.01em; }
 .section-heading h2,
-.trust-title h2 { font-size: clamp(42px,5.2vw,76px); line-height: .94; letter-spacing: -.03em; }
-.collection-worlds-heading h2 { font-size: clamp(50px,6.8vw,98px); line-height: .9; letter-spacing: -.035em; }
+.trust-title h2 { font-size: clamp(40px,4.8vw,70px); line-height: .98; letter-spacing: -.01em; }
+.collection-worlds-heading h2 { font-size: clamp(46px,6.1vw,88px); line-height: .96; letter-spacing: -.01em; }
 .world-copy strong { font-size: clamp(26px,2.4vw,38px); line-height: .98; letter-spacing: -.02em; }
 .takeover-chapters h2 { font-size: clamp(44px,5vw,72px); line-height: .92; letter-spacing: -.03em; }
 .afterlight-teaser-copy h2 { font-size: clamp(60px,9vw,130px); line-height: .84; letter-spacing: -.04em; }
@@ -844,12 +844,12 @@ body.font-system :is(
 .signup h2 { font-size: clamp(68px,10vw,150px); line-height: .88; letter-spacing: -.04em; }
 .catalog-banner-copy h1,
 .catalog-hero h1,
-.utility-hero h1 { font-size: clamp(44px,6.2vw,88px); line-height: .9; letter-spacing: -.03em; }
+.utility-hero h1 { font-size: clamp(40px,5.7vw,80px); line-height: .96; letter-spacing: -.01em; }
 .catalog-page.is-shop-compact .catalog-banner-copy h1,
-.catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(42px,5.4vw,74px); }
+.catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(38px,5vw,68px); }
 .catalog-group-heading h2 { font-size: clamp(38px,5vw,70px); line-height: .92; letter-spacing: -.03em; }
 .product-buy-panel { padding-top: 18px; }
-.product-buy-panel h1 { max-width: none; margin: 0 0 8px; overflow: visible; font-size: clamp(38px,2.9vw,48px); line-height: 1; letter-spacing: -.025em; white-space: nowrap; }
+.product-buy-panel h1 { max-width: none; margin: 0 0 8px; overflow: visible; font-size: clamp(34px,2.65vw,44px); line-height: 1.04; letter-spacing: -.01em; white-space: nowrap; }
 .product-price { margin: 10px 0 14px; font-size: 16px; line-height: 1.3; }
 .product-price .tax-note { font-size: 10px; letter-spacing: .015em; }
 .product-description { margin-bottom: 10px; font-size: 15px; line-height: 1.5; }
@@ -860,7 +860,7 @@ body.font-system :is(
 .colour-options::-webkit-scrollbar { display: none; }
 .colour-options button { gap: 6px; }
 .product-add-button { min-height: 52px; margin: 6px 0 20px; font-size: 13px; }
-.related-section .section-heading h2 { font-size: clamp(44px,5.5vw,78px); }
+.related-section .section-heading h2 { font-size: clamp(40px,5vw,70px); }
 .studio-hero-copy h1 { font-size: clamp(92px,16vw,230px); line-height: .72; letter-spacing: -.045em; }
 .studio-intro h2,
 .studio-material-copy h2 { font-size: clamp(50px,6vw,86px); line-height: .9; letter-spacing: -.035em; }
@@ -939,15 +939,15 @@ body.font-system :is(
 /* Final compact product/home section rhythm. */
 .shop-section { padding-top: 28px; }
 .shop-section .section-heading { margin-bottom: 26px; gap: 20px; }
-.shop-section .section-heading h2 { font-size: clamp(36px,4.4vw,62px); }
+.shop-section .section-heading h2 { font-size: clamp(34px,4vw,56px); }
 .related-section { padding-top: 28px; }
 .related-section .section-heading { margin-bottom: 28px; }
-.related-section .section-heading h2 { font-size: clamp(32px,3.8vw,48px); }
+.related-section .section-heading h2 { font-size: clamp(30px,3.5vw,44px); }
 
 @media (max-width: 680px) {
   .desktop-nav,
   .header-actions { font-size: 11px; }
-  .hero-copy h1 { font-size: clamp(44px,12vw,58px); line-height: .94; }
+  .hero-copy h1 { font-size: clamp(40px,11vw,52px); line-height: .98; }
   .section-heading h2,
   .trust-title h2,
   .collection-worlds-heading h2 { font-size: clamp(38px,11vw,50px); line-height: .96; }
@@ -958,7 +958,7 @@ body.font-system :is(
   .catalog-hero h1,
   .utility-hero h1,
   .catalog-page.is-shop-compact .catalog-banner-copy h1,
-  .catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(36px,9vw,48px); line-height: .94; }
+  .catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(34px,8.5vw,44px); line-height: .98; }
   .catalog-group-heading h2,
   .catalog-page.is-shop-compact .catalog-group-heading h2 { font-size: clamp(34px,10vw,44px); }
   .gallery-toolbar { min-height: 42px; }
@@ -966,7 +966,7 @@ body.font-system :is(
   .product-photo-scroller button > .gallery-media { height: 72px; }
   .product-photo-scroller button > span:last-child { padding: 6px 3px 8px; font-size: 10px; }
   .product-buy-panel { padding: 16px 4px 14px; }
-  .product-buy-panel h1 { max-width: none; margin: 0 0 6px; font-size: clamp(28px,7.6vw,34px); line-height: 1; white-space: nowrap; }
+  .product-buy-panel h1 { max-width: none; margin: 0 0 6px; font-size: clamp(27px,7.2vw,32px); line-height: 1.04; white-space: nowrap; }
   .product-price { margin: 8px 0 10px; font-size: 16px; }
   .product-price .tax-note { width: auto; margin-top: 0; font-size: 10px; }
   .product-description { margin-bottom: 8px; font-size: 14px; line-height: 1.45; }
@@ -979,10 +979,10 @@ body.font-system :is(
   .product-add-button { min-height: 50px; margin: 7px 0 16px; font-size: 13px; }
   .shop-section { padding-top: 22px; }
   .shop-section .section-heading { margin-bottom: 22px; gap: 16px; }
-  .shop-section .section-heading h2 { font-size: clamp(32px,9.5vw,40px); }
+  .shop-section .section-heading h2 { font-size: clamp(30px,8.8vw,37px); }
   .related-section { padding-top: 22px; }
   .related-section .section-heading { margin-bottom: 22px; gap: 16px; }
-  .related-section .section-heading h2 { font-size: clamp(29px,8vw,34px); }
+  .related-section .section-heading h2 { font-size: clamp(27px,7.5vw,32px); }
   .studio-hero-copy h1 { font-size: clamp(72px,22vw,104px); line-height: .76; }
   .studio-intro h2,
   .studio-material-copy h2,

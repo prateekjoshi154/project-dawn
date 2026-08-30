@@ -57,10 +57,10 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
-  assert.match(layout, /Manrope, Marcellus/);
+  assert.match(layout, /Instrument_Serif, Manrope/);
   assert.match(layout, /variable: "--font-manrope"/);
-  assert.match(layout, /variable: "--font-marcellus"/);
-  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{marcellus\.variable\} font-system`\}/);
+  assert.match(layout, /variable: "--font-instrument-serif"/);
+  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{instrumentSerif\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
   assert.match(storefront, /home-takeover/);
   assert.match(storefront, /takeover\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
@@ -185,9 +185,9 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(32px,3\.8vw,48px\); \}/);
   assert.match(globalStyles, /font-weight: 400;/);
   assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
-  assert.match(globalStyles, /--font-marcellus/);
-  assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(38px,2\.9vw,48px\)[^}]*white-space: nowrap/);
-  assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(28px,7\.6vw,34px\)[^}]*white-space: nowrap/);
+  assert.match(globalStyles, /--font-instrument-serif/);
+  assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(34px,2\.65vw,44px\)[^}]*white-space: nowrap/);
+  assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(27px,7\.2vw,32px\)[^}]*white-space: nowrap/);
   assert.match(globalStyles, /\.product-choice \{ padding: 6px 0; border-top: 0; \}/);
   assert.match(globalStyles, /\.colour-options \{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/);
   assert.match(globalStyles, /\.product-photo-scroller button > \.gallery-media \{ height: 72px; \}/);
@@ -202,8 +202,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.available-offers-product/);
   assert.match(globalStyles, /\.discount-code-form/);
   assert.match(adminStyles, /--font-manrope/);
-  assert.match(adminStyles, /--font-marcellus/);
-  assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(42px,5vw,62px\); \}/);
+  assert.match(adminStyles, /--font-instrument-serif/);
+  assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(38px,4\.6vw,56px\); \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
   assert.match(commerceShell, /navigation\.map/);

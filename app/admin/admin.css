@@ -1142,11 +1142,11 @@
 
 .admin-app :is(h1, h2, h3),
 .admin-login-page :is(h1, h2, h3) {
-  font-family: var(--font-marcellus), Georgia, serif !important;
+  font-family: var(--font-instrument-serif), Georgia, serif !important;
   font-weight: 400;
 }
 
-.admin-page-heading h1 { font-size: clamp(42px,5vw,62px); }
+.admin-page-heading h1 { font-size: clamp(38px,4.6vw,56px); }
 .admin-panel-heading h2 { font-size: 23px; }
 .admin-form-intro h2 { font-size: 25px; }
 .admin-login-card h1 { font-size: 48px; }

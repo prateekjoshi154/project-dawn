@@ -4,9 +4,9 @@ This is the human-readable activity history. It records pages visited and
 operations performed without storing secrets, private addresses, customer
 data, or payment data.
 
-## 30 August 2026 - Marcellus typography and storefront rhythm
+## 30 August 2026 - Instrument Serif typography and storefront rhythm
 
-- Replaced the storefront and DAWN Admin heading face with approved Marcellus,
+- Replaced the storefront and DAWN Admin heading face with approved Instrument Serif,
   while retaining Manrope for navigation, product details, prices, options and
   controls. Next's local font pipeline keeps the font subset self-hosted.
 - Reduced the shared collection-title scale so current and future `/shop/*`
@@ -22,6 +22,9 @@ data, or payment data.
   title case and smaller on desktop and mobile. No commerce behavior changed.
 - Corrected the static home design-process copy to `240 GSM heavyweight cotton`.
   Product data, Shopify inventory and commerce behavior were not changed.
+- Reduced the shared Instrument Serif heading scale and relaxed its line rhythm
+  so headings retain the approved refined proportions without appearing tall or
+  stretched. Manrope and all commerce behavior remain unchanged.
 
 ## 27 July 2026 - Shopify Headless foundation
 
