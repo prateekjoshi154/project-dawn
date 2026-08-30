@@ -12,7 +12,9 @@
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://dawnclothing.in",
     "NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN": "18f0ev-51.myshopify.com",
-    "SHOPIFY_STOREFRONT_API_VERSION": "2026-07"
+    "SHOPIFY_STOREFRONT_API_VERSION": "2026-07",
+    "SHOPIFY_CART_ENABLED": "true",
+    "SHOPIFY_CHECKOUT_ENABLED": "true"
   },
   "secrets": {
     "required": [
