@@ -182,7 +182,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
   assert.match(globalStyles, /\.shop-section \{ padding-top: 28px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding-top: 28px; \}/);
-  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(34px,4\.2vw,54px\); \}/);
+  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(32px,3\.8vw,48px\); \}/);
+  assert.match(globalStyles, /font-weight: 400;/);
   assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
   assert.match(globalStyles, /--font-spectral/);
   assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(38px,2\.9vw,48px\)[^}]*white-space: nowrap/);

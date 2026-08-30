@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       />
       <ProductDetail product={product} />
       <section className="related-section">
-        <div className="section-heading" data-reveal><div><p className="eyebrow dark">KEEP LOOKING</p><h2>OTHER PIECES.</h2></div><LinkToShop /></div>
+        <div className="section-heading" data-reveal><div><p className="eyebrow dark">KEEP LOOKING</p><h2>Other pieces.</h2></div><LinkToShop /></div>
         <div className="product-grid related-grid">{related.map((candidate, index) => <ProductCard product={candidate} index={index} key={candidate.id} />)}</div>
       </section>
     </main>

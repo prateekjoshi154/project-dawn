@@ -17,6 +17,9 @@ data, or payment data.
 - Restyled the home moving strip with Spectral and title case, and changed the
   default home capsule label to title case. No Shopify, inventory, BAG,
   discount, checkout, payment or API logic changed.
+- Refined the approved Spectral treatment to its lighter 400 weight across
+  storefront and Admin headings. The product "Other pieces." heading is now
+  title case and smaller on desktop and mobile. No commerce behavior changed.
 
 ## 27 July 2026 - Shopify Headless foundation
 
