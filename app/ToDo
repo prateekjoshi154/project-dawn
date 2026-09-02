@@ -1,0 +1,38 @@
+1. DAWN – First Page: Add a subtle jitter/lag effect to the UI so the page intentionally feels slightly glitchy/laggy. Make the necessary UI changes to support this effect.
+
+2. Footer – Help Section
+
+The footer in the Help section looks fine overall. However, across the pages, the following links are currently appearing twice:
+
+- About Us
+- Size Guide
+- Shipping Policy
+- Return / Exchange
+- Terms & Conditions
+- Contact Us
+
+Remove the duplicate links** so that each item appears only once.
+
+Also, improve the overall UI/placement of the footer, including the positioning and spacing of the Help links and social media handles/icons, so the footer looks cleaner, more balanced, and consistent across all pages.
+
+3. Order Tracking Page: Add a dedicated Track Order page.
+   - Customer should be able to enter their Order Number and Email ID.
+   - Use these details to query the Shopify API and retrieve the order/fulfillment information.
+   - From the Shopify response, get the courier/shipment tracking details.
+   - Then call the relevant courier/shipping API to fetch the latest tracking status.
+   - Display the tracking information clearly on the DAWN website, including order status, shipment status, tracking number, courier name and the latest available tracking updates.
+   - Make sure the customer only sees tracking information for the order associated with the provided Order Number + Email ID.
+
+4. Idea Behind DAWN Page: Add a dedicated “Idea Behind DAWN” page that explains the concept and direction,structure  of the brand and where it is heading.
+
+   Currently, we have:
+   - T-shirts
+   - Hoodies (Upcoming)
+   Later, we plan to introduce sub-types within each category.
+
+   For example, under T-shirts:
+   - Original
+   - Afterlight
+   - Studio
+   - Multiple future sub-brands / collections
+   The page should be designed in a way that allows us to easily add new categories, sub-types, collections, and brands in the future without redesigning the entire structure.
