@@ -29,7 +29,7 @@ export const policies = {
     sections: [
       { heading: "Orders and availability", body: "Products are subject to availability. Adding a product to your bag does not reserve it. We may cancel an order where payment fails, stock is unavailable, details are incorrect, fraud is suspected or a material listing error occurs. Any paid order cancelled by DAWN will be refunded to the original payment method." },
       { heading: "Product information", body: "We aim to show colours, images, measurements and product details accurately. Screen settings, lighting, garment washes and reasonable manufacturing tolerances can create small differences. Please review the product page and size guide before ordering." },
-      { heading: "Prices and payment", body: "The price, shipping charge, discounts and applicable taxes shown at checkout apply to your order. Payments are processed securely by Shopify and the payment provider selected at checkout." },
+      { heading: "Prices and payment", body: "The price, discounts and applicable taxes shown at checkout apply to your order. Standard shipping within India is free. Payments are processed securely by Shopify and the payment provider selected at checkout." },
       { heading: "Store use", body: "Please do not misuse the store, interfere with its security, submit fraudulent information or copy DAWN artwork, photographs, copy or branding without permission." },
       { heading: "Third-party services", body: "Shopify, payment providers and delivery partners provide parts of the shopping experience under their own terms and privacy practices. DAWN remains responsible for obligations that applicable law does not allow us to exclude." },
       { heading: "Governing law", body: "These terms are governed by the laws of India. Nothing in them limits any consumer right that cannot legally be limited. For help or a concern, email dawncares@dawnclothing.in first so we can try to resolve it quickly." },
@@ -50,7 +50,7 @@ export const policies = {
     intro: "This policy explains how DAWN prepares and delivers orders within India.",
     sections: [
       { heading: "Processing & delivery", body: "Orders are typically processed and shipped within 2–3 business days. Delivery typically takes 3–5 business days after dispatch. These timelines are estimates and can vary by delivery location or courier conditions." },
-      { heading: "Shipping charges", body: "Standard shipping is ₹99 unless a different rate or offer is clearly shown at checkout. The final delivery charge, if any, is always shown before payment." },
+      { heading: "Shipping charges", body: "Standard shipping within India is free on every order. Checkout will show shipping as free. International delivery is not available." },
       { heading: "Tracking & delivery", body: "Tracking is sent when available. Please provide a complete, accurate delivery address and be available to receive the shipment. Carrier delays, public holidays, weather and address issues can affect delivery timing." },
       { heading: "Delivery area", body: "We currently deliver within India. International delivery is not available at this time." },
       { heading: "Help with an order", body: "For delivery help, email dawncares@dawnclothing.in with your order number and the email used at checkout." },

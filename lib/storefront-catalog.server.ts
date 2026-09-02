@@ -315,6 +315,7 @@ export function mapShopifyProduct(
     fit: metafieldText(product.fit) ?? fallback?.fit ?? "Fit details coming soon",
     care: metafieldText(product.care) ?? fallback?.care ?? "Care instructions coming soon",
     details: metafieldList(product.detailLines) ?? fallback?.details ?? [],
+    tags: product.tags ?? fallback?.tags ?? [],
     seoTitle: product.seo.title?.trim() || fallback?.seoTitle,
     seoDescription:
       product.seo.description?.trim() || fallback?.seoDescription,

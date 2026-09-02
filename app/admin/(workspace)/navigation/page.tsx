@@ -7,12 +7,7 @@ import { AdminSubmitButton } from "../AdminSubmitButton";
 import { AdminNotice, AdminPageHeading, CsrfField } from "../components";
 
 const fallbackItems = [
-  "NEW DROP | /shop",
-  "T-SHIRTS | /shop/t-shirts",
-  "HOODIES | /shop/hoodies",
-  "STUDIO | /studio",
-  "AFTERLIGHT | /collections/afterlight",
-  "STORY | /story",
+  "SHOP | /shop",
   "SIZE GUIDE | /help/size-guide",
 ];
 

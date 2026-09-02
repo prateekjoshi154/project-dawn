@@ -62,9 +62,12 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(layout, /variable: "--font-source-serif"/);
   assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{sourceSerif\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
-  assert.match(storefront, /home-takeover/);
-  assert.match(storefront, /takeover\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
-  assert.match(storefront, /takeover-story/);
+  assert.match(storefront, /home-hoodie/);
+  assert.match(storefront, /The next layer is coming/);
+  assert.doesNotMatch(storefront, /home-takeover/);
+  assert.doesNotMatch(storefront, /motion-marquee/);
+  assert.doesNotMatch(storefront, /collection-worlds/);
+  assert.doesNotMatch(storefront, /afterlight-teaser/);
   assert.doesNotMatch(storefront, /manifesto-strip/);
   assert.doesNotMatch(storefront, /NOT MASS PRODUCED ENERGY/);
   assert.doesNotMatch(storefront, /Original first-drop concepts built to test graphics/);
@@ -154,7 +157,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(commerceShell, /Oversized fits for everyday streetwear/);
   assert.match(commerceShell, /240 GSM heavyweight cotton/);
   assert.match(commerceShell, /Free shipping on every order/);
-  assert.match(commerceShell, /Drop 001 available now/);
+  assert.match(commerceShell, /Hoodies upcoming/);
   assert.match(commerceShell, /aria-hidden="true">✦<\/i>/);
   assert.match(globalStyles, /html \{ overflow-x: clip;/);
   assert.match(globalStyles, /body \{ min-width: 0;[^}]*overflow-x: clip;/);
@@ -206,7 +209,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(38px,4\.6vw,56px\); \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
-  assert.match(commerceShell, /navigation\.map/);
+  assert.match(commerceShell, /menuItems\.map/);
   assert.match(commerceShell, /item\.dataset\.revealed = "true"/);
   assert.doesNotMatch(commerceShell, /classList\.add\("is-visible"\)/);
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
@@ -305,6 +308,7 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
 
   for (const href of [
     "/about",
+    "/help/size-guide",
     "/privacy-policy",
     "/terms-and-conditions",
     "/return-exchange-policy",
@@ -315,9 +319,9 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   }
   assert.match(shell, /instagram\.com\/dawnclothingin/);
   assert.match(shell, /facebook\.com\/dawnclothingin/);
-  assert.match(styles, /\.footer-policy-links \{[^}]*grid-template-columns: repeat\(6/);
+  assert.match(styles, /\.footer-columns \{[^}]*grid-template-columns: repeat\(3/);
   assert.match(styles, /@media \(max-width: 680px\)[\s\S]*?\.footer-policy-links \{ grid-template-columns: 1fr; justify-items: center/);
-  assert.match(styles, /\.footer-socials \{[^}]*justify-items: center/);
+  assert.match(styles, /\.footer-socials \{[^}]*justify-items: start/);
   assert.match(styles, /\.legal-hero h1 \{[^}]*font-weight: 700;[^}]*text-transform: none/);
   assert.match(styles, /\.legal-content h2 \{[^}]*font-weight: 700/);
 
@@ -328,7 +332,7 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(legalContent, /processed and shipped within 2–3 business days/);
   assert.match(legalContent, /takes 3–5 business days after dispatch/);
   assert.match(legalContent, /International delivery is not available/);
-  assert.match(policyPage, /<h2>\{section\.heading\}<\/h2>/);
+  assert.match(policyPage, /\{section\.heading\}/);
   assert.match(aboutPage, /Principal office address/);
   assert.match(aboutPage, /Grievance contact details/);
   assert.match(contactPage, /<ContactForm \/>/);
@@ -378,6 +382,8 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
     NEXT_PUBLIC_SITE_URL: "https://dawnclothing.in",
     NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: "18f0ev-51.myshopify.com",
     SHOPIFY_STOREFRONT_API_VERSION: "2026-07",
+    SHOPIFY_CART_ENABLED: "true",
+    SHOPIFY_CHECKOUT_ENABLED: "true",
   });
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
@@ -694,6 +700,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(tShirtsPage, /getStorefrontCollection\("t-shirts"\)/);
   assert.match(tShirtsPage, /showCategoryTabs=\{false\}/);
   assert.match(tShirtsPage, /compactShopLayout/);
+  assert.match(tShirtsPage, /department="t-shirts"/);
+  assert.match(tShirtsPage, /filterDepartment/);
+  assert.match(tShirtsPage, /emptyDepartmentCopy/);
   assert.match(hoodiesPage, /getContentForStorefrontRequest\("shop\/hoodies"/);
   assert.match(hoodiesPage, /product\.category === "hoodies"/);
   assert.match(hoodiesPage, /getStorefrontCollection\("hoodies"\)/);
@@ -802,9 +811,9 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(catalogView, /catalog-banner-overlay/);
   assert.match(catalogView, /catalog-group-heading is-overlay/);
   assert.match(catalogView, /media\.mobile\.url/);
-  assert.match(storefront, /afterlight-teaser-media/);
-  assert.match(storefront, /HomeShowcaseCards/);
-  assert.match(storefront, /showcasesAt\("after_products"\)/);
+  assert.match(storefront, /home-hoodie/);
+  assert.doesNotMatch(storefront, /HomeShowcaseCards/);
+  assert.doesNotMatch(storefront, /afterlight-teaser-media/);
   assert.doesNotMatch(storefront, /world-card-large/);
   assert.doesNotMatch(catalogView, /collectionTag/);
   assert.match(afterlightPage, /afterlight-hero-media/);

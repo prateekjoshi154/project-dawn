@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Storefront from "./Storefront";
-import { getStorefrontCollection, getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getContentForStorefrontRequest } from "../lib/admin/preview.server";
+import { isTShirt } from "../lib/shop-merchandising";
+import { getStorefrontCollection, getStorefrontProducts } from "../lib/storefront-catalog.server";
 
 export const metadata: Metadata = {
-  title: "DAWN — Originals for Everyday India",
-  description: "A temporary working concept for an original Pan-India streetwear label.",
+  title: "DAWN — Clothing",
+  description: "DAWN clothing. 240 GSM oversized T-shirts now. Hoodies upcoming.",
   alternates: { canonical: "/" },
 };
 
@@ -22,6 +23,6 @@ export default async function Home({
       .then((frontpage) => frontpage ?? getStorefrontCollection("new-drop").catch(() => null)),
     getContentForStorefrontRequest("home", query["dawn-preview"] === "1"),
   ]);
-  const products = collection?.products ?? allProducts;
+  const products = (collection?.products ?? allProducts).filter(isTShirt);
   return <Storefront products={products} sections={sections} />;
 }

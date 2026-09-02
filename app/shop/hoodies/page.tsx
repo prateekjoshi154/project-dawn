@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import CatalogView from "../../CatalogView";
 import { getContentForStorefrontRequest } from "../../../lib/admin/preview.server";
 import { isShopPageLayout } from "../../../lib/admin/content-model";
-import { buildStorefrontCollectionGroupsFromShopify, getStorefrontCollection, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
+import { getStorefrontCollection, getStorefrontProducts } from "../../../lib/storefront-catalog.server";
 
-export const metadata: Metadata = { title: "Hoodies", description: "Heavyweight hoodies from the DAWN working capsule.", alternates: { canonical: "/shop/hoodies" } };
+export const metadata: Metadata = {
+  title: "Hoodies — Upcoming",
+  description: "DAWN hoodies are upcoming. 240 GSM oversized T-shirts are available now.",
+  alternates: { canonical: "/shop/hoodies" },
+};
 
 export default async function HoodiesPage({
   searchParams,
@@ -18,7 +22,7 @@ export default async function HoodiesPage({
     getContentForStorefrontRequest("shop/hoodies", query["dawn-preview"] === "1"),
   ]);
   const hoodies = collection?.products ?? products.filter((product) => product.category === "hoodies");
-  const grouping = await buildStorefrontCollectionGroupsFromShopify(hoodies, sections);
+  const liveHoodies = hoodies.length > 0;
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
   const desktopImage = presentation?.image ?? presentation?.mobileImage;
   const heroMedia = desktopImage ? {
@@ -28,15 +32,19 @@ export default async function HoodiesPage({
   } : null;
 
   return <CatalogView
-    eyebrow={presentation?.eyebrow || `CATEGORY / ${String(grouping.displayProducts.length).padStart(2, "0")} ${grouping.displayProducts.length === 1 ? "PIECE" : "PIECES"}`}
-    title={presentation?.title || "HEAVYWEIGHT HOODIES."}
-    introduction={presentation?.body || "Dense fleece, relaxed architecture and a studio-piece attitude built for movement after dark."}
-    products={grouping.ungroupedProducts}
-    groups={grouping.groups}
+    eyebrow={presentation?.eyebrow || "HOODIE / UPCOMING"}
+    title={presentation?.title || "THE NEXT LAYER IS COMING."}
+    introduction={presentation?.body || "A heavier DAWN silhouette is on the way. T-shirts hold the line until then."}
+    products={hoodies}
     allProducts={products}
     heroMedia={heroMedia}
     heroLayout={presentation && isShopPageLayout(presentation.sectionType) ? presentation.sectionType : "shop_banner"}
     showCategoryTabs={false}
     compactShopLayout
+    department="hoodies"
+    emptyTitle={liveHoodies ? undefined : "Warmth is next."}
+    emptyBody={liveHoodies ? undefined : "The hoodie is being cut in the same oversized attitude. Until it lands, the 240 GSM tee is the daily layer."}
+    emptyCtaHref={liveHoodies ? undefined : "/shop/t-shirts"}
+    emptyCtaLabel={liveHoodies ? undefined : "SHOP T-SHIRTS"}
   />;
 }

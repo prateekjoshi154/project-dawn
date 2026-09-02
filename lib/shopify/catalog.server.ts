@@ -58,6 +58,7 @@ export type ShopifyCatalogProduct = {
   }>;
   material: { value: string } | null;
   productType: string;
+  tags: string[];
   collections: {
     nodes: Array<{ id: string; handle: string; title: string }>;
   };
@@ -122,6 +123,7 @@ const CATALOG_PRODUCTS_QUERY = `#graphql
         description
         descriptionHtml
         productType
+        tags
         availableForSale
         badge: metafield(namespace: "custom", key: "badge") { value }
         material: metafield(namespace: "custom", key: "material") { value }
@@ -209,6 +211,7 @@ const PRODUCT_DETAIL_QUERY = `#graphql
       description
       descriptionHtml
       productType
+      tags
       availableForSale
       badge: metafield(namespace: "custom", key: "badge") { value }
       material: metafield(namespace: "custom", key: "material") { value }
@@ -274,7 +277,7 @@ const COLLECTION_QUERY = `#graphql
       seo { title description }
       products(first: 100) {
         nodes {
-          id handle title description descriptionHtml productType availableForSale
+          id handle title description descriptionHtml productType tags availableForSale
           badge: metafield(namespace: "custom", key: "badge") { value }
           material: metafield(namespace: "custom", key: "material") { value }
           fit: metafield(namespace: "custom", key: "fit") { value }

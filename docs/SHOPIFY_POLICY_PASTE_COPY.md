@@ -48,8 +48,8 @@ and can vary by delivery location or courier conditions.
 
 **Shipping charges**
 
-Standard shipping is ₹99 unless a different rate or offer is clearly shown at
-checkout. The final delivery charge, if any, is always shown before payment.
+Standard shipping within India is free on every order. Checkout will show
+shipping as free. International delivery is not available.
 
 **Tracking & delivery**
 
@@ -102,9 +102,10 @@ payment method.
 
 We aim to show colours, images, measurements and product details accurately.
 Screen settings, lighting, garment washes and reasonable manufacturing
-tolerances can create small differences. The price, shipping charge, discounts
-and applicable taxes shown at checkout apply to your order. Payments are
-processed securely by Shopify and the payment provider selected at checkout.
+tolerances can create small differences. The price, discounts and applicable
+taxes shown at checkout apply to your order. Standard shipping within India is
+free. Payments are processed securely by Shopify and the payment provider
+selected at checkout.
 
 Please do not misuse the store, interfere with its security, submit fraudulent
 information or copy DAWN artwork, photographs, copy or branding without

@@ -5,5 +5,5 @@ import { policies } from "@/lib/legal-content";
 export const metadata: Metadata = { title: "Shipping policy", alternates: { canonical: "/shipping-policy" } };
 
 export default function ShippingPolicyPage() {
-  return <PolicyPage eyebrow="DAWN / DELIVERY" policy={policies.shipping} />;
+  return <PolicyPage current="/shipping-policy" eyebrow="DAWN / DELIVERY" policy={policies.shipping} />;
 }

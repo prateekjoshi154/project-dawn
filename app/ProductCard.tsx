@@ -101,7 +101,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   const cardImage = selectedColorImage ?? product.image;
 
   return (
-    <article className={`product-card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
+    <article className={`product-card ${soldOut ? "is-sold-out" : ""}`} data-reveal data-revealed="true" style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
       <div className="product-image-wrap">
         <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
           <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={cardImage} alt={`${product.name} in ${effectiveSelectedColor ?? product.color}`} loading="lazy" />
