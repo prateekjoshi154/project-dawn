@@ -8,20 +8,22 @@ import DepartmentBar from "./DepartmentBar";
 import LineBar, { ShopBrowsePin } from "./LineBar";
 import ProductPriceGrid from "./ProductPriceGrid";
 
-const departmentBanners: Record<DepartmentId, { image: string; alt: string; title: string; body: string; eyebrow: string }> = {
+const departmentBanners: Record<DepartmentId, { image: string; alt: string; title: string; body: string; eyebrow: string; mark: string }> = {
   "t-shirts": {
     image: "/images/editorial/hero-dawn.webp",
     alt: "DAWN oversized T-shirts",
-    eyebrow: "T-SHIRT / 240 GSM OVERSIZED",
+    eyebrow: "टी-शर्ट / 240 GSM OVERSIZED",
     title: "PEHLI ROSHNI.",
-    body: "240 GSM oversized. Savera se raat tak.",
+    body: "Savera se raat tak. Roz ka oversized.",
+    mark: "सवेरा",
   },
   hoodies: {
     image: "/images/editorial/studio-orbit.webp",
     alt: "DAWN hoodie upcoming",
-    eyebrow: "HOODIE / UPCOMING",
-    title: "THE NEXT LAYER IS COMING.",
-    body: "A heavier DAWN silhouette is on the way. T-shirts hold the line until then.",
+    eyebrow: "हुडी / AGLA LAYER",
+    title: "Agla layer.",
+    body: "Same oversized attitude. Zyada warmth. Jaldi.",
+    mark: "अगला",
   },
 };
 
@@ -89,9 +91,10 @@ export default function CatalogView({
   const bannerEyebrow = lineLook?.eyebrow || eyebrow || fallbackBanner?.eyebrow || "";
   const bannerTitle = lineLook?.title || title || fallbackBanner?.title || "";
   const bannerIntro = lineLook?.body || introduction || fallbackBanner?.body || "";
+  const bannerMark = lineLook?.mark || fallbackBanner?.mark || "";
   const lineClass = lineLook ? `is-line is-line-${teeLine}` : "";
   return (
-    <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""} ${department ? "has-department-bar is-department-shop" : ""} ${lineClass}`.trim()}>
+    <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""} ${department ? "has-department-bar is-department-shop" : ""} ${department ? `is-${department}` : ""} ${lineClass}`.trim()}>
       {department ? (
         <>
           <ShopBrowsePin department={department} teeLine={teeLine} />
@@ -105,7 +108,7 @@ export default function CatalogView({
         <header className="catalog-banner catalog-banner-overlay" data-reveal data-revealed="true">
           <CatalogPicture media={bannerMedia} />
           <span className="catalog-banner-shade" aria-hidden="true" />
-          {lineLook?.mark ? <span className="line-banner-mark" aria-hidden="true">{lineLook.mark}</span> : null}
+          {bannerMark ? <span className="line-banner-mark" aria-hidden="true">{bannerMark}</span> : null}
           <div className="catalog-banner-copy">
             <p className="eyebrow">{bannerEyebrow}</p>
             <h1>{bannerTitle}</h1>

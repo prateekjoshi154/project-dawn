@@ -8,11 +8,12 @@ export const departmentTabs: Array<{
   id: DepartmentId;
   label: string;
   href: string;
+  mark: string;
   note?: string;
   upcoming?: boolean;
 }> = [
-  { id: "t-shirts", label: "T-SHIRT", href: "/shop/t-shirts", note: "240 GSM OVERSIZED" },
-  { id: "hoodies", label: "HOODIE", href: "/shop/hoodies", upcoming: true },
+  { id: "t-shirts", label: "T-SHIRT", href: "/shop/t-shirts", mark: "टी", note: "240 GSM OVERSIZED" },
+  { id: "hoodies", label: "HOODIE", href: "/shop/hoodies", mark: "हुडी", upcoming: true },
 ];
 
 export function isTShirt(product: Product) {
@@ -58,7 +59,7 @@ export function filterTeeLine(products: Product[], lineId?: TeeLineId | "all") {
 export function teeLineNav(active: TeeLineId | "all" = "all") {
   const department = tShirtDepartment();
   return [
-    { id: "all" as const, label: "ALL", href: department.href, active: active === "all" },
+    { id: "all" as const, label: "ALL", mark: "सब", href: department.href, active: active === "all" },
     ...department.lines.map((line) => ({
       id: line.id,
       label: line.name.toUpperCase(),
@@ -80,8 +81,8 @@ export function teeLineLook(lineId?: TeeLineId | "all") {
 export function emptyDepartmentCopy(department: DepartmentId) {
   if (department === "hoodies") {
     return {
-      title: "Warmth is next.",
-      body: "The hoodie is being cut in the same oversized attitude. Until it lands, the 240 GSM tee is the daily layer.",
+      title: "Agla layer.",
+      body: "Hoodie cut ho raha hai — same oversized attitude, zyada warmth. Tab tak 240 GSM tee hi daily layer hai.",
     };
   }
   return {
@@ -94,6 +95,7 @@ export function departmentNav(active: DepartmentId) {
   return departmentTabs.map((tab) => ({
     href: tab.href,
     label: tab.label,
+    mark: tab.mark,
     note: tab.note,
     upcoming: Boolean(tab.upcoming),
     active: tab.id === active,

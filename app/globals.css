@@ -307,6 +307,16 @@ body.home-intro .site-header {
 
 .department-bar { display: flex; justify-content: center; align-items: stretch; gap: 10px; padding: 12px 16px; background: transparent; border: 0; }
 .shop-bars { background: #f5f2ea; border-bottom: 1px solid var(--line); }
+.shop-bars::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--sunrise), transparent);
+  pointer-events: none;
+}
 .shop-bars.is-sticky {
   position: sticky;
   top: 0;
@@ -346,12 +356,20 @@ body:not(.home-intro):has(.site-header.is-compact) .shop-bars.is-sticky {
 .line-bar a.is-afterlight.is-active { border-bottom-color: #7ea0d4; }
 .line-bar a.is-studio.is-active { border-bottom-color: #8a7a62; }
 .line-bar a.is-upcoming { color: var(--sunrise); }
-.department-bar a { min-width: min(240px, 46vw); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 20px; border-radius: 999px; font: 12px/1 "Courier New", monospace; letter-spacing: .1em; }
+.department-bar a { min-width: min(240px, 46vw); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px 20px 14px; border-radius: 999px; font: 12px/1 "Courier New", monospace; letter-spacing: .1em; }
 .department-bar a strong { font-weight: 700; }
-.department-bar a span { font-size: 9px; letter-spacing: .12em; color: rgba(16,16,15,.5); }
+.department-bar-mark {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--sunrise);
+}
+.department-bar a span:not(.department-bar-mark) { font-size: 9px; letter-spacing: .12em; color: rgba(16,16,15,.5); }
 .department-bar a.is-active { background: var(--ink); color: var(--white); }
-.department-bar a.is-active span { color: rgba(255,255,255,.72); }
-.department-bar a.is-upcoming span { color: var(--sunrise); }
+.department-bar a.is-active .department-bar-mark { color: #fa1a10; }
+.department-bar a.is-active span:not(.department-bar-mark) { color: rgba(255,255,255,.72); }
+.department-bar a.is-upcoming span:not(.department-bar-mark) { color: var(--sunrise); }
 .hero-copy h1 { margin: 18px 0 22px; font-size: clamp(54px, 7.8vw, 116px); font-weight: 400; line-height: .84; letter-spacing: -.07em; }
 .hero-intro { max-width: 540px; margin: 0; font-size: clamp(14px, 1.25vw, 18px); line-height: 1.45; color: rgba(255,255,255,.78); }
 .hero-actions { display: flex; gap: 10px; margin-top: 30px; }
@@ -718,7 +736,19 @@ body:not(.home-intro):has(.site-header.is-compact) .shop-bars.is-sticky {
 .catalog-page.is-department-shop .catalog-banner-copy > p:last-child { max-width: 420px; font-size: 16px; }
 .catalog-page.is-line .catalog-banner { height: clamp(460px, 54vw, 720px); }
 .line-banner-mark { position: absolute; z-index: 2; right: 3vw; top: 46%; transform: translateY(-50%); font-size: clamp(88px, 18vw, 240px); line-height: .75; color: rgba(255,255,255,.16); pointer-events: none; }
-.catalog-page.is-line-original .catalog-banner-shade { background: linear-gradient(0deg, rgba(42,8,6,.82) 0%, rgba(42,8,6,.08) 62%), linear-gradient(90deg, rgba(240,39,25,.38), transparent 58%); }
+.catalog-page.is-department-shop:not(.is-line) .catalog-banner-shade {
+  background:
+    linear-gradient(0deg, rgba(14, 8, 6, .78) 0%, rgba(14, 8, 6, .08) 64%),
+    linear-gradient(90deg, rgba(240, 39, 25, .34), transparent 58%);
+}
+.catalog-page.is-department-shop:not(.is-line) .line-banner-mark {
+  color: rgba(250, 26, 16, .42);
+}
+.catalog-page.is-hoodies .catalog-banner-shade {
+  background:
+    linear-gradient(0deg, rgba(12, 10, 8, .84) 0%, rgba(12, 10, 8, .12) 62%),
+    linear-gradient(90deg, rgba(240, 39, 25, .2), transparent 54%);
+}
 .catalog-page.is-line-afterlight .catalog-banner-shade { background: linear-gradient(0deg, rgba(6,10,22,.9) 0%, rgba(6,10,22,.16) 64%), linear-gradient(90deg, rgba(24,52,102,.5), transparent 56%); }
 .catalog-page.is-line-studio .catalog-banner-shade { background: linear-gradient(0deg, rgba(18,16,14,.86) 0%, rgba(18,16,14,.12) 60%), linear-gradient(90deg, rgba(160,140,110,.22), transparent 52%); }
 .catalog-page.is-line .catalog-banner-copy h1 { letter-spacing: -.07em; }
@@ -1688,7 +1718,7 @@ body.font-system :is(
   font-weight: 500;
 }
 
-body.font-system :is(.line-bar-mark, .line-banner-mark, .idea-devanagari, .idea-frequency-mark, .intro-devanagari) {
+body.font-system :is(.line-bar-mark, .line-banner-mark, .idea-devanagari, .idea-frequency-mark, .intro-devanagari, .department-bar-mark) {
   font-family: var(--font-devanagari), "Noto Serif Devanagari", serif !important;
   font-weight: 700;
 }

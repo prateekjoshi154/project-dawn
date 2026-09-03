@@ -32,9 +32,9 @@ export default async function HoodiesPage({
   } : null;
 
   return <CatalogView
-    eyebrow={presentation?.eyebrow || "HOODIE / UPCOMING"}
-    title={presentation?.title || "THE NEXT LAYER IS COMING."}
-    introduction={presentation?.body || "A heavier DAWN silhouette is on the way. T-shirts hold the line until then."}
+    eyebrow={presentation?.eyebrow || "हुडी / AGLA LAYER"}
+    title={presentation?.title || "Agla layer."}
+    introduction={presentation?.body || "Same oversized attitude. Zyada warmth. Jaldi."}
     products={hoodies}
     allProducts={products}
     heroMedia={heroMedia}
@@ -42,8 +42,8 @@ export default async function HoodiesPage({
     showCategoryTabs={false}
     compactShopLayout
     department="hoodies"
-    emptyTitle={liveHoodies ? undefined : "Warmth is next."}
-    emptyBody={liveHoodies ? undefined : "The hoodie is being cut in the same oversized attitude. Until it lands, the 240 GSM tee is the daily layer."}
+    emptyTitle={liveHoodies ? undefined : "Agla layer."}
+    emptyBody={liveHoodies ? undefined : "Hoodie cut ho raha hai — same oversized attitude, zyada warmth. Tab tak 240 GSM tee hi daily layer hai."}
     emptyCtaHref={liveHoodies ? undefined : "/shop/t-shirts"}
     emptyCtaLabel={liveHoodies ? undefined : "SHOP T-SHIRTS"}
   />;
