@@ -1397,6 +1397,27 @@ body:not(.home-intro):has(.site-header.is-compact) .shop-bars.is-sticky {
 .contact-details > p { max-width: 28ch; margin: 12px 0 0; color: rgba(16,16,15,.62); font-size: 14px; line-height: 1.5; }
 .contact-details > p:first-child { margin: 0 0 8px; color: var(--ink); font: 10px/1 "Courier New", monospace; letter-spacing: .08em; }
 .contact-form { display: grid; gap: 24px; }
+.track-order-panel { display: grid; gap: 40px; }
+.track-order-result { display: grid; gap: 28px; padding-top: 8px; border-top: 1px solid var(--line); }
+.track-order-result-header h2 { margin: 10px 0 18px; font-size: clamp(28px, 4vw, 44px); font-weight: 400; letter-spacing: -.04em; line-height: .95; }
+.track-order-meta { margin: 0; display: grid; gap: 14px; }
+.track-order-meta div { display: grid; gap: 4px; }
+.track-order-meta dt { font: 10px/1 "Courier New", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(18,16,14,.55); }
+.track-order-meta dd { margin: 0; font-size: 15px; }
+.track-order-empty { max-width: 42ch; }
+.track-order-empty p, .track-shipment-note { margin: 0; color: rgba(18,16,14,.72); font-size: 15px; line-height: 1.5; }
+.track-shipment { display: grid; gap: 18px; padding: 24px 0 0; border-top: 1px solid var(--line); }
+.track-shipment-top h3 { margin: 8px 0 0; font-size: clamp(24px, 3.4vw, 34px); font-weight: 400; letter-spacing: -.03em; }
+.track-shipment-link { justify-self: start; }
+.track-shipment-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.track-shipment-items li { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
+.track-shipment-items span { color: rgba(18,16,14,.55); font: 10px/1 "Courier New", monospace; letter-spacing: .06em; }
+.track-shipment-updates { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.track-shipment-updates li { display: grid; gap: 4px; padding-left: 14px; border-left: 2px solid rgba(18,16,14,.18); }
+.track-shipment-updates strong { font-size: 14px; font-weight: 600; }
+.track-shipment-updates span { font: 10px/1.3 "Courier New", monospace; letter-spacing: .05em; color: rgba(18,16,14,.55); text-transform: uppercase; }
+.track-shipment-updates p { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(18,16,14,.78); }
+.track-order-page .contact-details code { font: 12px/1 "Courier New", monospace; }
 .contact-form label { display: grid; gap: 10px; font: 10px/1 "Courier New", monospace; letter-spacing: .06em; }
 .contact-form input, .contact-form textarea { width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--ink); outline: 0; border-radius: 0; background: transparent; color: var(--ink); resize: vertical; font: 15px/1.5 Arial, "Helvetica Neue", sans-serif; letter-spacing: 0; }
 .contact-form input:focus, .contact-form textarea:focus { border-bottom-color: var(--sunrise); }
@@ -1574,8 +1595,41 @@ body:not(.home-intro):has(.site-header.is-compact) .shop-bars.is-sticky {
   .intro-line { margin-top: 14px; font-size: clamp(20px, 5.6vw, 28px); }
   .intro-scroll { bottom: 3.4vh; }
   .hero-brand-mark { width: min(150px, 40vw); }
-  .department-bar a { min-width: 0; flex: 1; padding: 12px 10px; }
-  .line-bar { justify-content: flex-start; gap: 22px; overflow-x: auto; }
+  .department-bar {
+    width: 100%;
+    gap: 8px;
+    padding: 12px 12px 6px;
+  }
+  .department-bar a {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .line-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-content: stretch;
+    align-items: end;
+    gap: 0;
+    width: 100%;
+    padding: 2px 8px 14px;
+    overflow-x: visible;
+  }
+  .line-bar a {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 2px 8px;
+    gap: 4px;
+  }
+  .line-bar a strong {
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-align: center;
+  }
+  .line-bar-mark {
+    font-size: 13px;
+  }
   .hero-copy h1 { font-size: clamp(50px,15vw,74px); }
   .size-guide-backdrop { padding: 16px; }
   .size-guide-dialog { width: 100%; max-height: min(560px,calc(100svh - 72px)); border-radius: 14px; }

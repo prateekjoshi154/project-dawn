@@ -352,6 +352,10 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     brandStructure,
     sitemap,
     sizeGuidePage,
+    trackOrderPage,
+    trackOrderForm,
+    trackOrderRoute,
+    ordersServer,
   ] = await Promise.all([
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -365,6 +369,10 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     readFile(new URL("../lib/brand-structure.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/sitemap.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/help/size-guide/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/track-order/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/track-order/TrackOrderForm.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/orders/track/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/shopify/orders.server.ts", import.meta.url), "utf8"),
   ]);
 
   for (const href of [
@@ -375,9 +383,17 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     "/return-exchange-policy",
     "/shipping-policy",
     "/contact-us",
+    "/track-order",
   ]) {
     assert.match(shell, new RegExp(`href="${href}"`));
   }
+  assert.match(sitemap, /"\/track-order"/);
+  assert.match(trackOrderPage, /TrackOrderForm/);
+  assert.match(trackOrderForm, /\/api\/orders\/track/);
+  assert.match(trackOrderRoute, /findOrderForTracking/);
+  assert.match(ordersServer, /read_orders/);
+  assert.match(ordersServer, /trackingInfo/);
+  assert.match(styles, /\.track-order-result/);
   assert.doesNotMatch(shell, /href="\/idea"/);
   assert.match(shell, /url: "\/idea"/);
   assert.doesNotMatch(aboutPage, /HelpLinks/);

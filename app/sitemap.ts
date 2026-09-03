@@ -21,6 +21,7 @@ const staticPaths = [
   "/return-exchange-policy",
   "/shipping-policy",
   "/contact-us",
+  "/track-order",
 ];
 
 function publicPath(value: string) {

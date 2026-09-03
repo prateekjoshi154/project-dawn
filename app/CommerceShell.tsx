@@ -369,6 +369,7 @@ function CommerceShellContent({
             <div>
               <p>Help</p>
               <Link href="/contact-us">Contact us</Link>
+              <Link href="/track-order">Track order</Link>
               <Link href="/shipping-policy">Shipping</Link>
               <Link href="/return-exchange-policy">Returns &amp; exchanges</Link>
             </div>

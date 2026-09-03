@@ -5,3 +5,8 @@
    - Then call the relevant courier/shipping API to fetch the latest tracking status.
    - Display the tracking information clearly on the DAWN website, including order status, shipment status, tracking number, courier name and the latest available tracking updates.
    - Make sure the customer only sees tracking information for the order associated with the provided Order Number + Email ID.
+
+   Status: Implemented on /track-order (Shopify Admin order + fulfillment tracking).
+   Remaining ops: grant Admin app scope `read_orders`. Live courier API polling
+   (Shiprocket etc.) is deferred until shipping credentials exist — page uses
+   Shopify fulfillment tracking fields, events, and courier URL for now.
