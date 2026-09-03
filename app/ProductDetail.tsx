@@ -13,6 +13,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : (product.sizes[0] ?? ""));
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [activeImage, setActiveImage] = useState(0);
+  const [urlCopied, setUrlCopied] = useState(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const [buyDock, setBuyDock] = useState(false);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -66,6 +67,30 @@ export default function ProductDetail({ product }: { product: Product }) {
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [activeImage]);
+
+  useEffect(() => {
+    if (!urlCopied) return;
+    const timer = window.setTimeout(() => setUrlCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [urlCopied]);
+
+  async function copyProductUrl() {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = url;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    setUrlCopied(true);
+  }
 
   useEffect(() => {
     const button = addButtonRef.current;
@@ -222,6 +247,33 @@ export default function ProductDetail({ product }: { product: Product }) {
               : "PREVIEW ONLY"}
           </span>
         </button>
+        <button
+          type="button"
+          className={`product-share-button${urlCopied ? " is-copied" : ""}`}
+          aria-label={urlCopied ? "Product link copied" : "Copy product link"}
+          onClick={() => void copyProductUrl()}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <path
+              d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>{urlCopied ? "LINK COPIED" : "COPY PRODUCT LINK"}</span>
+        </button>
+        <span className="sr-only" aria-live="polite">
+          {urlCopied ? "Product URL copied to clipboard." : ""}
+        </span>
         <OfferCards
           offers={cart.offers}
           mode="product"

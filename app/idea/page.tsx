@@ -28,7 +28,7 @@ export default function IdeaPage() {
         <Link className="button button-light" href="/shop/t-shirts">SHOP T-SHIRTS</Link>
       </header>
 
-      <section className="idea-why" data-reveal>
+      <section className="idea-why" data-reveal data-revealed="true">
         <p className="eyebrow">KYUN / WHY</p>
         <h2>Blank tee is imported thinking.</h2>
         <p>
@@ -52,7 +52,7 @@ export default function IdeaPage() {
         ))}
       </section>
 
-      <section className="idea-next" data-reveal>
+      <section className="idea-next" data-reveal data-revealed="true">
         <p className="eyebrow">AGLA LAYER</p>
         <h2>Hoodies upcoming.</h2>
         <p>Same oversized attitude. Zyada warmth. Jab aayega, uske apne lines honge.</p>

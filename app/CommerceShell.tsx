@@ -21,24 +21,13 @@ const socialLinks = [
   { label: "Facebook", href: "https://www.facebook.com/dawnclothingin/", icon: <FacebookIcon /> },
 ];
 
-function headerNavigation(items: StorefrontNavigationItem[]) {
-  const hiddenTitles = new Set(["T-SHIRTS", "T-SHIRT", "HOODIES", "HOODIE", "SIZE GUIDE"]);
-  const filtered = items.filter((item) => {
-    const title = item.title.toUpperCase();
-    const url = item.url.toLowerCase();
-    if (hiddenTitles.has(title)) return false;
-    if (url.includes("/shop/t-shirts") || url.includes("/shop/hoodies")) return false;
-    return true;
-  });
-  const next = filtered.length ? [...filtered] : [{ title: "SHOP", url: "/shop" }];
-  if (!next.some((item) => item.url.replace(/\/$/, "") === "/idea")) {
-    const shopIndex = next.findIndex((item) => {
-      const title = item.title.toUpperCase();
-      return item.url === "/shop" || title === "SHOP";
-    });
-    next.splice(shopIndex + 1, 0, { title: "IDEA BEHIND DAWN", url: "/idea" });
-  }
-  return next;
+function headerNavigation(_items: StorefrontNavigationItem[]) {
+  // Keep primary nav locked to the clothing-shop IA. Shopify menu can lag behind
+  // and still publish legacy Originals / Studio / Story links.
+  return [
+    { title: "SHOP", url: "/shop" },
+    { title: "IDEA BEHIND DAWN", url: "/idea" },
+  ];
 }
 
 export default function CommerceShell({
@@ -336,7 +325,9 @@ function CommerceShellContent({
             aria-label={
               featureStatus === "enabled"
                 ? `Open bag with ${cart?.totalQuantity ?? 0} items`
-                : "Ordering opens soon"
+                : featureStatus === "checking"
+                  ? "Checking bag"
+                  : "Ordering opens soon"
             }
             aria-expanded={cartOpen}
             onClick={openCart}

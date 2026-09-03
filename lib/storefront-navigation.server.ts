@@ -8,7 +8,6 @@ export type StorefrontNavigationItem = { title: string; url: string };
 export const fallbackStorefrontNavigation: StorefrontNavigationItem[] = [
   { title: "SHOP", url: "/shop" },
   { title: "IDEA BEHIND DAWN", url: "/idea" },
-  { title: "SIZE GUIDE", url: "/help/size-guide" },
 ];
 
 function storefrontUrl(value: string) {

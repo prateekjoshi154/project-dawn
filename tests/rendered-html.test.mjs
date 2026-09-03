@@ -151,9 +151,12 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productDetail, /product\.colorGalleries\[color\] \?\? product\.gallery/);
   assert.match(productDetail, /displayGallery\.map/);
   assert.match(productDetail, /<SizeGuideModal \/>/);
+  assert.match(productDetail, /copyProductUrl/);
+  assert.match(productDetail, /product-share-button/);
+  assert.match(productDetail, /COPY PRODUCT LINK/);
+  assert.match(productDetail, /LINK COPIED/);
   assert.match(productDetail, /product-buy-dock/);
   assert.doesNotMatch(productDetail, /SHARE PIECE/);
-  assert.doesNotMatch(productDetail, /product-share/);
   assert.match(productCard, /product\.colors\.length/);
   assert.doesNotMatch(productDetail, /href="\/help\/size-guide">SIZE GUIDE/);
   assert.match(sizeGuideModal, /role="dialog"/);
