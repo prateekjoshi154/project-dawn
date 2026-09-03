@@ -36,7 +36,7 @@ export default function SizeGuideView() {
 
   return (
     <>
-      <section className="size-measure" data-reveal>
+      <section className="size-measure" data-reveal data-revealed="true">
         <div className="size-measure-visual">
           <img
             src="/images/product-guides/tee-240-gsm-size-guide.webp"
@@ -65,7 +65,7 @@ export default function SizeGuideView() {
         </div>
       </section>
 
-      <section className="size-chart" data-reveal>
+      <section className="size-chart" data-reveal data-revealed="true">
         <div className="size-chart-head">
           <div>
             <p className="eyebrow dark">CHART</p>
@@ -126,7 +126,7 @@ export default function SizeGuideView() {
         </p>
       </section>
 
-      <section className="size-advice" data-reveal>
+      <section className="size-advice" data-reveal data-revealed="true">
         <div>
           <p className="eyebrow dark">BETWEEN SIZES?</p>
           <h2>Trust the garment, not the guess.</h2>

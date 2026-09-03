@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function SizeGuidePage() {
   return (
     <main className="size-page page-shell">
-      <header className="size-hero" data-reveal>
+      <header className="size-hero" data-reveal data-revealed="true">
         <p className="eyebrow dark">HELP / FIT</p>
         <div className="size-hero-copy">
           <h1>Size guide.</h1>
