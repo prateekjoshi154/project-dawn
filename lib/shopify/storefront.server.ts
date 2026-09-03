@@ -115,7 +115,8 @@ export async function shopifyStorefrontRequest<
       body: JSON.stringify({ query, variables: variables ?? {} }),
       cache: options.cache ?? "force-cache",
       next: options.next,
-      signal: options.signal,
+      // Fail fast on Workers so slow Shopify calls fall back instead of 500ing the page.
+      signal: options.signal ?? AbortSignal.timeout(8_000),
     },
   );
 

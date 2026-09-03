@@ -18,6 +18,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     sizeGuideModal,
     sizeGuideData,
     sizeGuidePage,
+    sizeGuideView,
     offerCards,
     productCard,
     checkoutRoute,
@@ -26,6 +27,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     previewContent,
     globalStyles,
     adminStyles,
+    catalogView,
   ] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -41,6 +43,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/SizeGuideModal.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/size-guide.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/help/size-guide/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/help/size-guide/SizeGuideView.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
@@ -49,22 +52,55 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../lib/admin/preview.server.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/admin.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/CatalogView.tsx", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /<Storefront products=\{products\} sections=\{sections\}/);
+  assert.match(page, /<Storefront/);
+  assert.match(page, /<CatalogView/);
+  assert.match(page, /department="t-shirts"/);
+  assert.match(page, /teeLine="all"/);
+  assert.match(page, /filterTeeLine/);
   assert.match(page, /getStorefrontCollection\("frontpage"\)/);
   assert.match(page, /getStorefrontCollection\("new-drop"\)/);
   assert.match(layout, /<AppShell products=\{products\} navigation=\{navigation\}/);
   assert.match(layout, /lang="en-IN"/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
-  assert.match(layout, /Manrope, Source_Serif_4/);
+  assert.match(layout, /Manrope, Noto_Serif_Devanagari, Source_Serif_4/);
   assert.match(layout, /variable: "--font-manrope"/);
   assert.match(layout, /variable: "--font-source-serif"/);
-  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{sourceSerif\.variable\} font-system`\}/);
+  assert.match(layout, /variable: "--font-devanagari"/);
+  assert.match(layout, /className=\{`\$\{manrope\.variable\} \$\{sourceSerif\.variable\} \$\{devanagari\.variable\} font-system`\}/);
   assert.match(appShell, /<CommerceShell products=\{products\} navigation=\{navigation\}/);
-  assert.match(storefront, /home-takeover/);
-  assert.match(storefront, /takeover\?\.mobileImage \? <source media="\(max-width: 720px\)"/);
-  assert.match(storefront, /takeover-story/);
+  assert.match(storefront, /"home-page"/);
+  assert.match(storefront, /has-intro/);
+  assert.match(storefront, /is-leaving/);
+  assert.match(storefront, /home-shop/);
+  assert.match(storefront, /intro-locked/);
+  assert.match(storefront, /intro-passed/);
+  assert.doesNotMatch(storefront, /scrollIntoView/);
+  assert.match(globalStyles, /\.home-page\.has-intro\.is-leaving \.hero\.is-intro/);
+  assert.match(globalStyles, /@keyframes shop-rise/);
+  assert.match(productDetail, /product-spec-list/);
+  assert.match(productDetail, /product-spec-label/);
+  assert.match(productDetail, /FABRIC/);
+  assert.match(catalogue, /teeMaterial/);
+  assert.match(catalogue, /Take your usual size/);
+  assert.match(storefront, /hero is-intro is-glitch is-desi/);
+  assert.match(storefront, /data-glitch="DAWN"/);
+  assert.match(storefront, /intro-devanagari/);
+  assert.match(storefront, /सवेरा/);
+  assert.match(storefront, /Pehli roshni\./);
+  assert.match(globalStyles, /@keyframes intro-jitter/);
+  assert.match(globalStyles, /\.home-page\.has-intro \.hero\.is-intro/);
+  assert.match(globalStyles, /position: sticky/);
+  assert.match(globalStyles, /\.home-shop/);
+  assert.match(globalStyles, /\.shop-bars\.is-sticky/);
+  assert.match(globalStyles, /@keyframes intro-retreat/);
+  assert.match(catalogView, /shop-bars is-sticky/);
+  assert.doesNotMatch(storefront, /home-takeover/);
+  assert.doesNotMatch(storefront, /motion-marquee/);
+  assert.doesNotMatch(storefront, /collection-worlds/);
+  assert.doesNotMatch(storefront, /afterlight-teaser/);
   assert.doesNotMatch(storefront, /manifesto-strip/);
   assert.doesNotMatch(storefront, /NOT MASS PRODUCED ENERGY/);
   assert.doesNotMatch(storefront, /Original first-drop concepts built to test graphics/);
@@ -104,7 +140,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productCard, /<del>/);
   assert.match(productCard, /className="product-card-colours"/);
   assert.match(productCard, /aria-label=\{`Select \$\{color\.name\}`\}/);
-  assert.match(productCard, /className="quick-add"[\s\S]*?<\/button>\s*<\/div>\s*\{hasMultipleColors/);
+  assert.match(productCard, /className="quick-add"[\s\S]*?<\/button>\s*<\/div>\s*\{product\.colors\.length/);
   assert.doesNotMatch(productCard, /router\.push/);
   assert.doesNotMatch(productCard, /\bfetch\(/);
   assert.doesNotMatch(productCard, /collectionTag/);
@@ -115,6 +151,13 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productDetail, /product\.colorGalleries\[color\] \?\? product\.gallery/);
   assert.match(productDetail, /displayGallery\.map/);
   assert.match(productDetail, /<SizeGuideModal \/>/);
+  assert.match(productDetail, /copyProductUrl/);
+  assert.match(productDetail, /product-share-button/);
+  assert.match(productDetail, /COPY PRODUCT LINK/);
+  assert.match(productDetail, /LINK COPIED/);
+  assert.match(productDetail, /product-buy-dock/);
+  assert.doesNotMatch(productDetail, /SHARE PIECE/);
+  assert.match(productCard, /product\.colors\.length/);
   assert.doesNotMatch(productDetail, /href="\/help\/size-guide">SIZE GUIDE/);
   assert.match(sizeGuideModal, /role="dialog"/);
   assert.match(sizeGuideModal, /aria-modal="true"/);
@@ -133,8 +176,14 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(sizeGuideData, /\{ size: "S", chest: 40, frontLength: 27\.5, shoulder: 19 \}/);
   assert.match(sizeGuideData, /\{ size: "XXL", chest: 48, frontLength: 30\.5, shoulder: 23 \}/);
   assert.match(sizeGuideData, /value \* 2\.54/);
-  assert.match(sizeGuidePage, /240 GSM OVERSIZED T-SHIRTS/);
-  assert.match(sizeGuidePage, /ACROSS SHOULDER/);
+  assert.match(sizeGuideView, /240 GSM OVERSIZED T-SHIRTS/);
+  assert.match(sizeGuideView, /ACROSS SHOULDER/);
+  assert.match(sizeGuideView, /size-unit-toggle/);
+  assert.match(sizeGuideView, /tee-240-gsm-size-guide\.webp/);
+  assert.match(sizeGuidePage, /SizeGuideView/);
+  assert.match(globalStyles, /\.size-hero/);
+  assert.match(globalStyles, /\.size-measure/);
+  assert.match(globalStyles, /\.size-chart/);
   assert.doesNotMatch(productDetail, /className="breadcrumb"/);
   assert.doesNotMatch(productDetail, /DROP 001 \/ \{product\.badge/);
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
@@ -154,7 +203,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(commerceShell, /Oversized fits for everyday streetwear/);
   assert.match(commerceShell, /240 GSM heavyweight cotton/);
   assert.match(commerceShell, /Free shipping on every order/);
-  assert.match(commerceShell, /Drop 001 available now/);
+  assert.match(commerceShell, /Hoodies upcoming/);
   assert.match(commerceShell, /aria-hidden="true">✦<\/i>/);
   assert.match(globalStyles, /html \{ overflow-x: clip;/);
   assert.match(globalStyles, /body \{ min-width: 0;[^}]*overflow-x: clip;/);
@@ -164,11 +213,11 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.takeover-chapters h2 \{ min-width: 0; max-width: 100%; font-size: clamp\(38px,11\.8vw,50px\)/);
   assert.match(globalStyles, /\.product-view \{ display: none; \}/);
   assert.match(globalStyles, /\.product-card-tags \{ top: 8px; left: 8px; right: 8px;/);
-  assert.match(globalStyles, /\.product-card-colours \{ min-height: 38px; max-width: 100%;/);
+  assert.match(globalStyles, /\.product-card-colours \{ min-height: 42px; max-width: 100%;/);
   assert.match(globalStyles, /\.product-card-colours \{[^}]*border-bottom: 1px solid var\(--line\)/);
   assert.doesNotMatch(globalStyles, /\.product-card-colours \{ position: absolute/);
-  assert.match(globalStyles, /\.product-card-colours button \{[^}]*width: 24px; height: 24px/);
-  assert.match(globalStyles, /\.product-card-colours button \{ width: 22px; height: 22px/);
+  assert.match(globalStyles, /\.product-card-colours button \{[^}]*width: 28px; height: 28px/);
+  assert.match(globalStyles, /\.product-card-colours button \{ width: 26px; height: 26px/);
   assert.match(globalStyles, /\.world-grid \{[^}]*grid-template-columns: repeat\(3,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(globalStyles, /world-card-large/);
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: clamp\(260px,28vw,360px\)/);
@@ -176,7 +225,13 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-banner \{ height: min\(60vw,280px\)/);
   assert.match(globalStyles, /\.catalog-page\.is-shop-compact \.catalog-hero-media \{ height: 220px/);
   assert.match(globalStyles, /\.product-gallery-main \{[^}]*aspect-ratio: 4 \/ 5/);
-  assert.match(globalStyles, /\.product-gallery \.product-gallery-main \.gallery-media img \{[^}]*object-fit: contain/);
+  assert.doesNotMatch(globalStyles, /\.product-gallery-main:has\(\.mode-guide\) \{ aspect-ratio/);
+  assert.match(globalStyles, /\.gallery-media\.mode-model img \{ object-fit: cover/);
+  assert.match(globalStyles, /\.gallery-media\.mode-full img,\n\.gallery-media\.mode-art img,\n\.gallery-media\.mode-guide img \{ object-fit: contain/);
+  assert.match(catalogue, /teeColours/);
+  assert.match(catalogue, /Off White/);
+  assert.match(catalogue, /Midnight Navy/);
+  assert.match(catalogue, /Wine Burgundy/);
   assert.match(globalStyles, /\.product-detail \{[^}]*grid-template-columns: minmax\(0,760px\) minmax\(360px,520px\)/);
   assert.match(globalStyles, /\.shop-section \{ padding: 56px 2vw 130px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
@@ -206,7 +261,8 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(adminStyles, /\.admin-page-heading h1 \{ font-size: clamp\(38px,4\.6vw,56px\); \}/);
   assert.match(globalStyles, /\[data-reveal\]\[data-revealed="true"\]/);
   assert.match(commerceShell, /announcement-track/);
-  assert.match(commerceShell, /navigation\.map/);
+  assert.match(commerceShell, /menuItems\.map/);
+  assert.match(commerceShell, /IDEA BEHIND DAWN/);
   assert.match(commerceShell, /item\.dataset\.revealed = "true"/);
   assert.doesNotMatch(commerceShell, /classList\.add\("is-visible"\)/);
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
@@ -226,7 +282,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     "../public/images/editorial/studio-form.webp",
     "../public/images/editorial/studio-orbit.webp",
     "../public/images/editorial/studio-signal.webp",
-    "../public/images/product-guides/tee-230-gsm-size-guide.webp",
+    "../public/images/product-guides/tee-240-gsm-size-guide.webp",
     "../public/images/products/cycle-at-dawn/mockup-front-back.png",
     "../public/images/products/cycle-at-dawn/model-front.webp",
     "../public/images/products/cycle-at-dawn/model-back.webp",
@@ -292,6 +348,14 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     contactPage,
     contactForm,
     contactRoute,
+    ideaPage,
+    brandStructure,
+    sitemap,
+    sizeGuidePage,
+    trackOrderPage,
+    trackOrderForm,
+    trackOrderRoute,
+    ordersServer,
   ] = await Promise.all([
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -301,23 +365,59 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     readFile(new URL("../app/contact-us/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/contact-us/ContactForm.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/contact/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/idea/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/brand-structure.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/sitemap.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/help/size-guide/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/track-order/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/track-order/TrackOrderForm.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/orders/track/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/shopify/orders.server.ts", import.meta.url), "utf8"),
   ]);
 
   for (const href of [
     "/about",
+    "/help/size-guide",
     "/privacy-policy",
     "/terms-and-conditions",
     "/return-exchange-policy",
     "/shipping-policy",
     "/contact-us",
+    "/track-order",
   ]) {
     assert.match(shell, new RegExp(`href="${href}"`));
   }
+  assert.match(sitemap, /"\/track-order"/);
+  assert.match(trackOrderPage, /TrackOrderForm/);
+  assert.match(trackOrderForm, /\/api\/orders\/track/);
+  assert.match(trackOrderRoute, /findOrderForTracking/);
+  assert.match(ordersServer, /read_orders/);
+  assert.match(ordersServer, /trackingInfo/);
+  assert.match(styles, /\.track-order-result/);
+  assert.doesNotMatch(shell, /href="\/idea"/);
+  assert.match(shell, /url: "\/idea"/);
+  assert.doesNotMatch(aboutPage, /HelpLinks/);
+  assert.doesNotMatch(contactPage, /HelpLinks/);
+  assert.doesNotMatch(sizeGuidePage, /HelpLinks/);
+  assert.doesNotMatch(policyPage, /HelpLinks/);
+  assert.match(shell, /footer-bar/);
+  assert.match(ideaPage, /tShirtDepartment/);
+  assert.match(ideaPage, /Pehli roshni\./);
+  assert.match(ideaPage, /सवेरा/);
+  assert.match(ideaPage, /idea-frequency/);
+  assert.doesNotMatch(ideaPage, /IdeaFrequencySlideshow/);
+  assert.doesNotMatch(brandStructure, /images: \[/);
+  assert.match(brandStructure, /\/shop\/t-shirts\/original/);
+  assert.match(brandStructure, /id: "afterlight"/);
+  assert.match(brandStructure, /id: "studio"/);
+  assert.match(brandStructure, /id: "hoodies"/);
+  assert.match(sitemap, /"\/idea"/);
   assert.match(shell, /instagram\.com\/dawnclothingin/);
   assert.match(shell, /facebook\.com\/dawnclothingin/);
-  assert.match(styles, /\.footer-policy-links \{[^}]*grid-template-columns: repeat\(6/);
+  assert.match(styles, /\.footer-columns \{[^}]*grid-template-columns: repeat\(3/);
   assert.match(styles, /@media \(max-width: 680px\)[\s\S]*?\.footer-policy-links \{ grid-template-columns: 1fr; justify-items: center/);
   assert.match(styles, /\.footer-socials \{[^}]*justify-items: center/);
+  assert.doesNotMatch(shell, /Idea behind DAWN/);
   assert.match(styles, /\.legal-hero h1 \{[^}]*font-weight: 700;[^}]*text-transform: none/);
   assert.match(styles, /\.legal-content h2 \{[^}]*font-weight: 700/);
 
@@ -328,7 +428,7 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(legalContent, /processed and shipped within 2–3 business days/);
   assert.match(legalContent, /takes 3–5 business days after dispatch/);
   assert.match(legalContent, /International delivery is not available/);
-  assert.match(policyPage, /<h2>\{section\.heading\}<\/h2>/);
+  assert.match(policyPage, /\{section\.heading\}/);
   assert.match(aboutPage, /Principal office address/);
   assert.match(aboutPage, /Grievance contact details/);
   assert.match(contactPage, /<ContactForm \/>/);
@@ -378,6 +478,8 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
     NEXT_PUBLIC_SITE_URL: "https://dawnclothing.in",
     NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: "18f0ev-51.myshopify.com",
     SHOPIFY_STOREFRONT_API_VERSION: "2026-07",
+    SHOPIFY_CART_ENABLED: "true",
+    SHOPIFY_CHECKOUT_ENABLED: "true",
   });
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
@@ -573,6 +675,8 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.doesNotMatch(storefrontOffers, /tag:storefront/);
   assert.match(productCard, /cart\.variantAvailability\[variant\.id\]/);
   assert.match(productDetail, /cart\.variantAvailability\[baseSelectedVariant\.id\]/);
+  assert.match(storefrontCatalog, /function optionNameMatches/);
+  assert.match(storefrontCatalog, /actual === "colour"/);
   assert.match(storefrontCatalog, /function variantOptionValues/);
   assert.match(storefrontCatalog, /product\.variants\.nodes\.flatMap/);
   assert.match(storefrontCatalog, /const sizeValues = variantOptionValues\(product, "Size"\)/);
@@ -583,7 +687,9 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(productDetail, /product\.sizes\.length \?/);
   assert.match(productCard, /addableVariants/);
   assert.match(productCard, /availableColors\.length === 1/);
-  assert.match(productCard, /selectedAddableVariants\.find\(\(variant\) => \(variant\.size \?\? ""\)\.toUpperCase\(\) === "M"\)/);
+  assert.match(productCard, /pickedSize/);
+  assert.match(productCard, /product-card-sizes/);
+  assert.match(productCard, /product-card-image is-alt/);
   assert.match(productCard, /normalizeProductColor\(variant\.color\)/);
   assert.match(productCard, /setSelectedColor\(color\.name\)/);
   assert.match(productCard, /const selectedVariantImage = selectedColor/);
@@ -694,6 +800,12 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(tShirtsPage, /getStorefrontCollection\("t-shirts"\)/);
   assert.match(tShirtsPage, /showCategoryTabs=\{false\}/);
   assert.match(tShirtsPage, /compactShopLayout/);
+  assert.match(tShirtsPage, /department="t-shirts"/);
+  assert.match(tShirtsPage, /filterTeeLine/);
+  assert.match(tShirtsPage, /filterDepartment/);
+  assert.match(catalogView, /<LineBar/);
+  assert.match(catalogView, /department === "t-shirts"/);
+  assert.match(tShirtsPage, /emptyDepartmentCopy/);
   assert.match(hoodiesPage, /getContentForStorefrontRequest\("shop\/hoodies"/);
   assert.match(hoodiesPage, /product\.category === "hoodies"/);
   assert.match(hoodiesPage, /getStorefrontCollection\("hoodies"\)/);
@@ -800,11 +912,14 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(catalogQuery, /collections\(first: 12\)/);
   assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.match(catalogView, /catalog-banner-overlay/);
+  assert.match(catalogView, /CatalogBannerSlideshow/);
+  assert.match(catalogView, /showAllBannerSlideshow/);
   assert.match(catalogView, /catalog-group-heading is-overlay/);
   assert.match(catalogView, /media\.mobile\.url/);
-  assert.match(storefront, /afterlight-teaser-media/);
-  assert.match(storefront, /HomeShowcaseCards/);
-  assert.match(storefront, /showcasesAt\("after_products"\)/);
+  assert.match(storefront, /home-shop/);
+  assert.match(storefront, /\{shop\}/);
+  assert.doesNotMatch(storefront, /HomeShowcaseCards/);
+  assert.doesNotMatch(storefront, /afterlight-teaser-media/);
   assert.doesNotMatch(storefront, /world-card-large/);
   assert.doesNotMatch(catalogView, /collectionTag/);
   assert.match(afterlightPage, /afterlight-hero-media/);

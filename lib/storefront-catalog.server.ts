@@ -29,13 +29,23 @@ function moneyToPaise(amount: string) {
   return Number.isFinite(rupees) ? Math.round(rupees * 100) : null;
 }
 
+function optionNameMatches(optionName: string, expected: string) {
+  const actual = normalize(optionName);
+  const target = normalize(expected);
+  if (actual === target) return true;
+  return (
+    (target === "color" || target === "colour") &&
+    (actual === "color" || actual === "colour")
+  );
+}
+
 function variantOptionValues(
   product: ShopifyCatalogProduct,
   optionName: string,
 ) {
   const values = product.variants.nodes.flatMap((variant) => {
-    const value = variant.selectedOptions.find(
-      (option) => normalize(option.name) === normalize(optionName),
+    const value = variant.selectedOptions.find((option) =>
+      optionNameMatches(option.name, optionName),
     )?.value.trim();
     return value ? [value] : [];
   });
@@ -50,14 +60,21 @@ function variantOptionValues(
 }
 
 function colorOptions(product: ShopifyCatalogProduct): ProductColorOption[] {
-  const option = product.options.find(
-    (candidate) => normalize(candidate.name) === "color",
+  const option = product.options.find((candidate) =>
+    optionNameMatches(candidate.name, "color"),
   );
 
-  return option?.optionValues.flatMap((value) => {
-    const name = value.name.trim();
-    return name ? [{ name, swatch: value.swatch?.color ?? null }] : [];
-  }) ?? [];
+  const fromOptions =
+    option?.optionValues.flatMap((value) => {
+      const name = value.name.trim();
+      return name ? [{ name, swatch: value.swatch?.color ?? null }] : [];
+    }) ?? [];
+  if (fromOptions.length) return fromOptions;
+
+  return variantOptionValues(product, "color").map((name) => ({
+    name,
+    swatch: null,
+  }));
 }
 
 function metafieldText(field: { value: string } | null) {
@@ -174,7 +191,7 @@ function buildColorGalleries(
   const variantPrimaryImages = colors.flatMap((color) => {
     const variant = product.variants.nodes.find((candidate) =>
       candidate.selectedOptions.some(
-        (option) => normalize(option.name) === "color" && normalize(option.value) === normalize(color.name),
+        (option) => optionNameMatches(option.name, "color") && normalize(option.value) === normalize(color.name),
       ) && Boolean(candidate.image),
     );
     return variant?.image?.url ? [variant.image.url] : [];
@@ -204,7 +221,7 @@ function buildColorGalleries(
     });
     const variantItems = product.variants.nodes.flatMap((variant) => {
       const matchesColor = variant.selectedOptions.some(
-        (option) => normalize(option.name) === "color" && normalize(option.value) === normalize(color.name),
+        (option) => optionNameMatches(option.name, "color") && normalize(option.value) === normalize(color.name),
       );
       if (!matchesColor || !variant.image) return [];
       return [
@@ -315,6 +332,7 @@ export function mapShopifyProduct(
     fit: metafieldText(product.fit) ?? fallback?.fit ?? "Fit details coming soon",
     care: metafieldText(product.care) ?? fallback?.care ?? "Care instructions coming soon",
     details: metafieldList(product.detailLines) ?? fallback?.details ?? [],
+    tags: product.tags ?? fallback?.tags ?? [],
     seoTitle: product.seo.title?.trim() || fallback?.seoTitle,
     seoDescription:
       product.seo.description?.trim() || fallback?.seoDescription,
@@ -329,8 +347,8 @@ export function mapShopifyProduct(
             (option) => normalize(option.name) === "size",
           )?.value ?? null,
         color:
-          variant.selectedOptions.find(
-            (option) => normalize(option.name) === "color",
+          variant.selectedOptions.find((option) =>
+            optionNameMatches(option.name, "color"),
           )?.value ?? null,
         availableForSale: variant.availableForSale,
         quantityAvailable: variant.quantityAvailable,

@@ -13,6 +13,9 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : (product.sizes[0] ?? ""));
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [activeImage, setActiveImage] = useState(0);
+  const [urlCopied, setUrlCopied] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const [buyDock, setBuyDock] = useState(false);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
   const displayGallery = product.colorGalleries[color] ?? product.gallery;
@@ -64,6 +67,41 @@ export default function ProductDetail({ product }: { product: Product }) {
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [activeImage]);
+
+  useEffect(() => {
+    if (!urlCopied) return;
+    const timer = window.setTimeout(() => setUrlCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [urlCopied]);
+
+  async function copyProductUrl() {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = url;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    setUrlCopied(true);
+  }
+
+  useEffect(() => {
+    const button = addButtonRef.current;
+    if (!button || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBuyDock(!entry.isIntersecting),
+      { threshold: 0.4 },
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
 
   function moveGallery(direction: number) {
     setActiveImage((current) => (current + direction + displayGallery.length) % displayGallery.length);
@@ -135,6 +173,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       </div>
 
       <div className="product-buy-panel">
+        <p className="eyebrow dark">{product.subtitle}</p>
         <h1 id="product-title">{product.name}</h1>
         <p className={`product-price ${discounted ? "is-discounted" : ""}`}>
           <span className="current-price">{formatInr(displayPricePaise)}</span>
@@ -176,6 +215,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         ) : null}
 
         <button
+          ref={addButtonRef}
           className="product-add-button"
           type="button"
           disabled={!canAddToCart}
@@ -207,6 +247,33 @@ export default function ProductDetail({ product }: { product: Product }) {
               : "PREVIEW ONLY"}
           </span>
         </button>
+        <button
+          type="button"
+          className={`product-share-button${urlCopied ? " is-copied" : ""}`}
+          aria-label={urlCopied ? "Product link copied" : "Copy product link"}
+          onClick={() => void copyProductUrl()}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <path
+              d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>{urlCopied ? "LINK COPIED" : "COPY PRODUCT LINK"}</span>
+        </button>
+        <span className="sr-only" aria-live="polite">
+          {urlCopied ? "Product URL copied to clipboard." : ""}
+        </span>
         <OfferCards
           offers={cart.offers}
           mode="product"
@@ -214,10 +281,55 @@ export default function ProductDetail({ product }: { product: Product }) {
           appliedDiscounts={cart.cart?.discounts ?? []}
         />
         <div className="product-accordions">
-          <details open><summary>PRODUCT DETAILS <span>+</span></summary><ul>{product.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
-          <details><summary>MATERIAL &amp; FIT <span>+</span></summary><p>{product.material}. {product.fit}.</p></details>
-          <details><summary>CARE <span>+</span></summary><p>{product.care}</p></details>
+          <details open>
+            <summary>PRODUCT DETAILS <span aria-hidden="true">+</span></summary>
+            <ul className="product-spec-list">
+              {product.details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          </details>
+          <details>
+            <summary>MATERIAL &amp; FIT <span aria-hidden="true">+</span></summary>
+            <div className="product-spec-blocks">
+              <div>
+                <p className="product-spec-label">FABRIC</p>
+                <p>{product.material}</p>
+              </div>
+              <div>
+                <p className="product-spec-label">FIT</p>
+                <p>{product.fit}</p>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>CARE <span aria-hidden="true">+</span></summary>
+            <ul className="product-spec-list">
+              {product.care
+                .split(/(?<=\.)\s+/)
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+            </ul>
+          </details>
         </div>
+      </div>
+      <div className={`product-buy-dock ${buyDock ? "is-on" : ""}`}>
+        <div>
+          <strong>{product.name}</strong>
+          <span>{formatInr(displayPricePaise)}</span>
+        </div>
+        <button
+          type="button"
+          disabled={!canAddToCart}
+          onClick={() => {
+            if (selectedVariant) void cart.addItem(selectedVariant.id, 1);
+          }}
+        >
+          {canAddToCart ? "ADD TO BAG" : "UNAVAILABLE"}
+        </button>
       </div>
     </section>
   );

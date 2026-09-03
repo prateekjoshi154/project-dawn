@@ -14,8 +14,7 @@ export default function AboutPage() {
           everyday.
         </h1>
         <p>
-          DAWN CLOTHING is an India-first clothing label focused on original
-          graphics, considered essentials and clear service.
+          DAWN CLOTHING is an India-first clothing label. Original graphics, 240 GSM oversized cotton, and clear service.
         </p>
       </header>
       <div className="legal-content">
@@ -24,8 +23,7 @@ export default function AboutPage() {
           <p>
             We make expressive, wearable pieces with a simple principle: good
             design should feel personal, easy to live with and built to return
-            to. We are building each drop with care—from the product page to the
-            delivery experience.
+            to. T-shirts are live now. Hoodies are next.
           </p>
         </section>
         <section className="business-contact-section">

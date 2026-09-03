@@ -6,13 +6,8 @@ import { shopifyStorefrontRequest } from "./shopify/storefront.server";
 export type StorefrontNavigationItem = { title: string; url: string };
 
 export const fallbackStorefrontNavigation: StorefrontNavigationItem[] = [
-  { title: "NEW DROP", url: "/shop" },
-  { title: "T-SHIRTS", url: "/shop/t-shirts" },
-  { title: "HOODIES", url: "/shop/hoodies" },
-  { title: "STUDIO", url: "/studio" },
-  { title: "AFTERLIGHT", url: "/collections/afterlight" },
-  { title: "STORY", url: "/story" },
-  { title: "SIZE GUIDE", url: "/help/size-guide" },
+  { title: "SHOP", url: "/shop" },
+  { title: "IDEA BEHIND DAWN", url: "/idea" },
 ];
 
 function storefrontUrl(value: string) {

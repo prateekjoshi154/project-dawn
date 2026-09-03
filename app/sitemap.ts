@@ -1,15 +1,18 @@
 import type { MetadataRoute } from "next";
 import { getStorefrontProducts } from "@/lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "@/lib/storefront-navigation.server";
+import { tShirtDepartment } from "@/lib/brand-structure";
 import { absoluteUrl } from "@/lib/seo";
 
 const staticPaths = [
   "/",
   "/shop",
   "/shop/t-shirts",
+  ...tShirtDepartment().lines.flatMap((line) => (line.href ? [line.href] : [])),
   "/shop/hoodies",
   "/studio",
   "/story",
+  "/idea",
   "/collections/afterlight",
   "/help/size-guide",
   "/about",
@@ -18,6 +21,7 @@ const staticPaths = [
   "/return-exchange-policy",
   "/shipping-policy",
   "/contact-us",
+  "/track-order",
 ];
 
 function publicPath(value: string) {

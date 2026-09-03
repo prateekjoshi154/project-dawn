@@ -15,8 +15,7 @@ export default function ContactUsPage() {
           help you?
         </h1>
         <p>
-          For product, order, delivery, cancellation or exchange help, send us
-          a message. We will get back to you during customer-care hours.
+          For product, order, delivery, cancellation or exchange help, send a message. We reply during customer-care hours.
         </p>
       </header>
       <section className="contact-grid">
@@ -26,6 +25,7 @@ export default function ContactUsPage() {
             {legalDetails.supportEmail}
           </a>
           <p>{legalDetails.supportHours}</p>
+          <p>{legalDetails.address}</p>
           <p>For an existing order, please include your order number.</p>
         </div>
         <ContactForm />

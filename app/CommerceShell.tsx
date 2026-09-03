@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
 import type { PublicOffer } from "../lib/offers";
@@ -13,13 +13,22 @@ const storeBenefits = [
   "Oversized fits for everyday streetwear",
   "240 GSM heavyweight cotton",
   "Free shipping on every order",
-  "Drop 001 available now",
+  "Hoodies upcoming",
 ];
 
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/dawnclothingin/", icon: <InstagramIcon /> },
   { label: "Facebook", href: "https://www.facebook.com/dawnclothingin/", icon: <FacebookIcon /> },
 ];
+
+function headerNavigation(_items: StorefrontNavigationItem[]) {
+  // Keep primary nav locked to the clothing-shop IA. Shopify menu can lag behind
+  // and still publish legacy Originals / Studio / Story links.
+  return [
+    { title: "SHOP", url: "/shop" },
+    { title: "IDEA BEHIND DAWN", url: "/idea" },
+  ];
+}
 
 export default function CommerceShell({
   children,
@@ -65,6 +74,7 @@ function CommerceShellContent({
     reportError,
     startCheckout,
   } = useCart();
+  const menuItems = headerNavigation(navigation);
   const isCartBusy = Boolean(cartBusy);
   // Shipping discounts remain Shopify checkout-only. Product/code savings still
   // appear in the BAG price breakdown.
@@ -84,9 +94,7 @@ function CommerceShellContent({
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
-  const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
-  const lastScrollY = useRef(0);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const cartTriggerRef = useRef<HTMLButtonElement>(null);
   const cartDrawerRef = useRef<HTMLElement>(null);
@@ -110,32 +118,19 @@ function CommerceShellContent({
   useEffect(() => {
     let frame = 0;
     const updateHeader = () => {
-      const currentY = window.scrollY;
-      const difference = currentY - lastScrollY.current;
-      setHeaderCompact(currentY > 24);
-      if (
-        currentY < 80 ||
-        difference < -5 ||
-        cartOpen ||
-        menuOpen
-      ) {
-        setHeaderHidden(false);
-      } else if (currentY > 120 && difference > 5) {
-        setHeaderHidden(true);
-      }
-      lastScrollY.current = currentY;
+      setHeaderCompact(window.scrollY > 24);
       frame = 0;
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(updateHeader);
     };
-    lastScrollY.current = window.scrollY;
+    updateHeader();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [cartOpen, menuOpen]);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle(
@@ -247,6 +242,38 @@ function CommerceShellContent({
     };
   }, [pathname]);
 
+  const [homeIntro, setHomeIntro] = useState(pathname === "/");
+
+  useLayoutEffect(() => {
+    if (pathname !== "/") {
+      setHomeIntro(false);
+      document.body.classList.remove("home-intro");
+      return;
+    }
+    if (document.documentElement.classList.contains("intro-passed")) {
+      setHomeIntro(false);
+      document.body.classList.remove("home-intro");
+      return;
+    }
+    setHomeIntro(true);
+    document.body.classList.add("home-intro");
+    const syncIntro = () => {
+      if (!document.documentElement.classList.contains("intro-passed")) return;
+      setHomeIntro(false);
+      document.body.classList.remove("home-intro");
+      window.removeEventListener("scroll", syncIntro);
+    };
+    window.addEventListener("scroll", syncIntro, { passive: true });
+    syncIntro();
+    return () => {
+      window.removeEventListener("scroll", syncIntro);
+      document.body.classList.remove("home-intro");
+    };
+  }, [pathname]);
+  useEffect(() => {
+    document.body.classList.toggle("home-intro", homeIntro);
+  }, [homeIntro]);
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
@@ -266,9 +293,7 @@ function CommerceShellContent({
       </div>
 
       <header
-        className={`site-header ${headerHidden ? "is-hidden" : ""} ${
-          headerCompact ? "is-compact" : ""
-        }`}
+        className={`site-header ${headerCompact ? "is-compact" : ""}`}
       >
         <button
           ref={menuTriggerRef}
@@ -281,9 +306,7 @@ function CommerceShellContent({
           MENU
         </button>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {navigation
-            .filter((item) => item.title.toUpperCase() !== "SIZE GUIDE")
-            .map((item) => <Link href={item.url} key={`${item.title}-${item.url}`}>{item.title}</Link>)}
+          {menuItems.map((item) => <Link href={item.url} key={`${item.title}-${item.url}`}>{item.title}</Link>)}
         </nav>
         <Link className="brand-logo" href="/" aria-label="DAWN home">
           <img
@@ -295,9 +318,6 @@ function CommerceShellContent({
           <span className="sr-only">DAWN</span>
         </Link>
         <div className="header-actions">
-          <Link className="text-action desktop-only" href="/shop">
-            SEARCH
-          </Link>
           <button
             ref={cartTriggerRef}
             type="button"
@@ -305,7 +325,9 @@ function CommerceShellContent({
             aria-label={
               featureStatus === "enabled"
                 ? `Open bag with ${cart?.totalQuantity ?? 0} items`
-                : "Ordering opens soon"
+                : featureStatus === "checking"
+                  ? "Checking bag"
+                  : "Ordering opens soon"
             }
             aria-expanded={cartOpen}
             onClick={openCart}
@@ -327,22 +349,60 @@ function CommerceShellContent({
       </div>
 
       <footer className="site-footer">
-        <p className="footer-label">COMPANY</p>
-        <nav className="footer-policy-links" aria-label="Footer navigation">
-          <Link href="/about">About us</Link>
-          <Link href="/privacy-policy">Privacy policy</Link>
-          <Link href="/terms-and-conditions">Terms &amp; conditions</Link>
-          <Link href="/return-exchange-policy">Return / Exchange policy</Link>
-          <Link href="/shipping-policy">Shipping policy</Link>
-          <Link href="/contact-us">Contact us</Link>
-        </nav>
-        <div className="footer-socials">
-          <p>FOLLOW DAWN</p>
-          <div>{socialLinks.map((social) => <a href={social.href} key={social.label} target="_blank" rel="noreferrer" aria-label={`DAWN on ${social.label}`}>{social.icon}</a>)}</div>
+        <span className="footer-wash" aria-hidden="true" />
+        <div className="footer-top">
+          <div className="footer-brand">
+            <svg className="footer-sun" viewBox="0 0 360 95" aria-hidden="true">
+              <path d="M125 61a55 55 0 0 1 110 0" fill="currentColor" />
+              <path d="M15 78c53-10 108-15 165-15s112 5 165 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            <p className="footer-wordmark">DAWN</p>
+          </div>
+          <nav className="footer-columns" aria-label="Footer navigation">
+            <div>
+              <p>Shop</p>
+              <Link href="/shop">All shop</Link>
+              <Link href="/shop/t-shirts">T-shirts</Link>
+              <Link href="/shop/hoodies">Hoodies</Link>
+              <Link href="/help/size-guide">Size guide</Link>
+            </div>
+            <div>
+              <p>Help</p>
+              <Link href="/contact-us">Contact us</Link>
+              <Link href="/track-order">Track order</Link>
+              <Link href="/shipping-policy">Shipping</Link>
+              <Link href="/return-exchange-policy">Returns &amp; exchanges</Link>
+            </div>
+            <div>
+              <p>Company</p>
+              <Link href="/about">About us</Link>
+              <Link href="/privacy-policy">Privacy</Link>
+              <Link href="/terms-and-conditions">Terms</Link>
+            </div>
+          </nav>
         </div>
-        <div className="footer-bottom">
-          <span>&copy; 2026 DAWN CLOTHING</span>
-          <span>DESIGNED FOR INDIA</span>
+        <div className="footer-bar">
+          <div className="footer-bottom">
+            <span>&copy; 2026 DAWN CLOTHING</span>
+            <span>UDAIPUR</span>
+          </div>
+          <div className="footer-socials">
+            <p>FOLLOW</p>
+            <div>
+              {socialLinks.map((social) => (
+                <a
+                  href={social.href}
+                  key={social.label}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`DAWN on ${social.label}`}
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+          <p className="footer-locale">DESIGNED FOR INDIA</p>
         </div>
       </footer>
 
@@ -369,11 +429,14 @@ function CommerceShellContent({
       >
         <div className="cart-drawer-scroll">
           <div className="drawer-header">
-            <h2 id="bag-drawer-title">
-              {featureStatus === "enabled"
-                ? `YOUR BAG / ${cart?.totalQuantity ?? 0}`
-                : "DROP 001 / PREVIEW"}
-            </h2>
+            <div>
+              <p className="eyebrow dark">BAG</p>
+              <h2 id="bag-drawer-title">
+                {featureStatus === "enabled"
+                  ? `${cart?.totalQuantity ?? 0} ${cart?.totalQuantity === 1 ? "item" : "items"}`
+                  : "Preview"}
+              </h2>
+            </div>
             <button
               type="button"
               onClick={closeCart}
@@ -399,9 +462,10 @@ function CommerceShellContent({
               {!cart || cart.lines.length === 0 ? (
                 <div className="empty-cart">
                   <p className="eyebrow dark">YOUR BAG IS EMPTY</p>
-                  <h3>Choose a piece from Drop 001.</h3>
-                  <Link href="/shop" onClick={closeCart}>
-                    SHOP THE DROP
+                  <h3>Nothing in here yet.</h3>
+                  <p>Add a 240 GSM oversized tee and it will land here.</p>
+                  <Link className="button button-light" href="/shop/t-shirts" onClick={closeCart}>
+                    SHOP T-SHIRTS
                   </Link>
                 </div>
               ) : (
@@ -430,11 +494,14 @@ function CommerceShellContent({
                       <div aria-hidden="true" />
                     )}
                     <div className="cart-line-content">
-                      <Link href={`/products/${line.handle}`} onClick={closeCart}>
-                        <h3>{line.title}</h3>
-                      </Link>
+                      <div className="cart-line-head">
+                        <Link href={`/products/${line.handle}`} onClick={closeCart}>
+                          <h3>{line.title}</h3>
+                        </Link>
+                        <strong>{formatCartMoney(line.total)}</strong>
+                      </div>
                       <p>{line.variantTitle}</p>
-                      <p>{formatCartMoney(line.unitPrice)}</p>
+                      <p>{formatCartMoney(line.unitPrice)} each</p>
                       {lineUnavailable ? (
                         <p className="line-availability">CURRENTLY UNAVAILABLE</p>
                       ) : null}
@@ -498,10 +565,9 @@ function CommerceShellContent({
                 })
               )}
             </div>
+            {cart && cart.lines.length > 0 ? (
             <div className="drawer-footer">
-              {cart && cart.lines.length > 0 ? (
-                <>
-                  <details className="discount-code-panel">
+              <details className="discount-code-panel">
                     <summary><span>DISCOUNT CODE</span><span aria-hidden="true">+</span></summary>
                     <form
                       className="discount-code-form"
@@ -541,12 +607,10 @@ function CommerceShellContent({
                     busy={isCartBusy}
                     onApply={(code) => void applyDiscountCode(code)}
                   />
-                </>
-              ) : null}
               <div className="cart-price-details" aria-label="Price details">
                 <div className="subtotal">
                   <span>BAG TOTAL</span>
-                  <strong>{formatCartMoney(cart?.preDiscountSubtotal)}</strong>
+                  <strong>{formatCartMoney(cart.preDiscountSubtotal)}</strong>
                 </div>
                 {visibleCartDiscounts.length ? visibleCartDiscounts.map((discount, index) => (
                   <div className="cart-discount-line" key={`${discount.type}-${discount.code ?? discount.title}-${index}`}>
@@ -576,10 +640,10 @@ function CommerceShellContent({
                 )}
                 <div className="cart-estimated-total">
                   <span>GRAND TOTAL</span>
-                  <strong>{formatCartMoney(cart?.total)}</strong>
+                  <strong>{formatCartMoney(cart.total)}</strong>
                 </div>
               </div>
-              <p>Taxes and delivery are calculated during secure Shopify checkout.</p>
+              <p>Free shipping within India. Taxes are calculated at checkout.</p>
               <button
                 className="checkout-button"
                 type="button"
@@ -591,6 +655,7 @@ function CommerceShellContent({
                   : "CONTINUE TO SECURE CHECKOUT"}
               </button>
             </div>
+            ) : null}
           </>
         ) : featureStatus === "checking" ? (
           <div className="cart-lines launch-notice">
@@ -601,11 +666,13 @@ function CommerceShellContent({
           <>
             <div className="cart-lines launch-notice">
               <p className="eyebrow dark">BROWSE NOW / ORDER SOON</p>
-              <h3>The first DAWN drop is available to preview.</h3>
+              <h3>Bag opens with the drop.</h3>
               <p>
-                Cart, secure Shopify checkout and online payments are being
-                completed. No orders are accepted during this preview.
+                Cart and checkout are opening soon. No orders are accepted during this preview.
               </p>
+              <Link className="button button-light" href="/shop/t-shirts" onClick={closeCart}>
+                SHOP T-SHIRTS
+              </Link>
             </div>
             <div className="drawer-footer">
               <p>
@@ -638,7 +705,7 @@ function CommerceShellContent({
           </button>
         </div>
         <nav>
-          {navigation.map((item, index) => (
+          {menuItems.map((item, index) => (
             <Link href={item.url} key={`${item.title}-${item.url}`}>
               {item.title} <span>{String(index + 1).padStart(2, "0")}</span>
             </Link>
