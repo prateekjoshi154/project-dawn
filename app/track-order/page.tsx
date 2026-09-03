@@ -30,10 +30,10 @@ export default function TrackOrderPage() {
             {legalDetails.supportEmail}
           </a>
           <p>{legalDetails.supportHours}</p>
-          <p>
-            Use the order number from your confirmation email. Include the{" "}
-            <code>#</code> or leave it out — both work.
-          </p>
+        <p>
+          Use the order number from your confirmation email. It always starts
+          with <code>#</code> — the form adds that for you.
+        </p>
         </div>
         <TrackOrderForm />
       </section>
