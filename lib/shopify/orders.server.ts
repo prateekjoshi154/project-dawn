@@ -43,7 +43,6 @@ type ShopifyOrderTrackData = {
         displayFinancialStatus: string | null;
         displayFulfillmentStatus: string | null;
         processedAt: string | null;
-        customer: { email: string | null } | null;
         fulfillments: Array<{
           status: string | null;
           updatedAt: string | null;
@@ -88,9 +87,6 @@ const ORDER_TRACK_QUERY = `#graphql
           displayFinancialStatus
           displayFulfillmentStatus
           processedAt
-          customer {
-            email
-          }
           fulfillments {
             status
             updatedAt
@@ -147,7 +143,7 @@ function humanizeStatus(value: string | null | undefined) {
 }
 
 function orderEmails(order: ShopifyOrderTrackData["orders"]["edges"][number]["node"]) {
-  return [order.email, order.customer?.email]
+  return [order.email]
     .filter((value): value is string => Boolean(value?.trim()))
     .map(normalizeEmail);
 }
