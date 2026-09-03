@@ -53,8 +53,8 @@ export const brandDepartments: BrandDepartment[] = [
           body: "House pictures on the daily oversized cut. Metro, tapri, long day — same 240 GSM.",
           emptyTitle: "Original is being stocked.",
           emptyBody: "Asli graphics land here. The full T-shirt shop stays open till they do.",
-          image: "/images/editorial/hero-dawn.webp",
-          alt: "First light over the city — DAWN Original",
+          image: "/images/products/cycle-at-dawn/model-front.webp",
+          alt: "Cycle at Dawn oversized T-shirt — DAWN Original",
         },
       },
       {

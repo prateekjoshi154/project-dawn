@@ -69,6 +69,12 @@ const teeColours: ProductColorOption[] = [
   { name: "Midnight Navy", swatch: "#1a2744" },
   { name: "Wine Burgundy", swatch: "#6e2432" },
 ];
+const teeMaterial =
+  "240 GSM compact cotton jersey — heavy enough to hold an oversized shape, soft enough for everyday wear in Indian heat.";
+const teeFit =
+  "Unisex oversized block with dropped shoulders, a roomy chest and a clean mid-hip length. Take your usual size for the intended look, or size down for less volume.";
+const teeCare =
+  "Wash cold, inside out, with similar colours. Dry in shade. Do not iron directly on the print.";
 const teeGuide: ProductGalleryItem = {
   label: "240 GSM / Size",
   src: "/images/product-guides/tee-240-gsm-size-guide.webp",
@@ -101,10 +107,16 @@ export const products: Product[] = [
     tags: ["240-gsm", "oversized", "original"],
     sizes: teeSizes,
     description: "A quiet 4:3 street photograph on the back, balanced by a compact DAWN horizon mark on the chest.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Dropped shoulder, roomy chest and a clean oversized length",
-    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Pre-shrunk cotton", "Garment-washed finish", "Front and back print", "Original DAWN photography concept"],
+    material: teeMaterial,
+    fit: teeFit,
+    care: teeCare,
+    details: [
+      "240 GSM heavyweight cotton",
+      "Pre-shrunk and garment-washed",
+      "Front chest mark + full back print",
+      "Original DAWN photography",
+      "Unisex oversized cut",
+    ],
   },
   {
     id: "dawn-metro-pulse",
@@ -130,10 +142,16 @@ export const products: Product[] = [
     tags: ["240-gsm", "oversized", "original"],
     sizes: teeSizes,
     description: "A neo-brutalist movement map built from signals, arrows and an abstract transit rhythm.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Dropped shoulder, roomy chest and a clean oversized length",
-    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Pre-shrunk cotton", "Soft enzyme finish", "Front and back artwork", "Three-colour graphic direction"],
+    material: teeMaterial,
+    fit: teeFit,
+    care: teeCare,
+    details: [
+      "240 GSM heavyweight cotton",
+      "Pre-shrunk and enzyme-softened",
+      "Front and back transit artwork",
+      "Three-colour graphic print",
+      "Unisex oversized cut",
+    ],
   },
   {
     id: "dawn-night-transit",
@@ -159,10 +177,16 @@ export const products: Product[] = [
     tags: ["240-gsm", "oversized", "afterlight"],
     sizes: teeSizes,
     description: "A late-night bus and flyover rendered like a technical blueprint, with a ticket-sized chest mark.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Dropped shoulder, roomy chest and a clean oversized length",
-    care: "Cold wash separately inside out. Dry in shade. Expect natural colour evolution.",
-    details: ["Garment-washed cobalt", "Reinforced neckline", "Front and back print", "Technical line and halftone artwork"],
+    material: teeMaterial,
+    fit: teeFit,
+    care: "Wash cold separately, inside out. Dry in shade. Dark washes may soften naturally over time.",
+    details: [
+      "240 GSM heavyweight cotton",
+      "Garment-washed finish",
+      "Reinforced neckline",
+      "Front mark + back blueprint print",
+      "Unisex oversized cut",
+    ],
   },
   {
     id: "dawn-skyline-anime",
@@ -188,10 +212,16 @@ export const products: Product[] = [
     tags: ["240-gsm", "oversized", "studio"],
     sizes: teeSizes,
     description: "An entirely original rooftop character study with wind, skyline and the DAWN horizon built into one cinematic front print.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Dropped shoulder, roomy chest and a clean oversized length",
-    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Original character artwork", "Front print with blank back", "Garment-washed finish", "Controlled halftone colour"],
+    material: teeMaterial,
+    fit: teeFit,
+    care: teeCare,
+    details: [
+      "240 GSM heavyweight cotton",
+      "Garment-washed finish",
+      "Full front character print",
+      "Clean blank back",
+      "Unisex oversized cut",
+    ],
   },
   {
     id: "dawn-local-frequency",
@@ -217,10 +247,16 @@ export const products: Product[] = [
     tags: ["240-gsm", "oversized", "original"],
     sizes: teeSizes,
     description: "Rooftop wires, an analog cassette and a sleepy sunrise drawn like a warm art-school zine.",
-    material: "240 GSM compact cotton jersey",
-    fit: "Dropped shoulder, roomy chest and a clean oversized length",
-    care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
-    details: ["Hand-drawn visual language", "Front print with blank back", "Garment-washed finish", "Original DAWN artwork"],
+    material: teeMaterial,
+    fit: teeFit,
+    care: teeCare,
+    details: [
+      "240 GSM heavyweight cotton",
+      "Garment-washed finish",
+      "Hand-drawn front print",
+      "Clean blank back",
+      "Unisex oversized cut",
+    ],
   },
 ];
 

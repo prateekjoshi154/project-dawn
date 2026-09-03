@@ -358,15 +358,23 @@ function CommerceShellContent({
       </div>
 
       <footer className="site-footer">
+        <span className="footer-wash" aria-hidden="true" />
         <div className="footer-top">
           <div className="footer-brand">
+            <svg className="footer-sun" viewBox="0 0 360 95" aria-hidden="true">
+              <path d="M125 61a55 55 0 0 1 110 0" fill="currentColor" />
+              <path d="M15 78c53-10 108-15 165-15s112 5 165 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
             <p className="footer-wordmark">DAWN</p>
-            <p>240 GSM oversized T-shirts. Hoodies upcoming. Made for India.</p>
+            <p className="footer-tagline">Pehli roshni.</p>
+            <p className="footer-blurb">
+              240 GSM oversized T-shirts. Hoodies upcoming. Cut for everyday India.
+            </p>
           </div>
           <nav className="footer-columns" aria-label="Footer navigation">
             <div>
               <p>Shop</p>
-              <Link href="/shop">Shop</Link>
+              <Link href="/shop">All shop</Link>
               <Link href="/shop/t-shirts">T-shirts</Link>
               <Link href="/shop/hoodies">Hoodies</Link>
               <Link href="/help/size-guide">Size guide</Link>
@@ -374,26 +382,39 @@ function CommerceShellContent({
             <div>
               <p>Help</p>
               <Link href="/contact-us">Contact us</Link>
-              <Link href="/shipping-policy">Shipping policy</Link>
-              <Link href="/return-exchange-policy">Return / Exchange policy</Link>
+              <Link href="/shipping-policy">Shipping</Link>
+              <Link href="/return-exchange-policy">Returns &amp; exchanges</Link>
             </div>
             <div>
               <p>Company</p>
               <Link href="/about">About us</Link>
-              <Link href="/privacy-policy">Privacy policy</Link>
-              <Link href="/terms-and-conditions">Terms &amp; conditions</Link>
+              <Link href="/privacy-policy">Privacy</Link>
+              <Link href="/terms-and-conditions">Terms</Link>
             </div>
           </nav>
         </div>
         <div className="footer-bar">
-          <div className="footer-socials">
-            <p>FOLLOW</p>
-            <div>{socialLinks.map((social) => <a href={social.href} key={social.label} target="_blank" rel="noreferrer" aria-label={`DAWN on ${social.label}`}>{social.icon}</a>)}</div>
-          </div>
           <div className="footer-bottom">
             <span>&copy; 2026 DAWN CLOTHING</span>
-            <span>DESIGNED FOR INDIA</span>
+            <span>UDAIPUR</span>
           </div>
+          <div className="footer-socials">
+            <p>FOLLOW</p>
+            <div>
+              {socialLinks.map((social) => (
+                <a
+                  href={social.href}
+                  key={social.label}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`DAWN on ${social.label}`}
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+          <p className="footer-locale">DESIGNED FOR INDIA</p>
         </div>
       </footer>
 

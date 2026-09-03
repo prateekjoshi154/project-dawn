@@ -14,15 +14,10 @@ export default function Storefront({
   const animatingRef = useRef(false);
   const wheelDeltaRef = useRef(0);
   const [showIntro, setShowIntro] = useState(() => !introDismissedThisLoad);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    const unlock = () => {
-      if (!lockedRef.current && introDismissedThisLoad) {
-        document.documentElement.classList.add("intro-passed");
-        document.body.classList.remove("home-intro");
-        document.documentElement.classList.remove("intro-locked");
-        return;
-      }
+    const finishUnlock = () => {
       introDismissedThisLoad = true;
       lockedRef.current = false;
       animatingRef.current = false;
@@ -30,12 +25,16 @@ export default function Storefront({
       document.documentElement.classList.add("intro-passed");
       document.documentElement.classList.remove("intro-locked");
       document.body.classList.remove("home-intro");
+      setLeaving(false);
       setShowIntro(false);
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }));
     };
 
     if (introDismissedThisLoad) {
-      unlock();
+      document.documentElement.classList.add("intro-passed");
+      document.body.classList.remove("home-intro");
+      document.documentElement.classList.remove("intro-locked");
+      setShowIntro(false);
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       return;
     }
@@ -50,7 +49,10 @@ export default function Storefront({
     const enterShop = () => {
       if (!lockedRef.current || animatingRef.current) return;
       animatingRef.current = true;
-      unlock();
+      lockedRef.current = false;
+      document.documentElement.classList.remove("intro-locked");
+      setLeaving(true);
+      window.setTimeout(finishUnlock, 780);
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -101,7 +103,15 @@ export default function Storefront({
   }, []);
 
   return (
-    <div className={showIntro ? "home-page has-intro" : "home-page"}>
+    <div
+      className={[
+        "home-page",
+        showIntro ? "has-intro" : "",
+        leaving ? "is-leaving" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {showIntro ? (
         <section className="hero is-intro is-glitch is-desi" id="top" aria-labelledby="hero-title">
           <picture className="intro-media">
