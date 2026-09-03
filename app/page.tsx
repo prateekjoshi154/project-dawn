@@ -41,9 +41,9 @@ export default async function Home({
     <Storefront
       shop={
         <CatalogView
-          eyebrow={presentation?.eyebrow || "टी-शर्ट / 240 GSM OVERSIZED"}
+          eyebrow={presentation?.eyebrow || "T-SHIRT / 240 GSM OVERSIZED"}
           title={presentation?.title || "PEHLI ROSHNI."}
-          introduction={presentation?.body || "Savera se raat tak. Roz ka oversized."}
+          introduction={presentation?.body || "From first light to late night. Oversized, every day."}
           products={tShirts}
           allProducts={allProducts}
           heroMedia={heroMedia}

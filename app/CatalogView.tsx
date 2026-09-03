@@ -21,52 +21,52 @@ const departmentBanners: Record<DepartmentId, {
   "t-shirts": {
     image: "/images/editorial/hero-dawn.webp",
     alt: "DAWN oversized T-shirts",
-    eyebrow: "टी-शर्ट / 240 GSM OVERSIZED",
+    eyebrow: "T-SHIRT / 240 GSM OVERSIZED",
     title: "PEHLI ROSHNI.",
-    body: "Savera se raat tak. Roz ka oversized.",
-    mark: "सवेरा",
+    body: "From first light to late night. Oversized, every day.",
+    mark: "",
     slides: [
       {
         src: "/images/editorial/hero-dawn.webp",
         alt: "First light over an Indian city — DAWN T-shirts",
-        eyebrow: "टी-शर्ट / 240 GSM OVERSIZED",
+        eyebrow: "T-SHIRT / 240 GSM OVERSIZED",
         title: "PEHLI ROSHNI.",
-        body: "Savera se raat tak. Roz ka oversized.",
-        mark: "सवेरा",
+        body: "From first light to late night. Oversized, every day.",
+        mark: "",
       },
       {
         src: "/images/products/cycle-at-dawn/model-front.webp",
         alt: "Cycle at Dawn oversized T-shirt",
-        eyebrow: "ORIGINAL / असली",
+        eyebrow: "ORIGINAL LINE",
         title: "ASLI TEE.",
-        body: "House graphic. Metro, tapri, long day — same cut.",
-        mark: "असली",
+        body: "House graphic. City hours. Same cut.",
+        mark: "",
       },
       {
         src: "/images/products/night-transit/model-back.webp",
         alt: "Night Transit oversized T-shirt",
-        eyebrow: "AFTERLIGHT / रात",
+        eyebrow: "AFTERLIGHT LINE",
         title: "AFTER LAST LIGHT.",
-        body: "Cobalt, ember, night graphics. Raat ka colour.",
-        mark: "रात",
+        body: "Night colour. After the city thinks it is done.",
+        mark: "",
       },
       {
         src: "/images/products/metro-pulse/model-front.webp",
         alt: "Metro Pulse oversized T-shirt",
-        eyebrow: "CITY / शहर",
+        eyebrow: "CITY DROP",
         title: "METRO PULSE.",
         body: "Local frequency. Oversized for the commute and after.",
-        mark: "शहर",
+        mark: "",
       },
     ],
   },
   hoodies: {
     image: "/images/editorial/studio-orbit.webp",
     alt: "DAWN hoodie upcoming",
-    eyebrow: "हुडी / AGLA LAYER",
-    title: "Agla layer.",
-    body: "Same oversized attitude. Zyada warmth. Jaldi.",
-    mark: "अगला",
+    eyebrow: "HOODIE / NEXT LAYER",
+    title: "Next layer.",
+    body: "Same oversized attitude. More warmth. Soon.",
+    mark: "",
   },
 };
 
@@ -154,7 +154,7 @@ export default function CatalogView({
   const bannerEyebrow = lineLook?.eyebrow || eyebrow || fallbackBanner?.eyebrow || "";
   const bannerTitle = lineLook?.title || title || fallbackBanner?.title || "";
   const bannerIntro = lineLook?.body || introduction || fallbackBanner?.body || "";
-  const bannerMark = lineLook?.mark || fallbackBanner?.mark || "";
+  const bannerMark = lineLook?.mark || (lineLook ? "" : fallbackBanner?.mark || "");
   const lineClass = lineLook ? `is-line is-line-${teeLine}` : "";
   return (
     <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""} ${department ? "has-department-bar is-department-shop" : ""} ${department ? `is-${department}` : ""} ${lineClass}`.trim()}>

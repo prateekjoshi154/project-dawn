@@ -27,7 +27,7 @@ export default function DepartmentBar({
           }}
         >
           <strong>{tab.label}</strong>
-          <span className="department-bar-mark" aria-hidden="true">{tab.mark}</span>
+          {tab.mark ? <span className="department-bar-mark" aria-hidden="true">{tab.mark}</span> : null}
           {tab.upcoming ? <span>UPCOMING</span> : tab.note ? <span>{tab.note}</span> : null}
         </Link>
       ))}

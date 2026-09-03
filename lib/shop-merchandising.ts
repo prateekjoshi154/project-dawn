@@ -8,12 +8,12 @@ export const departmentTabs: Array<{
   id: DepartmentId;
   label: string;
   href: string;
-  mark: string;
+  mark?: string;
   note?: string;
   upcoming?: boolean;
 }> = [
   { id: "t-shirts", label: "T-SHIRT", href: "/shop/t-shirts", mark: "टी", note: "240 GSM OVERSIZED" },
-  { id: "hoodies", label: "HOODIE", href: "/shop/hoodies", mark: "हुडी", upcoming: true },
+  { id: "hoodies", label: "HOODIE", href: "/shop/hoodies", mark: "हूड", upcoming: true },
 ];
 
 export function isTShirt(product: Product) {
@@ -58,12 +58,17 @@ export function filterTeeLine(products: Product[], lineId?: TeeLineId | "all") {
 
 export function teeLineNav(active: TeeLineId | "all" = "all") {
   const department = tShirtDepartment();
+  /** Light desi marks only on a few lines — not every tab. */
+  const lineMarks: Record<string, string> = {
+    original: "बेस",
+    studio: "एडिट",
+  };
   return [
-    { id: "all" as const, label: "ALL", mark: "सब", href: department.href, active: active === "all" },
+    { id: "all" as const, label: "ALL", href: department.href, active: active === "all" },
     ...department.lines.map((line) => ({
       id: line.id,
       label: line.name.toUpperCase(),
-      mark: line.mark,
+      mark: lineMarks[line.id],
       href: line.href || `${department.href}/${line.id}`,
       upcoming: line.status === "upcoming",
       active: active === line.id,
@@ -75,14 +80,18 @@ export function teeLineLook(lineId?: TeeLineId | "all") {
   if (!lineId || lineId === "all") return null;
   const line = tShirtLine(lineId);
   if (!line?.shop) return null;
-  return { ...line.shop, mark: line.mark, name: line.name };
+  const bannerMarks: Record<string, string> = {
+    original: "बेस",
+    studio: "एडिट",
+  };
+  return { ...line.shop, mark: bannerMarks[line.id] || "", name: line.name };
 }
 
 export function emptyDepartmentCopy(department: DepartmentId) {
   if (department === "hoodies") {
     return {
-      title: "Agla layer.",
-      body: "Hoodie cut ho raha hai — same oversized attitude, zyada warmth. Tab tak 240 GSM tee hi daily layer hai.",
+      title: "Next layer incoming.",
+      body: "Same oversized attitude, more warmth. Till then, 240 GSM tees stay the daily layer.",
     };
   }
   return {
@@ -96,7 +105,7 @@ export function departmentNav(active: DepartmentId) {
     href: tab.href,
     label: tab.label,
     mark: tab.mark,
-    note: tab.note,
+    note: tab.upcoming ? "UPCOMING" : tab.note,
     upcoming: Boolean(tab.upcoming),
     active: tab.id === active,
   }));
