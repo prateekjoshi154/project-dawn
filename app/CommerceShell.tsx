@@ -366,10 +366,6 @@ function CommerceShellContent({
               <path d="M15 78c53-10 108-15 165-15s112 5 165 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
             <p className="footer-wordmark">DAWN</p>
-            <p className="footer-tagline">Pehli roshni.</p>
-            <p className="footer-blurb">
-              240 GSM oversized T-shirts. Hoodies upcoming. Cut for everyday India.
-            </p>
           </div>
           <nav className="footer-columns" aria-label="Footer navigation">
             <div>

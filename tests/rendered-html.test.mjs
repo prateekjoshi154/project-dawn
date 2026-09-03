@@ -18,6 +18,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     sizeGuideModal,
     sizeGuideData,
     sizeGuidePage,
+    sizeGuideView,
     offerCards,
     productCard,
     checkoutRoute,
@@ -42,6 +43,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
     readFile(new URL("../app/SizeGuideModal.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/size-guide.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/help/size-guide/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/help/size-guide/SizeGuideView.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/OfferCards.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ProductCard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8"),
@@ -171,8 +173,14 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(sizeGuideData, /\{ size: "S", chest: 40, frontLength: 27\.5, shoulder: 19 \}/);
   assert.match(sizeGuideData, /\{ size: "XXL", chest: 48, frontLength: 30\.5, shoulder: 23 \}/);
   assert.match(sizeGuideData, /value \* 2\.54/);
-  assert.match(sizeGuidePage, /240 GSM OVERSIZED T-SHIRTS/);
-  assert.match(sizeGuidePage, /ACROSS SHOULDER/);
+  assert.match(sizeGuideView, /240 GSM OVERSIZED T-SHIRTS/);
+  assert.match(sizeGuideView, /ACROSS SHOULDER/);
+  assert.match(sizeGuideView, /size-unit-toggle/);
+  assert.match(sizeGuideView, /tee-240-gsm-size-guide\.webp/);
+  assert.match(sizeGuidePage, /SizeGuideView/);
+  assert.match(globalStyles, /\.size-hero/);
+  assert.match(globalStyles, /\.size-measure/);
+  assert.match(globalStyles, /\.size-chart/);
   assert.doesNotMatch(productDetail, /className="breadcrumb"/);
   assert.doesNotMatch(productDetail, /DROP 001 \/ \{product\.badge/);
   assert.doesNotMatch(productDetail, /Vintage cream \/ Cobalt \/ Orange/);
