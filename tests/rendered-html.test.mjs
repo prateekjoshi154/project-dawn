@@ -389,6 +389,8 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(ideaPage, /Pehli roshni\./);
   assert.match(ideaPage, /सवेरा/);
   assert.match(ideaPage, /idea-frequency/);
+  assert.doesNotMatch(ideaPage, /IdeaFrequencySlideshow/);
+  assert.doesNotMatch(brandStructure, /images: \[/);
   assert.match(brandStructure, /\/shop\/t-shirts\/original/);
   assert.match(brandStructure, /id: "afterlight"/);
   assert.match(brandStructure, /id: "studio"/);
@@ -894,6 +896,8 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(catalogQuery, /collections\(first: 12\)/);
   assert.match(actions, /revalidatePath\("\/", "layout"\)/);
   assert.match(catalogView, /catalog-banner-overlay/);
+  assert.match(catalogView, /CatalogBannerSlideshow/);
+  assert.match(catalogView, /showAllBannerSlideshow/);
   assert.match(catalogView, /catalog-group-heading is-overlay/);
   assert.match(catalogView, /media\.mobile\.url/);
   assert.match(storefront, /home-shop/);

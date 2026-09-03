@@ -4,11 +4,20 @@ import type { ContentImage, ShopPageLayout } from "../lib/admin/content-model";
 import type { StorefrontCollectionGroup } from "../lib/storefront-catalog.server";
 import type { DepartmentId, TeeLineId } from "../lib/shop-merchandising";
 import { teeLineLook } from "../lib/shop-merchandising";
+import CatalogBannerSlideshow, { type CatalogBannerSlide } from "./CatalogBannerSlideshow";
 import DepartmentBar from "./DepartmentBar";
 import LineBar, { ShopBrowsePin } from "./LineBar";
 import ProductPriceGrid from "./ProductPriceGrid";
 
-const departmentBanners: Record<DepartmentId, { image: string; alt: string; title: string; body: string; eyebrow: string; mark: string }> = {
+const departmentBanners: Record<DepartmentId, {
+  image: string;
+  alt: string;
+  title: string;
+  body: string;
+  eyebrow: string;
+  mark: string;
+  slides?: CatalogBannerSlide[];
+}> = {
   "t-shirts": {
     image: "/images/editorial/hero-dawn.webp",
     alt: "DAWN oversized T-shirts",
@@ -16,6 +25,40 @@ const departmentBanners: Record<DepartmentId, { image: string; alt: string; titl
     title: "PEHLI ROSHNI.",
     body: "Savera se raat tak. Roz ka oversized.",
     mark: "सवेरा",
+    slides: [
+      {
+        src: "/images/editorial/hero-dawn.webp",
+        alt: "First light over an Indian city — DAWN T-shirts",
+        eyebrow: "टी-शर्ट / 240 GSM OVERSIZED",
+        title: "PEHLI ROSHNI.",
+        body: "Savera se raat tak. Roz ka oversized.",
+        mark: "सवेरा",
+      },
+      {
+        src: "/images/products/cycle-at-dawn/model-front.webp",
+        alt: "Cycle at Dawn oversized T-shirt",
+        eyebrow: "ORIGINAL / असली",
+        title: "ASLI TEE.",
+        body: "House graphic. Metro, tapri, long day — same cut.",
+        mark: "असली",
+      },
+      {
+        src: "/images/products/night-transit/model-back.webp",
+        alt: "Night Transit oversized T-shirt",
+        eyebrow: "AFTERLIGHT / रात",
+        title: "AFTER LAST LIGHT.",
+        body: "Cobalt, ember, night graphics. Raat ka colour.",
+        mark: "रात",
+      },
+      {
+        src: "/images/products/metro-pulse/model-front.webp",
+        alt: "Metro Pulse oversized T-shirt",
+        eyebrow: "CITY / शहर",
+        title: "METRO PULSE.",
+        body: "Local frequency. Oversized for the commute and after.",
+        mark: "शहर",
+      },
+    ],
   },
   hoodies: {
     image: "/images/editorial/studio-orbit.webp",
@@ -81,9 +124,29 @@ export default function CatalogView({
   const hasProducts = groups.some((group) => group.products.length) || products.length > 0;
   const lineLook = department === "t-shirts" ? teeLineLook(teeLine) : null;
   const fallbackBanner = department ? departmentBanners[department] : null;
+  const showAllBannerSlideshow = department === "t-shirts" && teeLine === "all";
+  const allBannerSlides = (() => {
+    if (!showAllBannerSlideshow || !fallbackBanner?.slides?.length) return null;
+    const slides = [...fallbackBanner.slides];
+    const heroUrl = heroMedia?.desktop?.url;
+    if (heroUrl && !slides.some((slide) => slide.src === heroUrl)) {
+      slides.unshift({
+        src: heroUrl,
+        alt: heroMedia?.alt || fallbackBanner.alt,
+        eyebrow: eyebrow || fallbackBanner.eyebrow,
+        title: title || fallbackBanner.title,
+        body: introduction || fallbackBanner.body,
+        mark: fallbackBanner.mark,
+      });
+    }
+    return slides;
+  })();
   const bannerMedia = lineLook ? {
     desktop: { id: `line-${teeLine}`, url: lineLook.image, altText: lineLook.alt, width: 1800, height: 1200 },
     alt: lineLook.alt,
+  } : allBannerSlides ? {
+    desktop: { id: "department-banner", url: allBannerSlides[0].src, altText: allBannerSlides[0].alt, width: 1800, height: 1200 },
+    alt: allBannerSlides[0].alt,
   } : heroMedia ?? (fallbackBanner ? {
     desktop: { id: "department-banner", url: fallbackBanner.image, altText: fallbackBanner.alt, width: 1800, height: 1200 },
     alt: fallbackBanner.alt,
@@ -106,14 +169,20 @@ export default function CatalogView({
       ) : null}
       {bannerMedia && (heroLayout === "shop_banner" || department) ? (
         <header className="catalog-banner catalog-banner-overlay" data-reveal data-revealed="true">
-          <CatalogPicture media={bannerMedia} />
-          <span className="catalog-banner-shade" aria-hidden="true" />
-          {bannerMark ? <span className="line-banner-mark" aria-hidden="true">{bannerMark}</span> : null}
-          <div className="catalog-banner-copy">
-            <p className="eyebrow">{bannerEyebrow}</p>
-            <h1>{bannerTitle}</h1>
-            {bannerIntro ? <p>{bannerIntro}</p> : null}
-          </div>
+          {allBannerSlides ? (
+            <CatalogBannerSlideshow images={allBannerSlides} label="T-shirt shop banner" />
+          ) : (
+            <>
+              <CatalogPicture media={bannerMedia} />
+              <span className="catalog-banner-shade" aria-hidden="true" />
+              {bannerMark ? <span className="line-banner-mark" aria-hidden="true">{bannerMark}</span> : null}
+              <div className="catalog-banner-copy">
+                <p className="eyebrow">{bannerEyebrow}</p>
+                <h1>{bannerTitle}</h1>
+                {bannerIntro ? <p>{bannerIntro}</p> : null}
+              </div>
+            </>
+          )}
         </header>
       ) : bannerMedia && heroLayout === "shop_split" ? (
         <header className="catalog-hero is-split" data-reveal>
