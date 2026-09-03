@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { departmentNav, type DepartmentId } from "../lib/shop-merchandising";
+import { scrollToShopBrowse, shopBrowseHref } from "./LineBar";
 
 export default function DepartmentBar({
   active,
@@ -16,8 +19,12 @@ export default function DepartmentBar({
       {departmentNav(active).map((tab) => (
         <Link
           className={[tab.active ? "is-active" : "", tab.upcoming ? "is-upcoming" : ""].filter(Boolean).join(" ")}
-          href={tab.href}
+          href={shopBrowseHref(tab.href)}
           key={tab.href}
+          scroll={false}
+          onClick={() => {
+            if (tab.active) scrollToShopBrowse();
+          }}
         >
           <strong>{tab.label}</strong>
           {tab.upcoming ? <span>UPCOMING</span> : tab.note ? <span>{tab.note}</span> : null}

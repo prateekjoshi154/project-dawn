@@ -11,7 +11,7 @@ The footer in the Help section looks fine overall. However, across the pages, th
 - Terms & Conditions
 - Contact Us
 
-Remove the duplicate links** so that each item appears only once.
+Remove the duplicate links so that each item appears only once.
 
 Also, improve the overall UI/placement of the footer, including the positioning and spacing of the Help links and social media handles/icons, so the footer looks cleaner, more balanced, and consistent across all pages.
 
@@ -36,3 +36,5 @@ Also, improve the overall UI/placement of the footer, including the positioning 
    - Studio
    - Multiple future sub-brands / collections
    The page should be designed in a way that allows us to easily add new categories, sub-types, collections, and brands in the future without redesigning the entire structure.
+
+5. Home T-shirt / Hoodie view: After the first-page intro, the T-shirt + Hoodie screen should use the same full T-shirt shop page as “VIEW ALL T-SHIRTS” (banner, 240 GSM oversized lineup, products). Do not keep the weaker “The tees” home grid.

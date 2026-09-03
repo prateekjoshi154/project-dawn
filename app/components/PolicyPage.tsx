@@ -1,13 +1,11 @@
 import { legalDetails } from "@/lib/legal-content";
-import HelpLinks from "../HelpLinks";
 
 export default function PolicyPage({
   eyebrow,
-  current,
   policy,
 }: {
   eyebrow: string;
-  current: string;
+  current?: string;
   policy: {
     title: string;
     intro: string;
@@ -34,7 +32,6 @@ export default function PolicyPage({
         <p className="policy-effective">
           Effective date: {legalDetails.effectiveDate}
         </p>
-        <HelpLinks current={current} />
       </article>
     </main>
   );

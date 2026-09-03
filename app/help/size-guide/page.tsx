@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import HelpLinks from "../../HelpLinks";
 import { formatMeasurement, oversizedTeeSizeGuide } from "@/lib/size-guide";
 
 export const metadata: Metadata = { title: "Size Guide", description: "Prototype garment measurements and fit guidance for DAWN.", alternates: { canonical: "/help/size-guide" } };
@@ -38,7 +37,6 @@ export default function SizeGuidePage() {
           <Link className="button button-light" href="/shop/t-shirts">SHOP T-SHIRTS</Link>
         </div>
       </section>
-      <HelpLinks current="/help/size-guide" />
     </main>
   );
 }

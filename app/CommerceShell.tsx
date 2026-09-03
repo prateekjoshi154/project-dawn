@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
 import type { PublicOffer } from "../lib/offers";
@@ -30,7 +30,15 @@ function headerNavigation(items: StorefrontNavigationItem[]) {
     if (url.includes("/shop/t-shirts") || url.includes("/shop/hoodies")) return false;
     return true;
   });
-  return filtered.length ? filtered : [{ title: "SHOP", url: "/shop" }];
+  const next = filtered.length ? [...filtered] : [{ title: "SHOP", url: "/shop" }];
+  if (!next.some((item) => item.url.replace(/\/$/, "") === "/idea")) {
+    const shopIndex = next.findIndex((item) => {
+      const title = item.title.toUpperCase();
+      return item.url === "/shop" || title === "SHOP";
+    });
+    next.splice(shopIndex + 1, 0, { title: "IDEA BEHIND DAWN", url: "/idea" });
+  }
+  return next;
 }
 
 export default function CommerceShell({
@@ -97,9 +105,7 @@ function CommerceShellContent({
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
-  const [headerHidden, setHeaderHidden] = useState(false);
   const [headerCompact, setHeaderCompact] = useState(false);
-  const lastScrollY = useRef(0);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const cartTriggerRef = useRef<HTMLButtonElement>(null);
   const cartDrawerRef = useRef<HTMLElement>(null);
@@ -123,32 +129,19 @@ function CommerceShellContent({
   useEffect(() => {
     let frame = 0;
     const updateHeader = () => {
-      const currentY = window.scrollY;
-      const difference = currentY - lastScrollY.current;
-      setHeaderCompact(currentY > 24);
-      if (
-        currentY < 80 ||
-        difference < -5 ||
-        cartOpen ||
-        menuOpen
-      ) {
-        setHeaderHidden(false);
-      } else if (currentY > 120 && difference > 5) {
-        setHeaderHidden(true);
-      }
-      lastScrollY.current = currentY;
+      setHeaderCompact(window.scrollY > 24);
       frame = 0;
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(updateHeader);
     };
-    lastScrollY.current = window.scrollY;
+    updateHeader();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [cartOpen, menuOpen]);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle(
@@ -260,23 +253,37 @@ function CommerceShellContent({
     };
   }, [pathname]);
 
-  useEffect(() => {
+  const [homeIntro, setHomeIntro] = useState(pathname === "/");
+
+  useLayoutEffect(() => {
     if (pathname !== "/") {
+      setHomeIntro(false);
       document.body.classList.remove("home-intro");
       return;
     }
-    document.body.classList.add("home-intro");
-    const dismissIntro = () => {
-      if (window.scrollY < 28) return;
+    if (document.documentElement.classList.contains("intro-passed")) {
+      setHomeIntro(false);
       document.body.classList.remove("home-intro");
-      window.removeEventListener("scroll", dismissIntro);
+      return;
+    }
+    setHomeIntro(true);
+    document.body.classList.add("home-intro");
+    const syncIntro = () => {
+      if (!document.documentElement.classList.contains("intro-passed")) return;
+      setHomeIntro(false);
+      document.body.classList.remove("home-intro");
+      window.removeEventListener("scroll", syncIntro);
     };
-    window.addEventListener("scroll", dismissIntro, { passive: true });
+    window.addEventListener("scroll", syncIntro, { passive: true });
+    syncIntro();
     return () => {
-      window.removeEventListener("scroll", dismissIntro);
+      window.removeEventListener("scroll", syncIntro);
       document.body.classList.remove("home-intro");
     };
   }, [pathname]);
+  useEffect(() => {
+    document.body.classList.toggle("home-intro", homeIntro);
+  }, [homeIntro]);
 
   return (
     <>
@@ -297,9 +304,7 @@ function CommerceShellContent({
       </div>
 
       <header
-        className={`site-header ${headerHidden ? "is-hidden" : ""} ${
-          headerCompact ? "is-compact" : ""
-        }`}
+        className={`site-header ${headerCompact ? "is-compact" : ""}`}
       >
         <button
           ref={menuTriggerRef}
@@ -380,13 +385,15 @@ function CommerceShellContent({
             </div>
           </nav>
         </div>
-        <div className="footer-socials">
-          <p>FOLLOW DAWN</p>
-          <div>{socialLinks.map((social) => <a href={social.href} key={social.label} target="_blank" rel="noreferrer" aria-label={`DAWN on ${social.label}`}>{social.icon}</a>)}</div>
-        </div>
-        <div className="footer-bottom">
-          <span>&copy; 2026 DAWN CLOTHING</span>
-          <span>DESIGNED FOR INDIA</span>
+        <div className="footer-bar">
+          <div className="footer-socials">
+            <p>FOLLOW</p>
+            <div>{socialLinks.map((social) => <a href={social.href} key={social.label} target="_blank" rel="noreferrer" aria-label={`DAWN on ${social.label}`}>{social.icon}</a>)}</div>
+          </div>
+          <div className="footer-bottom">
+            <span>&copy; 2026 DAWN CLOTHING</span>
+            <span>DESIGNED FOR INDIA</span>
+          </div>
         </div>
       </footer>
 

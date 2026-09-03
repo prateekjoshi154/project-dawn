@@ -13,6 +13,8 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes.includes("M") ? "M" : (product.sizes[0] ?? ""));
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [activeImage, setActiveImage] = useState(0);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const [buyDock, setBuyDock] = useState(false);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
   const displayGallery = product.colorGalleries[color] ?? product.gallery;
@@ -64,6 +66,17 @@ export default function ProductDetail({ product }: { product: Product }) {
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [activeImage]);
+
+  useEffect(() => {
+    const button = addButtonRef.current;
+    if (!button || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBuyDock(!entry.isIntersecting),
+      { threshold: 0.4 },
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
 
   function moveGallery(direction: number) {
     setActiveImage((current) => (current + direction + displayGallery.length) % displayGallery.length);
@@ -135,6 +148,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       </div>
 
       <div className="product-buy-panel">
+        <p className="eyebrow dark">{product.subtitle}</p>
         <h1 id="product-title">{product.name}</h1>
         <p className={`product-price ${discounted ? "is-discounted" : ""}`}>
           <span className="current-price">{formatInr(displayPricePaise)}</span>
@@ -176,6 +190,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         ) : null}
 
         <button
+          ref={addButtonRef}
           className="product-add-button"
           type="button"
           disabled={!canAddToCart}
@@ -218,6 +233,21 @@ export default function ProductDetail({ product }: { product: Product }) {
           <details><summary>MATERIAL &amp; FIT <span>+</span></summary><p>{product.material}. {product.fit}.</p></details>
           <details><summary>CARE <span>+</span></summary><p>{product.care}</p></details>
         </div>
+      </div>
+      <div className={`product-buy-dock ${buyDock ? "is-on" : ""}`}>
+        <div>
+          <strong>{product.name}</strong>
+          <span>{formatInr(displayPricePaise)}</span>
+        </div>
+        <button
+          type="button"
+          disabled={!canAddToCart}
+          onClick={() => {
+            if (selectedVariant) void cart.addItem(selectedVariant.id, 1);
+          }}
+        >
+          {canAddToCart ? "ADD TO BAG" : "UNAVAILABLE"}
+        </button>
       </div>
     </section>
   );

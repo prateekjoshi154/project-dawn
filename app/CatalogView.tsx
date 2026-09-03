@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { Product } from "../lib/catalog";
 import type { ContentImage, ShopPageLayout } from "../lib/admin/content-model";
 import type { StorefrontCollectionGroup } from "../lib/storefront-catalog.server";
-import type { DepartmentId } from "../lib/shop-merchandising";
+import type { DepartmentId, TeeLineId } from "../lib/shop-merchandising";
+import { teeLineLook } from "../lib/shop-merchandising";
 import DepartmentBar from "./DepartmentBar";
+import LineBar, { ShopBrowsePin } from "./LineBar";
 import ProductPriceGrid from "./ProductPriceGrid";
 
 const departmentBanners: Record<DepartmentId, { image: string; alt: string; title: string; body: string; eyebrow: string }> = {
@@ -11,8 +13,8 @@ const departmentBanners: Record<DepartmentId, { image: string; alt: string; titl
     image: "/images/editorial/hero-dawn.webp",
     alt: "DAWN oversized T-shirts",
     eyebrow: "T-SHIRT / 240 GSM OVERSIZED",
-    title: "CUT LARGE. WORN DAILY.",
-    body: "240 GSM oversized cotton. Built for heat, commute and the long day.",
+    title: "PEHLI ROSHNI.",
+    body: "240 GSM oversized. Savera se raat tak.",
   },
   hoodies: {
     image: "/images/editorial/studio-orbit.webp",
@@ -50,6 +52,7 @@ export default function CatalogView({
   groups = [],
   merchTabs = [],
   department,
+  teeLine = "all",
   emptyTitle,
   emptyBody,
   emptyCtaHref,
@@ -67,27 +70,42 @@ export default function CatalogView({
   groups?: StorefrontCollectionGroup[];
   merchTabs?: CatalogTab[];
   department?: DepartmentId;
+  teeLine?: TeeLineId | "all";
   emptyTitle?: string;
   emptyBody?: string;
   emptyCtaHref?: string;
   emptyCtaLabel?: string;
 }) {
   const hasProducts = groups.some((group) => group.products.length) || products.length > 0;
+  const lineLook = department === "t-shirts" ? teeLineLook(teeLine) : null;
   const fallbackBanner = department ? departmentBanners[department] : null;
-  const bannerMedia = heroMedia ?? (fallbackBanner ? {
+  const bannerMedia = lineLook ? {
+    desktop: { id: `line-${teeLine}`, url: lineLook.image, altText: lineLook.alt, width: 1800, height: 1200 },
+    alt: lineLook.alt,
+  } : heroMedia ?? (fallbackBanner ? {
     desktop: { id: "department-banner", url: fallbackBanner.image, altText: fallbackBanner.alt, width: 1800, height: 1200 },
     alt: fallbackBanner.alt,
   } : null);
-  const bannerEyebrow = eyebrow || fallbackBanner?.eyebrow || "";
-  const bannerTitle = title || fallbackBanner?.title || "";
-  const bannerIntro = introduction || fallbackBanner?.body || "";
+  const bannerEyebrow = lineLook?.eyebrow || eyebrow || fallbackBanner?.eyebrow || "";
+  const bannerTitle = lineLook?.title || title || fallbackBanner?.title || "";
+  const bannerIntro = lineLook?.body || introduction || fallbackBanner?.body || "";
+  const lineClass = lineLook ? `is-line is-line-${teeLine}` : "";
   return (
-    <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""} ${department ? "has-department-bar is-department-shop" : ""}`}>
-      {department ? <DepartmentBar active={department} /> : null}
+    <main className={`catalog-page page-shell ${compactShopLayout ? "is-shop-compact" : ""} ${department ? "has-department-bar is-department-shop" : ""} ${lineClass}`.trim()}>
+      {department ? (
+        <>
+          <ShopBrowsePin department={department} teeLine={teeLine} />
+          <div className="shop-bars is-sticky" id="shop-browse">
+            <DepartmentBar active={department} sticky={false} />
+            {department === "t-shirts" ? <LineBar active={teeLine} /> : null}
+          </div>
+        </>
+      ) : null}
       {bannerMedia && (heroLayout === "shop_banner" || department) ? (
         <header className="catalog-banner catalog-banner-overlay" data-reveal data-revealed="true">
           <CatalogPicture media={bannerMedia} />
           <span className="catalog-banner-shade" aria-hidden="true" />
+          {lineLook?.mark ? <span className="line-banner-mark" aria-hidden="true">{lineLook.mark}</span> : null}
           <div className="catalog-banner-copy">
             <p className="eyebrow">{bannerEyebrow}</p>
             <h1>{bannerTitle}</h1>
@@ -101,12 +119,12 @@ export default function CatalogView({
           </div>
           <div className="catalog-hero-media"><CatalogPicture media={bannerMedia} /></div>
         </header>
-      ) : (
+      ) : !department ? (
         <header className="catalog-hero" data-reveal data-revealed="true">
           <div><p className="eyebrow dark">{eyebrow}</p><h1>{title}</h1></div>
           <p>{introduction}</p>
         </header>
-      )}
+      ) : null}
       {!department && merchTabs.length ? (
         <nav className="category-tabs merch-tabs" aria-label="Shop lineup" data-reveal data-revealed="true">
           {merchTabs.map((tab) => (
@@ -127,7 +145,7 @@ export default function CatalogView({
           <Link href="/shop/hoodies">HOODIES <span>{String(allProducts.filter((product) => product.category === "hoodies").length).padStart(2, "0")}</span></Link>
         </nav>
       ) : null}
-      <section className={`catalog-products ${groups.length ? "has-groups" : ""}`} aria-label={`${title} products`}>
+      <section className={`catalog-products ${groups.length ? "has-groups" : ""}`} aria-label={`${title} products`} id="shop-products">
         {groups.map((group) => (
           <section className="catalog-product-group" aria-labelledby={`group-${group.id}`} key={group.id}>
             {group.image ? (
@@ -157,7 +175,7 @@ export default function CatalogView({
         {!hasProducts && emptyTitle ? (
           <div className={`catalog-empty ${department === "hoodies" ? "is-upcoming" : ""}`} data-reveal data-revealed="true">
             <div className="catalog-empty-copy">
-              <p className="eyebrow dark">{department === "hoodies" ? "HOODIE / UPCOMING" : "COMING UP"}</p>
+              <p className="eyebrow dark">{lineLook?.eyebrow || (department === "hoodies" ? "HOODIE / UPCOMING" : "COMING UP")}</p>
               <h2>{emptyTitle}</h2>
               {emptyBody ? <p>{emptyBody}</p> : null}
               {emptyCtaHref && emptyCtaLabel ? <Link className="button button-light" href={emptyCtaHref}>{emptyCtaLabel}</Link> : null}

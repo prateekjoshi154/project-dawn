@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Source_Serif_4 } from "next/font/google";
+import { Manrope, Noto_Serif_Devanagari, Source_Serif_4 } from "next/font/google";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
@@ -19,6 +19,13 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   weight: "500",
   variable: "--font-source-serif",
+  display: "swap",
+});
+
+const devanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["500", "700"],
+  variable: "--font-devanagari",
   display: "swap",
 });
 
@@ -60,7 +67,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-IN">
-      <body className={`${manrope.variable} ${sourceSerif.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
+      <body className={`${manrope.variable} ${sourceSerif.variable} ${devanagari.variable} font-system`}><AppShell products={products} navigation={navigation} offers={offers}>{children}</AppShell></body>
     </html>
   );
 }

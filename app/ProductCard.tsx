@@ -10,6 +10,7 @@ import { useCart } from "./cart-context";
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const cart = useCart();
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [pickedSize, setPickedSize] = useState<string | null>(null);
   const hasMultipleColors = product.colors.length > 1;
   const discounted =
     product.compareAtPricePaise !== null &&
@@ -32,6 +33,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     );
   });
   const availableColors = product.colors.filter((color) =>
+    liveVariants.length === 0 ||
     availableVariants.some(
       (variant) =>
         normalizeProductColor(variant.color) === normalizeProductColor(color.name),
@@ -57,15 +59,22 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         )
       : []
     : addableVariants;
-  const quickAddVariant =
-    selectedAddableVariants.find((variant) => (variant.size ?? "").toUpperCase() === "M") ??
-    selectedAddableVariants[0];
+  const quickAddVariant = pickedSize
+    ? selectedAddableVariants.find(
+        (variant) => (variant.size ?? "").toUpperCase() === pickedSize.toUpperCase(),
+      )
+    : undefined;
   const allAvailableVariantsAtCartLimit =
     selectedAvailableVariants.length > 0 && selectedAddableVariants.length === 0;
   const soldOut =
     cart.availabilityStatus === "ready" &&
     liveVariants.length > 0 &&
     availableVariants.length === 0;
+  const colourNeeded =
+    hasMultipleColors &&
+    !effectiveSelectedColor &&
+    cart.featureStatus === "enabled" &&
+    cart.availabilityStatus === "ready";
   const quickAddEnabled =
     cart.featureStatus === "enabled" &&
     cart.availabilityStatus === "ready" &&
@@ -78,13 +87,11 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   if (cart.featureStatus === "disabled") quickAddLabel = "ORDERS OPENING SOON";
   if (cart.availabilityStatus === "checking") quickAddLabel = "CHECKING AVAILABILITY";
   if (cart.availabilityStatus === "error") quickAddLabel = "AVAILABILITY UNAVAILABLE";
-  if (
-    hasMultipleColors &&
-    !effectiveSelectedColor &&
-    cart.featureStatus === "enabled" &&
-    cart.availabilityStatus === "ready"
-  ) quickAddLabel = "CHOOSE COLOUR";
-  if (quickAddEnabled) quickAddLabel = `QUICK ADD${quickAddVariant?.size ? ` — ${quickAddVariant.size}` : ""}`;
+  if (colourNeeded) quickAddLabel = "CHOOSE COLOUR";
+  if (!colourNeeded && !pickedSize && cart.featureStatus === "enabled" && cart.availabilityStatus === "ready") {
+    quickAddLabel = "PICK SIZE";
+  }
+  if (quickAddEnabled) quickAddLabel = `ADD — ${quickAddVariant?.size ?? ""}`.trim();
   if (cart.busy === "add") quickAddLabel = "ADDING...";
 
   const selectedVariantImage = selectedColor
@@ -99,17 +106,52 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     ? selectedVariantImage ?? product.colorGalleries[selectedColor]?.[0]?.src
     : null;
   const cardImage = selectedColorImage ?? product.image;
+  const hoverGallery = selectedColor ? product.colorGalleries[selectedColor] ?? product.gallery : product.gallery;
+  const hoverImage = hoverGallery.find((item) => item.src !== cardImage && item.mode !== "guide")?.src;
+
+  function addableForSize(size: string) {
+    return selectedAddableVariants.find(
+      (variant) => (variant.size ?? "").toUpperCase() === size.toUpperCase(),
+    );
+  }
 
   return (
     <article className={`product-card ${soldOut ? "is-sold-out" : ""}`} data-reveal data-revealed="true" style={{ "--delay": `${index * 70}ms` } as CSSProperties}>
       <div className="product-image-wrap">
         <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
-          <img className={product.cardImageMode ? `product-card-image is-${product.cardImageMode}` : "product-card-image"} src={cardImage} alt={`${product.name} in ${effectiveSelectedColor ?? product.color}`} loading="lazy" />
+          <img className={product.cardImageMode ? `product-card-image is-main is-${product.cardImageMode}` : "product-card-image is-main"} src={cardImage} alt={`${product.name} in ${effectiveSelectedColor ?? product.color}`} loading="lazy" />
+          {hoverImage ? <img className="product-card-image is-alt" src={hoverImage} alt="" aria-hidden="true" loading="lazy" /> : null}
           <span className="product-view">VIEW PIECE <span aria-hidden="true">&#8599;</span></span>
         </Link>
         <span className="product-card-tags">
           <span className="product-badge">{product.badge}</span>
         </span>
+        {product.sizes.length ? (
+          <div className="product-card-sizes" role="group" aria-label={`Pick a size for ${product.name}`}>
+            {product.sizes.map((size) => {
+              const sizeVariant = addableForSize(size);
+              const sizeSold = cart.availabilityStatus === "ready" && !selectedAvailableVariants.some(
+                (variant) => (variant.size ?? "").toUpperCase() === size.toUpperCase(),
+              );
+              return (
+                <button
+                  type="button"
+                  className={pickedSize === size ? "is-selected" : ""}
+                  disabled={colourNeeded || sizeSold || cart.featureStatus !== "enabled" || Boolean(cart.busy)}
+                  aria-pressed={pickedSize === size}
+                  aria-label={`Add ${product.name} size ${size}`}
+                  onClick={() => {
+                    setPickedSize(size);
+                    if (sizeVariant?.id) void cart.addItem(sizeVariant.id, 1);
+                  }}
+                  key={size}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
         <button
           type="button"
           className="quick-add"
@@ -123,7 +165,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           {quickAddLabel}
         </button>
       </div>
-      {hasMultipleColors ? (
+      {product.colors.length ? (
         <div className="product-card-colours" role="radiogroup" aria-label={`Choose a colour for ${product.name}`}>
           {product.colors.map((color) => {
             const colorAvailable = availableColors.some(
@@ -141,7 +183,11 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
                 role="radio"
                 aria-checked={selected}
                 aria-label={`Select ${color.name}`}
-                disabled={!colorAvailable}
+                disabled={
+                  cart.availabilityStatus === "ready" &&
+                  liveVariants.length > 0 &&
+                  !colorAvailable
+                }
                 onClick={() => setSelectedColor(color.name)}
                 key={color.name}
               >

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogView from "../CatalogView";
 import { getContentForStorefrontRequest } from "../../lib/admin/preview.server";
 import { isShopPageLayout, MAIN_SHOP_PAGE_HANDLE } from "../../lib/admin/content-model";
-import { emptyDepartmentCopy, filterDepartment } from "../../lib/shop-merchandising";
+import { emptyDepartmentCopy, filterDepartment, filterTeeLine } from "../../lib/shop-merchandising";
 import { getStorefrontCollection, getStorefrontProducts } from "../../lib/storefront-catalog.server";
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default async function ShopPage({
     getContentForStorefrontRequest(`shop/${MAIN_SHOP_PAGE_HANDLE}`, query["dawn-preview"] === "1"),
   ]);
   const catalog = collection?.products ?? allProducts;
-  const tees = filterDepartment(catalog, "t-shirts");
+  const tees = filterTeeLine(filterDepartment(catalog, "t-shirts"), "all");
   const empty = emptyDepartmentCopy("t-shirts");
   const presentation = sections.find((section) => isShopPageLayout(section.sectionType));
   const desktopImage = presentation?.image ?? presentation?.mobileImage;
@@ -36,7 +36,7 @@ export default async function ShopPage({
   } : null;
   return <CatalogView
     eyebrow={presentation?.eyebrow || "T-SHIRT / 240 GSM OVERSIZED"}
-    title={presentation?.title || "CUT LARGE. WORN DAILY."}
+    title={presentation?.title || "PEHLI ROSHNI."}
     introduction={presentation?.body || "240 GSM oversized cotton. Built for heat, commute and the long day."}
     products={tees}
     allProducts={allProducts}
@@ -45,6 +45,7 @@ export default async function ShopPage({
     showCategoryTabs={false}
     compactShopLayout
     department="t-shirts"
+    teeLine="all"
     emptyTitle={empty.title}
     emptyBody={empty.body}
   />;

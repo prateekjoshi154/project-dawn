@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import HelpLinks from "../HelpLinks";
 import { legalDetails } from "@/lib/legal-content";
 
 export const metadata: Metadata = { title: "About us", description: "About DAWN CLOTHING, customer care and grievance redressal.", alternates: { canonical: "/about" } };
@@ -71,7 +70,6 @@ export default function AboutPage() {
             </p>
           </div>
         </section>
-        <HelpLinks current="/about" />
       </div>
     </main>
   );
