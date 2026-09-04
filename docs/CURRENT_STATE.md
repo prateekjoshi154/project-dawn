@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 7 August 2026 (IST)
+Last updated: 5 September 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -17,6 +17,28 @@ other secrets.
 4. Run `git status --short --branch` and verify HEAD/upstream/origin/main.
 5. Continue only the final **Exact next action** at the end; earlier entries are
    historical milestones.
+
+## Current live release — verified 5 September 2026
+
+- Remote `main` and `codex/shopify-headless-migration` were promoted together;
+  both contain the live commerce-configuration commit `b13db46`.
+- Cloudflare Worker `dawn-clothing` active version is
+  `b3f07983-8945-4d39-9870-7334630c7460`, built with OpenNext, compatibility
+  date `2026-07-27` and `nodejs_compat`.
+- The active version retains all required Shopify/Admin/Resend secrets plus
+  Admin email bindings. No secret values were viewed or changed.
+- Production `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are both
+  explicitly `true`, source-controlled in `wrangler.jsonc` and confirmed on
+  the active Worker.
+- Live probes passed: `GET https://dawnclothing.in/api/cart` returned 200 with
+  an empty cart, and a same-origin checkout request returned the expected 400
+  “Your bag is empty” gate instead of the preview-disabled response.
+- Existing Shopify product/collection membership, inventory, DAWN Admin
+  content, customer data, BAG rules, checkout handoff and payment settings
+  were not changed during promotion.
+
+**Exact next action:** work on only one owner-approved post-launch refinement;
+before any change, check the live store and preserve the release safeguards.
 
 ## Non-negotiable operating rules
 

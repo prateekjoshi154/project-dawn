@@ -293,9 +293,10 @@ Canonical branch and release workflow approved on 3 August 2026:
 - [ ] Fast-forward/merge that exact reviewed commit into `main` once so main
   and the test branch contain identical release code. Push `main` only after
   explicit owner approval and verify Cloudflare's production deployment.
-- [ ] Keep production commerce flags off during the first production smoke
-  test. Then explicitly enable both `SHOPIFY_CART_ENABLED=true` and
-  `SHOPIFY_CHECKOUT_ENABLED=true` for the controlled live flow.
+- [x] Promote the reviewed release to `main` and enable
+  `SHOPIFY_CART_ENABLED=true` plus `SHOPIFY_CHECKOUT_ENABLED=true` on the
+  active Worker. Verified 30 August 2026: live cart returned 200 and checkout
+  reached its empty-BAG gate rather than the preview-disabled response.
 - [ ] Immediately run one low-value real production order/refund plus inventory,
   order, email and tracking verification. Disable the production flags and fix
   on the test branch if any gate fails; otherwise proceed to launch/marketing.
@@ -699,8 +700,9 @@ feature-flagged off. The remaining implementation range is approximately
 - [ ] Complete one small real payment and refund after test mode is disabled.
 - [x] Connect the production domain while preserving every Zoho email DNS
   record.
-- [ ] Enable production checkout and start official marketing only after every
-  final transactional release gate passes.
+- [x] Enable production cart and checkout on the verified Worker release.
+- [ ] Start official marketing only after the remaining live payment/refund and
+  final transactional release gates pass.
 
 ## Progress protocol
 

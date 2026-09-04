@@ -2,6 +2,12 @@
 
 > Last updated: 2026-08-06 (Asia/Kolkata)
 >
+> **Current-status override — 5 September 2026:** production is live on
+> `main` at `b13db46`. Active Worker
+> `b3f07983-8945-4d39-9870-7334630c7460` has production cart and checkout
+> enabled. The current handoff files supersede historical instructions below
+> that say to freeze main or leave commerce flags off.
+>
 > This file is the canonical handoff for continuing Project Dawn on another laptop, another Codex task, or another OpenAI account. It intentionally contains no passwords, API-token values, private keys, or `.env` contents.
 
 ## Copy/paste this prompt into the new task

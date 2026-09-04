@@ -2,6 +2,14 @@
 
 Snapshot date: 2026-08-06 (Asia/Kolkata)
 
+> **Current-status override — 5 September 2026:** this historical handoff
+> predates the release. Production is live; remote `main` and
+> `codex/shopify-headless-migration` include `b13db46`, and active Worker
+> `b3f07983-8945-4d39-9870-7334630c7460` has cart and checkout enabled. Read
+> `docs/CURRENT_STATE.md` and `PROJECT_DAWN_NEW_CHAT_PROMPT.txt` before acting;
+> their current release status supersedes any instruction below to freeze main
+> or keep commerce flags off.
+
 This is the canonical continuation prompt for Project Dawn. It is designed to let a new Codex task, laptop, or OpenAI account continue safely after opening the project folder. Verify all time-sensitive external state before acting because Shopify, Cloudflare, DNS, and Git state can change after this snapshot.
 
 ---

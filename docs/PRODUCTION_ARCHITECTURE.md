@@ -36,24 +36,19 @@ ImageKit are not part of this architecture.
    notifications, repeated test orders and one small real payment/refund.
 5. The production domain is connected only after the Cloudflare preview passes
    and every Zoho email DNS record has been preserved.
-6. All remaining development and regression QA occurs on
-   `codex/shopify-headless-migration`; `main` stays frozen. The final release is
-   one promotion of the exact reviewed branch commit, not a parallel stream of
-   main-only implementation commits.
-7. After that production deployment, first smoke-test with commerce flags off.
-   Then enable both `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` for a
-   controlled real order/refund. Any failure disables the flags and is fixed on
-   the test branch before another reviewed promotion.
+6. The reviewed release was promoted to `main`; future changes continue on
+   `codex/shopify-headless-migration` and are promoted only after owner review.
+7. Production cart and checkout are enabled. A controlled live order/refund and
+   final catalogue smoke remain operational release gates; disable the flags and
+   return to the test branch if either exposes a commerce failure.
 
-Current gate status: the browse-only production-domain gate is complete. Cart,
-hosted-checkout handoff, negative gateway cases, inventory reservation,
-cancellation/restocking, stale-cart recovery and the hosted-checkout stock race
-passed on the preview branch. Shopify Admin's current India market, tax,
-checkout, customer-account, shipping/location and notification configuration
-also passed. Razorpay onboarding and Video KYC are submitted and approval is
-pending. The official transactional release still waits for the verified
-`/cart` production promotion, provider integration, legal/GST/vendor inputs,
-final catalogue/operations and the final desktop/mobile transactional matrix.
+Current gate status: production is live on Worker version
+`b3f07983-8945-4d39-9870-7334630c7460`. Cart and hosted-checkout handoff,
+negative gateway cases, inventory reservation, cancellation/restocking,
+stale-cart recovery and the hosted-checkout stock race passed before release.
+The active Worker preserves all required secrets and Admin bindings and exposes
+both commerce flags as `true`. A final low-value live payment/refund, final
+catalogue/inventory smoke, and operational/marketing completion remain.
 
 ## Storefront data flow
 
@@ -161,10 +156,10 @@ permanent and requires an explicit browser confirmation.
   Afterlight Hero and Studio Hero follow this pattern; card and split layouts
   intentionally keep their separate composition.
 - `.env.local` and `.dev.vars` remain ignored.
-- `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are optional runtime
-  flags. `keep_vars` preserves deliberate dashboard values; when absent or not
-  exactly `true`, production commerce stays disabled. Worker preview URLs
-  enable the tested commerce flow by hostname without changing production.
+- `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are explicit reviewed
+  production variables, both set to `true` in `wrangler.jsonc` and verified on
+  the active Worker. Preview URLs also enable the tested commerce flow by
+  hostname. Changing either flag requires a reviewed release decision.
 
 ## Hosting
 

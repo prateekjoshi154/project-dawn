@@ -2998,3 +2998,28 @@ At the end of every future checklist step:
 - Reduced product-title sizing and kept product names on one line on desktop and mobile.
 - Removed the colour/size section dividers and tightened vertical spacing without reducing option-label text.
 - Kept colour choices in one horizontally scrollable row and retained Shopify-driven sizes, variant availability, BAG and checkout behavior unchanged.
+
+### 30 August 2026 — Production promotion and commerce activation
+
+- Promoted the reviewed storefront release from
+  `codex/shopify-headless-migration` to remote `main` at `f103736` after a
+  passing production build, TypeScript check, seven rendered safeguards and
+  zero ESLint errors (existing image optimisation warnings only).
+- Identified that preview URLs enable commerce by hostname while the live
+  domain requires explicit flags. Added and promoted `b13db46`, setting
+  `SHOPIFY_CART_ENABLED=true` and `SHOPIFY_CHECKOUT_ENABLED=true` in the
+  source-controlled Wrangler configuration.
+- Deployed the verified OpenNext bundle directly while preserving all existing
+  Cloudflare variables and secrets. Active Worker version:
+  `b3f07983-8945-4d39-9870-7334630c7460`.
+- Verified the active version retains all required Shopify/Admin/Resend secrets
+  and Admin bindings. Live cart returned HTTP 200; live checkout returned the
+  expected empty-BAG HTTP 400 gate, proving it is enabled rather than in its
+  preview-only state.
+- No Shopify catalogue, collection, inventory, customer, payment, fulfilment
+  or DAWN Admin content mutation occurred. Unrelated local files were restored
+  and remain uncommitted.
+
+**Exact next action:** complete only owner-approved post-launch refinements;
+the controlled real payment/refund and final live catalogue smoke remain
+operational release checks.

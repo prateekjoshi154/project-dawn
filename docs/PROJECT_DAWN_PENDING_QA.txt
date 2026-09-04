@@ -172,8 +172,10 @@ KNOWN REMAINING CONFIGURATION — NOT A QA PASS YET
   route deliberately retains the previous safe product-type/all-product fallback.
 - Completely new visual layout types still require a reviewed code addition;
   all approved existing layouts are Admin-managed.
-- Production promotion, production commerce flags and the one controlled real
-  Razorpay payment/refund remain separate final release gates.
+- Production promotion and commerce flags are complete: `main` is live at
+  `b13db46`, and active Worker version `b3f07983-8945-4d39-9870-7334630c7460`
+  has cart and checkout enabled. The controlled real Razorpay payment/refund
+  remains the final payment release gate.
 - Razorpay Test-mode payment/order operations passed on 12 August 2026: failed
   Netbanking recovery, captured Netbanking payment, paid/committed inventory,
   fulfillment notification/order status, and cancelled/refunded/restocked order.

@@ -90,7 +90,10 @@ Missing required secrets fail upload; no secret value is stored in Git.
 
 Public storefront constants (site URL, Shopify domain and API version) remain
 plaintext by design and are recreated from `wrangler.jsonc` on every upload.
-Optional production cart/checkout flags are preserved and default safely off.
+Production cart and checkout are explicitly enabled in the reviewed release
+configuration. `SHOPIFY_CART_ENABLED=true` and `SHOPIFY_CHECKOUT_ENABLED=true`
+are source-controlled to prevent an otherwise identical later deployment from
+silently reverting the live storefront to preview-only mode.
 
 Admin authentication now uses one encrypted `ADMIN_PASSWORD` value directly.
 There is no password-hash generator or preview-host redirect. The supplied and

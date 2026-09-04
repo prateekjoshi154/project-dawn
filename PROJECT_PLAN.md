@@ -1,5 +1,14 @@
 # Clothing Brand Website — Product and Security Plan
 
+## Current release status — 5 September 2026
+
+The headless DAWN storefront is live on Cloudflare Worker version
+`b3f07983-8945-4d39-9870-7334630c7460`. Remote `main` and the reviewed test
+branch contain `b13db46`; production cart and Shopify checkout handoff are
+enabled. Remaining work is post-launch refinement plus the final controlled
+live payment/refund and catalogue/inventory smoke, not a migration or initial
+launch build.
+
 ## Product direction
 
 - Build a fast, editorial storefront that makes the brand memorable and the path to purchase obvious.
