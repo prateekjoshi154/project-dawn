@@ -378,6 +378,8 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
     NEXT_PUBLIC_SITE_URL: "https://dawnclothing.in",
     NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: "18f0ev-51.myshopify.com",
     SHOPIFY_STOREFRONT_API_VERSION: "2026-07",
+    SHOPIFY_CART_ENABLED: "true",
+    SHOPIFY_CHECKOUT_ENABLED: "true",
   });
   assert.deepEqual(wrangler.secrets.required, [
     "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
@@ -812,4 +814,29 @@ test("keeps the custom admin limited to Shopify-backed content operations", asyn
   assert.match(afterlightPage, /section\?\.image\?\.url \|\| section\?\.mobileImage\?\.url \|\| fallback\.image/);
   assert.doesNotMatch(adminContent, /inventoryAdjust|inventorySet|productCreate|productUpdate|productVariantsBulk/);
   assert.doesNotMatch(actions, /inventory|productCreate|productUpdate/i);
+});
+
+test("Meta Pixel tracks storefront routes and successful product cart additions only", async () => {
+  const [appShell, pixel, productDetail, cartContext, meta] = await Promise.all([
+    readFile(new URL("../app/AppShell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/MetaPixel.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/cart-context.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/meta-pixel.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.equal((meta.match(/2580549695712701/g) ?? []).length, 1);
+  assert.match(appShell, /pathname\.startsWith\("\/admin"\)/);
+  assert.match(appShell, /<MetaPixel \/>/);
+  assert.match(pixel, /trackMetaPageView\(window\.location\.href\)/);
+  assert.match(meta, /_dawnMetaPageUrl === url/);
+  assert.match(meta, /shopify_IN_\$\{numericShopifyId\(productId\)\}_\$\{numericShopifyId\(variantId\)\}/);
+  assert.match(meta, /content_ids: \[contentId\]/);
+  assert.match(meta, /contents: \[\{ id: contentId, quantity, item_price: itemPrice \}\]/);
+  assert.match(meta, /content_name: product\.name/);
+  assert.match(meta, /currency: "INR"/);
+  assert.match(productDetail, /const added = await cart\.addItem/);
+  assert.match(productDetail, /if \(added\) \{[\s\S]*?trackMetaAddToCart/);
+  assert.match(cartContext, /await mutateCart\("POST", \{ merchandiseId, quantity \}, "add"\);[\s\S]*?return true/);
+  assert.doesNotMatch(meta, /"Purchase"|"AddPaymentInfo"|"InitiateCheckout"/);
 });

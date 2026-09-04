@@ -36,7 +36,7 @@ type CartContextValue = {
   closeCart: () => void;
   reportError: (message: string) => void;
   refreshAvailability: () => Promise<void>;
-  addItem: (merchandiseId: string, quantity?: number) => Promise<void>;
+  addItem: (merchandiseId: string, quantity?: number) => Promise<boolean>;
   updateLine: (lineId: string, quantity: number) => Promise<void>;
   removeLine: (lineId: string) => Promise<void>;
   applyDiscountCode: (code: string) => Promise<boolean>;
@@ -304,8 +304,10 @@ export function CartProvider({
       setCartOpen(true);
       try {
         await mutateCart("POST", { merchandiseId, quantity }, "add");
+        return true;
       } catch {
         // The drawer shows the actionable error.
+        return false;
       }
     },
     [mutateCart],

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { productColorSwatch } from "../lib/product-color";
+import { trackMetaAddToCart, trackMetaViewContent } from "../lib/meta-pixel";
 import { useCart } from "./cart-context";
 import OfferCards from "./OfferCards";
 import SizeGuideModal from "./SizeGuideModal";
@@ -15,6 +16,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
+  const viewContentSent = useRef(false);
   const displayGallery = product.colorGalleries[color] ?? product.gallery;
   const galleryItem = displayGallery[activeImage] ?? displayGallery[0];
   const baseSelectedVariant = product.shopify?.variants.find(
@@ -64,6 +66,20 @@ export default function ProductDetail({ product }: { product: Product }) {
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [activeImage]);
+
+  useEffect(() => {
+    if (viewContentSent.current || !baseSelectedVariant) return;
+    const send = () => {
+      viewContentSent.current = trackMetaViewContent(
+        product,
+        baseSelectedVariant.id,
+        baseSelectedVariant.pricePaise,
+      );
+    };
+    send();
+    window.addEventListener("dawn:meta-pageview", send);
+    return () => window.removeEventListener("dawn:meta-pageview", send);
+  }, [baseSelectedVariant, product]);
 
   function moveGallery(direction: number) {
     setActiveImage((current) => (current + direction + displayGallery.length) % displayGallery.length);
@@ -179,8 +195,12 @@ export default function ProductDetail({ product }: { product: Product }) {
           className="product-add-button"
           type="button"
           disabled={!canAddToCart}
-          onClick={() => {
-            if (selectedVariant) void cart.addItem(selectedVariant.id, 1);
+          onClick={async () => {
+            if (!selectedVariant) return;
+            const added = await cart.addItem(selectedVariant.id, 1);
+            if (added) {
+              trackMetaAddToCart(product, selectedVariant.id, selectedVariant.pricePaise, 1);
+            }
           }}
         >
           <span>

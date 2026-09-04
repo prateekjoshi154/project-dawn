@@ -6,6 +6,7 @@ import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
 import type { PublicOffer } from "../lib/offers";
 import CommerceShell from "./CommerceShell";
+import MetaPixel from "./MetaPixel";
 
 export default function AppShell({
   children,
@@ -24,5 +25,10 @@ export default function AppShell({
     return <>{children}</>;
   }
 
-  return <CommerceShell products={products} navigation={navigation} offers={offers}>{children}</CommerceShell>;
+  return (
+    <>
+      <MetaPixel />
+      <CommerceShell products={products} navigation={navigation} offers={offers}>{children}</CommerceShell>
+    </>
+  );
 }
