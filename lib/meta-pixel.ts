@@ -1,6 +1,7 @@
 import type { Product } from "./catalog";
 
 export const META_PIXEL_ID = "2580549695712701";
+export const META_PIXEL_BOOTSTRAP = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');window._dawnMetaPixelInitialized=true;`;
 
 type MetaEventName = "PageView" | "ViewContent" | "AddToCart";
 
@@ -21,13 +22,6 @@ function numericShopifyId(gid: string) {
 
 export function shopifyMetaContentId(productId: string, variantId: string) {
   return `shopify_IN_${numericShopifyId(productId)}_${numericShopifyId(variantId)}`;
-}
-
-export function initializeMetaPixel() {
-  const target = metaWindow();
-  if (target._dawnMetaPixelInitialized || typeof target.fbq !== "function") return;
-  target.fbq("init", META_PIXEL_ID);
-  target._dawnMetaPixelInitialized = true;
 }
 
 export function trackMetaPageView(url: string) {

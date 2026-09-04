@@ -827,6 +827,7 @@ test("Meta Pixel tracks storefront routes and successful product cart additions 
 
   assert.equal((meta.match(/2580549695712701/g) ?? []).length, 1);
   assert.match(appShell, /pathname\.startsWith\("\/admin"\)/);
+  assert.match(appShell, /dangerouslySetInnerHTML=\{\{ __html: META_PIXEL_BOOTSTRAP \}\}/);
   assert.match(appShell, /<MetaPixel \/>/);
   assert.match(pixel, /trackMetaPageView\(window\.location\.href\)/);
   assert.match(meta, /_dawnMetaPageUrl === url/);
