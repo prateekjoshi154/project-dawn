@@ -1480,3 +1480,28 @@ User-owned files remain unstaged and unpushed.
 **Exact next action:** add `read_discounts` to the installed DAWN Shopify app,
 release/approve the updated scope, add `storefront` to SUPER10, then verify the
 offer cards and BAG price details on the branch preview.
+
+## 5 September 2026 - Meta Pixel storefront tracking deployed
+
+Commit `8d7baa4` is pushed to both `codex/shopify-headless-migration` and
+`main`. Existing Meta Pixel `2580549695712701` is initialized once outside the
+Admin surface. The headless storefront sends one PageView per full route URL,
+one ViewContent per product-page load and AddToCart only after the existing
+Shopify cart mutation succeeds. Product payloads use the selected Shopify
+variant, INR value and quantity, and Shopify Meta catalogue IDs in
+`shopify_IN_<product-id>_<variant-id>` format. No checkout or purchase event was
+added; Shopify remains the only source for InitiateCheckout, AddPaymentInfo and
+Purchase.
+
+TypeScript, the optimized production build, lint with only the 16 existing
+image warnings, eight safeguards and direct ID-format verification pass. The
+existing Worker variables and secrets were preserved. Active Worker version is
+`57b904ea-2cf7-4895-aa4a-77ecb9f8b117`; the live homepage and cart endpoint
+return HTTP 200. No Shopify, payment, inventory, checkout-flow or Admin-content
+setting changed. Authenticated Meta Test Events could not be observed because
+no Google Chrome surface is connected to this task and the in-app browser is
+prohibited for DAWN.
+
+**Exact next action:** in Meta Test Events, open a tagged storefront URL, visit
+one in-stock product, add it successfully and start checkout; confirm the
+single ordered sequence PageView → ViewContent → AddToCart → InitiateCheckout.

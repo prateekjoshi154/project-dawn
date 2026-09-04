@@ -684,7 +684,12 @@ feature-flagged off. The remaining implementation range is approximately
   URLs for public static/dynamic pages and Shopify-backed Product/Offer JSON-LD.
 - [ ] Verify keyboard drawer behavior, canonical tags, robots, sitemap and
   product structured data on the Cloudflare test-branch preview.
-- [ ] Configure analytics and marketing tracking in debug/test mode.
+- [ ] Configure analytics and marketing tracking in debug/test mode. The
+  existing Meta Pixel `2580549695712701` is now deployed once on the headless
+  storefront with deduplicated route PageView, product ViewContent and
+  successful AddToCart events. Shopify-formatted India catalogue item IDs and
+  INR value/quantity payloads are used; checkout events remain Shopify-only.
+  Authenticated Meta Test Events confirmation is still pending.
 
 ### Official-launch gate — Vendor and commerce finalization
 

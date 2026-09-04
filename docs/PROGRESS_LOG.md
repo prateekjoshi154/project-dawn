@@ -3023,3 +3023,24 @@ At the end of every future checklist step:
 **Exact next action:** complete only owner-approved post-launch refinements;
 the controlled real payment/refund and final live catalogue smoke remain
 operational release checks.
+
+## 5 September 2026 - Meta Pixel headless-storefront release
+
+- Added the existing Meta Pixel `2580549695712701` exactly once to public
+  storefront routes; `/admin` remains excluded.
+- Added full-URL route PageView deduplication so Meta test codes, `fbclid` and
+  UTM parameters remain in the browser URL used by the Pixel.
+- Added one product-load ViewContent and successful-mutation-only AddToCart.
+  Both use selected Shopify variant data, product name, quantity, INR value and
+  `shopify_IN_<product-id>_<variant-id>` catalogue identifiers.
+- Added no InitiateCheckout, AddPaymentInfo or Purchase tracking; the official
+  Shopify Facebook & Instagram integration remains authoritative for checkout.
+- TypeScript, production build, lint (zero errors, 16 existing image warnings),
+  eight safeguards and the direct catalogue-ID formatter check pass.
+- Pushed commit `8d7baa4` to the test branch and `main`, then deployed Worker
+  version `57b904ea-2cf7-4895-aa4a-77ecb9f8b117` with existing bindings
+  preserved. Live homepage and cart health checks return HTTP 200.
+- No product, inventory, payment, checkout or Admin-content mutation occurred.
+
+**Exact next action:** complete authenticated Meta Test Events verification for
+PageView → ViewContent → AddToCart → InitiateCheckout in Google Chrome.
