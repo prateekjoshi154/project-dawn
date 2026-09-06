@@ -224,7 +224,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             cart.availabilityStatus === "ready" &&
             selectedVariant?.availableForSale
               ? formatInr(selectedVariant.pricePaise)
-              : "PREVIEW ONLY"}
+              : "UNAVAILABLE"}
           </span>
         </button>
         <OfferCards

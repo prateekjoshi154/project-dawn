@@ -690,6 +690,9 @@ feature-flagged off. The remaining implementation range is approximately
   successful AddToCart events. Shopify-formatted India catalogue item IDs and
   INR value/quantity payloads are used; checkout events remain Shopify-only.
   Authenticated Meta Test Events confirmation is still pending.
+- [ ] Improvement: add homepage SEO title, description, search/social image and
+  favicon controls to DAWN Admin so these signals can be updated without a code
+  release. Preserve safe defaults and Google recrawl guidance.
 
 ### Official-launch gate — Vendor and commerce finalization
 

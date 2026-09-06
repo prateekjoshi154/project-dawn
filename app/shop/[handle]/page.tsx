@@ -69,7 +69,7 @@ export default async function ShopCollectionPage({
   } : null;
 
   return <CatalogView
-    eyebrow={presentation?.eyebrow || `SHOPIFY COLLECTION / ${String(grouping.displayProducts.length).padStart(2, "0")} PIECES`}
+    eyebrow={presentation?.eyebrow || `COLLECTION / ${String(grouping.displayProducts.length).padStart(2, "0")} PIECES`}
     title={presentation?.title || collection.title}
     introduction={presentation?.body || collection.description || `Explore the ${collection.title} collection.`}
     products={grouping.ungroupedProducts}

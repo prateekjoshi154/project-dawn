@@ -180,14 +180,14 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(globalStyles, /\.product-detail \{[^}]*grid-template-columns: minmax\(0,760px\) minmax\(360px,520px\)/);
   assert.match(globalStyles, /\.shop-section \{ padding: 56px 2vw 130px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding: 64px 0 30px; \}/);
-  assert.match(globalStyles, /\.shop-section \{ padding-top: 28px; \}/);
+  assert.match(globalStyles, /\.shop-section \{ padding: 28px 2vw 64px; \}/);
   assert.match(globalStyles, /\.related-section \{ padding-top: 28px; \}/);
-  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(40px,5vw,70px\); \}/);
+  assert.match(globalStyles, /\.related-section \.section-heading h2 \{ font-size: clamp\(36px,4\.4vw,62px\); \}/);
   assert.match(globalStyles, /font-weight: 400;/);
   assert.match(globalStyles, /body\.font-system[\s\S]*?--font-manrope/);
   assert.match(globalStyles, /--font-source-serif/);
-  assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(34px,2\.65vw,44px\)[^}]*white-space: nowrap/);
-  assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(27px,7\.2vw,32px\)[^}]*white-space: nowrap/);
+  assert.match(globalStyles, /\.product-buy-panel h1 \{[^}]*font-size: clamp\(31px,2\.35vw,40px\)[^}]*white-space: nowrap/);
+  assert.match(globalStyles, /@media \(max-width: 680px\)[\s\S]*?\.product-buy-panel h1 \{[^}]*font-size: clamp\(25px,6\.7vw,30px\)[^}]*white-space: nowrap/);
   assert.match(globalStyles, /\.product-choice \{ padding: 6px 0; border-top: 0; \}/);
   assert.match(globalStyles, /\.colour-options \{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/);
   assert.match(globalStyles, /\.product-photo-scroller button > \.gallery-media \{ height: 72px; \}/);
@@ -211,7 +211,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.doesNotMatch(commerceShell, /classList\.add\("is-visible"\)/);
   assert.match(commerceShell, /CART &amp; CHECKOUT COMING SOON/);
   assert.match(productCard, /ORDERS OPENING SOON/);
-  assert.match(productDetail, /PREVIEW ONLY/);
+  assert.match(productDetail, /UNAVAILABLE/);
   assert.match(checkoutRoute, /Secure checkout is not open yet/);
   assert.match(checkoutRoute, /\n\s+503,\n/);
   assert.match(commerceFlags, /previewEnabled \|\| isEnabled\("SHOPIFY_CART_ENABLED"\)/);
@@ -292,6 +292,8 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     contactPage,
     contactForm,
     contactRoute,
+    signupForm,
+    signupRoute,
   ] = await Promise.all([
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -301,6 +303,8 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
     readFile(new URL("../app/contact-us/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/contact-us/ContactForm.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/contact/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/SignupForm.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/signup/route.ts", import.meta.url), "utf8"),
   ]);
 
   for (const href of [
@@ -330,7 +334,7 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(legalContent, /International delivery is not available/);
   assert.match(policyPage, /<h2>\{section\.heading\}<\/h2>/);
   assert.match(aboutPage, /Principal office address/);
-  assert.match(aboutPage, /Grievance contact details/);
+  assert.doesNotMatch(aboutPage, /Grievance contact details|supportPhone|supportEmail/);
   assert.match(contactPage, /<ContactForm \/>/);
 
   for (const field of ["name", "email", "phone", "comment", "company"]) {
@@ -340,7 +344,7 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(contactForm, /role=\{status === "error" \? "alert" : "status"\}/);
   assert.match(contactForm, /get back to you within 1–2 business days/);
   assert.doesNotMatch(contactPage, /tel:\+916376567432/);
-  assert.equal((aboutPage.match(/tel:\+916376567432/g) ?? []).length, 1);
+  assert.equal((aboutPage.match(/tel:\+916376567432/g) ?? []).length, 0);
   assert.match(styles, /\.afterlight-teaser-copy \{[^}]*justify-items: center;[^}]*text-align: center/);
   assert.match(styles, /\.home-showcase-card \{[^}]*align-items: center;[^}]*justify-content: center/);
   assert.match(styles, /\.home-showcase-copy \{[^}]*align-items: center;[^}]*text-align: center/);
@@ -350,6 +354,12 @@ test("keeps legal pages, footer links and the contact flow launch-ready", async 
   assert.match(contactRoute, /reply_to: email/);
   assert.match(contactRoute, /origin !== request\.nextUrl\.origin/);
   assert.match(contactRoute, /clean\(data\.company, 100\)/);
+  assert.match(signupForm, /fetch\("\/api\/signup"/);
+  assert.match(signupForm, /You can unsubscribe at any time/);
+  assert.match(signupRoute, /https:\/\/api\.resend\.com\/contacts/);
+  assert.match(signupRoute, /unsubscribed: false/);
+  assert.match(signupRoute, /to: \["dawncares@dawnclothing\.in"\]/);
+  assert.match(signupRoute, /origin !== request\.nextUrl\.origin/);
 });
 
 test("uses the minimal OpenNext Cloudflare runtime without legacy services", async () => {
@@ -830,6 +840,8 @@ test("Meta Pixel tracks storefront routes and successful product cart additions 
   assert.match(appShell, /dangerouslySetInnerHTML=\{\{ __html: META_PIXEL_BOOTSTRAP \}\}/);
   assert.match(appShell, /<MetaPixel \/>/);
   assert.match(pixel, /trackMetaPageView\(window\.location\.href\)/);
+  assert.match(meta, /target\.fbq\("track", "PageView"\)/);
+  assert.doesNotMatch(meta, /trackCustom/);
   assert.match(meta, /_dawnMetaPageUrl === url/);
   assert.match(meta, /shopify_IN_\$\{numericShopifyId\(productId\)\}_\$\{numericShopifyId\(variantId\)\}/);
   assert.match(meta, /content_ids: \[contentId\]/);

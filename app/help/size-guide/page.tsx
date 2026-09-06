@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatMeasurement, oversizedTeeSizeGuide } from "@/lib/size-guide";
 
-export const metadata: Metadata = { title: "Size Guide", description: "Prototype garment measurements and fit guidance for DAWN.", alternates: { canonical: "/help/size-guide" } };
+export const metadata: Metadata = { title: "Size Guide", description: "Garment measurements and fit guidance for DAWN.", alternates: { canonical: "/help/size-guide" } };
 
 const teeRows = oversizedTeeSizeGuide.map((row) => [
   row.size,

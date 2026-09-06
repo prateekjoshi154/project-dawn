@@ -1505,3 +1505,25 @@ prohibited for DAWN.
 **Exact next action:** in Meta Test Events, open a tagged storefront URL, visit
 one in-stock product, add it successfully and start checkout; confirm the
 single ordered sequence PageView → ViewContent → AddToCart → InitiateCheckout.
+
+## 6 September 2026 - Post-launch storefront refinement batch
+
+- Removed the stale Search action, launch-placeholder language, catalogue note,
+  About-page grievance/support contacts and public-facing platform branding.
+- Tightened excess page spacing and reduced responsive heading sizes without
+  changing inventory, BAG, checkout, payments or DAWN Admin content.
+- Connected Get the Signal to Resend Contacts and a dawncares notification by
+  reusing the existing server-only Resend binding and form security pattern.
+- Replaced temporary homepage search metadata, selected the homepage hero for
+  search/social previews and changed favicon metadata to the approved DAWN
+  Chrome PNG/SVG assets.
+- Confirmed PageView uses the standard `fbq('track', 'PageView')` event and
+  added a safeguard forbidding `trackCustom`; other Pixel events are unchanged.
+- Added a future improvement to expose homepage SEO title, description,
+  search/social image and favicon controls in DAWN Admin.
+- Production build, TypeScript, eight safeguards and lint pass. Existing
+  user-owned modified/untracked files remain preserved.
+
+**Exact next action:** verify the automatic `main` deployment, then review the
+updated pages, Google metadata/favicon signals, signup delivery and Meta Test
+Events on production. Google search-result changes require a later recrawl.

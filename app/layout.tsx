@@ -28,26 +28,27 @@ export const metadata: Metadata = {
     default: "DAWN — Originals for Everyday India",
     template: "%s · DAWN",
   },
-  description: "A temporary working concept for an original Pan-India streetwear label.",
+  description: "Original streetwear made for everyday India.",
   icons: {
     icon: [
-      { url: "/images/dawn-sunrise-white.svg", type: "image/svg+xml" },
-      { url: "/images/dawn-sunrise-white.png", type: "image/png" },
+      { url: "/images/dawn-chrome-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/images/dawn-chrome.svg", type: "image/svg+xml" },
     ],
-    shortcut: "/images/dawn-sunrise-white.svg",
+    shortcut: "/images/dawn-chrome-512.png",
+    apple: "/images/dawn-chrome-512.png",
   },
   openGraph: {
     title: "DAWN — Originals for Everyday India",
     description: "Drop 001: original graphics and heavyweight essentials for everyday India.",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/og.png", width: 1776, height: 887, alt: "DAWN — Originals for Everyday India" }],
+    images: [{ url: "/images/editorial/hero-dawn.webp", width: 1672, height: 941, alt: "DAWN originals for everyday India" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "DAWN — Originals for Everyday India",
     description: "Drop 001: original graphics and heavyweight essentials for everyday India.",
-    images: ["/og.png"],
+    images: ["/images/editorial/hero-dawn.webp"],
   },
 };
 

@@ -436,7 +436,7 @@ export function CartProvider({
       }
       const checkoutUrl = new URL(payload.checkoutUrl);
       if (checkoutUrl.protocol !== "https:") {
-        throw new Error("Shopify returned an invalid checkout link.");
+        throw new Error("Checkout returned an invalid link.");
       }
       window.location.assign(checkoutUrl.toString());
     } catch (caught) {

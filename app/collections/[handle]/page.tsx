@@ -36,7 +36,7 @@ export default async function ShopifyCollectionPage({
   if (!collection) notFound();
 
   return <CatalogView
-    eyebrow={`SHOPIFY COLLECTION / ${String(collection.products.length).padStart(2, "0")} PIECES`}
+    eyebrow={`COLLECTION / ${String(collection.products.length).padStart(2, "0")} PIECES`}
     title={collection.title}
     introduction={collection.description || `Explore the ${collection.title} collection.`}
     products={collection.products}

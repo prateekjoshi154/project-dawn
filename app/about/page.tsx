@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { legalDetails } from "@/lib/legal-content";
 
-export const metadata: Metadata = { title: "About us", description: "About DAWN CLOTHING, customer care and grievance redressal.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About us", description: "About DAWN CLOTHING and the ideas behind the label.", alternates: { canonical: "/about" } };
 
 export default function AboutPage() {
   return (
@@ -28,7 +28,7 @@ export default function AboutPage() {
             delivery experience.
           </p>
         </section>
-        <section className="business-contact-section">
+        <section className="business-contact-section business-contact-single">
           <div>
             <h2>{legalDetails.brand}</h2>
             <p>
@@ -40,35 +40,6 @@ export default function AboutPage() {
               <strong>Principal office address</strong>
               <br />
               {legalDetails.address}
-            </p>
-            <p>
-              <strong>Customer care</strong>
-              <br />
-              <a href={`mailto:${legalDetails.supportEmail}`}>
-                {legalDetails.supportEmail}
-              </a>
-              <br />
-              {legalDetails.supportHours}
-            </p>
-          </div>
-          <div>
-            <h2>Grievance contact details</h2>
-            <p>
-              <strong>Name:</strong> {legalDetails.grievanceName}
-              <br />
-              <strong>Designation:</strong> {legalDetails.grievanceDesignation}
-              <br />
-              <strong>Email:</strong>{" "}
-              <a href={`mailto:${legalDetails.supportEmail}`}>
-                {legalDetails.supportEmail}
-              </a>
-              <br />
-              <strong>Phone:</strong>{" "}
-              <a href="tel:+916376567432">{legalDetails.supportPhone}</a>
-            </p>
-            <p>
-              Consumer grievances will be acknowledged within 48 hours and
-              addressed within one month.
             </p>
           </div>
         </section>

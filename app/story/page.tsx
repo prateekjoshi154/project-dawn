@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 
-export const metadata: Metadata = { title: "Our Story", description: "The working manifesto and design principles behind DAWN.", alternates: { canonical: "/story" } };
+export const metadata: Metadata = { title: "Our Story", description: "The manifesto and design principles behind DAWN.", alternates: { canonical: "/story" } };
 
 export default async function StoryPage({
   searchParams,
@@ -23,7 +23,7 @@ export default async function StoryPage({
           </picture>
         ) : null}
         {heroImage ? <span className="editorial-hero-shade" aria-hidden="true" /> : null}
-        <p className="eyebrow">{hero?.eyebrow || "WORKING MANIFESTO / VERSION 01"}</p>
+        <p className="eyebrow">{hero?.eyebrow || "DAWN MANIFESTO"}</p>
         <h1>{hero?.title || <>A QUIET SYSTEM<br />FOR LOUD IDEAS.</>}</h1>
         <p>{hero?.body || "DAWN is an India-first clothing studio built around original design, honest product information and an experience that respects attention."}</p>
       </header>
@@ -52,7 +52,7 @@ export default async function StoryPage({
         </div>
       </section>
 
-      <section className="story-cta" data-reveal><p className="eyebrow">EXPLORE THE WORKING DROP</p><h2>THE IDEA BECOMES REAL IN THE PRODUCT.</h2><Link className="button button-light" href="/shop">SHOP DROP 001</Link></section>
+      <section className="story-cta" data-reveal><p className="eyebrow">EXPLORE THE DROP</p><h2>THE IDEA BECOMES REAL IN THE PRODUCT.</h2><Link className="button button-light" href="/shop">SHOP DROP 001</Link></section>
     </main>
   );
 }

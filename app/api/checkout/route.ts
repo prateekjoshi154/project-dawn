@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     const checkoutUrl = new URL(cart.checkoutUrl);
     if (checkoutUrl.protocol !== "https:") {
-      throw new Error("Shopify returned an invalid checkout URL.");
+      throw new Error("Checkout returned an invalid URL.");
     }
 
     return json({ checkoutUrl: checkoutUrl.toString() });

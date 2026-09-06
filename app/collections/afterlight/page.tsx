@@ -5,7 +5,7 @@ import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
 
 export const metadata: Metadata = {
   title: "Afterlight / Collection 002",
-  description: "A kinetic digital preview of DAWN Afterlight, the second collection world.",
+  description: "The kinetic world of DAWN Afterlight, the second collection.",
   alternates: { canonical: "/collections/afterlight" },
 };
 
@@ -46,7 +46,7 @@ export default async function AfterlightPage({
           </picture>
         ) : null}
         {hero?.image || hero?.mobileImage ? <span className="afterlight-hero-shade" aria-hidden="true" /> : null}
-        <div className="afterlight-status"><span>COLLECTION 002</span><span>DIGITAL PREVIEW / 2026</span></div>
+        <div className="afterlight-status"><span>COLLECTION 002</span><span>AFTER DARK / 2026</span></div>
         <div className="afterlight-title" aria-label="DAWN">
           {"DAWN".split("").map((letter, index) => <span style={{ "--letter-index": index } as CSSProperties} key={letter}>{letter}</span>)}
         </div>
@@ -69,9 +69,9 @@ export default async function AfterlightPage({
       </section>
 
       <section className="afterlight-manifesto" data-reveal>
-        <p className="eyebrow">{manifesto?.eyebrow || "COLLECTION NOTE / PLACEHOLDER DIRECTION"}</p>
+        <p className="eyebrow">{manifesto?.eyebrow || "COLLECTION NOTE"}</p>
         <h2>{manifesto?.title || <>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</>}</h2>
-        <div><p>{manifesto?.body || "Afterlight is a future DAWN collection direction built around deep colour, single-line graphics and the visual energy of Indian cities after dark."}</p><p>The garments shown here are concept studies. Final designs, fits and release details will be decided after sampling.</p></div>
+        <div><p>{manifesto?.body || "Afterlight is a DAWN collection built around deep colour, single-line graphics and the visual energy of Indian cities after dark."}</p><p>Expressive evening pieces bring the collection&apos;s line work, colour and rhythm into focus.</p></div>
       </section>
 
       <section className="afterlight-end">

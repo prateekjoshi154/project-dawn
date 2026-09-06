@@ -3044,3 +3044,20 @@ operational release checks.
 
 **Exact next action:** complete authenticated Meta Test Events verification for
 PageView → ViewContent → AddToCart → InitiateCheckout in Google Chrome.
+
+### 6 September 2026 - Storefront cleanup, signup and search presentation
+
+- Removed stale navigation/support/placeholder content, compacted excess page
+  spacing and refined heading sizes across responsive storefront pages.
+- Added Resend-backed Get the Signal contact storage and dawncares notification
+  without adding a secret or changing commerce flows.
+- Replaced temporary homepage metadata, pointed search/social previews to the
+  homepage hero and selected the approved DAWN Chrome PNG/SVG favicons.
+- Kept standard Meta PageView tracking (`fbq('track', 'PageView')`) and added a
+  regression check that rejects `trackCustom`.
+- Added DAWN Admin SEO/preview-image/favicon controls to the future improvement
+  checklist. Production build, eight safeguards and lint completed successfully.
+- No Shopify catalogue, inventory, payments, checkout or Admin content changed.
+
+**Exact next action:** push the reviewed batch once to `main`, wait for the
+Git-connected Worker build, then run focused production verification.

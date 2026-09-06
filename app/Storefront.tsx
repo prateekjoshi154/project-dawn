@@ -9,6 +9,7 @@ import {
   type HomeShowcasePlacement,
 } from "../lib/admin/content-model";
 import ProductCard from "./ProductCard";
+import SignupForm from "./SignupForm";
 
 const defaultWorlds = [
   { eyebrow: "01 / PREMIUM COLLECTION", title: "THE DAWN STUDIO", body: "ENTER STUDIO ↗", image: "/images/editorial/studio-form.webp", alt: "Model wearing the cream DAWN Form Study oversized T-shirt", url: "/studio" },
@@ -154,7 +155,7 @@ export default function Storefront({
         {promo?.image || promo?.mobileImage ? <span className="afterlight-teaser-shade" aria-hidden="true" /> : null}
         <div className="afterlight-teaser-letters" aria-hidden="true"><span>D</span><span>A</span><span>W</span><span>N</span></div>
         <div className="afterlight-teaser-copy" data-reveal>
-          <p className="eyebrow">{promo?.eyebrow || "COLLECTION 002 / DIGITAL PREVIEW"}</p>
+          <p className="eyebrow">{promo?.eyebrow || "COLLECTION 002 / AFTERLIGHT"}</p>
           <h2 id="afterlight-teaser-title">{promo?.title || "AFTERLIGHT"}</h2>
           <p>{promo?.body || "Four letters. Four visual movements. A new DAWN collection told as a full-screen kinetic sequence."}</p>
           <Link className="button button-ghost-light" href={promo?.ctaUrl || "/collections/afterlight"}>{promo?.ctaLabel || "EXPERIENCE THE COLLECTION"}</Link>
@@ -175,8 +176,7 @@ export default function Storefront({
 
       <section className="signup" data-reveal>
         <p className="eyebrow">THE NEXT DROP ARRIVES QUIETLY</p><h2>GET THE SIGNAL.</h2>
-        <form onSubmit={(event) => event.preventDefault()}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" placeholder="EMAIL ADDRESS" autoComplete="email" /><button type="submit">JOIN THE LIST</button></form>
-        <p className="consent">Prototype only - no address is currently stored. Consent and unsubscribe controls will be added with the real email provider.</p>
+        <SignupForm />
       </section>
     </main>
   );

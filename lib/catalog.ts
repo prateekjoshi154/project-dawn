@@ -65,7 +65,7 @@ const teeSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 const teeGuide: ProductGalleryItem = {
   label: "230 GSM / Size",
   src: "/images/product-guides/tee-230-gsm-size-guide.webp",
-  alt: "DAWN 230 GSM compact cotton quality and prototype size chart for men and women",
+  alt: "DAWN 230 GSM compact cotton quality and size chart for men and women",
   mode: "guide",
 };
 

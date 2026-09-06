@@ -30,7 +30,7 @@ export default async function ShopPage({
   return <CatalogView
     eyebrow={presentation?.eyebrow || "DROP 001 / ALL PIECES"}
     title={presentation?.title || "THE CURRENT CAPSULE."}
-    introduction={presentation?.body || "Six sampling concepts establishing the fit, artwork and product experience for DAWN."}
+    introduction={presentation?.body || "Original pieces built around expressive artwork, substantial fabric and everyday ease."}
     products={products}
     allProducts={allProducts}
     heroMedia={heroMedia}

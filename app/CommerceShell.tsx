@@ -295,9 +295,6 @@ function CommerceShellContent({
           <span className="sr-only">DAWN</span>
         </Link>
         <div className="header-actions">
-          <Link className="text-action desktop-only" href="/shop">
-            SEARCH
-          </Link>
           <button
             ref={cartTriggerRef}
             type="button"
@@ -579,7 +576,7 @@ function CommerceShellContent({
                   <strong>{formatCartMoney(cart?.total)}</strong>
                 </div>
               </div>
-              <p>Taxes and delivery are calculated during secure Shopify checkout.</p>
+              <p>Taxes and delivery are calculated during secure checkout.</p>
               <button
                 className="checkout-button"
                 type="button"
@@ -601,10 +598,9 @@ function CommerceShellContent({
           <>
             <div className="cart-lines launch-notice">
               <p className="eyebrow dark">BROWSE NOW / ORDER SOON</p>
-              <h3>The first DAWN drop is available to preview.</h3>
+              <h3>Ordering is temporarily unavailable.</h3>
               <p>
-                Cart, secure Shopify checkout and online payments are being
-                completed. No orders are accepted during this preview.
+                Please return shortly or contact Dawn Cares if you need help.
               </p>
             </div>
             <div className="drawer-footer">
