@@ -5,31 +5,67 @@ export type ProductGalleryItem = {
   mode: "model" | "full" | "art" | "detail" | "guide";
 };
 
+export type ShopifyProductVariantReference = {
+  id: string;
+  size: string | null;
+  color: string | null;
+  availableForSale: boolean;
+  quantityAvailable: number | null;
+  pricePaise: number;
+  compareAtPricePaise: number | null;
+  imageUrl: string | null;
+};
+
+export type ProductColorOption = {
+  name: string;
+  swatch: string | null;
+};
+
+export type ShopifyProductReference = {
+  productId: string;
+  handle: string;
+  availableForSale: boolean;
+  variants: ShopifyProductVariantReference[];
+};
+
+export type ShopifyCollectionReference = {
+  id: string;
+  handle: string;
+  title: string;
+};
+
 export type Product = {
   id: string;
   slug: string;
-  category: "t-shirts" | "hoodies";
+  category: "t-shirts" | "hoodies" | "joggers" | "polos";
   name: string;
   subtitle: string;
   pricePaise: number;
+  compareAtPricePaise: number | null;
   image: string;
   cardImageMode?: "model";
   gallery: ProductGalleryItem[];
+  colorGalleries: Record<string, ProductGalleryItem[]>;
   color: string;
+  colors: ProductColorOption[];
   badge: string;
+  collections?: ShopifyCollectionReference[];
   sizes: string[];
   description: string;
   material: string;
   fit: string;
   care: string;
   details: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  shopify?: ShopifyProductReference;
 };
 
 const teeSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 const teeGuide: ProductGalleryItem = {
-  label: "240 GSM / Size",
-  src: "/images/product-guides/tee-240-gsm-size-guide.webp",
-  alt: "DAWN 240 GSM compact cotton quality and prototype size chart for men and women",
+  label: "230 GSM / Size",
+  src: "/images/product-guides/tee-230-gsm-size-guide.webp",
+  alt: "DAWN 230 GSM compact cotton quality and size chart for men and women",
   mode: "guide",
 };
 
@@ -39,8 +75,9 @@ export const products: Product[] = [
     slug: "cycle-at-dawn-oversized-tee",
     category: "t-shirts",
     name: "Cycle at Dawn Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
+    subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 169900,
+    compareAtPricePaise: null,
     image: "/images/products/cycle-at-dawn/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -50,11 +87,13 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/cycle-at-dawn/art-back.png", alt: "Close view of the Cycle at Dawn photographic artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed black / Monochrome",
+    colorGalleries: {},
+    color: "Black",
+    colors: [{ name: "Black", swatch: "#111111" }],
     badge: "Photo Study",
     sizes: teeSizes,
     description: "A quiet 4:3 street photograph on the back, balanced by a compact DAWN horizon mark on the chest.",
-    material: "240 GSM compact cotton jersey",
+    material: "230 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
     details: ["Pre-shrunk cotton", "Garment-washed finish", "Front and back print", "Original DAWN photography concept"],
@@ -64,8 +103,9 @@ export const products: Product[] = [
     slug: "metro-pulse-oversized-tee",
     category: "t-shirts",
     name: "Metro Pulse Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
+    subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 179900,
+    compareAtPricePaise: null,
     image: "/images/products/metro-pulse/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -75,11 +115,13 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/metro-pulse/art-front.png", alt: "Close view of the Metro Pulse map artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Vintage cream / Cobalt / Orange",
+    colorGalleries: {},
+    color: "Beige",
+    colors: [{ name: "Beige", swatch: "#d8c8aa" }],
     badge: "New",
     sizes: teeSizes,
     description: "A neo-brutalist movement map built from signals, arrows and an abstract transit rhythm.",
-    material: "240 GSM compact cotton jersey",
+    material: "230 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
     details: ["Pre-shrunk cotton", "Soft enzyme finish", "Front and back artwork", "Three-colour graphic direction"],
@@ -89,8 +131,9 @@ export const products: Product[] = [
     slug: "night-transit-oversized-tee",
     category: "t-shirts",
     name: "Night Transit Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
+    subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 189900,
+    compareAtPricePaise: null,
     image: "/images/products/night-transit/model-back.webp",
     cardImageMode: "model",
     gallery: [
@@ -100,11 +143,13 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/night-transit/art-back.png", alt: "Close view of the Night Transit bus artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Deep cobalt / Ice blue / Ember",
+    colorGalleries: {},
+    color: "Blue",
+    colors: [{ name: "Blue", swatch: "#315b8f" }],
     badge: "Limited",
     sizes: teeSizes,
     description: "A late-night bus and flyover rendered like a technical blueprint, with a ticket-sized chest mark.",
-    material: "240 GSM compact cotton jersey",
+    material: "230 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash separately inside out. Dry in shade. Expect natural colour evolution.",
     details: ["Garment-washed cobalt", "Reinforced neckline", "Front and back print", "Technical line and halftone artwork"],
@@ -114,8 +159,9 @@ export const products: Product[] = [
     slug: "skyline-anime-oversized-tee",
     category: "t-shirts",
     name: "Skyline Anime Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
+    subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 189900,
+    compareAtPricePaise: null,
     image: "/images/products/skyline-anime/model-front.webp",
     cardImageMode: "model",
     gallery: [
@@ -125,11 +171,13 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/skyline-anime/art-front.png", alt: "Close view of the original Skyline Anime artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed charcoal / Sunset",
+    colorGalleries: {},
+    color: "Gray",
+    colors: [{ name: "Gray", swatch: "#777777" }],
     badge: "Studio Art",
     sizes: teeSizes,
     description: "An entirely original rooftop character study with wind, skyline and the DAWN horizon built into one cinematic front print.",
-    material: "240 GSM compact cotton jersey",
+    material: "230 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
     details: ["Original character artwork", "Front print with blank back", "Garment-washed finish", "Controlled halftone colour"],
@@ -139,8 +187,9 @@ export const products: Product[] = [
     slug: "local-frequency-oversized-tee",
     category: "t-shirts",
     name: "Local Frequency Tee",
-    subtitle: "240 GSM / Oversized / Unisex",
+    subtitle: "230 GSM / Oversized / Unisex",
     pricePaise: 179900,
+    compareAtPricePaise: null,
     image: "/images/products/local-frequency/model-front.webp",
     cardImageMode: "model",
     gallery: [
@@ -150,37 +199,16 @@ export const products: Product[] = [
       { label: "Artwork", src: "/images/products/local-frequency/art-front.png", alt: "Close view of the Local Frequency zine artwork", mode: "art" },
       teeGuide,
     ],
-    color: "Washed burgundy / Cream / Sky",
+    colorGalleries: {},
+    color: "Red",
+    colors: [{ name: "Red", swatch: "#8f2f3d" }],
     badge: "Zine Study",
     sizes: teeSizes,
     description: "Rooftop wires, an analog cassette and a sleepy sunrise drawn like a warm art-school zine.",
-    material: "240 GSM compact cotton jersey",
+    material: "230 GSM compact cotton jersey",
     fit: "Dropped shoulder, roomy chest and a clean oversized length",
     care: "Cold wash inside out. Dry in shade. Do not iron directly on print.",
     details: ["Hand-drawn visual language", "Front print with blank back", "Garment-washed finish", "Original DAWN artwork"],
-  },
-  {
-    id: "dawn-grid-hoodie",
-    slug: "grid-heavyweight-hoodie",
-    category: "hoodies",
-    name: "Grid Hoodie",
-    subtitle: "420 GSM / Relaxed / Unisex",
-    pricePaise: 329900,
-    image: "/images/product-grid-hoodie.png",
-    gallery: [
-      { label: "Front", src: "/images/product-grid-hoodie.png", alt: "Front view of the Grid heavyweight hoodie", mode: "full" },
-      { label: "Fit", src: "/images/product-grid-hoodie.png", alt: "Relaxed fit view of the Grid heavyweight hoodie", mode: "detail" },
-      { label: "Fabric", src: "/images/product-grid-hoodie.png", alt: "Close view of the washed hoodie fabric", mode: "detail" },
-      { label: "Artwork", src: "/images/product-grid-hoodie.png", alt: "Close view of the Grid hoodie chest artwork", mode: "detail" },
-    ],
-    color: "Washed umber / Bone",
-    badge: "Studio Piece",
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    description: "A dense, structured layer with a washed surface and measured grid artwork built for late-night movement.",
-    material: "420 GSM brushed cotton fleece",
-    fit: "Relaxed body, dropped shoulder and substantial ribbed finishes",
-    care: "Cold wash inside out on a gentle cycle. Dry flat in shade.",
-    details: ["Double-layer hood", "Brushed interior", "Heavy rib cuffs and hem", "Original grid artwork"],
   },
 ];
 

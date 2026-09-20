@@ -1,88 +1,177 @@
 # DAWN production architecture
 
-## Objective
+## System ownership
 
-Build the storefront once, let the DAWN team manage normal commerce work through
-an admin dashboard, and keep sensitive operations on the server.
+| Capability | Owner |
+| --- | --- |
+| Storefront design, animation and rendering | Next.js |
+| Frontend hosting and Git builds | Cloudflare Workers via OpenNext |
+| Products, variants, prices and inventory | Shopify |
+| Cart, discounts, checkout and payments | Shopify |
+| Orders, customers, returns and fulfilment | Shopify native admin |
+| Product and marketing images/files | Shopify Files/CDN |
+| Homepage sections and promo blocks | Shopify metaobjects |
+| Editorial and landing pages | Shopify pages and metaobjects |
+| Header/footer navigation | Shopify menus |
+| Optional simplified content controls | DAWN `/admin` panel |
 
-## Source-of-truth boundaries
+There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
+ImageKit are not part of this architecture.
 
-| Concern | Source of truth | Rule |
-| --- | --- | --- |
-| Products, variants, stock, orders and editable page content | Relational database | The browser never writes directly to commerce tables. |
-| Product and campaign image files | ImageKit | The database stores ImageKit file IDs, delivery URLs, dimensions, alt text and focal points. |
-| Payments | Selected payment gateway | DAWN stores gateway references and verified status, never card numbers, CVV or UPI credentials. |
-| Shipping events | Selected fulfilment provider | DAWN stores shipment references and customer-visible tracking state. |
-| Code and database migrations | Private GitHub repository | Every production change is reviewed, tested and reversible. |
-| Secrets | Hosting environment | Private keys and webhook secrets never enter Git, browser bundles or database content. |
+## Release gates
 
-## Application shape
+1. The browse-only release exposes the storefront and approved zero-stock
+   catalogue but does not expose working cart, checkout, payment or order
+   actions.
+2. The pre-inventory commerce build uses provisional products for Shopify Cart
+   API, hosted-checkout handoff and failure-state implementation. This build and
+   its stock-race tests are complete on the preview branch; temporary QA stock
+   is reset to zero and overselling remains disabled. The verified `/cart`
+   compatibility behavior still requires an approved production promotion.
+3. Pre-launch hardening and the custom content panel can be completed before
+   physical inventory exists. The panel is content-only and has no access to
+   Shopify commerce operations.
+4. The official transactional release requires the final vendor catalogue,
+   real inventory and weights, payments/KYC, shipping, taxes, policies,
+   notifications, repeated test orders and one small real payment/refund.
+5. The production domain is connected only after the Cloudflare preview passes
+   and every Zoho email DNS record has been preserved.
+6. The reviewed release was promoted to `main`; future changes continue on
+   `codex/shopify-headless-migration` and are promoted only after owner review.
+7. Production cart and checkout are enabled. A controlled live order/refund and
+   final catalogue smoke remain operational release gates; disable the flags and
+   return to the test branch if either exposes a commerce failure.
 
-```text
-Customer browser
-      |
-      v
-DAWN storefront and server routes
-      |          |             |
-      v          v             v
-Relational DB  ImageKit   Payment / shipping providers
-      ^
-      |
-Protected DAWN admin dashboard
-```
+Current gate status: production is live on Worker version
+`b3f07983-8945-4d39-9870-7334630c7460`. Cart and hosted-checkout handoff,
+negative gateway cases, inventory reservation, cancellation/restocking,
+stale-cart recovery and the hosted-checkout stock race passed before release.
+The active Worker preserves all required secrets and Admin bindings and exposes
+both commerce flags as `true`. A final low-value live payment/refund, final
+catalogue/inventory smoke, and operational/marketing completion remain.
 
-The current deployment uses a managed SQLite-compatible database binding through
-Drizzle. Business IDs are application-generated strings and service boundaries
-are kept small, making a later move to PostgreSQL or different hosting possible
-without rebuilding the storefront or dashboard.
+## Storefront data flow
 
-## Database domains
+1. DAWN staff manage commerce in Shopify's native admin.
+2. Next.js retrieves products, collections, pages, menus and metaobjects from
+   Shopify's Storefront API.
+3. Product, collection and editorial routes are statically generated and
+   cached. Revalidation refreshes content without a code deployment.
+4. The browser uses Shopify's Cart API for live cart mutations.
+5. Checkout redirects to Shopify's hosted checkout and the configured payment
+   provider.
+6. Images are delivered from Shopify's CDN.
 
-- **Catalogue:** products, variants, ImageKit media and homepage content blocks.
-- **Inventory:** current quantities, short-lived stock reservations and an
-  immutable movement ledger.
-- **Customers:** profiles and Indian delivery addresses.
-- **Checkout:** carts, price snapshots, orders and order items.
-- **Payments:** gateway references and signature-verified event records.
-- **Fulfilment:** shipment and tracking references.
-- **Administration:** roles and immutable audit logs.
+## Custom content panel
 
-Money is stored as integer paise. Order and address information is snapshotted so
-historical invoices do not change when a customer or product is edited later.
+The `/admin` workspace is separate from commerce operations. It may create,
+edit, reorder, duplicate, hide, preview and publish approved section types;
+manage landing pages and SEO fields; configure presentation for existing
+Shopify collections; and connect pages to Shopify navigation.
 
-## Homepage image workflow
+Section components, layouts and animation systems remain code-controlled in
+Next.js. Content values and composition are stored in Shopify. Creating a
+completely new component or animation still requires reviewed code.
 
-1. An authorised admin requests a short-lived upload signature from the server.
-2. The browser uploads the file directly to ImageKit.
-3. The server records the returned ImageKit file ID and metadata.
-4. The admin previews desktop/mobile crops and selects a focal point.
-5. Publishing updates the relevant content block, such as `home.hero`.
-6. The previous asset remains available for rollback.
+The panel uses an HMAC-signed, short-lived `HttpOnly`, `Secure` in production,
+`SameSite=Strict` session cookie, CSRF and same-origin enforcement, login
+throttling and server-side owner/editor/viewer role checks. Shopify Admin API
+credentials remain server-only. Missing session, password, allowlist or Admin
+API configuration fails closed.
 
-The ImageKit private key is never exposed to the browser. Replacing a live image
-requires an explicit publish action rather than silently overwriting a cached
-file.
+The implemented content plane stores images in Shopify Files/CDN, approved
+sections in publishable `dawn_content_section` metaobjects, private rollback
+snapshots in `dawn_content_revision` metaobjects, product-card presentation in
+the `dawn.card_image` and `custom.badge` product metafields, editorial content in Shopify Pages and
+the primary menu in Shopify navigation handle `dawn-main-menu`. Normal
+storefront reads are cached for five minutes and fall back to the existing
+code-controlled visuals if content is absent or unavailable. Layout, component
+types, animations and responsive rules remain code-controlled.
 
-## Checkout security invariants
+Generic clothing destinations use `/shop/[handle]`, where `handle` is an
+existing published Shopify collection. The collection remains the only source
+of product membership and collection SEO. An optional `dawn_content_section`
+record keyed as `shop/{handle}` supplies only desktop/mobile Shopify Files
+references, heading, introduction, layout and visibility. This reuses the
+existing model and adds no database, scope or storefront client bundle.
+Ordered sub-collection sections use the same record with `collection_group` and
+read current product collection memberships from the existing catalogue query.
+No product is copied or mutated; first configured group wins if memberships
+overlap.
+The fixed `/shop/t-shirts` and `/shop/hoodies` routes consume the same optional
+presentation record while preserving their existing live product-category
+filters. Owner-only custom-presentation removal uses Shopify's
+`metaobjectDelete`; it never deletes a collection, product, inventory record or
+File.
 
-- Prices, taxes, shipping and stock are recalculated on the server.
-- Each checkout request carries a unique idempotency key.
-- Stock is reserved for a short period while payment is in progress.
-- Orders become paid only after server-side signature or webhook verification.
-- Webhook event IDs are unique so retries cannot duplicate an action.
-- Raw payment credentials and full gateway payloads are not stored.
-- Refunds, stock adjustments and destructive admin actions are audited.
+The product-card selector can write only the two presentation metafields and can
+choose only media already attached to that product. The admin API module has no
+product-create/update, variant, price, inventory, order, customer, fulfilment or
+payment operations. Live Storefront availability, BAG and checkout requests
+remain uncached and unchanged.
 
-## Delivery sequence
+The Shopify Admin API 2026-07 integration uses owner type inside the metafield
+definition identifier, reads Page SEO from the standard global metafields and
+finds `dawn-main-menu` through the Admin `menus` connection. Shopify Pages are
+content storage; DAWN remains their public renderer. Owner-only Page deletion is
+permanent and requires an explicit browser confirmation.
 
-1. Database schema and migrations.
-2. Read-only catalogue service with a safe fallback to the prototype catalogue.
-3. Protected admin authentication and role checks.
-4. ImageKit upload and homepage-content management.
-5. Product, variant and inventory management.
-6. Persistent cart and server-created order flow.
-7. Payment sandbox and verified webhooks.
-8. Shipping integration, customer notifications and launch hardening.
+## Secret boundaries
 
-No real customer or payment data should enter the system before authentication,
-backup, monitoring, rate limiting and recovery tests are complete.
+- `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` and
+  `SHOPIFY_STOREFRONT_API_VERSION` are non-secret deployment constants defined
+  in `wrangler.jsonc`; every upload recreates them automatically.
+- `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is a public Storefront token intended
+  for browser access.
+- `SHOPIFY_ADMIN_CLIENT_ID` is non-sensitive plaintext configuration.
+  `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`, `SHOPIFY_ADMIN_CLIENT_SECRET`,
+  `ADMIN_SESSION_SECRET` and `ADMIN_PASSWORD` are server-only Cloudflare
+  Secrets. Dev Dashboard credentials are exchanged for short-lived Admin API
+  tokens and renewed automatically.
+- `SHOPIFY_ADMIN_API_TOKEN` is supported only as a legacy static-token fallback.
+- `wrangler.jsonc` sets `keep_vars: true` so dashboard-managed runtime values
+  remain attached to Git-built preview versions. The four genuine secret names
+  are declared as required, making uploads fail before activation when one is
+  missing. Values never enter Git.
+- `ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and optional viewer emails are
+  plaintext configuration. The actual `ADMIN_PASSWORD` stays encrypted and is
+  digest-compared in constant time without being returned to the browser.
+- Payment credentials are configured inside Shopify, not this repository.
+- DAWN content and rollback schemas are merchant-owned Shopify definitions.
+  Bootstrap creates only missing definitions and re-queries all four content
+  models before reporting readiness; repeated checks are idempotent.
+- Admin routes do not prefetch sibling Shopify-backed pages. This avoids
+  speculative Admin API work without adding a cache or persistence layer.
+- Parallel Admin reads share one in-flight client-credential exchange, and the
+  Shop pages workspace combines its three read models into one Shopify GraphQL
+  request. This reduces cold-start latency without adding application storage.
+- Admin mutation buttons use server-action pending state and disable on the
+  first submission, preventing duplicate writes during Shopify latency.
+- Owners can permanently delete a Content section plus only its matching
+  private revision snapshots. Uploaded Shopify Files are retained because they
+  may be referenced elsewhere; products, collections and commerce data are
+  outside this cleanup path.
+- Responsive hero media uses one editable copy overlay above a desktop/mobile
+  `<picture>`. Full-width Shop and collection-group banners, Home Promotion,
+  Afterlight Hero and Studio Hero follow this pattern; card and split layouts
+  intentionally keep their separate composition.
+- `.env.local` and `.dev.vars` remain ignored.
+- `SHOPIFY_CART_ENABLED` and `SHOPIFY_CHECKOUT_ENABLED` are explicit reviewed
+  production variables, both set to `true` in `wrangler.jsonc` and verified on
+  the active Worker. Preview URLs also enable the tested commerce flow by
+  hostname. Changing either flag requires a reviewed release decision.
+
+## Hosting
+
+Full-stack Next.js is deployed to Cloudflare Workers through
+`@opennextjs/cloudflare`. The minimal `wrangler.jsonc` contains only the
+OpenNext entry point, static assets, compatibility settings and observability.
+It contains no D1 binding, Access policy, custom route or secret value.
+
+## Remaining release boundary
+
+`/shop/[handle]`, T-Shirts/Hoodies presentation and ordered collection groups
+are Shopify-collection backed. The bare `/shop` NEW DROP route still returns all
+Storefront products and must be changed before launch to one dedicated published
+Shopify collection such as `new-drop`. DAWN Admin will not own membership; new
+products enter or leave NEW DROP only through Shopify collection assignment.

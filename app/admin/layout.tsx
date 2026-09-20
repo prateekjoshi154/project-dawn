@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { chatGPTSignOutPath } from "../chatgpt-auth";
-import { requireAdmin } from "../../lib/admin-auth";
-import AdminShell from "./AdminShell";
 import "./admin.css";
 
 export const dynamic = "force-dynamic";
@@ -21,14 +18,5 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const admin = await requireAdmin("/admin");
-
-  return (
-    <AdminShell
-      admin={admin}
-      signOutHref={chatGPTSignOutPath("/")}
-    >
-      {children}
-    </AdminShell>
-  );
+  return children;
 }

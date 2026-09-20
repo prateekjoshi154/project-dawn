@@ -1,0 +1,49 @@
+DAWN — EMAIL-APPROVED REPLACEMENT / EXCHANGE WORKFLOW
+
+Policy model
+- No customer self-serve returns and no public returns/refunds option.
+- Customer requests are sent to DAWN support by email.
+- DAWN reviews and approves or declines each request manually.
+- Keep Shopify Settings > Customer accounts > Self-serve returns and
+  cancellations OFF.
+
+1. Receive the email
+- Check the Shopify order number, product/variant, delivery date, issue photos
+  if relevant, and the requested replacement size or colour.
+- Reply with approval/decline and return/shipping instructions.
+
+2. Create the approved exchange in Shopify
+- Shopify Admin > Orders > open the ORIGINAL order.
+- Choose Return.
+- Select the item that will come back.
+- Add the requested replacement variant as the exchange item.
+- For an even exchange, do not issue a refund and do not collect payment.
+- Do not create a separate manual order.
+
+3. Receive and inspect the original item
+- On the original order, choose Process return.
+- Select Restock only if the received item is genuinely resellable.
+- Do not restock damaged/non-resellable items.
+- Shopify updates the returned-item inventory automatically when processed.
+
+4. Send the replacement
+- Release/fulfill the exchange item from the original Shopify order.
+- The outgoing replacement inventory is reduced by Shopify automatically.
+- Do not manually add +1/-1 inventory for a normal Shopify exchange.
+
+5. Shiprocket or another shipping app
+- Create the replacement shipment from the unfulfilled exchange item, as for a
+  normal fulfillment.
+- Add/sync tracking to the same original Shopify order.
+- Send the customer the replacement tracking update.
+
+6. Close the record
+- Confirm the return is processed and the exchange fulfillment is delivered.
+- Close the Shopify return when no tasks remain.
+- Keep the support email thread linked or referenced in the original order.
+
+Important
+- Exchange inventory is not reserved until Shopify processes the return, so
+  approve only when replacement stock is available and dispatch can follow.
+- A refund is an exception for an approved fault/legal obligation, not the
+  standard replacement path. Handle that through the original Shopify order.

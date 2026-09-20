@@ -3,30 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import type { AdminSession } from "../../lib/admin-auth";
 
 const navigation = [
   { href: "/admin", label: "Overview" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/content", label: "Content" },
+  { href: "/admin/product-cards", label: "Product cards" },
+  { href: "/admin/shop-pages", label: "Shop pages" },
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/navigation", label: "Navigation" },
-  { href: "/admin/media", label: "Media" },
-  { href: "/admin/staff", label: "Staff" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/discount-diagnostic", label: "Discount diagnostic" },
 ];
+
+type ContentAdminSession = {
+  displayName: string;
+  role: string;
+};
 
 export default function AdminShell({
   admin,
   children,
-  signOutHref,
+  logoutAction,
 }: {
-  admin: AdminSession;
+  admin: ContentAdminSession;
   children: ReactNode;
-  signOutHref: string;
+  logoutAction: () => Promise<void>;
 }) {
   const pathname = usePathname();
 
@@ -34,7 +35,7 @@ export default function AdminShell({
     <div className="admin-app">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <Link href="/admin" aria-label="DAWN admin overview">
+          <Link href="/admin" prefetch={false} aria-label="DAWN admin overview">
             <span>DAWN</span>
             <small>CONTROL</small>
           </Link>
@@ -51,6 +52,7 @@ export default function AdminShell({
             return (
               <Link
                 href={item.href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={active ? "is-active" : undefined}
                 key={item.href}
@@ -69,7 +71,9 @@ export default function AdminShell({
             <strong>{admin.displayName}</strong>
             <span>{admin.role}</span>
           </div>
-          <a href={signOutHref}>Sign out</a>
+          <form action={logoutAction}>
+            <button type="submit">Sign out</button>
+          </form>
         </div>
       </aside>
 
@@ -79,7 +83,7 @@ export default function AdminShell({
             <span>DAWN ADMIN</span>
             <strong>Store operations</strong>
           </div>
-          <Link href="/" target="_blank">
+          <Link href="/" prefetch={false} target="_blank">
             View store <span aria-hidden="true">↗</span>
           </Link>
         </header>

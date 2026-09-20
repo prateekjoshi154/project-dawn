@@ -1,82 +1,100 @@
-import { getStorefrontCatalog } from "../../../lib/catalog-service";
+import { NextRequest, NextResponse } from "next/server";
+import { CART_COOKIE_NAME } from "../../../lib/cart-cookie.server";
+import { getCommerceFeatureFlags } from "../../../lib/commerce-flags.server";
+import {
+  getShopifyCart,
+  toCartView,
+} from "../../../lib/shopify/cart.server";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
-type CheckoutLine = {
-  productId?: unknown;
-  quantity?: unknown;
-  size?: unknown;
-};
-
-const SAFE_SIZE = /^(XS|S|M|L|XL|XXL)$/;
-
-export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().includes("application/json")) {
-    return Response.json({ error: "Expected JSON" }, { status: 415 });
-  }
-
-  let body: { items?: CheckoutLine[] };
-  try {
-    body = (await request.json()) as { items?: CheckoutLine[] };
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 20) {
-    return Response.json({ error: "Cart must contain between 1 and 20 items" }, { status: 400 });
-  }
-
-  const { products } = await getStorefrontCatalog();
-  const validated = [];
-  for (const line of body.items) {
-    if (
-      typeof line.productId !== "string" ||
-      typeof line.quantity !== "number" ||
-      !Number.isInteger(line.quantity) ||
-      line.quantity < 1 ||
-      line.quantity > 5 ||
-      typeof line.size !== "string" ||
-      !SAFE_SIZE.test(line.size)
-    ) {
-      return Response.json({ error: "Invalid cart item" }, { status: 400 });
-    }
-
-    const product = products.find((candidate) => candidate.id === line.productId);
-    if (!product || !product.sizes.includes(line.size)) {
-      return Response.json({ error: "Product or size is unavailable" }, { status: 409 });
-    }
-
-    validated.push({
-      productId: product.id,
-      name: product.name,
-      quantity: line.quantity,
-      size: line.size,
-      unitPricePaise: product.pricePaise,
-      lineTotalPaise: product.pricePaise * line.quantity,
-    });
-  }
-
-  const subtotalPaise = validated.reduce((total, line) => total + line.lineTotalPaise, 0);
-  const shippingPaise = subtotalPaise >= 149900 ? 0 : 9900;
-  const totalPaise = subtotalPaise + shippingPaise;
-
-  return Response.json(
-    {
-      checkoutId: crypto.randomUUID(),
-      status: "prototype_ready",
-      currency: "INR",
-      items: validated,
-      subtotalPaise,
-      shippingPaise,
-      totalPaise,
-      message: "Server validation passed. A payment session will be created here after a gateway is selected.",
-    },
-    {
-      status: 201,
-      headers: {
-        "Cache-Control": "no-store",
+export async function POST(request: NextRequest) {
+  const { cartEnabled, checkoutEnabled } =
+    getCommerceFeatureFlags(request);
+  if (!cartEnabled || !checkoutEnabled) {
+    return json(
+      {
+        error:
+          "Secure checkout is not open yet. Please continue browsing the preview.",
       },
-    },
+      503,
+    );
+  }
+
+  if (!isSameOrigin(request)) {
+    return json({ error: "Invalid checkout request." }, 403);
+  }
+
+  const cartId = request.cookies.get(CART_COOKIE_NAME)?.value;
+  if (!cartId) {
+    return json({ error: "Your bag is empty." }, 400);
+  }
+
+  try {
+    const cart = await getShopifyCart(cartId, getBuyerIp(request));
+    if (!cart) {
+      return json({ error: "Your bag is empty.", cart: null }, 400);
+    }
+
+    const cartView = toCartView(cart);
+    if (cartView.totalQuantity <= 0 || cartView.lines.length === 0) {
+      return json({ error: "Your bag is empty.", cart: cartView }, 400);
+    }
+
+    const hasUnavailableLine = cart.lines.nodes.some(
+      (line) =>
+        line.quantity <= 0 ||
+        !line.merchandise.availableForSale ||
+        (line.merchandise.quantityAvailable !== null &&
+          line.quantity > line.merchandise.quantityAvailable),
+    );
+    if (hasUnavailableLine) {
+      return json(
+        {
+          error:
+            "An item in your bag is no longer available. Please update your bag before checkout.",
+          cart: cartView,
+        },
+        409,
+      );
+    }
+
+    const checkoutUrl = new URL(cart.checkoutUrl);
+    if (checkoutUrl.protocol !== "https:") {
+      throw new Error("Checkout returned an invalid URL.");
+    }
+
+    return json({ checkoutUrl: checkoutUrl.toString() });
+  } catch {
+    return json(
+      { error: "Secure checkout could not be opened. Please try again." },
+      502,
+    );
+  }
+}
+
+function isSameOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+
+  try {
+    return new URL(origin).host === request.nextUrl.host;
+  } catch {
+    return false;
+  }
+}
+
+function getBuyerIp(request: NextRequest) {
+  return (
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    undefined
   );
+}
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }

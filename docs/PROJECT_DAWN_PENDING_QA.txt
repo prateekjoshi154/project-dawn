@@ -1,0 +1,231 @@
+PROJECT DAWN — PENDING ADMIN + STOREFRONT QA
+Updated: 9 August 2026
+Environment: https://codex-shopify-headless-migration-dawn-clothing.dawnclothing.workers.dev
+
+RULES
+- Run sets in order and report only: SET / TEST / PASS or FAIL / screenshot.
+- Use the stable branch preview, not an old commit URL.
+- Keep main and production frozen. Use drafts first where possible.
+- Product creation, collection membership and inventory stay in Shopify Admin.
+- DAWN Admin must never edit products, variants, inventory, prices or orders.
+
+ALREADY PASSED — DO NOT REPEAT UNTIL FINAL SMOKE
+- Owner login and refresh/session persistence.
+- Settings Create or verify models: 4/4, including repeated verification.
+  The four new product-content definitions require the focused 8/8 recheck in
+  Set 1 below.
+- Product Cards: product discovery, card-image selection and badge save.
+- New Shopify product automatically appearing in Admin and storefront.
+- Editorial Pages: create, edit, draft/publish and permanent delete.
+- Initial Shop page desktop/mobile upload and responsive image swap.
+- Zero-stock card, live size availability, M fallback, maximum-in-bag, BAG and
+  checkout inventory-race tests passed before this milestone.
+- Shopify product-improvement preview: per-variant compare-at pricing, Shopify
+  material/fit/care/detail content, exact color swatches/names, tagged
+  color-gallery switching and full-image contain fitting passed on the test
+  preview. Product and variant management remains Shopify-only.
+- Admin Set 1 passed: deployment/session/sidebar safety, Settings 8/8,
+  duplicate-submit lock and self-clearing notices.
+- Admin Set 3 passed: Shop-page presentation, responsive hero media and layout
+  switching.
+- Admin Sets 2, 4 and 5 passed after the focused test-branch fixes. Sets 1–5
+  are complete; defer Sets 6–7 until the real launch products are entered.
+
+SET 1 — PASSED 9 AUGUST 2026 — DEPLOYMENT AND ADMIN SAFETY
+1. Wait for the b11e84f-or-later branch preview to show Success in Cloudflare.
+2. Open /admin, sign in, refresh, then open every sidebar page once.
+   PASS: no login loop, missing-configuration banner or page-load error.
+2a. In Settings, run Create or verify models once.
+   PASS: all eight statuses are Ready (content section, revision, card image,
+   badge, material, fit, care and product details); a second run is harmless.
+3. On any safe draft form, click Save/Create once and try clicking again while
+   it is working.
+   PASS: button changes to Saving/Creating and disables; only one record exists.
+4. Confirm success/error notices disappear after about 5–6 seconds.
+
+SET 2 — PASSED 9 AUGUST 2026 — CONTENT SHOWCASE CARDS
+Original result: FAIL. Reusing Home Promotion replaced the fixed Afterlight
+slot, and another record replaced the previous test record.
+1. Confirm Hero, Manifesto, Collection cards, Takeover and Home Promotion remain
+   present and editable as their existing approved sections.
+2. Use Content > Add a showcase banner. Add image, title/body, link label,
+   destination /shop/joggers, placement Below Products and order 2. Publish.
+   PASS: a new linked full-width card appears after the complete product grid
+   and before DAWN Worlds without replacing
+   or moving any fixed homepage section.
+3. Add a second showcase with order 1, then edit its copy/image/link.
+   PASS: both cards remain; order 1 precedes order 2 and edits affect only it.
+4. Change one placement to another available homepage position.
+   PASS: only that card moves to the chosen semantic slot.
+5. Remove one showcase as owner and retain the other.
+   PASS: only the chosen card and its rollback snapshots are removed; uploaded
+   Shopify Files and every fixed section remain unchanged.
+6. Edit the retained card three times.
+   PASS: rollback shows and stores only the two newest previous versions.
+7. Confirm the three DAWN Worlds cards on desktop/mobile.
+   PASS: Studio, Signal Line and Afterlight use equal aligned card/image widths
+   and copy baselines; each existing link still opens its intended route.
+
+SET 3 — PASSED 9 AUGUST 2026 — SHOP PAGE PRESENTATION
+Use the existing temporary Shopify collection (example: dawn-admin-test) or
+create/publish one in Shopify and assign one test product.
+1. In Shop pages choose Full-width banner. Example heading "DAWN ADMIN TEST",
+eyebrow "SHOP COLLECTION", introduction "Preview collection", desktop/mobile
+images and alt text "DAWN Admin test campaign". Keep custom presentation draft.
+2. Preview desktop and Ctrl+Shift+M mobile.
+   PASS: correct responsive image; heading/eyebrow/introduction overlay it;
+   products below exactly match Shopify collection membership.
+3. Save as Split layout.
+   PASS: text intentionally sits beside the image, not over it.
+4. Save as Text only.
+   PASS: no banner is rendered; heading/copy and products remain correct.
+5. Publish, hide and restore one revision.
+   PASS: preview/public visibility and rollback behave correctly.
+6. Use Remove custom presentation and confirm.
+   PASS: only DAWN presentation disappears; Shopify collection, product and
+   uploaded Files remain untouched.
+
+SET 4 — PASSED 9 AUGUST 2026 — SHOPIFY COLLECTION GROUPS
+Original result: FAIL. A group rendered only if its products were also members
+of the parent page collection, and the group heading was repeated as a card tag.
+Use actual Dawn Original, Polos and Dawn Street collections when ready; for QA,
+two temporary published collections with one different product each are enough.
+1. In Shopify assign products to the collections. Do not copy products.
+2. In Shop pages > T-Shirts add each collection group with order 1/2/3,
+   heading, optional copy and different desktop/mobile group banners.
+3. Save, preview, then reorder two groups and hide one. The child/group product
+   does not need to belong to the parent page collection.
+   PASS: groups, copy, responsive banners and products follow Admin order;
+   hidden group is removed. A product in two configured groups appears only in
+   the first ordered group. No group/collection-name tag appears on cards.
+4. Remove one group presentation.
+   PASS: its Shopify collection and product membership are unchanged.
+
+SET 5 — PASSED 9 AUGUST 2026 — PAGES AND NAVIGATION INTEGRATION
+Pages CRUD already passed; use one short navigation integration check.
+1. Add one temporary menu line, for example:
+   DAWN ADMIN TEST | /shop/dawn-admin-test
+2. Save and open the storefront on desktop/mobile.
+   PASS: link appears in the saved order and opens the correct DAWN route.
+3. Remove the temporary line and save.
+   PASS: link disappears without affecting the other menu items.
+4. Confirm an existing /pages/contact or other published editorial page opens.
+   PASS: DAWN header/footer, page title, copy and SEO route render normally.
+
+FOCUSED CONFIRMATION AFTER THE NEXT BRANCH PREVIEW
+1. Save one T-Shirts collection section with Published and visible unchecked,
+   then click Preview Page while signed into DAWN Admin.
+   PASS: the draft section appears in the signed preview but remains absent from
+   the normal public route until published.
+
+FINAL SHOP CATALOGUE LAYOUT CONFIRMATION
+1. Open /shop, /shop/t-shirts, /shop/hoodies and one new /shop/{handle} route.
+   PASS: none shows the ALL / T-SHIRTS / HOODIES count strip.
+2. Check one text-only, one full-width banner and one split Shop presentation
+   on desktop and mobile.
+   PASS: the Shop heading/banner is compact and product cards begin inside the
+   first viewport without overlap, overflow or cropped copy.
+3. Open Home, Studio and Afterlight.
+   PASS: their existing hero and editorial layouts are unchanged.
+
+MULTI-COLOUR PRODUCT-CARD QUICK-ADD CONFIRMATION
+1. On desktop and mobile, open Home and one /shop page containing a product
+   with 3–5 colours.
+   PASS: compact swatches fit in one slim row below the image without visible
+   colour-name labels, photo overlap or horizontal overflow; sold-out colours
+   are disabled.
+2. Select colours with M available, only XS available and M unavailable.
+   PASS: the card uses the selected Shopify variant image (the same image used
+   in BAG) and Quick Add chooses M, XS or the next available size respectively;
+   selecting a swatch makes no network call.
+3. Reach the bag limit for every available size in one selected colour.
+   PASS: MAXIMUM IN BAG is scoped to that colour; another in-stock colour stays
+   addable. A single in-stock colour is selected automatically.
+4. Repeat the zero-stock BAG and hosted-checkout stock-race checks.
+   PASS: live availability refresh and both checkout blocking layers are intact.
+
+SET 6 — DEFER UNTIL REAL PRODUCTS — STOREFRONT REGRESSION
+1. Home: products from Shopify collection `new-drop` render when that collection
+   exists; only Shopify-backed card badges appear; sold-out cards remain clickable.
+2. /shop/t-shirts: ordered groups and any ungrouped T-shirts render once each.
+3. /shop/hoodies and one generic /shop/{handle}: correct Shopify products only.
+4. Home, Studio, Afterlight and tested Shop page on desktop and mobile.
+   PASS: responsive banners/copy, navigation, animations, spacing and footer are
+   intact; no duplicate sections, overflow or visible loading error.
+5. Open one product from each tested collection.
+   PASS: gallery, details, variants and live size availability are unchanged.
+
+SET 7 — DEFER UNTIL REAL PRODUCTS — FINAL COMMERCE SMOKE AND CLEANUP
+1. Re-run the compact inventory matrix: one in-stock size, M unavailable with
+   fallback size, all sizes zero, and final unit already in BAG.
+   PASS: quick add, Currently unavailable, grey card and Maximum in bag remain
+   correct; product page itself is not greyed.
+2. Add/update/remove BAG quantity and reach hosted checkout on preview.
+   PASS: live limits and unavailable-line protection are unchanged.
+3. Remove all QA Content/Shop/group/menu records. Delete temporary collections
+   only in Shopify Admin. Reset any temporary inventory to zero.
+4. Run build/test/lint and freeze the exact reviewed test-branch commit.
+
+KNOWN REMAINING CONFIGURATION — NOT A QA PASS YET
+- Create/publish Shopify collections with handles `new-drop`, `t-shirts` and
+  `hoodies`, then assign the intended products. Until each exists, its fixed
+  route deliberately retains the previous safe product-type/all-product fallback.
+- Completely new visual layout types still require a reviewed code addition;
+  all approved existing layouts are Admin-managed.
+- Production promotion and commerce flags are complete: `main` is live at
+  `b13db46`, and active Worker version `b3f07983-8945-4d39-9870-7334630c7460`
+  has cart and checkout enabled. The controlled real Razorpay payment/refund
+  remains the final payment release gate.
+- Razorpay Test-mode payment/order operations passed on 12 August 2026: failed
+  Netbanking recovery, captured Netbanking payment, paid/committed inventory,
+  fulfillment notification/order status, and cancelled/refunded/restocked order.
+  Live-mode payment-method/settlement review and one controlled low-value real
+  Razorpay payment/refund remain final launch gates.
+
+PHASE 2B POLICY / CONTACT PREVIEW CONFIRMATION — PASSED 16 AUGUST 2026
+RESULT: PASS — owner verified all items below on the pushed branch preview.
+1. Open About, Privacy policy, Terms & conditions, Return / Exchange policy,
+   Shipping policy and Contact us on desktop and a 400px mobile viewport.
+   PASS: every page loads, all main/section headings are bold and title case,
+   copy matches Shopify, and no text clips or overflows.
+2. Inspect the footer on desktop and mobile.
+   PASS: six page links form one balanced row on desktop and one centered mobile
+   column; Instagram and Facebook icons remain centered and open DAWN accounts.
+3. Submit the Contact form with real Name, Email and message values.
+   PASS: a success message appears once, Dawn Cares receives the email, and
+   replying targets the submitted customer email. Also confirm required-field
+   validation and one deliberately invalid email fail without sending.
+4. Check Contact/About public details and the homepage Afterlight/repeatable
+   showcase sections on desktop and mobile.
+   PASS: public support phone lines are removed while the Grievance phone is
+   retained; the success response promises a reply within 1–2 business days;
+   showcase content is centered and long headings wrap without overflow.
+
+PHASE 3A DISCOUNT / OFFER PREVIEW QA
+1. With no active Shopify discount tagged `storefront`:
+   PASS: no Available Offers section appears on product pages or in BAG; the
+   collapsed manual BAG discount field remains available when BAG has an item.
+2. Create one active code in Shopify Discounts and add tag `storefront`.
+   PASS: the compact offer appears on product desktop/mobile and in BAG; Copy
+   works on product and Apply works in BAG. Remove the tag and it disappears.
+3. Apply the valid code, apply it again, remove it, then try an invalid or
+   currently ineligible code.
+   PASS: Shopify controls applicability; totals update once, duplicates do not
+   multiply, removal restores totals and the temporary invalid message clears.
+   The collapsed field toggles with +; Bag Total, Coupon Discount and Grand
+   Total remain correct.
+4. Continue to hosted checkout.
+   PASS: the same applied code and Shopify-calculated discount are present and
+   revalidated. Inventory/availability blocking remains unchanged.
+5. Add Shopify automatic offers for two eligible tees / 10% and ₹1,500 / 10%.
+   Add tag `storefront` to both.
+   PASS: offer cards say Applied automatically; Shopify applies/removes each
+   discount as BAG quantity/subtotal crosses its requirement and combinations
+   follow Shopify settings.
+6. Create an influencer code without `storefront` and retain DAWN Exclusive
+   without `storefront`.
+   PASS: neither is publicly listed; manual influencer entry and eligible
+   automatic free shipping still appear correctly at Shopify checkout.
+7. Product desktop/mobile:
+   PASS: XS–XXL are circular, remain in one row, show selected/unavailable
+   states correctly and do not change variant or inventory behavior.

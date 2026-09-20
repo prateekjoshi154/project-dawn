@@ -1,0 +1,19 @@
+Continue Project Dawn from C:\Users\Sweet\Project Dawn.
+
+Production is live. Remote `main` and `codex/shopify-headless-migration` both
+include commit `b13db46` (production cart and checkout enabled). Cloudflare
+Worker version `b3f07983-8945-4d39-9870-7334630c7460` is active with
+`SHOPIFY_CART_ENABLED=true` and `SHOPIFY_CHECKOUT_ENABLED=true`; the live cart
+returns 200 and checkout reaches the Shopify gate.
+
+First work read-only. Read `docs/CURRENT_STATE.md`,
+`docs/IMPLEMENTATION_CHECKLIST.md`, `docs/PROJECT_DAWN_PENDING_QA.txt`,
+`docs/PRODUCTION_ARCHITECTURE.md`, `README.md`, `PROJECT_PLAN.md` and the latest
+`docs/PROGRESS_LOG.md`. Inspect branch/remote state and all modified/untracked
+files without reset, clean, pull, merge or edits. Preserve user files.
+
+Do not alter Shopify inventory, collections, payment, fulfilment, customer data,
+Admin content, BAG or checkout safeguards without explicit owner approval.
+Prioritize one small owner-approved refinement at a time. Remaining operational
+gates are the final real payment/refund, final inventory/checkout smoke on the
+live catalogue, Admin QA Sets 6–7, and analytics/marketing setup.

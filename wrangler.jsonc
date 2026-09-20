@@ -1,53 +1,39 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "dawn-clothing-sites",
-  "main": "./worker/index.ts",
-  "compatibility_date": "2026-07-25",
+  "name": "dawn-clothing",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-07-27",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
-  "observability": {
-    "enabled": true
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
   },
-  "d1_databases": [
+  "r2_buckets": [
     {
-      "binding": "DB",
-      "database_name": "site-creator-d1",
-      "database_id": "00000000-0000-4000-8000-000000000000",
-      "migrations_dir": "drizzle"
+      "binding": "REVIEW_IMAGES",
+      "bucket_name": "dawn-review-images"
     }
   ],
-  "env": {
-    "staging": {
-      "name": "dawn-clothing-staging",
-      "vars": {
-        "AUTH_PROVIDER": "cloudflare-access",
-        "CLOUDFLARE_ACCESS_SCOPE": "all",
-        "TEAM_DOMAIN": "https://dawnclothing.cloudflareaccess.com"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "dawn-commerce-staging",
-          "database_id": "1094069a-bddf-4f97-b339-5816766f6302",
-          "migrations_dir": "drizzle"
-        }
-      ]
-    },
-    "production": {
-      "name": "dawn-clothing-production",
-      "vars": {
-        "AUTH_PROVIDER": "cloudflare-access",
-        "CLOUDFLARE_ACCESS_SCOPE": "admin",
-        "TEAM_DOMAIN": "https://dawnclothing.cloudflareaccess.com"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "dawn-commerce-production",
-          "database_id": "48eba1a1-f9d7-4b97-9ae3-403052ec09b2",
-          "migrations_dir": "drizzle"
-        }
-      ]
-    }
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://dawnclothing.in",
+    "NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN": "18f0ev-51.myshopify.com",
+    "SHOPIFY_STOREFRONT_API_VERSION": "2026-07",
+    "SHOPIFY_CART_ENABLED": "true",
+    "SHOPIFY_CHECKOUT_ENABLED": "true"
+  },
+  "secrets": {
+    "required": [
+      "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
+      "SHOPIFY_ADMIN_CLIENT_SECRET",
+      "ADMIN_SESSION_SECRET",
+      "ADMIN_PASSWORD",
+      "JUDGEME_PRIVATE_API_TOKEN",
+      "RESEND_API_KEY"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
   }
 }
