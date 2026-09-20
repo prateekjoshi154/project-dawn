@@ -406,6 +406,11 @@ img { display: block; max-width: 100%; }
 .review-rating-input button.is-filled { color: #bd7d19; }
 .review-form input, .review-form textarea, .review-toolbar select { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fffdfa; color: var(--ink); font: 14px/1.4 Manrope, sans-serif; text-transform: none; }
 .review-form textarea { resize: vertical; }
+.review-photo-input input { padding: 9px 10px; cursor: pointer; }
+.review-photo-input span { color: rgba(16,16,15,.58); font: 11px/1.35 Manrope, sans-serif; text-transform: none; }
+.review-photo-preview { display: flex; align-items: center; gap: 12px; }
+.review-photo-preview img { width: 76px; height: 76px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }
+.review-photo-preview button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; font: 12px/1 Manrope, sans-serif; }
 .review-form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .review-honeypot { position: absolute; left: -10000px; }
 .review-form .review-consent { margin: 0; font-size: 11px; }

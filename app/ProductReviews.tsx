@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ProductReview, ProductReviewsResponse } from "../lib/reviews";
 
 const reviewRequests = new Map<string, Promise<ProductReviewsResponse>>();
@@ -72,7 +72,10 @@ export default function ProductReviews({ productId, productName }: { productId: 
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
   const [formRating, setFormRating] = useState(0);
+  const [selectedPhotoName, setSelectedPhotoName] = useState("");
+  const [selectedPhotoPreview, setSelectedPhotoPreview] = useState("");
   const [expandedPicture, setExpandedPicture] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -88,6 +91,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [expandedPicture]);
+
+  useEffect(() => () => { if (selectedPhotoPreview) URL.revokeObjectURL(selectedPhotoPreview); }, [selectedPhotoPreview]);
 
   const reviews = useMemo(() => data?.reviews ?? [], [data]);
   const ratingCounts = [5, 4, 3, 2, 1].map((rating) => ({ rating, count: reviews.filter((review) => review.rating === rating).length }));
@@ -119,6 +124,18 @@ export default function ProductReviews({ productId, productName }: { productId: 
     if (!formRating) { setError("Please choose a star rating."); return; }
     setSubmitting(true);
     try {
+      const photo = values.get("photo");
+      let pictureUrls: string[] = [];
+      if (photo instanceof File && photo.size > 0) {
+        const upload = new FormData();
+        upload.set("image", photo);
+        const uploadResponse = await fetch("/api/reviews/images", { method: "POST", credentials: "same-origin", body: upload });
+        const uploadPayload = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || typeof uploadPayload.url !== "string") {
+          throw new Error(typeof uploadPayload.error === "string" ? uploadPayload.error : "We could not upload your photo.");
+        }
+        pictureUrls = [uploadPayload.url];
+      }
       const response = await fetch("/api/reviews", {
         method: "POST",
         credentials: "same-origin",
@@ -131,20 +148,38 @@ export default function ProductReviews({ productId, productName }: { productId: 
           name: values.get("name"),
           email: values.get("email"),
           company: values.get("company"),
+          pictureUrls,
         }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof payload.error === "string" ? payload.error : "Review submission failed.");
       form.reset();
       setFormRating(0);
+      setSelectedPhotoName("");
+      setSelectedPhotoPreview("");
       setFormOpen(false);
-      setNotice("Thank you. Your review was submitted for moderation.");
+      setNotice("Thank you for taking the time to share your experience. Your review has been submitted.");
       loadReviews(productId, true).then(setData).catch(() => {});
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "We could not submit your review.");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const photo = event.currentTarget.files?.[0];
+    if (!photo) return;
+    if (selectedPhotoPreview) URL.revokeObjectURL(selectedPhotoPreview);
+    setSelectedPhotoName(photo.name);
+    setSelectedPhotoPreview(URL.createObjectURL(photo));
+  }
+
+  function removePhoto() {
+    if (selectedPhotoPreview) URL.revokeObjectURL(selectedPhotoPreview);
+    if (photoInput.current) photoInput.current.value = "";
+    setSelectedPhotoName("");
+    setSelectedPhotoPreview("");
   }
 
   return (
@@ -181,6 +216,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
               <fieldset><legend>Rating</legend><div className="review-rating-input">{[1, 2, 3, 4, 5].map((rating) => <button type="button" className={rating <= formRating ? "is-filled" : ""} onClick={() => setFormRating(rating)} aria-label={`${rating} star${rating === 1 ? "" : "s"}`} aria-pressed={rating === formRating} key={rating}>★</button>)}</div></fieldset>
               <label>Review title<input name="title" required maxLength={120} placeholder="Summarise your review" /></label>
               <label>Review content<textarea name="body" required maxLength={3000} rows={5} placeholder="Tell us about the product" /></label>
+              <label className="review-photo-input">Attach a photo (optional)<input ref={photoInput} name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={choosePhoto} /><span>{selectedPhotoName || "JPG or PNG, up to 5 MB"}</span></label>
+              {selectedPhotoPreview ? <div className="review-photo-preview"><img src={selectedPhotoPreview} alt="Selected review photo" /><button type="button" onClick={removePhoto}>Remove photo</button></div> : null}
               <div className="review-form-pair"><label>Display name<input name="name" required maxLength={80} autoComplete="name" /></label><label>Email address<input name="email" required maxLength={160} type="email" autoComplete="email" /></label></div>
               <label className="review-honeypot" aria-hidden="true">Company<input name="company" tabIndex={-1} autoComplete="off" /></label>
               <p className="review-consent">Your email is used only to manage this review. By submitting, you agree to our <a href="/privacy-policy">privacy policy</a>.</p>

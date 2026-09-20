@@ -9,6 +9,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "r2_buckets": [
+    {
+      "binding": "REVIEW_IMAGES",
+      "bucket_name": "dawn-review-images"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://dawnclothing.in",
     "NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN": "18f0ev-51.myshopify.com",

@@ -111,6 +111,7 @@ export async function createProductReview(input: {
   rating: number;
   title: string;
   body: string;
+  pictureUrls?: string[];
 }) {
   const config = await configuration();
   if (!config) return null;
@@ -128,6 +129,7 @@ export async function createProductReview(input: {
       rating: input.rating,
       title: input.title,
       body: input.body,
+      ...(input.pictureUrls?.length ? { picture_urls: input.pictureUrls } : {}),
     }),
   });
   if (!response.ok) throw new Error(`Judge.me review submission failed (${response.status}).`);

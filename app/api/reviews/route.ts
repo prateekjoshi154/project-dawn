@@ -10,6 +10,18 @@ function productId(value: unknown) {
   const id = clean(value, 100);
   return /^(gid:\/\/shopify\/Product\/)?\d+$/.test(id) ? id : "";
 }
+function pictureUrls(value: unknown, origin: string) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 1) return null;
+  const urls = value.filter((item): item is string => typeof item === "string");
+  if (urls.length !== value.length) return null;
+  return urls.every((value) => {
+    try {
+      const url = new URL(value);
+      return url.origin === origin && /^\/api\/reviews\/images\/review-images\/[a-f0-9-]+\.(?:jpg|jpeg|png)$/.test(url.pathname);
+    } catch { return false; }
+  }) ? urls : null;
+}
 
 export async function GET(request: NextRequest) {
   const id = productId(request.nextUrl.searchParams.get("productId"));
@@ -42,11 +54,13 @@ export async function POST(request: NextRequest) {
   const title = clean(data.title, 120);
   const body = clean(data.body, 3000);
   const rating = Number(data.rating);
+  const pictures = pictureUrls(data.pictureUrls, request.nextUrl.origin);
   if (!id || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !title || !body || !Number.isInteger(rating) || rating < 1 || rating > 5) {
     return NextResponse.json({ error: "Please complete every review field." }, { status: 400 });
   }
+  if (!pictures) return NextResponse.json({ error: "Invalid review image." }, { status: 400 });
   try {
-    const created = await createProductReview({ productId: id, name, email, title, body, rating });
+    const created = await createProductReview({ productId: id, name, email, title, body, rating, pictureUrls: pictures });
     if (!created) return NextResponse.json({ error: "Reviews are still being configured." }, { status: 503 });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
