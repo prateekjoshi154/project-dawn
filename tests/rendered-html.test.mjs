@@ -888,9 +888,11 @@ test("adds moderated Judge.me product reviews without exposing the private token
   assert.match(route, /origin !== request\.nextUrl\.origin/);
   assert.match(route, /clean\(data\.company/);
   assert.match(route, /pictureUrls/);
-  assert.match(judgeMe, /https:\/\/judge\.me\/api\/v1\/reviews/);
-  assert.match(judgeMe, /url\.searchParams\.set\("api_token", config\.apiToken\)/);
-  assert.match(judgeMe, /url: config\.shopDomain/);
+  assert.match(judgeMe, /https:\/\/api\.judge\.me\/api\/v1\/reviews/);
+  assert.match(
+    judgeMe,
+    /fetch\("https:\/\/api\.judge\.me\/api\/v1\/reviews", \{[\s\S]*?shop_domain: config\.shopDomain/,
+  );
   assert.match(judgeMe, /JUDGEME_PRIVATE_API_TOKEN/);
   assert.doesNotMatch(reviews, /JUDGEME_PRIVATE_API_TOKEN/);
   assert.doesNotMatch(envExample, /NEXT_PUBLIC_JUDGEME_PRIVATE_API_TOKEN/);

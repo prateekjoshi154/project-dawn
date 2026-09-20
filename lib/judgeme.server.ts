@@ -115,16 +115,12 @@ export async function createProductReview(input: {
 }) {
   const config = await configuration();
   if (!config) return null;
-  const url = new URL("https://judge.me/api/v1/reviews");
-  url.searchParams.set("shop_domain", config.shopDomain);
-  url.searchParams.set("api_token", config.apiToken);
-  const response = await fetch(url, {
+  const response = await fetch("https://api.judge.me/api/v1/reviews", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
     body: JSON.stringify({
       shop_domain: config.shopDomain,
-      url: config.shopDomain,
       platform: "shopify",
       id: numericProductId(input.productId),
       name: input.name,
