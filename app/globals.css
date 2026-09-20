@@ -375,7 +375,7 @@ img { display: block; max-width: 100%; }
 .product-accordions p, .product-accordions ul { margin: 0; padding: 0 0 20px; color: rgba(16,16,15,.62); font-size: 13px; line-height: 1.55; }
 .product-accordions ul { padding-left: 18px; }
 .product-rating-badge { width: max-content; margin: 4px 0 10px; display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.product-rating-badge .review-stars { font-size: 16px; gap: 3px; }
+.product-rating-badge .review-stars { font-size: 20px; gap: 3px; }
 .product-rating-metrics { min-height: 31px; padding: 0 11px; display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(16,16,15,.14); border-radius: 999px; background: rgba(255,255,255,.42); font-size: 15px; line-height: 1; }
 .product-rating-metrics strong { font-weight: 600; }
 .product-rating-metrics i { width: 1px; height: 16px; display: block; background: rgba(16,16,15,.42); }
