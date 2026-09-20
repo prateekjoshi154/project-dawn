@@ -115,12 +115,14 @@ export async function createProductReview(input: {
 }) {
   const config = await configuration();
   if (!config) return null;
+
   const response = await fetch("https://judge.me/api/v1/reviews", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
     body: JSON.stringify({
       shop_domain: config.shopDomain,
+      api_token: config.apiToken,
       platform: "shopify",
       id: numericProductId(input.productId),
       name: input.name,
@@ -131,9 +133,15 @@ export async function createProductReview(input: {
       ...(input.pictureUrls?.length ? { picture_urls: input.pictureUrls } : {}),
     }),
   });
-  const payload = await response.json().catch(() => null) as { error?: unknown; errors?: unknown } | null;
+
+  const text = await response.text();
+  console.log("Judge.me create review", response.status, text.slice(0, 500));
+
+  let payload: { error?: unknown; errors?: unknown } | null = null;
+  try { payload = JSON.parse(text); } catch {}
+
   if (!response.ok || payload?.error || payload?.errors) {
-    throw new Error(`Judge.me review submission failed (${response.status}).`);
+    throw new Error(`Judge.me review submission failed (${response.status}): ${text.slice(0, 300)}`);
   }
   return true;
 }
