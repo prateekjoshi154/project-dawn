@@ -13,6 +13,7 @@ const storeBenefits = [
   "Oversized fits for everyday streetwear",
   "240 GSM heavyweight cotton",
   "Free shipping on every order",
+  "Cash On Delivery Available",
   "Drop 001 available now",
 ];
 

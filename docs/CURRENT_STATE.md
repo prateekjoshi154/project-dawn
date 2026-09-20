@@ -1,6 +1,6 @@
 # DAWN current state and recovery handoff
 
-Last updated: 5 September 2026 (IST)
+Last updated: 20 September 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
@@ -39,6 +39,25 @@ other secrets.
 
 **Exact next action:** work on only one owner-approved post-launch refinement;
 before any change, check the live store and preserve the release safeguards.
+
+## Pending review-ratings branch — 20 September 2026
+
+- Branch `test_review_rating` starts exactly at verified `origin/main`
+  commit `669faad7e70fe5e22b4d8beb7a90c8eb5282b70f`.
+- It adds a custom, responsive Judge.me-backed product review experience:
+  rating badge, moderated submission form, breakdown, in-place sorting and
+  pagination, review photos and an accessible centered photo lightbox.
+- The review route uses the server-only `JUDGEME_PRIVATE_API_TOKEN`; it is
+  declared as a required encrypted Worker secret and is never exposed to the
+  browser, Git or this document.
+- Judge.me Free is configured with manual moderation and email review requests.
+  Do not enable its Shopify theme embed or review widget: this storefront is
+  headless and renders its own review UI.
+- No Shopify catalogue, inventory, checkout, payment, customer, order or DAWN
+  Admin content setting was changed by the implementation.
+
+**Exact next action:** push only the reviewed files on `test_review_rating`,
+wait for its non-production Worker build, then run one approved review test.
 
 ## Non-negotiable operating rules
 

@@ -7,6 +7,7 @@ import { productColorSwatch } from "../lib/product-color";
 import { trackMetaAddToCart, trackMetaViewContent } from "../lib/meta-pixel";
 import { useCart } from "./cart-context";
 import OfferCards from "./OfferCards";
+import { ProductRatingBadge } from "./ProductReviews";
 import SizeGuideModal from "./SizeGuideModal";
 
 export default function ProductDetail({ product }: { product: Product }) {
@@ -152,6 +153,7 @@ export default function ProductDetail({ product }: { product: Product }) {
 
       <div className="product-buy-panel">
         <h1 id="product-title">{product.name}</h1>
+        {product.shopify?.productId ? <ProductRatingBadge productId={product.shopify.productId} /> : null}
         <p className={`product-price ${discounted ? "is-discounted" : ""}`}>
           <span className="current-price">{formatInr(displayPricePaise)}</span>
           {discounted ? <del>{formatInr(displayCompareAtPricePaise!)}</del> : null}

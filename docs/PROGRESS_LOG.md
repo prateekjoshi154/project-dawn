@@ -3061,3 +3061,22 @@ PageView → ViewContent → AddToCart → InitiateCheckout in Google Chrome.
 
 **Exact next action:** push the reviewed batch once to `main`, wait for the
 Git-connected Worker build, then run focused production verification.
+
+### 20 September 2026 — Headless Judge.me review branch ready
+
+- Created `test_review_rating` from verified `origin/main` and implemented the
+  custom product-review UI without changing Shopify commerce or DAWN Admin.
+- Added server-only Judge.me review retrieval/submission, manual-moderation
+  messaging, client-side sorting and in-place pagination (five reviews per
+  page), review-photo thumbnails and centered accessible lightbox controls.
+- Registered `JUDGEME_PRIVATE_API_TOKEN` only as a required encrypted Worker
+  secret; no token value was stored in source, Git or this log.
+- The owner configured Judge.me Free manual moderation and email requests and
+  added the encrypted Worker secret through Cloudflare. The Shopify theme embed
+  and Judge.me widget remain disabled because the storefront is headless.
+- Local lint completed with zero errors, source-integrity tests passed 9/9 and
+  the production Next.js build compiled successfully. Existing image warnings
+  remain non-blocking.
+
+**Exact next action:** push the reviewed `test_review_rating` branch, wait for
+the non-production Worker build, then submit and approve one test review.

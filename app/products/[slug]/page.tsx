@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductDetail from "../../ProductDetail";
 import ProductCard from "../../ProductCard";
+import ProductReviews from "../../ProductReviews";
 import {
   getStorefrontProductBySlug,
   getStorefrontProducts,
@@ -71,6 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <ProductDetail product={product} />
+      {product.shopify?.productId ? <ProductReviews productId={product.shopify.productId} productName={product.name} /> : null}
       <section className="related-section">
         <div className="section-heading" data-reveal><div><p className="eyebrow dark">KEEP LOOKING</p><h2>Other pieces.</h2></div><LinkToShop /></div>
         <div className="product-grid related-grid">{related.map((candidate, index) => <ProductCard product={candidate} index={index} key={candidate.id} />)}</div>

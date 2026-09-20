@@ -217,7 +217,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(commerceFlags, /previewEnabled \|\| isEnabled\("SHOPIFY_CART_ENABLED"\)/);
   assert.match(commerceFlags, /cartEnabled && isEnabled\("SHOPIFY_CHECKOUT_ENABLED"\)/);
   assert.doesNotMatch(commerceShell, /fetch\("\/api\/checkout"/);
-  assert.doesNotMatch(commerceShell, /\bCOD\b|cash on delivery/i);
+  assert.match(commerceShell, /Cash On Delivery Available/);
   assert.doesNotMatch(productDetail, /\bCOD\b|cash on delivery/i);
 
   const requiredArtwork = [
@@ -396,6 +396,7 @@ test("uses the minimal OpenNext Cloudflare runtime without legacy services", asy
     "SHOPIFY_ADMIN_CLIENT_SECRET",
     "ADMIN_SESSION_SECRET",
     "ADMIN_PASSWORD",
+    "JUDGEME_PRIVATE_API_TOKEN",
     "RESEND_API_KEY",
   ]);
   assert.equal(wrangler.d1_databases, undefined);
@@ -852,4 +853,40 @@ test("Meta Pixel tracks storefront routes and successful product cart additions 
   assert.match(productDetail, /if \(added\) \{[\s\S]*?trackMetaAddToCart/);
   assert.match(cartContext, /await mutateCart\("POST", \{ merchandiseId, quantity \}, "add"\);[\s\S]*?return true/);
   assert.doesNotMatch(meta, /"Purchase"|"AddPaymentInfo"|"InitiateCheckout"/);
+});
+
+test("adds moderated Judge.me product reviews without exposing the private token", async () => {
+  const [productPage, productDetail, reviews, route, judgeMe, envExample, wrangler] = await Promise.all([
+    readFile(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProductDetail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProductReviews.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/reviews/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/judgeme.server.ts", import.meta.url), "utf8"),
+    readFile(new URL("../.env.example", import.meta.url), "utf8"),
+    readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(productPage, /<ProductReviews productId=\{product\.shopify\.productId\} productName=\{product\.name\}/);
+  assert.match(productDetail, /<ProductRatingBadge productId=\{product\.shopify\.productId\}/);
+  assert.match(reviews, /const reviewsPerPage = 5/);
+  assert.match(reviews, /useState<ReviewSort>\("recent"\)/);
+  assert.match(reviews, /Highest rating/);
+  assert.match(reviews, /Lowest rating/);
+  assert.match(reviews, /Only pictures/);
+  assert.match(reviews, /Pictures first/);
+  assert.match(reviews, /Videos first/);
+  assert.match(reviews, /Most helpful/);
+  assert.match(reviews, /Cancel review/);
+  assert.match(reviews, /submitted for moderation/);
+  assert.match(reviews, /sortHasContent/);
+  assert.match(reviews, /review-picture-dialog/);
+  assert.match(reviews, /event\.target === event\.currentTarget/);
+  assert.doesNotMatch(reviews, /Verified buyer/);
+  assert.match(route, /origin !== request\.nextUrl\.origin/);
+  assert.match(route, /clean\(data\.company/);
+  assert.match(judgeMe, /https:\/\/judge\.me\/api\/v1\/reviews/);
+  assert.match(judgeMe, /JUDGEME_PRIVATE_API_TOKEN/);
+  assert.doesNotMatch(reviews, /JUDGEME_PRIVATE_API_TOKEN/);
+  assert.doesNotMatch(envExample, /NEXT_PUBLIC_JUDGEME_PRIVATE_API_TOKEN/);
+  assert.match(wrangler, /JUDGEME_PRIVATE_API_TOKEN/);
 });

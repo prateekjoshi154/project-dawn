@@ -690,6 +690,11 @@ feature-flagged off. The remaining implementation range is approximately
   successful AddToCart events. Shopify-formatted India catalogue item IDs and
   INR value/quantity payloads are used; checkout events remain Shopify-only.
   Authenticated Meta Test Events confirmation is still pending.
+- [x] Implement a custom headless Judge.me review experience on
+  `test_review_rating`: product rating badge, manual-moderated text reviews,
+  star distribution, in-place sorting/pagination, existing review-photo display
+  and accessible centered lightbox. Keep Judge.me's Shopify theme embed/widget
+  disabled; the server-only private API token is a required Worker secret.
 - [ ] Improvement: add homepage SEO title, description, search/social image and
   favicon controls to DAWN Admin so these signals can be updated without a code
   release. Preserve safe defaults and Google recrawl guidance.
