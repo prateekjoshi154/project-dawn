@@ -115,7 +115,7 @@ export async function createProductReview(input: {
 }) {
   const config = await configuration();
   if (!config) return null;
-  const response = await fetch("https://api.judge.me/api/v1/reviews", {
+  const response = await fetch("https://judge.me/api/v1/reviews", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
