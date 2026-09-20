@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import type { ProductReview, ProductReviewsResponse } from "../lib/reviews";
 
 const reviewRequests = new Map<string, Promise<ProductReviewsResponse>>();
@@ -49,7 +50,7 @@ export function ProductRatingBadge({ productId }: { productId: string }) {
   return (
     <a className="product-rating-badge" href="#customer-reviews" aria-label={`${average.toFixed(1)} out of 5 from ${data.reviews.length} reviews. View customer reviews.`}>
       <Stars rating={average} />
-      <span>{average.toFixed(1)} · {data.reviews.length} {data.reviews.length === 1 ? "review" : "reviews"}</span>
+      <span className="product-rating-metrics"><strong>{average.toFixed(1)}</strong><i aria-hidden="true" /><span>{data.reviews.length}</span></span>
     </a>
   );
 }
@@ -259,13 +260,15 @@ function ReviewCard({ review, onPictureOpen }: { review: ProductReview; onPictur
 }
 
 function ReviewPictureDialog({ picture, onClose }: { picture: string; onClose: () => void }) {
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div className="review-picture-dialog" role="dialog" aria-modal="true" aria-label="Customer review photo" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="review-picture-dialog-content">
         <button type="button" className="review-picture-dialog-close" onClick={onClose} aria-label="Close review photo">×</button>
         <img src={picture} alt="Customer review" />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
