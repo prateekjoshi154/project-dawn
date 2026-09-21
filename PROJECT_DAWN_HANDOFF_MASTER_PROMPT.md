@@ -1,6 +1,6 @@
 # Project Dawn — Portable Master Prompt and Handoff
 
-Snapshot date: 2026-08-06 (Asia/Kolkata)
+Snapshot date: 2026-09-21 (Asia/Kolkata)
 
 > **Current-status override — 5 September 2026:** this historical handoff
 > predates the release. Production is live; remote `main` and
@@ -9,6 +9,15 @@ Snapshot date: 2026-08-06 (Asia/Kolkata)
 > `docs/CURRENT_STATE.md` and `PROJECT_DAWN_NEW_CHAT_PROMPT.txt` before acting;
 > their current release status supersedes any instruction below to freeze main
 > or keep commerce flags off.
+>
+> **Current-status override — 21 September 2026:** production `main` is
+> `98ae1a3`. The custom Judge.me review flow stores optional customer photos in
+> private Cloudflare R2 through same-origin Worker routes, submits `api_token`
+> server-side, and relies on Judge.me manual moderation. The review title is
+> optional. The product floating Add to Bag bar is portal-rendered and calls
+> the established inventory-safe add flow. Ads are running; Pixel, Search
+> Console and the current SEO pass are complete. `docs/CURRENT_STATE.md` is the
+> authoritative current snapshot.
 
 This is the canonical continuation prompt for Project Dawn. It is designed to let a new Codex task, laptop, or OpenAI account continue safely after opening the project folder. Verify all time-sensitive external state before acting because Shopify, Cloudflare, DNS, and Git state can change after this snapshot.
 

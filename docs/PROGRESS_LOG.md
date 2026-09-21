@@ -3080,3 +3080,35 @@ Git-connected Worker build, then run focused production verification.
 
 **Exact next action:** push the reviewed `test_review_rating` branch, wait for
 the non-production Worker build, then submit and approve one test review.
+
+### 21 September 2026 — Reviews, floating purchase bar and launch handoff
+
+- Merged the reviewed headless Judge.me release and product-page refinements to
+  `main` at `98ae1a3`. The server-side review POST must include the private
+  token as `api_token`; otherwise submissions may appear successful locally
+  but never enter Judge.me moderation.
+- Optional customer review photos are stored in Cloudflare R2 and served only
+  through same-origin Worker routes. The R2 bucket remains private; no public
+  bucket endpoint is needed. Judge.me receives the resulting image URL.
+- Review titles are optional and empty titles do not render a blank heading.
+  The photo viewer is body-portal centered to avoid opening at document top.
+- The responsive floating Add to Bag bar is body-portal rendered because a
+  transformed route container traps CSS fixed positioning. It uses
+  `IntersectionObserver` and the existing inventory-safe add-to-bag function;
+  it must never duplicate cart logic.
+- Owner confirmed: ads are running, Meta Pixel is complete, Google Search
+  Console is complete, and the current SEO pass is complete.
+- Documentation was synchronized. No secrets, customer data or R2 object URLs
+  were recorded.
+
+**Exact next action:** begin only the next owner-approved refinement from a
+fresh preview branch; preserve unrelated local assets and temporary files.
+
+### 21 September 2026 — Floating purchase bar/BAG overlap corrected
+
+- Tied floating-bar visibility to the BAG drawer state, so opening BAG hides
+  the bar immediately at every scroll position on desktop and mobile.
+- Confirmed checkout and add-to-bag use separate actions but share the cart's
+  global busy lock. The prior label treated every busy action as an add; it now
+  shows `ADDING...` only when `busy === "add"`. Hiding the bar does not affect
+  cart, inventory, bag-limit or checkout behavior.

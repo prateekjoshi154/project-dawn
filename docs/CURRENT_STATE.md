@@ -1,11 +1,40 @@
 # DAWN current state and recovery handoff
 
-Last updated: 20 September 2026 (IST)
+Last updated: 21 September 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
 next safe action. It must never contain tokens, passwords, customer data, or
 other secrets.
+
+## Current delivery snapshot — 21 September 2026
+
+- `main` and `origin/main` are at `98ae1a3` (`Fix floating bar text clipping`).
+  The reviewed product-page work is merged; do not treat the old
+  `test_review_rating` checkpoint below as the active release branch.
+- Production commerce remains enabled. The normal Add to Bag flow remains the
+  single inventory, bag-limit and checkout-validation path. The floating bar
+  invokes that same path; it is presentation only.
+- The floating bar is hidden whenever the BAG drawer is open, regardless of
+  scroll position. Checkout and add-to-bag share the cart's global mutation
+  lock, but only the `add` operation may display `ADDING...`; checkout does not
+  add quantity.
+- Custom Judge.me reviews are live without the Shopify widget. The Worker keeps
+  the Judge.me private token server-side, sends it as `api_token` in review
+  submission requests, and Judge.me processes submitted reviews asynchronously.
+  Manual moderation remains on.
+- Customer photos are stored in the `REVIEW_IMAGES` Cloudflare R2 binding and
+  served through same-origin `/api/reviews/images/...` routes. Their public URL
+  is then attached to the Judge.me review. No R2 public bucket URL is required.
+- Review title is optional. Blank titles are submitted as blank and omitted
+  from the storefront review card. Review media opens in a centered portal
+  lightbox rather than at document top.
+- Owner-confirmed operational status: ads running; Meta Pixel complete; Google
+  Search Console complete; current SEO work complete. Treat future marketing
+  changes as a new, scoped task.
+
+**Exact next action:** start the next owner-approved refinement from `main`;
+first run a read-only Git assessment and preserve untracked user assets.
 
 ## Resume in this order
 

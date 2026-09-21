@@ -695,6 +695,23 @@ feature-flagged off. The remaining implementation range is approximately
   star distribution, in-place sorting/pagination, existing review-photo display
   and accessible centered lightbox. Keep Judge.me's Shopify theme embed/widget
   disabled; the server-only private API token is a required Worker secret.
+- [x] Complete the headless review release: submit the Judge.me private token
+  as `api_token` in the server-side review POST; keep manual moderation on;
+  upload optional JPG/PNG review photos (up to 5 MB) to the `REVIEW_IMAGES` R2
+  binding; serve them through same-origin routes; and preserve a centered,
+  accessible review-photo lightbox.
+- [x] Make review titles optional end-to-end and omit an empty title from the
+  rendered review card.
+- [x] Add and merge the responsive floating product Add to Bag bar. It follows
+  normal-button visibility with `IntersectionObserver`, renders through a body
+  portal so transformed route containers cannot trap `position: fixed`, uses
+  the selected colour's first product image, and delegates to the existing
+  inventory-safe add-to-bag action.
+- [x] Hide the floating Add to Bag bar whenever the BAG drawer is open, on
+  desktop and mobile, so it cannot cover checkout controls. Keep checkout busy
+  state separate from the floating button's `ADDING...` label.
+- [x] Complete the current technical SEO pass, Meta Pixel setup and Google
+  Search Console setup; owner confirms paid ads are running.
 - [ ] Improvement: add homepage SEO title, description, search/social image and
   favicon controls to DAWN Admin so these signals can be updated without a code
   release. Preserve safe defaults and Google recrawl guidance.

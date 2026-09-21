@@ -5,6 +5,15 @@ being prepared for a pan-India launch at `dawnclothing.in`.
 
 ## Current status
 
+> **Current delivery status — 21 September 2026 (IST):** `main` is at
+> `98ae1a3`. Production commerce is enabled. The custom Judge.me review flow,
+> Cloudflare R2 review-photo storage, centered photo viewer, optional review
+> titles, rating badge, and responsive floating Add to Bag bar have been
+> reviewed and merged. Owner-confirmed launch operations: ads are running,
+> Meta Pixel is complete, Google Search Console is complete, and the current
+> SEO pass is complete. See `docs/CURRENT_STATE.md` for the current handoff;
+> the historical material below is retained for recovery context.
+
 The original Next.js storefront, responsive pages, product galleries,
 animations, mockups and artwork are intact. The retired D1, ImageKit,
 Cloudflare Access and custom commerce-admin foundations have been removed.

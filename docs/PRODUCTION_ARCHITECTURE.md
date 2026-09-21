@@ -14,6 +14,8 @@
 | Editorial and landing pages | Shopify pages and metaobjects |
 | Header/footer navigation | Shopify menus |
 | Optional simplified content controls | DAWN `/admin` panel |
+| Product reviews and moderation | Judge.me API and Judge.me dashboard |
+| Customer review-photo bytes | Cloudflare R2 `REVIEW_IMAGES` binding |
 
 There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
 ImageKit are not part of this architecture.
@@ -63,6 +65,23 @@ catalogue/inventory smoke, and operational/marketing completion remain.
 6. Images are delivered from Shopify's CDN.
 
 ## Custom content panel
+
+## Reviews and customer media
+
+- The custom storefront renders review UI and does not load the Judge.me
+  Shopify theme widget or app embed.
+- The server retrieves and submits reviews through Judge.me. The private token
+  stays in Worker secrets and is supplied as `api_token` in the POST body;
+  Judge.me may process a newly submitted review asynchronously before it is
+  visible for moderation.
+- Optional review photos are validated and put into R2. They are read through
+  same-origin Worker routes, so the bucket does not need public access. The
+  resulting same-origin URL is associated with the Judge.me review.
+- Review titles are optional. The review card must not reserve heading space
+  when a title is blank.
+- The floating Add to Bag component is a portal-rendered presentation layer. It
+  must call the existing product add action rather than duplicate any cart,
+  inventory, maximum-bag or checkout logic.
 
 The `/admin` workspace is separate from commerce operations. It may create,
 edit, reorder, duplicate, hide, preview and publish approved section types;

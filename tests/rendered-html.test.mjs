@@ -872,6 +872,8 @@ test("adds moderated Judge.me product reviews without exposing the private token
   assert.match(productDetail, /sticky-product-add/);
   assert.match(productDetail, /createPortal\([\s\S]*?document\.body/);
   assert.match(productDetail, /const floatingImage = displayGallery\[0\]\?\.src/);
+  assert.match(productDetail, /const floatingAddVisible = !normalAddVisible && !cart\.cartOpen/);
+  assert.match(productDetail, /cart\.busy === "add"/);
   assert.match(reviews, /const reviewsPerPage = 5/);
   assert.match(reviews, /useState<ReviewSort>\("recent"\)/);
   assert.match(reviews, /Highest rating/);

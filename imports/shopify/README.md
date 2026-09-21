@@ -53,5 +53,8 @@ Admin. The CSV files in this folder are recovery artifacts only.
 Draft products aren't returned by the public Storefront API. After product
 structure, media, fields, and the first-product gate are verified, switch the
 approved preview products to Active and publish them to **Headless only**.
-Never use **All channels** for preview setup. Keep inventory at zero until
-physical stock is confirmed.
+Never use **All channels** for preview setup. Keep inventory at zero until the
+cart passes preview QA. A small temporary QA quantity may then be assigned only
+for controlled Shopify test-checkout scenarios and must be reset to zero
+afterward. Never enable `Continue selling when out of stock`; enter real
+inventory only after physical stock is confirmed.

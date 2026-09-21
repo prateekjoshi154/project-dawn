@@ -1,13 +1,13 @@
 # Clothing Brand Website — Product and Security Plan
 
-## Current release status — 5 September 2026
+## Current release status — 21 September 2026
 
-The headless DAWN storefront is live on Cloudflare Worker version
-`b3f07983-8945-4d39-9870-7334630c7460`. Remote `main` and the reviewed test
-branch contain `b13db46`; production cart and Shopify checkout handoff are
-enabled. Remaining work is post-launch refinement plus the final controlled
-live payment/refund and catalogue/inventory smoke, not a migration or initial
-launch build.
+The headless DAWN storefront is live. `main` is currently `98ae1a3`, including
+the reviewed custom Judge.me/R2 review flow and floating Add to Bag refinement.
+Production cart and Shopify checkout handoff are enabled. Ads are running;
+Meta Pixel, Google Search Console and the current SEO pass are complete.
+Remaining work is post-launch refinement plus final controlled payment/refund
+and catalogue/inventory operations—not a migration or initial-launch build.
 
 ## Product direction
 

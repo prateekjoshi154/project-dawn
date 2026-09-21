@@ -153,7 +153,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         ? "ORDERS OPENING SOON"
         : cart.availabilityStatus === "error"
           ? "AVAILABILITY UNAVAILABLE"
-          : cart.busy
+          : cart.busy === "add"
             ? "ADDING..."
             : selectedVariantAtCartLimit
               ? "MAXIMUM IN BAG"
@@ -165,6 +165,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       ? formatInr(selectedVariant.pricePaise)
       : "UNAVAILABLE";
   const floatingImage = displayGallery[0]?.src;
+  const floatingAddVisible = !normalAddVisible && !cart.cartOpen;
 
   return (
     <>
@@ -263,13 +264,13 @@ export default function ProductDetail({ product }: { product: Product }) {
       </div>
     </section>
     {floatingPortalReady ? createPortal(
-      <aside className={`sticky-product-add ${normalAddVisible ? "" : "is-visible"}`} aria-hidden={normalAddVisible}>
+      <aside className={`sticky-product-add ${floatingAddVisible ? "is-visible" : ""}`} aria-hidden={!floatingAddVisible}>
         <div className="sticky-product-add-info">
           {floatingImage ? <img src={floatingImage} alt="" loading="lazy" /> : null}
           <div><strong>{product.name}</strong><span>{[color, size].filter(Boolean).join(" / ")}</span></div>
         </div>
         <span className="sticky-product-add-price">{addButtonPrice}</span>
-        <button type="button" disabled={!canAddToCart} tabIndex={normalAddVisible ? -1 : 0} onClick={addSelectedVariant}>{addButtonLabel.toLowerCase()}</button>
+        <button type="button" disabled={!canAddToCart} tabIndex={floatingAddVisible ? 0 : -1} onClick={addSelectedVariant}>{addButtonLabel.toLowerCase()}</button>
       </aside>,
       document.body,
     ) : null}
