@@ -870,6 +870,7 @@ test("adds moderated Judge.me product reviews without exposing the private token
   assert.match(productDetail, /<ProductRatingBadge productId=\{product\.shopify\.productId\}/);
   assert.match(productDetail, /IntersectionObserver/);
   assert.match(productDetail, /sticky-product-add/);
+  assert.match(productDetail, /createPortal\([\s\S]*?document\.body/);
   assert.match(productDetail, /const floatingImage = displayGallery\[0\]\?\.src/);
   assert.match(reviews, /const reviewsPerPage = 5/);
   assert.match(reviews, /useState<ReviewSort>\("recent"\)/);
@@ -881,6 +882,8 @@ test("adds moderated Judge.me product reviews without exposing the private token
   assert.match(reviews, /Most helpful/);
   assert.match(reviews, /Cancel review/);
   assert.match(reviews, /Thank you for taking the time to share your experience/);
+  assert.doesNotMatch(reviews, /name="title" required/);
+  assert.match(reviews, /review\.title \? <h3>\{review\.title\}<\/h3> : null/);
   assert.match(reviews, /Attach a photo \(optional\)/);
   assert.match(reviews, /api\/reviews\/images/);
   assert.match(reviews, /Remove photo/);
@@ -893,6 +896,7 @@ test("adds moderated Judge.me product reviews without exposing the private token
   assert.match(route, /origin !== request\.nextUrl\.origin/);
   assert.match(route, /clean\(data\.company/);
   assert.match(route, /pictureUrls/);
+  assert.doesNotMatch(route, /\|\| !title \|\| !body/);
   assert.match(judgeMe, /https:\/\/judge\.me\/api\/v1\/reviews/);
   assert.match(
     judgeMe,

@@ -55,8 +55,8 @@ export async function POST(request: NextRequest) {
   const body = clean(data.body, 3000);
   const rating = Number(data.rating);
   const pictures = pictureUrls(data.pictureUrls, request.nextUrl.origin);
-  if (!id || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !title || !body || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return NextResponse.json({ error: "Please complete every review field." }, { status: 400 });
+  if (!id || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !body || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return NextResponse.json({ error: "Please complete every required review field." }, { status: 400 });
   }
   if (!pictures) return NextResponse.json({ error: "Invalid review image." }, { status: 400 });
   try {

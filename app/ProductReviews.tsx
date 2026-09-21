@@ -215,7 +215,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
               <h3>Write a review</h3>
               <p>Your review of {productName} will be checked before it appears publicly.</p>
               <fieldset><legend>Rating</legend><div className="review-rating-input">{[1, 2, 3, 4, 5].map((rating) => <button type="button" className={rating <= formRating ? "is-filled" : ""} onClick={() => setFormRating(rating)} aria-label={`${rating} star${rating === 1 ? "" : "s"}`} aria-pressed={rating === formRating} key={rating}>★</button>)}</div></fieldset>
-              <label>Review title<input name="title" required maxLength={120} placeholder="Summarise your review" /></label>
+              <label>Review title<input name="title" maxLength={120} placeholder="Summarise your review" /></label>
               <label>Review content<textarea name="body" required maxLength={3000} rows={5} placeholder="Tell us about the product" /></label>
               <label className="review-photo-input">Attach a photo (optional)<input ref={photoInput} name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={choosePhoto} /><span>{selectedPhotoName || "JPG or PNG, up to 5 MB"}</span></label>
               {selectedPhotoPreview ? <div className="review-photo-preview"><img src={selectedPhotoPreview} alt="Selected review photo" /><button type="button" onClick={removePhoto}>Remove photo</button></div> : null}

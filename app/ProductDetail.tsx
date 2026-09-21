@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import type { Product } from "../lib/catalog";
 import { formatInr } from "../lib/catalog";
 import { productColorSwatch } from "../lib/product-color";
@@ -20,6 +21,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const normalAddButtonRef = useRef<HTMLButtonElement | null>(null);
   const viewContentSent = useRef(false);
   const [normalAddVisible, setNormalAddVisible] = useState(true);
+  const [floatingPortalReady, setFloatingPortalReady] = useState(false);
   const displayGallery = product.colorGalleries[color] ?? product.gallery;
   const galleryItem = displayGallery[activeImage] ?? displayGallery[0];
   const baseSelectedVariant = product.shopify?.variants.find(
@@ -83,6 +85,10 @@ export default function ProductDetail({ product }: { product: Product }) {
     window.addEventListener("dawn:meta-pageview", send);
     return () => window.removeEventListener("dawn:meta-pageview", send);
   }, [baseSelectedVariant, product]);
+
+  useEffect(() => {
+    setFloatingPortalReady(true);
+  }, []);
 
   useEffect(() => {
     const button = normalAddButtonRef.current;
@@ -256,14 +262,17 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
     </section>
-    <aside className={`sticky-product-add ${normalAddVisible ? "" : "is-visible"}`} aria-hidden={normalAddVisible}>
-      <div className="sticky-product-add-info">
-        {floatingImage ? <img src={floatingImage} alt="" loading="lazy" /> : null}
-        <div><strong>{product.name}</strong><span>{[color, size].filter(Boolean).join(" / ")}</span></div>
-      </div>
-      <span className="sticky-product-add-price">{addButtonPrice}</span>
-      <button type="button" disabled={!canAddToCart} tabIndex={normalAddVisible ? -1 : 0} onClick={addSelectedVariant}>{addButtonLabel.toLowerCase()}</button>
-    </aside>
+    {floatingPortalReady ? createPortal(
+      <aside className={`sticky-product-add ${normalAddVisible ? "" : "is-visible"}`} aria-hidden={normalAddVisible}>
+        <div className="sticky-product-add-info">
+          {floatingImage ? <img src={floatingImage} alt="" loading="lazy" /> : null}
+          <div><strong>{product.name}</strong><span>{[color, size].filter(Boolean).join(" / ")}</span></div>
+        </div>
+        <span className="sticky-product-add-price">{addButtonPrice}</span>
+        <button type="button" disabled={!canAddToCart} tabIndex={normalAddVisible ? -1 : 0} onClick={addSelectedVariant}>{addButtonLabel.toLowerCase()}</button>
+      </aside>,
+      document.body,
+    ) : null}
     </>
   );
 }
