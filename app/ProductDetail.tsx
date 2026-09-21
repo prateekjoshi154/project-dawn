@@ -17,7 +17,9 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const photoScrollerRef = useRef<HTMLDivElement | null>(null);
+  const normalAddButtonRef = useRef<HTMLButtonElement | null>(null);
   const viewContentSent = useRef(false);
+  const [normalAddVisible, setNormalAddVisible] = useState(true);
   const displayGallery = product.colorGalleries[color] ?? product.gallery;
   const galleryItem = displayGallery[activeImage] ?? displayGallery[0];
   const baseSelectedVariant = product.shopify?.variants.find(
@@ -82,6 +84,17 @@ export default function ProductDetail({ product }: { product: Product }) {
     return () => window.removeEventListener("dawn:meta-pageview", send);
   }, [baseSelectedVariant, product]);
 
+  useEffect(() => {
+    const button = normalAddButtonRef.current;
+    if (!button || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setNormalAddVisible(entry.isIntersecting),
+      { threshold: 0.16 },
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
+
   function moveGallery(direction: number) {
     setActiveImage((current) => (current + direction + displayGallery.length) % displayGallery.length);
   }
@@ -121,7 +134,34 @@ export default function ProductDetail({ product }: { product: Product }) {
     setActiveImage(galleryIndex >= 0 ? galleryIndex : 0);
   }
 
+  async function addSelectedVariant() {
+    if (!selectedVariant) return;
+    const added = await cart.addItem(selectedVariant.id, 1);
+    if (added) trackMetaAddToCart(product, selectedVariant.id, selectedVariant.pricePaise, 1);
+  }
+
+  const addButtonLabel =
+    cart.featureStatus === "checking" || cart.availabilityStatus === "checking"
+      ? "CHECKING CART"
+      : cart.featureStatus === "disabled"
+        ? "ORDERS OPENING SOON"
+        : cart.availabilityStatus === "error"
+          ? "AVAILABILITY UNAVAILABLE"
+          : cart.busy
+            ? "ADDING..."
+            : selectedVariantAtCartLimit
+              ? "MAXIMUM IN BAG"
+              : selectedVariant?.availableForSale
+                ? "ADD TO BAG"
+                : "CURRENTLY UNAVAILABLE";
+  const addButtonPrice =
+    cart.featureStatus === "enabled" && cart.availabilityStatus === "ready" && selectedVariant?.availableForSale
+      ? formatInr(selectedVariant.pricePaise)
+      : "UNAVAILABLE";
+  const floatingImage = displayGallery[0]?.src;
+
   return (
+    <>
     <section className="product-detail" aria-labelledby="product-title">
       <div className={`product-gallery product-gallery-${product.category}`}>
         <div className="product-gallery-main" tabIndex={0} role="group" aria-label={`${product.name} image gallery`} onKeyDown={handleGalleryKeyDown}>
@@ -194,40 +234,14 @@ export default function ProductDetail({ product }: { product: Product }) {
         ) : null}
 
         <button
+          ref={normalAddButtonRef}
           className="product-add-button"
           type="button"
           disabled={!canAddToCart}
-          onClick={async () => {
-            if (!selectedVariant) return;
-            const added = await cart.addItem(selectedVariant.id, 1);
-            if (added) {
-              trackMetaAddToCart(product, selectedVariant.id, selectedVariant.pricePaise, 1);
-            }
-          }}
+          onClick={addSelectedVariant}
         >
-          <span>
-            {cart.featureStatus === "checking" ||
-            cart.availabilityStatus === "checking"
-              ? "CHECKING CART"
-              : cart.featureStatus === "disabled"
-                ? "ORDERS OPENING SOON"
-                : cart.availabilityStatus === "error"
-                  ? "AVAILABILITY UNAVAILABLE"
-                  : cart.busy
-                    ? "ADDING..."
-                    : selectedVariantAtCartLimit
-                      ? "MAXIMUM IN BAG"
-                      : selectedVariant?.availableForSale
-                        ? "ADD TO BAG"
-                        : "CURRENTLY UNAVAILABLE"}
-          </span>
-          <span>
-            {cart.featureStatus === "enabled" &&
-            cart.availabilityStatus === "ready" &&
-            selectedVariant?.availableForSale
-              ? formatInr(selectedVariant.pricePaise)
-              : "UNAVAILABLE"}
-          </span>
+          <span>{addButtonLabel}</span>
+          <span>{addButtonPrice}</span>
         </button>
         <OfferCards
           offers={cart.offers}
@@ -242,5 +256,14 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
     </section>
+    <aside className={`sticky-product-add ${normalAddVisible ? "" : "is-visible"}`} aria-hidden={normalAddVisible}>
+      <div className="sticky-product-add-info">
+        {floatingImage ? <img src={floatingImage} alt="" loading="lazy" /> : null}
+        <div><strong>{product.name}</strong><span>{[color, size].filter(Boolean).join(" / ")}</span></div>
+      </div>
+      <span className="sticky-product-add-price">{addButtonPrice}</span>
+      <button type="button" disabled={!canAddToCart} tabIndex={normalAddVisible ? -1 : 0} onClick={addSelectedVariant}>{addButtonLabel.toLowerCase()}</button>
+    </aside>
+    </>
   );
 }

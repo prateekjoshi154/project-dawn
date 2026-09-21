@@ -213,7 +213,7 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   assert.match(productCard, /ORDERS OPENING SOON/);
   assert.match(productDetail, /UNAVAILABLE/);
   assert.match(checkoutRoute, /Secure checkout is not open yet/);
-  assert.match(checkoutRoute, /\n\s+503,\n/);
+  assert.match(checkoutRoute, /\r?\n\s+503,\r?\n/);
   assert.match(commerceFlags, /previewEnabled \|\| isEnabled\("SHOPIFY_CART_ENABLED"\)/);
   assert.match(commerceFlags, /cartEnabled && isEnabled\("SHOPIFY_CHECKOUT_ENABLED"\)/);
   assert.doesNotMatch(commerceShell, /fetch\("\/api\/checkout"/);
@@ -850,7 +850,7 @@ test("Meta Pixel tracks storefront routes and successful product cart additions 
   assert.match(meta, /content_name: product\.name/);
   assert.match(meta, /currency: "INR"/);
   assert.match(productDetail, /const added = await cart\.addItem/);
-  assert.match(productDetail, /if \(added\) \{[\s\S]*?trackMetaAddToCart/);
+  assert.match(productDetail, /const added = await cart\.addItem\(selectedVariant\.id, 1\);[\s\S]*?trackMetaAddToCart/);
   assert.match(cartContext, /await mutateCart\("POST", \{ merchandiseId, quantity \}, "add"\);[\s\S]*?return true/);
   assert.doesNotMatch(meta, /"Purchase"|"AddPaymentInfo"|"InitiateCheckout"/);
 });
@@ -868,6 +868,9 @@ test("adds moderated Judge.me product reviews without exposing the private token
 
   assert.match(productPage, /<ProductReviews productId=\{product\.shopify\.productId\} productName=\{product\.name\}/);
   assert.match(productDetail, /<ProductRatingBadge productId=\{product\.shopify\.productId\}/);
+  assert.match(productDetail, /IntersectionObserver/);
+  assert.match(productDetail, /sticky-product-add/);
+  assert.match(productDetail, /const floatingImage = displayGallery\[0\]\?\.src/);
   assert.match(reviews, /const reviewsPerPage = 5/);
   assert.match(reviews, /useState<ReviewSort>\("recent"\)/);
   assert.match(reviews, /Highest rating/);
