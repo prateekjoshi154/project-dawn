@@ -65,8 +65,10 @@ export default function Storefront({
         </picture>
         <div className="hero-shade" />
         <div className="hero-copy">
-          <p className="eyebrow">{hero?.eyebrow || "Drop 001 / First Light"}</p>
-          <h1 id="hero-title">{hero?.title || <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
+          <div className="hero-headline">
+            <p className="eyebrow">{hero?.eyebrow || "Drop 001 / First Light"}</p>
+            <h1 id="hero-title">{hero?.title || <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
+          </div>
           <p className="hero-intro">{hero?.body || "A real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home."}</p>
           <div className="hero-actions">
             <Link className="button button-light" href={hero?.ctaUrl || "/shop"}>{hero?.ctaLabel || "SHOP THE DROP"}</Link>

@@ -45,15 +45,14 @@ export default function CatalogView({
           <CatalogPicture media={heroMedia} />
           <span className="catalog-banner-shade" aria-hidden="true" />
           <div className="catalog-banner-copy">
-            <p className="eyebrow">{displayEyebrow}</p>
-            <h1>{title}</h1>
+            <div className="catalog-banner-heading"><p className="eyebrow">{displayEyebrow}</p><h1>{title}</h1></div>
             {introduction ? <p>{introduction}</p> : null}
           </div>
         </header>
       ) : heroMedia && heroLayout === "shop_split" ? (
         <header className="catalog-hero is-split" data-reveal>
           <div className="catalog-hero-copy">
-            <p className="eyebrow dark">{displayEyebrow}</p><h1>{title}</h1><p>{introduction}</p>
+            <div className="catalog-hero-heading"><p className="eyebrow dark">{displayEyebrow}</p><h1>{title}</h1></div><p>{introduction}</p>
           </div>
           <div className="catalog-hero-media"><CatalogPicture media={heroMedia} /></div>
         </header>
