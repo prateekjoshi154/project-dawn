@@ -602,7 +602,7 @@ function CommerceShellContent({
                 <div className="cart-checkout-trust-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>100% SECURE CHECKOUT</span></div>
                 <div className="cart-payment-methods" aria-label="Payment options shown at checkout">
                   <span className="cart-payment-logo"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/UPI_logo.svg" alt="UPI" loading="lazy" /></span>
-                  <span className="cart-payment-logo"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/RuPay_logo.svg" alt="RuPay" loading="lazy" /></span>
+                  <span className="cart-payment-logo is-rupay"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/RuPay.svg" alt="RuPay" loading="lazy" /></span>
                   <span className="cart-payment-logo"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Visa_Inc._logo_(2021%E2%80%93present).svg" alt="Visa" loading="lazy" /></span>
                   <span className="cart-payment-logo"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Mastercard_2019_logo.svg" alt="Mastercard" loading="lazy" /></span>
                   <span>NET BANKING</span><span>COD</span>
