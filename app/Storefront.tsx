@@ -5,11 +5,14 @@ import type { Product } from "../lib/catalog";
 import {
   decodeHomeShowcaseSortOrder,
   HOME_SHOWCASE_TYPE,
+  HOME_HERO_TICKER_TYPE,
+  HOME_SOCIAL_PROOF_TYPE,
   type DawnContentSection,
   type HomeShowcasePlacement,
 } from "../lib/admin/content-model";
 import ProductCard from "./ProductCard";
 import SignupForm from "./SignupForm";
+import HomeCustomerProof from "./HomeCustomerProof";
 
 const defaultWorlds = [
   { eyebrow: "01 / PREMIUM COLLECTION", title: "THE DAWN STUDIO", body: "ENTER STUDIO ↗", image: "/images/editorial/studio-form.webp", alt: "Model wearing the cream DAWN Form Study oversized T-shirt", url: "/studio" },
@@ -28,6 +31,14 @@ export default function Storefront({
   const worldSections = sections.filter((section) => section.sectionType === "world_card");
   const takeover = sections.find((section) => section.sectionType === "takeover");
   const promo = sections.find((section) => section.sectionType === "promo");
+  const heroTicker = sections.find((section) => section.sectionType === HOME_HERO_TICKER_TYPE);
+  const tickerItems = heroTicker?.body.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) ?? [];
+  const tickerText = tickerItems.length ? `${tickerItems.join(" / ")} / ` : "Heavyweight / Original / India-first / Drop 001 / ";
+  const socialProof = sections.find((section) => section.sectionType === HOME_SOCIAL_PROOF_TYPE);
+  const customerCount = Number(socialProof?.title);
+  const customerRating = Number(socialProof?.eyebrow);
+  const featuredProducts = products.slice(0, 8);
+  const remainingProducts = products.slice(8);
   const showcaseSections = sections
     .filter((section) => section.sectionType === HOME_SHOWCASE_TYPE)
     .sort((left, right) => left.sortOrder - right.sortOrder);
@@ -67,10 +78,10 @@ export default function Storefront({
 
       <HomeShowcaseCards sections={showcasesAt("after_hero")} />
 
-      <div className="motion-marquee" aria-hidden="true">
+      <div className="motion-marquee" aria-label={tickerItems.length ? tickerItems.join(". ") : "Heavyweight. Original. India-first. Drop 001."}>
         <div className="motion-marquee-track">
-          <span>Heavyweight / Original / India-first / Drop 001 / </span>
-          <span>Heavyweight / Original / India-first / Drop 001 / </span>
+          <span aria-hidden="true">{tickerText}</span>
+          <span aria-hidden="true">{tickerText}</span>
         </div>
       </div>
 
@@ -81,7 +92,16 @@ export default function Storefront({
           <div><p className="eyebrow dark">CURRENT CAPSULE / {String(products.length).padStart(2, "0")} PIECES</p><h2 id="shop-title">Drop 001 / First Light</h2></div>
           <div className="section-side"><Link className="inline-link" href="/shop">VIEW THE FULL SHOP <span>&#8599;</span></Link></div>
         </div>
-        <div className="product-grid">{products.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
+        <div className="product-grid">{featuredProducts.map((product, index) => <ProductCard product={product} index={index} key={product.id} />)}</div>
+        {Number.isInteger(customerCount) && customerCount >= 100 && Number.isFinite(customerRating) && customerRating > 0 && customerRating <= 5 ? (
+          <HomeCustomerProof count={customerCount} rating={customerRating} />
+        ) : null}
+        {remainingProducts.length > 0 ? (
+          <>
+            <div className="section-heading home-more-heading"><h2>See More You&apos;d Like</h2></div>
+            <div className="product-grid">{remainingProducts.map((product, index) => <ProductCard product={product} index={index + 8} key={product.id} />)}</div>
+          </>
+        ) : null}
       </section>
 
       <HomeShowcaseCards sections={showcasesAt("after_products")} />

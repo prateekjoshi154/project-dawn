@@ -37,6 +37,7 @@ export default async function AdminOverviewPage({
         <section className="admin-panel admin-quick-panel">
           <div className="admin-panel-heading"><div><p className="admin-kicker">QUICK ACCESS</p><h2>Manage presentation</h2></div></div>
           <div className="admin-quick-links">
+            <Link href="/admin/home-highlights" prefetch={false}><span>Home highlights</span><small>Sliding banners, count and rating</small><b aria-hidden="true">→</b></Link>
             <Link href="/admin/content" prefetch={false}><span>Content</span><small>Hero, Studio and Afterlight</small><b aria-hidden="true">→</b></Link>
             <Link href="/admin/product-cards" prefetch={false}><span>Product cards</span><small>Select existing Shopify media</small><b aria-hidden="true">→</b></Link>
             <Link href="/admin/shop-pages" prefetch={false}><span>Shop pages</span><small>Present existing Shopify collections</small><b aria-hidden="true">→</b></Link>

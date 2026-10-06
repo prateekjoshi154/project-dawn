@@ -3,6 +3,9 @@ import {
   editorialSectionOptions,
   homeShowcasePlacements,
   HOME_SHOWCASE_TYPE,
+  HOME_TOP_TICKER_TYPE,
+  HOME_HERO_TICKER_TYPE,
+  HOME_SOCIAL_PROOF_TYPE,
   isEditorialContentPage,
   isRepeatableEditorialSection,
   type DawnContentSection,
@@ -35,7 +38,7 @@ export default async function AdminContentPage({
   if (configured) {
     try {
       const [allSections, allRevisions] = await Promise.all([getAdminContentSections(), getAdminContentRevisions()]);
-      sections = allSections.filter((section) => isEditorialContentPage(section.page));
+      sections = allSections.filter((section) => isEditorialContentPage(section.page) && ![HOME_TOP_TICKER_TYPE, HOME_HERO_TICKER_TYPE, HOME_SOCIAL_PROOF_TYPE].includes(section.sectionType as typeof HOME_TOP_TICKER_TYPE));
       revisions = allRevisions.filter((revision) => isEditorialContentPage(revision.snapshot.page));
     }
     catch (cause) { loadError = shopifyAdminErrorMessage(cause, "Shopify content could not be loaded."); }
@@ -122,7 +125,7 @@ function ContentForm({
   const isShowcase = showcaseCreate || section?.sectionType === HOME_SHOWCASE_TYPE;
   const showcasePosition = decodeHomeShowcaseSortOrder(section?.sortOrder ?? 601);
   const fixedOptions = editorialSectionOptions.filter(
-    (option) => option.sectionType !== HOME_SHOWCASE_TYPE,
+    (option) => ![HOME_SHOWCASE_TYPE, HOME_TOP_TICKER_TYPE, HOME_HERO_TICKER_TYPE, HOME_SOCIAL_PROOF_TYPE].includes(option.sectionType as typeof HOME_SHOWCASE_TYPE),
   );
   return (
     <form action={saveContentSectionAction} className="admin-form-grid">

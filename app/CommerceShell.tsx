@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
 import type { PublicOffer } from "../lib/offers";
+import { HOME_TOP_TICKER_TYPE, type DawnContentSection } from "../lib/admin/content-model";
 import { CartProvider, useCart } from "./cart-context";
 import OfferCards from "./OfferCards";
 
@@ -17,6 +18,10 @@ const storeBenefits = [
   "Drop 001 available now",
 ];
 
+function tickerMessages(value: string) {
+  return value.split(/\r?\n/).map((message) => message.trim()).filter(Boolean);
+}
+
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/dawnclothingin/", icon: <InstagramIcon /> },
   { label: "Facebook", href: "https://www.facebook.com/dawnclothingin/", icon: <FacebookIcon /> },
@@ -27,15 +32,18 @@ export default function CommerceShell({
   products,
   navigation,
   offers,
+  homeSections,
 }: {
   products: Product[];
   navigation: StorefrontNavigationItem[];
   offers: PublicOffer[];
+  homeSections: DawnContentSection[];
   children: ReactNode;
 }) {
+  const configuredBenefits = tickerMessages(homeSections.find((section) => section.sectionType === HOME_TOP_TICKER_TYPE)?.body ?? "");
   return (
     <CartProvider products={products} offers={offers}>
-      <CommerceShellContent products={products} navigation={navigation}>{children}</CommerceShellContent>
+      <CommerceShellContent products={products} navigation={navigation} benefits={configuredBenefits.length ? configuredBenefits : storeBenefits}>{children}</CommerceShellContent>
     </CartProvider>
   );
 }
@@ -43,10 +51,12 @@ export default function CommerceShell({
 function CommerceShellContent({
   children,
   navigation,
+  benefits,
 }: {
   products: Product[];
   children: ReactNode;
   navigation: StorefrontNavigationItem[];
+  benefits: string[];
 }) {
   const pathname = usePathname();
   const {
@@ -251,12 +261,12 @@ function CommerceShellContent({
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <div className="announcement" aria-label={storeBenefits.join(". ")}>
+      <div className="announcement" aria-label={benefits.join(". ")}>
         <div className="announcement-track" aria-hidden="true">
           {[0, 1].map((set) => (
             <div className="announcement-set" key={set}>
-              {storeBenefits.map((benefit) => (
-                <span key={`${set}-${benefit}`}>
+              {benefits.map((benefit, index) => (
+                <span key={`${set}-${index}`}>
                   {benefit}
                   <i aria-hidden="true">✦</i>
                 </span>
@@ -577,7 +587,7 @@ function CommerceShellContent({
                   <strong>{formatCartMoney(cart?.total)}</strong>
                 </div>
               </div>
-              <p>Taxes and delivery are calculated during secure checkout.</p>
+              <p className="cart-tax-note">Duties and taxes included. Shipping is calculated at checkout.</p>
               <button
                 className="checkout-button"
                 type="button"
@@ -588,6 +598,10 @@ function CommerceShellContent({
                   ? "UPDATING..."
                   : "CONTINUE TO SECURE CHECKOUT"}
               </button>
+              <div className="cart-checkout-trust" aria-label="100% secure checkout">
+                <div className="cart-checkout-trust-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>100% SECURE CHECKOUT</span></div>
+                <div className="cart-payment-methods" aria-label="Payment options shown at checkout"><span>UPI</span><span>CARDS</span><span>NET BANKING</span><span>COD</span></div>
+              </div>
             </div>
           </>
         ) : featureStatus === "checking" ? (

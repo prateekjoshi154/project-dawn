@@ -1146,3 +1146,84 @@ body.font-system :is(
   .kinetic-frame { position: relative; height: 84svh; }
   .afterlight-title span { animation: none; }
 }
+
+/* Home highlights and tighter editorial rhythm. */
+.home-page .hero-copy h1 { font-size: clamp(33px,4.125vw,58px); }
+.home-page .shop-section { padding: 18px 2vw 40px; }
+.home-page .shop-section .section-heading h2 { font-size: clamp(22px,2.4vw,34px); }
+.home-page .shop-section .section-heading { margin-bottom: 18px; }
+.home-page .product-info { border-top: 0; }
+.home-page .product-card-colours { border-top: 0; border-bottom: 0; }
+.home-page .motion-marquee { border-bottom: 0; }
+.home-page .collection-worlds { padding: 38px 2vw 42px; border-top: 0; }
+.home-page .collection-worlds-heading { margin-bottom: 28px; }
+.home-page .world-copy { border-top: 0; }
+.home-customer-proof { min-height: 180px; padding: 28px clamp(18px,4vw,70px); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); align-items: center; gap: 24px; background: #eee9dd; text-align: center; }
+.home-customer-proof-side { display: flex; flex-direction: column; gap: 6px; }
+.home-customer-proof-side strong { font-size: clamp(20px,2vw,30px); font-weight: 600; letter-spacing: -.035em; }
+.home-customer-proof-side > span { color: rgba(16,16,15,.62); font-size: 12px; }
+.home-customer-proof-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.home-customer-proof-kicker { color: #b8462b; font: 10px/1.2 "Courier New", monospace; letter-spacing: .18em; }
+.home-customer-proof-center strong { font-family: "Courier New", monospace; font-size: clamp(48px,5vw,76px); line-height: 1; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
+.home-customer-proof-center > span:last-child { font-size: 14px; }
+.home-customer-proof-rating strong span { color: #c78923; }
+.home-page .home-customer-proof { min-height: 148px; margin: 24px 0 0; padding: 18px clamp(12px,3vw,40px); }
+.home-page .home-more-heading { margin: 0 0 16px; padding: 26px 0 0; }
+.home-page .home-more-heading h2 { font-size: clamp(22px,2.4vw,34px); }
+
+/* Keep bag totals legible while making room for a quiet security sign-off. */
+.drawer-footer { padding: 14px 22px 18px; }
+.cart-price-details { margin-top: 8px; }
+.cart-estimated-total { margin-top: 10px; padding-top: 10px; }
+.drawer-footer .cart-tax-note { margin: 7px 0 13px; color: rgba(16,16,15,.62); font-size: 11px; line-height: 1.45; }
+.cart-checkout-trust { padding-top: 13px; text-align: center; }
+.cart-checkout-trust-title { display: flex; align-items: center; justify-content: center; gap: 7px; color: rgba(16,16,15,.73); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.cart-payment-methods { margin-top: 9px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+.cart-payment-methods span { min-height: 24px; padding: 5px 8px; border: 1px solid rgba(16,16,15,.17); border-radius: 5px; background: rgba(255,255,255,.38); font-size: 9px; font-weight: 700; letter-spacing: .03em; line-height: 1.3; }
+.cart-line { grid-template-columns: 112px minmax(0,1fr); gap: 14px; }
+.cart-line img { width: 112px; }
+.cart-line-actions { margin-top: 10px; flex-wrap: wrap; }
+
+.catalog-page .catalog-banner-copy h1,
+.catalog-page .catalog-hero h1,
+.catalog-page.is-shop-compact .catalog-banner-copy h1,
+.catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(24px,3.08vw,42px); }
+.catalog-page .catalog-group-heading h2,
+.catalog-page.is-shop-compact .catalog-group-heading h2 { font-size: clamp(18px,2.25vw,31px); line-height: 1.02; }
+.catalog-page .catalog-products { padding-bottom: 24px; }
+.catalog-page .catalog-product-group,
+.catalog-page.is-shop-compact .catalog-product-group { padding: 18px 0 26px; border-bottom: 0; }
+.catalog-page .catalog-group-banner,
+.catalog-page.is-shop-compact .catalog-group-banner { margin-bottom: 14px; }
+.catalog-page .catalog-group-heading { margin-bottom: 18px; }
+.catalog-page .catalog-ungrouped-products { padding-top: 22px; }
+.catalog-page .product-info { padding-bottom: 18px; }
+
+@media (max-width: 680px) {
+  .home-page .hero-copy h1 { font-size: clamp(27px,7.5vw,35px); }
+  .home-page .shop-section { padding: 18px 10px 34px; }
+  .home-page .shop-section .section-heading h2 { font-size: clamp(19px,5.28vw,23px); }
+  .home-page .collection-worlds { padding: 34px 10px 40px; }
+  .home-customer-proof { padding: 24px 16px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 8px; }
+  .home-customer-proof-center { grid-column: 1 / -1; grid-row: 1; }
+  .home-customer-proof-center strong { font-size: clamp(40px,12vw,54px); }
+  .home-customer-proof-center > span:last-child { font-size: 12px; }
+  .home-customer-proof-side strong { font-size: 19px; }
+  .home-page .home-customer-proof { margin-top: 16px; padding: 17px 12px; gap: 13px 6px; }
+  .home-page .home-customer-proof-center strong { font-size: clamp(38px,10vw,50px); }
+  .home-page .home-more-heading { padding-top: 22px; margin-bottom: 14px; }
+  .home-page .home-more-heading h2 { font-size: clamp(19px,5.28vw,23px); }
+  .cart-line { padding: 14px 16px; grid-template-columns: minmax(76px,28%) minmax(0,1fr); gap: 12px; }
+  .cart-line img { width: 100%; }
+  .cart-line h3 { margin-bottom: 6px; font-size: 14px; line-height: 1.2; }
+  .cart-line-actions { gap: 6px; }
+  .quantity { flex: 0 0 88px; }
+  .cart-delete { flex: 0 0 32px; }
+  .drawer-footer { padding: 12px 16px 18px; }
+  .catalog-page .catalog-banner-copy h1,
+  .catalog-page .catalog-hero h1,
+  .catalog-page.is-shop-compact .catalog-banner-copy h1,
+  .catalog-page.is-shop-compact .catalog-hero h1 { font-size: clamp(21px,5.39vw,28px); }
+  .catalog-page .catalog-group-heading h2,
+  .catalog-page.is-shop-compact .catalog-group-heading h2 { font-size: clamp(17px,4.5vw,20px); }
+}

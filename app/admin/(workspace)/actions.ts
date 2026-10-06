@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminAction } from "@/lib/admin/auth.server";
 import {
@@ -22,6 +22,9 @@ import {
 import {
   encodeHomeShowcaseSortOrder,
   HOME_SHOWCASE_TYPE,
+  HOME_TOP_TICKER_TYPE,
+  HOME_HERO_TICKER_TYPE,
+  HOME_SOCIAL_PROOF_TYPE,
   getFixedShopPage,
   isHiddenShopifyCollectionHandle,
   isEditorialSectionForPage,
@@ -47,6 +50,61 @@ function publicError(cause: unknown) {
 
 function destination(path: string, key: "saved" | "error", message: string) {
   return `${path}?${key}=${encodeURIComponent(message)}`;
+}
+
+export async function saveHomeHighlightAction(formData: FormData) {
+  let error = "";
+  try {
+    const session = await requireAdminAction(formData);
+    const slot = value(formData, "slot");
+    if (![HOME_TOP_TICKER_TYPE, HOME_HERO_TICKER_TYPE, HOME_SOCIAL_PROOF_TYPE].includes(slot as typeof HOME_TOP_TICKER_TYPE)) {
+      throw new ShopifyAdminError("Choose a valid home highlight.", 400);
+    }
+    const sections = await getAdminContentSections();
+    const existing = sections.find((section) => section.page === "home" && section.sectionType === slot);
+    let title: string;
+    let eyebrow = "";
+    let body = "";
+    if (slot === HOME_SOCIAL_PROOF_TYPE) {
+      const count = Number(value(formData, "count"));
+      const rating = Number(value(formData, "rating"));
+      if (!Number.isInteger(count) || count < 100 || count > 10_000_000 || !Number.isFinite(rating) || rating < 0.1 || rating > 5 || Math.round(rating * 10) !== rating * 10) {
+        throw new ShopifyAdminError("Enter a whole customer count of at least 100 and a rating from 0.1 to 5.0 in tenths.", 400);
+      }
+      title = String(count);
+      eyebrow = rating.toFixed(1);
+    } else {
+      const messages = value(formData, "messages").split(/\r?\n/).map((message) => message.trim()).filter(Boolean);
+      if (!messages.length || messages.length > 12 || messages.some((message) => message.length > 120)) {
+        throw new ShopifyAdminError("Enter 1–12 messages, each up to 120 characters.", 400);
+      }
+      title = slot === HOME_TOP_TICKER_TYPE ? "Top announcement ticker" : "Below-hero ticker";
+      body = messages.join("\n");
+    }
+    await saveAdminContentSection({
+      id: existing?.id,
+      handle: existing?.handle ?? `home-${slot}`,
+      page: "home",
+      sectionType: slot,
+      title,
+      eyebrow,
+      body,
+      altText: "",
+      ctaLabel: "",
+      ctaUrl: "",
+      sortOrder: 0,
+      visible: formData.get("visible") === "on",
+      actor: session.email,
+    });
+    updateTag("dawn-content");
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/home-highlights");
+  } catch (cause) {
+    error = publicError(cause);
+  }
+  redirect(error
+    ? destination("/admin/home-highlights", "error", error)
+    : destination("/admin/home-highlights", "saved", "Home highlight saved."));
 }
 
 export async function bootstrapContentModelsAction(formData: FormData) {

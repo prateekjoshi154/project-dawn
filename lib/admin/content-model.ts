@@ -6,6 +6,9 @@ export const DAWN_BADGE_NAMESPACE = "custom";
 export const DAWN_BADGE_KEY = "badge";
 export const DAWN_MAIN_MENU_HANDLE = "dawn-main-menu";
 export const HOME_SHOWCASE_TYPE = "showcase" as const;
+export const HOME_TOP_TICKER_TYPE = "top_ticker" as const;
+export const HOME_HERO_TICKER_TYPE = "hero_ticker" as const;
+export const HOME_SOCIAL_PROOF_TYPE = "social_proof" as const;
 export const homeShowcasePlacements = [
   { value: "after_hero", label: "Below Hero", base: 100 },
   { value: "before_products", label: "Above Products", base: 200 },
@@ -47,9 +50,15 @@ export const editorialSectionTypes = [
   "manifesto",
   "promo",
   HOME_SHOWCASE_TYPE,
+  HOME_TOP_TICKER_TYPE,
+  HOME_HERO_TICKER_TYPE,
+  HOME_SOCIAL_PROOF_TYPE,
 ] as const;
 
 export const editorialSectionOptions = [
+  { page: "home", sectionType: HOME_TOP_TICKER_TYPE, label: "Home — Top ticker" },
+  { page: "home", sectionType: HOME_HERO_TICKER_TYPE, label: "Home — Below-hero ticker" },
+  { page: "home", sectionType: HOME_SOCIAL_PROOF_TYPE, label: "Home — Customer count" },
   { page: "home", sectionType: HOME_SHOWCASE_TYPE, label: "Home - Showcase card (repeatable)" },
   { page: "home", sectionType: "hero", label: "Home — Hero banner" },
   { page: "home", sectionType: "manifesto", label: "Home — Manifesto strip" },
