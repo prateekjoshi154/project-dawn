@@ -1,4 +1,5 @@
 import "server-only";
+import { decodeDisplayText, encodeDisplayText } from "@/lib/admin/manual-breaks";
 
 import {
   decodeHomeShowcaseSortOrder,
@@ -214,7 +215,7 @@ function toContentSection(metaobject: AdminMetaobject): DawnContentSection | nul
     handle: metaobject.handle,
     page,
     sectionType,
-    title: fields.get("title")?.value ?? "Untitled section",
+    title: decodeDisplayText(fields.get("title")?.value ?? "Untitled section"),
     eyebrow: fields.get("eyebrow")?.value ?? "",
     body: fields.get("body")?.value ?? "",
     image: imageFromReference(fields.get("image")?.reference ?? null),
@@ -606,7 +607,7 @@ export async function saveAdminContentSection(input: SaveContentSectionInput) {
   const fields = [
     { key: "page", value: validated.page },
     { key: "section_type", value: validated.sectionType },
-    { key: "title", value: validated.title },
+    { key: "title", value: encodeDisplayText(validated.title) },
     { key: "eyebrow", value: validated.eyebrow },
     { key: "body", value: validated.body },
     { key: "alt_text", value: validated.altText },

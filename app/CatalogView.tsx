@@ -3,6 +3,7 @@ import type { Product } from "../lib/catalog";
 import type { ContentImage, ShopPageLayout } from "../lib/admin/content-model";
 import type { StorefrontCollectionGroup } from "../lib/storefront-catalog.server";
 import ProductCard from "./ProductCard";
+import { renderDisplayText } from "../lib/admin/manual-breaks";
 
 type CatalogHeroMedia = {
   desktop: ContentImage;
@@ -45,20 +46,20 @@ export default function CatalogView({
           <CatalogPicture media={heroMedia} />
           <span className="catalog-banner-shade" aria-hidden="true" />
           <div className="catalog-banner-copy">
-            <div className="catalog-banner-heading"><p className="eyebrow">{displayEyebrow}</p><h1>{title}</h1></div>
+            <div className="catalog-banner-heading"><p className="eyebrow">{displayEyebrow}</p><h1>{renderDisplayText(title)}</h1></div>
             {introduction ? <p>{introduction}</p> : null}
           </div>
         </header>
       ) : heroMedia && heroLayout === "shop_split" ? (
         <header className="catalog-hero is-split" data-reveal>
           <div className="catalog-hero-copy">
-            <div className="catalog-hero-heading"><p className="eyebrow dark">{displayEyebrow}</p><h1>{title}</h1></div><p>{introduction}</p>
+            <div className="catalog-hero-heading"><p className="eyebrow dark">{displayEyebrow}</p><h1>{renderDisplayText(title)}</h1></div><p>{introduction}</p>
           </div>
           <div className="catalog-hero-media"><CatalogPicture media={heroMedia} /></div>
         </header>
       ) : (
         <header className="catalog-hero" data-reveal>
-          <div><p className="eyebrow dark">{displayEyebrow}</p><h1>{title}</h1></div>
+          <div><p className="eyebrow dark">{displayEyebrow}</p><h1>{renderDisplayText(title)}</h1></div>
           <p>{introduction}</p>
         </header>
       )}
@@ -77,13 +78,13 @@ export default function CatalogView({
                 <CatalogPicture media={{ desktop: group.image, mobile: group.mobileImage, alt: group.altText || group.image.altText || group.title }} />
                 <span className="catalog-banner-shade" aria-hidden="true" />
                 <header className="catalog-group-heading is-overlay">
-                  <div><p className="eyebrow">{publicLabel(group.eyebrow, "COLLECTION")}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
+                  <div><p className="eyebrow">{publicLabel(group.eyebrow, "COLLECTION")}</p><h2 id={`group-${group.id}`}>{renderDisplayText(group.title)}</h2></div>
                   {group.introduction ? <p>{group.introduction}</p> : null}
                 </header>
               </div>
             ) : (
               <header className="catalog-group-heading" data-reveal>
-                <div><p className="eyebrow dark">{publicLabel(group.eyebrow, "COLLECTION")}</p><h2 id={`group-${group.id}`}>{group.title}</h2></div>
+                <div><p className="eyebrow dark">{publicLabel(group.eyebrow, "COLLECTION")}</p><h2 id={`group-${group.id}`}>{renderDisplayText(group.title)}</h2></div>
                 {group.introduction ? <p>{group.introduction}</p> : null}
               </header>
             )}

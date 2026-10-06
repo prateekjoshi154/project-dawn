@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
+import { renderDisplayText } from "@/lib/admin/manual-breaks";
 
 export const metadata: Metadata = { title: "Our Story", description: "The manifesto and design principles behind DAWN.", alternates: { canonical: "/story" } };
 
@@ -24,7 +25,7 @@ export default async function StoryPage({
         ) : null}
         {heroImage ? <span className="editorial-hero-shade" aria-hidden="true" /> : null}
         <p className="eyebrow">{hero?.eyebrow || "DAWN MANIFESTO"}</p>
-        <h1>{hero?.title || <>A QUIET SYSTEM<br />FOR LOUD IDEAS.</>}</h1>
+        <h1>{hero?.title ? renderDisplayText(hero.title) : <>A QUIET SYSTEM<br />FOR LOUD IDEAS.</>}</h1>
         <p>{hero?.body || "DAWN is an India-first clothing studio built around original design, honest product information and an experience that respects attention."}</p>
       </header>
 

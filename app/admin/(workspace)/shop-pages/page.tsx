@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { editorDisplayText } from "@/lib/admin/manual-breaks";
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import {
   fixedShopPages,
@@ -122,7 +123,7 @@ export default async function ShopPagesAdminPage({
                   <CsrfField token={session.csrf} />
                   <input type="hidden" name="collectionHandle" value={collection.handle} />
                   <label>Layout<select name="layout" defaultValue={presentation?.sectionType ?? "shop_banner"}>{shopPageLayouts.map((layout) => <option value={layout} key={layout}>{layout === "shop_banner" ? "Full-width banner" : layout === "shop_split" ? "Split image and copy" : "Text only (hide banner)"}</option>)}</select></label>
-                  <label className="admin-field-wide">Heading<input name="title" defaultValue={presentation?.title ?? (isMainShop ? "THE CURRENT CAPSULE." : collection.title)} maxLength={160} required /></label>
+                  <label className="admin-field-wide">Heading<textarea name="title" defaultValue={editorDisplayText(presentation?.title ?? (isMainShop ? "THE CURRENT CAPSULE." : collection.title))} rows={2} maxLength={160} required /></label>
                   <label>Eyebrow<input name="eyebrow" defaultValue={presentation?.eyebrow ?? (isMainShop ? "DROP 001 / ALL PIECES" : "SHOP COLLECTION")} maxLength={160} /></label>
                   <label className="admin-field-wide">Introduction<textarea name="body" defaultValue={presentation?.body ?? (isMainShop ? "Six sampling concepts establishing the fit, artwork and product experience for DAWN." : "")} rows={4} maxLength={5000} /></label>
                   <label className="admin-field-wide">Banner alt text<input name="altText" defaultValue={presentation?.altText ?? ""} maxLength={300} /></label>
@@ -256,7 +257,7 @@ function ShopCollectionGroupForm({
           {collections.map((collection) => <option value={collection.handle} key={collection.id}>{collection.title}</option>)}
         </select></label>
         <label>Display order<input name="sortOrder" type="number" min="1" max="50" defaultValue={group?.sortOrder || nextOrder} required /></label>
-        <label className="admin-field-wide">Section heading<input name="title" defaultValue={group?.title ?? ""} maxLength={160} placeholder="Uses the Shopify collection title" /></label>
+        <label className="admin-field-wide">Section heading<textarea name="title" defaultValue={editorDisplayText(group?.title ?? "")} rows={2} maxLength={160} placeholder="Uses the Shopify collection title" /></label>
         <label>Eyebrow<input name="eyebrow" defaultValue={group?.eyebrow ?? ""} maxLength={160} placeholder="COLLECTION 01" /></label>
         <label className="admin-field-wide">Introduction<textarea name="body" defaultValue={group?.body ?? ""} rows={3} maxLength={5000} /></label>
         <label className="admin-field-wide">Banner alt text<input name="altText" defaultValue={group?.altText ?? ""} maxLength={300} /></label>

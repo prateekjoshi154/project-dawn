@@ -1,4 +1,5 @@
 import "server-only";
+import { decodeDisplayText } from "./admin/manual-breaks";
 
 import {
   DAWN_CONTENT_SECTION_TYPE,
@@ -50,7 +51,7 @@ function toSection(metaobject: StorefrontMetaobject): DawnContentSection | null 
     handle: metaobject.handle,
     page,
     sectionType,
-    title: fields.get("title")?.value?.trim() ?? "",
+    title: decodeDisplayText(fields.get("title")?.value?.trim() ?? ""),
     eyebrow: fields.get("eyebrow")?.value?.trim() ?? "",
     body: fields.get("body")?.value?.trim() ?? "",
     image: toImage(fields.get("image")?.reference ?? null),

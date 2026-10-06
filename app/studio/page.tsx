@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
+import { renderDisplayText } from "@/lib/admin/manual-breaks";
 
 export const metadata: Metadata = {
   title: "DAWN Studio",
@@ -66,7 +67,7 @@ export default async function StudioPage({
         </div>
         <div className="studio-hero-copy">
           <p className="eyebrow">{hero?.eyebrow || "DAWN STUDIO / STUDY 001"}</p>
-          <h1>{hero?.title || "STUDIO"}</h1>
+          <h1>{renderDisplayText(hero?.title || "STUDIO")}</h1>
           <p>{hero?.body || "A premium line for quieter graphics, sharper form and material-first detail. Three expressive pieces shaped by proportion and material."}</p>
           <a className="button button-light" href={hero?.ctaUrl || "#collection"}>{hero?.ctaLabel || "VIEW THE STUDIES"}</a>
         </div>
@@ -82,7 +83,7 @@ export default async function StudioPage({
         {looks.map((look, index) => (
           <article className={index === 0 ? "studio-look studio-look-featured" : "studio-look"} id={look.id} data-reveal key={look.id}>
             <div className="studio-look-image"><img src={look.image} alt={look.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" /></div>
-            <div className="studio-look-meta"><span>{look.index} / STUDIO PIECE</span><h2>{look.title}</h2><p>{look.note}</p></div>
+            <div className="studio-look-meta"><span>{look.index} / STUDIO PIECE</span><h2>{renderDisplayText(look.title)}</h2><p>{look.note}</p></div>
           </article>
         ))}
       </section>
@@ -91,7 +92,7 @@ export default async function StudioPage({
         <div className="studio-material-image"><img src={material?.image?.url || "/images/product-guides/tee-230-gsm-size-guide.webp"} alt={material?.altText || material?.image?.altText || "DAWN 230 GSM cotton material and size guide"} loading="lazy" decoding="async" /></div>
         <div className="studio-material-copy">
           <p className="eyebrow dark">{material?.eyebrow || "02 / MATERIAL STANDARD"}</p>
-          <h2>{material?.title || "PREMIUM STARTS WITH THE CLOTH."}</h2>
+          <h2>{renderDisplayText(material?.title || "PREMIUM STARTS WITH THE CLOTH.")}</h2>
           <p>{material?.body || "230 GSM compact cotton is substantial enough to hold an oversized silhouette while staying breathable for daily wear."}</p>
           <ul><li>Pre-shrunk compact cotton jersey</li><li>Reinforced rib neckline</li><li>Durable print finish</li><li>Detailed measurements for confident sizing</li></ul>
         </div>

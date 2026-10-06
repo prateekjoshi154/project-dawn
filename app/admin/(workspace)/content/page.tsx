@@ -11,6 +11,7 @@ import {
   type DawnContentSection,
   type DawnContentRevision,
 } from "@/lib/admin/content-model";
+import { editorDisplayText } from "@/lib/admin/manual-breaks";
 import { requireAdminSession } from "@/lib/admin/auth.server";
 import { getShopifyAdminConfigurationStatus, shopifyAdminErrorMessage } from "@/lib/shopify/admin.server";
 import { getAdminContentRevisions, getAdminContentSections } from "@/lib/shopify/admin-content.server";
@@ -157,7 +158,7 @@ function ContentForm({
       ) : (
         <label>Display order<input name="sortOrder" type="number" min="0" max="99" defaultValue={section?.sortOrder ?? 0} /></label>
       )}
-      <label className="admin-field-wide">Title<input name="title" defaultValue={section?.title ?? ""} maxLength={160} required /></label>
+      <label className="admin-field-wide">Title<textarea name="title" defaultValue={editorDisplayText(section?.title ?? "")} rows={2} maxLength={160} required /></label>
       <label className="admin-field-wide">Eyebrow<input name="eyebrow" defaultValue={section?.eyebrow ?? ""} maxLength={160} /></label>
       <label className="admin-field-wide">Body<textarea name="body" defaultValue={section?.body ?? ""} rows={4} maxLength={5000} /></label>
       <label>{isShowcase ? "Link label" : "CTA label"}<input name="ctaLabel" defaultValue={section?.ctaLabel ?? ""} placeholder={isShowcase ? "Explore joggers" : undefined} /></label>

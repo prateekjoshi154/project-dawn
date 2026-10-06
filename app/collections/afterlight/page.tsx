@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentForStorefrontRequest } from "@/lib/admin/preview.server";
+import { renderDisplayText } from "@/lib/admin/manual-breaks";
 
 export const metadata: Metadata = {
   title: "Afterlight / Collection 002",
@@ -50,7 +51,7 @@ export default async function AfterlightPage({
         <div className="afterlight-title" aria-label="DAWN">
           {"DAWN".split("").map((letter, index) => <span style={{ "--letter-index": index } as CSSProperties} key={letter}>{letter}</span>)}
         </div>
-        <div className="afterlight-hero-copy"><p>{hero?.title || "AFTERLIGHT"}</p><span>{hero?.body || "Four movements for the hours between the last train and the first signal home."}</span></div>
+        <div className="afterlight-hero-copy"><p>{renderDisplayText(hero?.title || "AFTERLIGHT")}</p><span>{hero?.body || "Four movements for the hours between the last train and the first signal home."}</span></div>
       </header>
 
       <section className="kinetic-sequence" aria-label="Afterlight collection movements">
@@ -62,7 +63,7 @@ export default async function AfterlightPage({
                 <img src={movement.image} alt="" style={{ objectPosition: movement.position }} loading="lazy" decoding="async" />
               </picture>
               <span className="kinetic-letter" aria-hidden="true">{movement.letter}</span>
-              <div className="kinetic-meta"><span>{movement.index} / 04</span><h2>{movement.title}</h2><p>{movement.note}</p></div>
+              <div className="kinetic-meta"><span>{movement.index} / 04</span><h2>{renderDisplayText(movement.title)}</h2><p>{movement.note}</p></div>
             </div>
           </article>
         ))}
@@ -70,7 +71,7 @@ export default async function AfterlightPage({
 
       <section className="afterlight-manifesto" data-reveal>
         <p className="eyebrow">{manifesto?.eyebrow || "COLLECTION NOTE"}</p>
-        <h2>{manifesto?.title || <>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</>}</h2>
+        <h2>{manifesto?.title ? renderDisplayText(manifesto.title) : <>THE LIGHT CHANGES.<br />THE POINT OF VIEW DOESN&apos;T.</>}</h2>
         <div><p>{manifesto?.body || "Afterlight is a DAWN collection built around deep colour, single-line graphics and the visual energy of Indian cities after dark."}</p><p>Expressive evening pieces bring the collection&apos;s line work, colour and rhythm into focus.</p></div>
       </section>
 

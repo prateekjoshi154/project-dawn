@@ -13,6 +13,7 @@ import {
 import ProductCard from "./ProductCard";
 import SignupForm from "./SignupForm";
 import HomeCustomerProof from "./HomeCustomerProof";
+import { renderDisplayText } from "../lib/admin/manual-breaks";
 
 const defaultWorlds = [
   { eyebrow: "01 / PREMIUM COLLECTION", title: "THE DAWN STUDIO", body: "ENTER STUDIO ↗", image: "/images/editorial/studio-form.webp", alt: "Model wearing the cream DAWN Form Study oversized T-shirt", url: "/studio" },
@@ -67,7 +68,7 @@ export default function Storefront({
         <div className="hero-copy">
           <div className="hero-headline">
             <p className="eyebrow">{hero?.eyebrow || "Drop 001 / First Light"}</p>
-            <h1 id="hero-title">{hero?.title || <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
+            <h1 id="hero-title">{hero?.title ? renderDisplayText(hero.title) : <>ORIGINALS FOR<br />EVERYDAY INDIA.</>}</h1>
           </div>
           <p className="hero-intro">{hero?.body || "A real point of view. Heavyweight essentials and original graphics built for the first metro and the last auto home."}</p>
           <div className="hero-actions">
@@ -117,7 +118,7 @@ export default function Storefront({
           {worlds.map((world, index) => (
             <Link className="world-card" href={world.url} data-reveal key={`${world.title}-${index}`}>
               <span className="world-image"><img src={world.image} alt={world.alt} loading="lazy" decoding="async" /></span>
-              <span className="world-copy"><span>{world.eyebrow}</span><strong>{world.title}</strong><span>{world.body}</span></span>
+              <span className="world-copy"><span>{world.eyebrow}</span><strong>{renderDisplayText(world.title)}</strong><span>{world.body}</span></span>
             </Link>
           ))}
         </div>
@@ -178,7 +179,7 @@ export default function Storefront({
         <div className="afterlight-teaser-letters" aria-hidden="true"><span>D</span><span>A</span><span>W</span><span>N</span></div>
         <div className="afterlight-teaser-copy" data-reveal>
           <p className="eyebrow">{promo?.eyebrow || "COLLECTION 002 / AFTERLIGHT"}</p>
-          <h2 id="afterlight-teaser-title">{promo?.title || "AFTERLIGHT"}</h2>
+          <h2 id="afterlight-teaser-title">{renderDisplayText(promo?.title || "AFTERLIGHT")}</h2>
           <p>{promo?.body || "Four letters. Four visual movements. A new DAWN collection told as a full-screen kinetic sequence."}</p>
           <Link className="button button-ghost-light" href={promo?.ctaUrl || "/collections/afterlight"}>{promo?.ctaLabel || "EXPERIENCE THE COLLECTION"}</Link>
         </div>
@@ -221,7 +222,7 @@ function HomeShowcaseCards({ sections }: { sections: DawnContentSection[] }) {
             {image ? <span className="home-showcase-shade" aria-hidden="true" /> : null}
             <span className="home-showcase-copy" data-reveal>
               {section.eyebrow ? <span className="eyebrow">{section.eyebrow}</span> : null}
-              <strong>{section.title}</strong>
+              <strong>{renderDisplayText(section.title)}</strong>
               {section.body ? <span>{section.body}</span> : null}
               {section.ctaLabel ? <span className="button button-ghost-light">{section.ctaLabel}</span> : null}
             </span>
