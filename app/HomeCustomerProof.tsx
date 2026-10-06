@@ -19,7 +19,7 @@ export default function HomeCustomerProof({ count, rating }: { count: number; ra
       const start = performance.now();
       const from = Math.min(100, count);
       const step = (now: number) => {
-        const progress = Math.min(1, (now - start) / 3500);
+        const progress = Math.min(1, (now - start) / 3000);
         const eased = 1 - Math.pow(1 - progress, 3);
         number.textContent = `${Math.round(from + (count - from) * eased).toLocaleString("en-IN")}+`;
         if (progress < 1) frame = requestAnimationFrame(step);
