@@ -5,6 +5,14 @@ being prepared for a pan-India launch at `dawnclothing.in`.
 
 ## Current status
 
+> **GA4 checkpoint — 24 October 2026 (IST):** The Google & YouTube Shopify
+> channel is connected to the Dawn Clothing GA4 property. The headless DAWN
+> storefront now has one deferred GA4 tag in its public-only shell; `/admin`
+> is excluded. The owner reports page views while navigating. Build and
+> focused safeguards pass; a measured browser speed comparison and the final
+> production deployment check remain separate verification steps. See
+> `docs/CURRENT_STATE.md` for the latest handoff.
+
 > **Current delivery status — 21 September 2026 (IST):** `main` is at
 > `98ae1a3`. Production commerce is enabled. The custom Judge.me review flow,
 > Cloudflare R2 review-photo storage, centered photo viewer, optional review

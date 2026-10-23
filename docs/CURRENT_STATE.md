@@ -1,11 +1,36 @@
 # DAWN current state and recovery handoff
 
-Last updated: 21 September 2026 (IST)
+Last updated: 24 October 2026 (IST)
 
 This file is the first place to read after a restart, crash, laptop transfer, or
 new Codex task. It records completed work, the exact stopping point, and the
 next safe action. It must never contain tokens, passwords, customer data, or
 other secrets.
+
+## Latest GA4 handoff — 24 October 2026
+
+- Shopify Google & YouTube is connected to the Dawn Clothing GA4 property,
+  measurement ID `G-HQN684QX76`. The old, separately supplied measurement ID
+  is not used in the storefront.
+- The GA4 tag is in the public branch of `app/AppShell.tsx`, not the root
+  layout. A direct `/admin` visit returns before the tag renders. `next/script`
+  loads it after hydration; the browser talks directly to Google.
+- The owner reports GA4 data while clicking pages. This is owner-observed;
+  a controlled production Realtime/network check after main promotion remains.
+- Production Next.js build and 10 source-integrity tests pass. Scoped lint for
+  the GA4 files and regression test passes. Full lint still reports one
+  existing `ProductDetail.tsx` effect error unrelated to this branch, plus
+  existing image warnings. Local build used the catalogue fallback because
+  production secrets were not available locally.
+- No Worker fetch, R2 access, Shopify inventory/catalogue read, cart or
+  checkout logic was changed. Additional browser-side Google requests have
+  an unmeasured performance cost; Chrome trace tooling was unavailable.
+- Preserve all unrelated untracked local assets. Do not treat the historical
+  September snapshot below as the current Git checkpoint.
+
+**Exact next action after promotion:** verify the Git-connected Cloudflare
+deployment and GA4 Realtime on home, shop and product pages while confirming
+direct `/admin` remains untracked.
 
 ## Current delivery snapshot — 21 September 2026
 

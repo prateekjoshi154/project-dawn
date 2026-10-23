@@ -16,9 +16,26 @@
 | Optional simplified content controls | DAWN `/admin` panel |
 | Product reviews and moderation | Judge.me API and Judge.me dashboard |
 | Customer review-photo bytes | Cloudflare R2 `REVIEW_IMAGES` binding |
+| Public storefront page-view analytics | GA4 browser tag, measurement ID `G-HQN684QX76` |
 
 There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
 ImageKit are not part of this architecture.
+
+## GA4 tracking boundary
+
+The Google & YouTube Shopify channel is connected to the Dawn Clothing GA4
+property for Shopify-owned surfaces. The headless DAWN storefront loads the
+same property ID once via `next/script` in `AppShell` after hydration; the
+`/admin` branch returns before the tag is rendered. GA4 enhanced measurement
+handles page loads and browser-history navigation. Do not add a second GA4
+pixel or script to the storefront, or duplicate page views may result.
+
+The browser requests Google's tag and sends measurement beacons directly to
+Google. No Worker endpoint, Worker subrequest, R2 operation, Shopify catalogue
+read, availability check, cart mutation or checkout handoff was added. The
+third-party browser work is asynchronous but its exact speed cost requires a
+live browser trace; do not claim zero milliseconds. Shopify-hosted checkout is
+outside this headless layout and remains Shopify's tracking responsibility.
 
 ## Release gates
 

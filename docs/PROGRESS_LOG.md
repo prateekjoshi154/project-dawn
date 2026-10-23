@@ -3112,3 +3112,18 @@ fresh preview branch; preserve unrelated local assets and temporary files.
   global busy lock. The prior label treated every busy action as an add; it now
   shows `ADDING...` only when `busy === "add"`. Hiding the bar does not affect
   cart, inventory, bag-limit or checkout behavior.
+
+# 24 October 2026 — GA4 storefront diagnostic and release preparation
+
+- Confirmed the Dawn Clothing GA4 measurement ID is used once in the public
+  `AppShell` branch; direct `/admin` visits do not render the tag.
+- Checked the code path: no new Worker endpoint/subrequest, R2 operation,
+  inventory fetch, cart mutation or checkout integration was introduced.
+- Owner reports page-view data during page navigation. Browser timing and
+  production deployment still need independent verification.
+- Added a GA4 admin-exclusion regression test. Next.js production build and
+  10 source-integrity tests pass; changed-file lint passes. Repository-wide
+  lint retains one pre-existing `ProductDetail.tsx` effect error and existing
+  image warnings. Local build used Shopify fallback without production secrets.
+- Updated the README, architecture, checklist and recovery handoff before
+  the owner-approved `main` promotion. Untracked user files were untouched.

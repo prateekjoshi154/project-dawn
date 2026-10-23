@@ -690,6 +690,13 @@ feature-flagged off. The remaining implementation range is approximately
   successful AddToCart events. Shopify-formatted India catalogue item IDs and
   INR value/quantity payloads are used; checkout events remain Shopify-only.
   Authenticated Meta Test Events confirmation is still pending.
+- [x] Connect the Dawn Clothing GA4 property through Shopify Google & YouTube
+  and add its tag once to the headless public storefront shell. Exclude direct
+  `/admin` visits; leave Shopify checkout tracking to the official channel.
+  Owner reports page views on navigation; production build and 10 source
+  safeguards pass. Browser-trace performance and deployed-main verification
+  remain pending. Repository-wide lint has one pre-existing ProductDetail
+  effect error; changed GA4 files and the regression test lint cleanly.
 - [x] Implement a custom headless Judge.me review experience on
   `test_review_rating`: product rating badge, manual-moderated text reviews,
   star distribution, in-place sorting/pagination, existing review-photo display

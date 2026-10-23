@@ -241,6 +241,23 @@ test("keeps the storefront, animation system and artwork connected", async () =>
   );
 });
 
+test("loads GA4 only in the public storefront shell", async () => {
+  const [layout, appShell, availabilityRoute, cartContext] = await Promise.all([
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/AppShell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/catalog/availability/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/cart-context.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.doesNotMatch(layout, /G-HQN684QX76|googletagmanager/);
+  assert.match(appShell, /if \(pathname\.startsWith\("\/admin"\)\) \{\s*return <>{children}<\/>;\s*\}/);
+  assert.match(appShell, /googletagmanager\.com\/gtag\/js\?id=G-HQN684QX76/);
+  assert.match(appShell, /strategy="afterInteractive"/);
+  assert.equal((appShell.match(/gtag\('config', 'G-HQN684QX76'\)/g) ?? []).length, 1);
+  assert.doesNotMatch(availabilityRoute, /gtag|google-analytics|googletagmanager/);
+  assert.doesNotMatch(cartContext, /gtag|google-analytics|googletagmanager/);
+});
+
 test("keeps keyboard overlays accessible and publishes technical SEO signals", async () => {
   const [shell, styles, rootLayout, homePage, productPage, robots, sitemap, seo] = await Promise.all([
     readFile(new URL("../app/CommerceShell.tsx", import.meta.url), "utf8"),
