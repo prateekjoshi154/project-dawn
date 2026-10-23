@@ -2,6 +2,12 @@
 
 ## Boundary
 
+Trial-branch exception: `codex/razorpay-magic-checkout` adds an owner-only
+`/admin/checkout` Native/Magic preference. It writes only a private setting
+isolated by website hostname; it cannot edit orders, stock, prices or payment
+credentials. Main/live has not received this trial. See
+`RAZORPAY_MAGIC_CHECKOUT.md` for activation gates and environment isolation.
+
 `/admin` is a presentation-only workspace inside the existing Next.js /
 Cloudflare application. It does not have product creation, variant, price,
 inventory, order, customer, fulfilment or payment controls. Those operations

@@ -66,6 +66,7 @@ function CommerceShellContent({
     error: cartError,
     featureStatus,
     busy: cartBusy,
+    checkoutConfirmationPending,
     discountNotice,
     openCart,
     closeCart,
@@ -591,12 +592,12 @@ function CommerceShellContent({
               <button
                 className="checkout-button"
                 type="button"
-                disabled={isCartBusy || !cartCanCheckout}
+                disabled={isCartBusy || (!cartCanCheckout && !checkoutConfirmationPending)}
                 onClick={() => void startCheckout()}
               >
                 {isCartBusy
                   ? "UPDATING..."
-                  : "PROCEED TO CHECKOUT"}
+                  : checkoutConfirmationPending ? "RETRY ORDER CONFIRMATION" : "PROCEED TO CHECKOUT"}
               </button>
               <div className="cart-checkout-trust" aria-label="100% secure checkout">
                 <div className="cart-checkout-trust-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>100% SECURE CHECKOUT</span></div>

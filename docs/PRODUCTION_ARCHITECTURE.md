@@ -21,6 +21,17 @@
 There is no DAWN-owned commerce database. Cloudflare D1, Cloudflare Access and
 ImageKit are not part of this architecture.
 
+## Isolated Magic Checkout trial (not production)
+
+Branch `codex/razorpay-magic-checkout` adds an opt-in provider-managed Shopify
+Magic adapter and an owner-only `/admin/checkout` Native/Magic switch. The
+existing live checkout remains the production baseline; no deployment or main
+promotion is part of this trial. The switch uses private Shopify metaobjects
+isolated per website hostname, not shared storefront content. Runtime flag and
+credentials are also required; the default is native checkout. See
+`docs/RAZORPAY_MAGIC_CHECKOUT.md` for payment verification, performance boundaries
+and remaining account-linking/commerce acceptance tests.
+
 ## GA4 tracking boundary
 
 The Google & YouTube Shopify channel is connected to the Dawn Clothing GA4
@@ -172,7 +183,9 @@ permanent and requires an explicit browser confirmation.
 - `ADMIN_ALLOWED_EMAILS`, `ADMIN_OWNER_EMAILS` and optional viewer emails are
   plaintext configuration. The actual `ADMIN_PASSWORD` stays encrypted and is
   digest-compared in constant time without being returned to the browser.
-- Payment credentials are configured inside Shopify, not this repository.
+- Production payment credentials are configured inside Shopify. The isolated
+  Magic trial additionally requires a server-only Razorpay secret in its trial
+  environment, never in source control or browser code.
 - DAWN content and rollback schemas are merchant-owned Shopify definitions.
   Bootstrap creates only missing definitions and re-queries all four content
   models before reporting readiness; repeated checks are idempotent.

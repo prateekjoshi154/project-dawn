@@ -18,6 +18,7 @@ type ShopifyImage = {
 type ShopifyCartLine = {
   id: string;
   quantity: number;
+  attributes: Array<{ key: string; value: string }>;
   cost: {
     totalAmount: ShopifyMoney;
   };
@@ -33,6 +34,7 @@ type ShopifyCartLine = {
     price: ShopifyMoney;
     image: ShopifyImage | null;
     product: {
+      id: string;
       title: string;
       handle: string;
     };
@@ -52,6 +54,8 @@ type ShopifyCartDiscountApplication = {
 
 export type ShopifyCart = {
   id: string;
+  note: string | null;
+  attributes: Array<{ key: string; value: string }>;
   checkoutUrl: string;
   totalQuantity: number;
   cost: {
@@ -98,6 +102,8 @@ export class ShopifyCartAvailabilityError extends Error {
 const CART_FIELDS = `
   fragment DawnCart on Cart {
     id
+    note
+    attributes { key value }
     checkoutUrl
     totalQuantity
     cost {
@@ -126,6 +132,7 @@ const CART_FIELDS = `
       nodes {
         id
         quantity
+        attributes { key value }
         cost {
           totalAmount {
             amount
@@ -153,6 +160,7 @@ const CART_FIELDS = `
               height
             }
             product {
+              id
               title
               handle
             }

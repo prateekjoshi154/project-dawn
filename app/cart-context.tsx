@@ -13,6 +13,7 @@ import {
 import type { CartView } from "../lib/cart";
 import type { Product } from "../lib/catalog";
 import type { PublicOffer } from "../lib/offers";
+import type { MagicReceipt } from "../lib/checkout/razorpay-core";
 
 type CartFeatureStatus = "checking" | "enabled" | "disabled";
 type AvailabilityStatus = "checking" | "ready" | "error";
@@ -31,6 +32,7 @@ type CartContextValue = {
   availabilityStatus: AvailabilityStatus;
   variantAvailability: Record<string, VariantAvailability>;
   busy: string | null;
+  checkoutConfirmationPending: boolean;
   discountNotice: { kind: "success" | "error"; text: string } | null;
   openCart: () => void;
   closeCart: () => void;
@@ -145,6 +147,9 @@ export function CartProvider({
     text: string;
   } | null>(null);
   const availabilityRequest = useRef(0);
+  const checkoutRunning = useRef(false);
+  const pendingPayment = useRef<MagicReceipt | null>(null);
+  const [checkoutConfirmationPending, setCheckoutConfirmationPending] = useState(false);
 
   const syncAvailabilityFromCart = useCallback((nextCart: CartView | null) => {
     if (!nextCart) return;
@@ -415,9 +420,20 @@ export function CartProvider({
   );
 
   const startCheckout = useCallback(async () => {
+    if (checkoutRunning.current) return;
+    checkoutRunning.current = true;
     setBusy("checkout");
     setError(null);
     try {
+      // Load the adapter only on a checkout click; a previous paid attempt
+      // always retries confirmation before creating another payment session.
+      const magicClient = await import("../lib/checkout/razorpay.client");
+      const pending = pendingPayment.current ?? magicClient.pendingMagicReceipt();
+      if (pending) {
+        setCheckoutConfirmationPending(true);
+        await magicClient.confirmMagicCheckout(pending);
+        return;
+      }
       const response = await fetch("/api/checkout", {
         method: "POST",
         credentials: "same-origin",
@@ -438,6 +454,19 @@ export function CartProvider({
       if (checkoutUrl.protocol !== "https:") {
         throw new Error("Checkout returned an invalid link.");
       }
+      if (payload.provider === "razorpay" && payload.magic) {
+        // Release the BAG drawer focus trap while the provider modal owns focus.
+        setCartOpen(false);
+        try {
+          await magicClient.openMagicCheckout(payload.magic, checkoutUrl.toString(), (receipt) => {
+            pendingPayment.current = receipt;
+            setCheckoutConfirmationPending(true);
+          });
+        } finally {
+          setCartOpen(true);
+        }
+        return;
+      }
       window.location.assign(checkoutUrl.toString());
     } catch (caught) {
       setError(
@@ -445,6 +474,8 @@ export function CartProvider({
           ? caught.message
           : "Secure checkout is not available yet.",
       );
+    } finally {
+      checkoutRunning.current = false;
       setBusy(null);
     }
   }, [refreshAvailability, syncAvailabilityFromCart]);
@@ -466,6 +497,7 @@ export function CartProvider({
       availabilityStatus,
       variantAvailability,
       busy,
+      checkoutConfirmationPending,
       discountNotice,
       openCart,
       closeCart,
@@ -483,6 +515,7 @@ export function CartProvider({
       applyDiscountCode,
       availabilityStatus,
       busy,
+      checkoutConfirmationPending,
       cart,
       cartOpen,
       closeCart,

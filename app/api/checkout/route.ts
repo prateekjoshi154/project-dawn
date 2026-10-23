@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CART_COOKIE_NAME } from "../../../lib/cart-cookie.server";
 import { getCommerceFeatureFlags } from "../../../lib/commerce-flags.server";
+import { createMagicCheckout, MAGIC_COOKIE, MAGIC_SESSION_SECONDS } from "../../../lib/checkout/razorpay.server";
 import {
   getShopifyCart,
   toCartView,
@@ -64,6 +65,20 @@ export async function POST(request: NextRequest) {
       throw new Error("Checkout returned an invalid URL.");
     }
 
+    try {
+      const magic = await createMagicCheckout(cart, request.nextUrl.origin);
+      if (magic) {
+        const response = json({ provider: "razorpay", magic: magic.options, checkoutUrl: checkoutUrl.toString() });
+        response.cookies.set(MAGIC_COOKIE, magic.session, {
+          httpOnly: true, secure: process.env.NODE_ENV === "production",
+          sameSite: "strict", path: "/api/checkout", maxAge: MAGIC_SESSION_SECONDS,
+        });
+        return response;
+      }
+    } catch {
+      // No payment has started: preserve Shopify checkout as the documented fallback.
+      console.warn("Magic Checkout initialization unavailable; using Shopify checkout.");
+    }
     return json({ checkoutUrl: checkoutUrl.toString() });
   } catch {
     return json(

@@ -2,6 +2,14 @@
 
 Snapshot date: 2026-09-21 (Asia/Kolkata)
 
+> **Active work — 24 October 2026:** local branch
+> `codex/razorpay-magic-checkout` contains a disabled-by-default Razorpay
+> headless Shopify trial and owner-only Admin Native/Magic switch. Main/live
+> has not received it. Preferences are private and scoped by website hostname.
+> Read `docs/CURRENT_STATE.md` and `docs/RAZORPAY_MAGIC_CHECKOUT.md`; account
+> linking and transaction acceptance tests are still required. Do not deploy
+> or promote this trial without the owner's release instruction.
+
 > **Current-status override — 5 September 2026:** this historical handoff
 > predates the release. Production is live; remote `main` and
 > `codex/shopify-headless-migration` include `b13db46`, and active Worker

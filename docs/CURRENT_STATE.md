@@ -7,6 +7,26 @@ new Codex task. It records completed work, the exact stopping point, and the
 next safe action. It must never contain tokens, passwords, customer data, or
 other secrets.
 
+## Razorpay trial — 24 October 2026
+
+- Active work: isolated `codex/razorpay-magic-checkout` branch. The owner has
+  authorised pushing this trial branch only. Main and the live deployment have
+  not been changed by this work. Preserve unrelated untracked user assets;
+  do not merge into main or enable production checkout during the trial.
+- Opt-in headless Shopify/Razorpay implementation plus `Admin > Checkout`
+  owner-only Native/Magic selector. Preferences are private and isolated by
+  website host, so preview selection cannot change the live-domain preference.
+- Missing runtime flag, credentials or saved Magic selection preserves native
+  Shopify checkout. No provider SDK loads during browsing.
+- Provider app/MID linking, authenticated endpoint checks, prepaid/COD order QA,
+  inventory/race/refund tests, durable recovery and purchase attribution remain
+  activation gates. COD and partial-COD callbacks are not yet verified.
+- See `docs/RAZORPAY_MAGIC_CHECKOUT.md` for setup, boundaries and test plan.
+- Local production build/TypeScript and focused lint passed. All 17 existing
+  source-integrity and mocked checkout/security tests pass. Real
+  provider/API, authenticated Admin-save and payment tests remain pending;
+  production secrets are not installed in this local environment.
+
 ## Latest GA4 handoff — 24 October 2026
 
 - Shopify Google & YouTube is connected to the Dawn Clothing GA4 property,

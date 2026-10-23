@@ -16,7 +16,8 @@
     "deploy": "npm run build:cloudflare && npm run deploy:cloudflare",
     "cf-typegen": "wrangler types",
     "shopify:verify": "node --env-file=.env.local --experimental-strip-types scripts/verify-shopify.mts",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "test": "npm run build && node --test tests/rendered-html.test.mjs && npm run test:checkout",
+    "test:checkout": "node --experimental-strip-types --test tests/razorpay-magic.test.mts tests/razorpay-flow.test.mjs",
     "lint": "eslint app lib tests next.config.ts open-next.config.ts eslint.config.mjs"
   },
   "dependencies": {

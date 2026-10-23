@@ -558,7 +558,7 @@ test("blocks stale and unavailable merchandise from cart checkout", async () => 
   assert.match(checkoutRoute, /cart: cartView/);
   assert.match(cartContext, /"cart" in payload/);
   assert.match(commerceShell, /cartCanCheckout/);
-  assert.match(commerceShell, /disabled=\{isCartBusy \|\| !cartCanCheckout\}/);
+  assert.match(commerceShell, /disabled=\{isCartBusy \|\| \(!cartCanCheckout && !checkoutConfirmationPending\)\}/);
   assert.match(commerceShell, /url\.searchParams\.get\("bag"\) !== "open"/);
   assert.match(commerceShell, /openCart\(\)/);
   assert.match(availabilityRoute, /getShopifyCatalogPage/);

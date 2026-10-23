@@ -4,6 +4,25 @@ This is the human-readable activity history. It records pages visited and
 operations performed without storing secrets, private addresses, customer
 data, or payment data.
 
+## 24 October 2026 - Isolated Razorpay checkout trial
+
+- Created `codex/razorpay-magic-checkout` from main without pushing or deploying.
+- Implemented the official headless Shopify cart/order/modal/completion flow,
+  signed payment verification, pre-payment native fallback and confirmation
+  retry handling. Native remains the default; activation is environment gated.
+- Added owner-only `Admin > Checkout` Native/Magic selection backed by private
+  hostname-isolated Shopify settings. No live preference or provider setting
+  was changed; no payment, order or stock mutation was performed.
+- Consulted Razorpay's headless Shopify documentation, Cloudflare Worker best
+  practices and Shopify metaobject API references. Cashfree/Fastrr research is
+  recorded in the trial setup guide. No authenticated external UI was used.
+- Next: link Shopify and Razorpay MID, configure an isolated trial environment,
+  then run the acceptance tests in `docs/RAZORPAY_MAGIC_CHECKOUT.md` before any
+  production activation. COD/deposit callbacks and recovery remain open gates.
+- Owner subsequently authorised pushing this trial branch only. Final local
+  Next.js production build/TypeScript, scoped lint and all 17 tests pass. Main
+  remains at `83b8eb3`; no merge or production activation is included.
+
 ## 30 August 2026 - Source Serif 4 typography and storefront rhythm
 
 - Replaced the storefront and DAWN Admin heading face with approved Source Serif 4
