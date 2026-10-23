@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Manrope, Source_Serif_4 } from "next/font/google";
-import Script from "next/script";
 import AppShell from "./AppShell";
 import { getStorefrontProducts } from "../lib/storefront-catalog.server";
 import { getStorefrontNavigation } from "../lib/storefront-navigation.server";
@@ -66,13 +65,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en-IN">
       <body className={`${manrope.variable} ${sourceSerif.variable} font-system`}>
         <AppShell products={products} navigation={navigation} offers={offers} homeSections={homeSections}>{children}</AppShell>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-HQN684QX76" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-HQN684QX76');`}
-        </Script>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import type { Product } from "../lib/catalog";
 import type { StorefrontNavigationItem } from "../lib/storefront-navigation.server";
@@ -37,6 +38,13 @@ export default function AppShell({
       />
       <MetaPixel />
       <CommerceShell products={products} navigation={navigation} offers={offers} homeSections={homeSections}>{children}</CommerceShell>
+      <Script src="https://www.googletagmanager.com/gtag/js?id=G-HQN684QX76" strategy="afterInteractive" />
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HQN684QX76');`}
+      </Script>
     </>
   );
 }
