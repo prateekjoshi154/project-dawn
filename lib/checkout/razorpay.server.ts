@@ -33,6 +33,8 @@ export async function magicRequest(path: string, keyId: string, body: unknown) {
 }
 
 export async function createMagicCheckout(cart: ShopifyCart, sourceUrl: string) {
+  // Default Native mode needs no Shopify Admin settings lookup or Razorpay work.
+  if (process.env.RAZORPAY_MAGIC_ENABLED?.trim().toLowerCase() !== "true") return null;
   const preference = await getCheckoutPreference(new URL(sourceUrl).host);
   if (preference.provider !== "razorpay") return null;
   const configuration = getMagicConfiguration();

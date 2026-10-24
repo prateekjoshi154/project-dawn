@@ -6,7 +6,7 @@ import ts from "typescript";
 // Run the actual server adapter with isolated dependencies. No Shopify or
 // Razorpay network request is made by these tests.
 const coreUrl = new URL("../lib/checkout/razorpay-core.ts", import.meta.url).href;
-const preferenceStub = `data:text/javascript,${encodeURIComponent("export async function getCheckoutPreference() { return globalThis.__magicPreference; }")}`;
+const preferenceStub = `data:text/javascript,${encodeURIComponent("export async function getCheckoutPreference() { globalThis.__magicPreferenceReads++; return globalThis.__magicPreference; }")}`;
 const source = await readFile(new URL("../lib/checkout/razorpay.server.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
   .replace('import "server-only";', "")
@@ -18,6 +18,7 @@ test("native/default checkout makes no provider calls; Magic uses authoritative 
   const originalFetch = globalThis.fetch;
   const originalEnv = Object.fromEntries(["RAZORPAY_MAGIC_ENABLED", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"].map((key) => [key, process.env[key]]));
   const calls = [];
+  globalThis.__magicPreferenceReads = 0;
   globalThis.__magicPreference = { provider: "native", readable: true };
   globalThis.fetch = async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
@@ -33,11 +34,13 @@ test("native/default checkout makes no provider calls; Magic uses authoritative 
     process.env.RAZORPAY_MAGIC_ENABLED = "false";
     assert.equal(await createMagicCheckout(cart, "https://preview.example"), null);
     assert.equal(calls.length, 0);
+    assert.equal(globalThis.__magicPreferenceReads, 0);
     process.env.RAZORPAY_MAGIC_ENABLED = "true";
     process.env.RAZORPAY_KEY_ID = "rzp_test_example";
     process.env.RAZORPAY_KEY_SECRET = "unit-test-only-secret";
     assert.equal(await createMagicCheckout(cart, "https://preview.example"), null);
     assert.equal(calls.length, 0);
+    assert.equal(globalThis.__magicPreferenceReads, 1);
     globalThis.__magicPreference = { provider: "razorpay", readable: true };
     assert.equal(await createMagicCheckout({ ...cart, discountCodes: [...cart.discountCodes, { code: "OTHER", applicable: true }] }, "https://preview.example"), null);
     assert.equal(calls.length, 0);
@@ -60,6 +63,7 @@ test("native/default checkout makes no provider calls; Magic uses authoritative 
   } finally {
     globalThis.fetch = originalFetch;
     delete globalThis.__magicPreference;
+    delete globalThis.__magicPreferenceReads;
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }

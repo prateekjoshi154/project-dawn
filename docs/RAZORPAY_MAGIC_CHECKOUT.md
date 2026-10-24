@@ -51,6 +51,12 @@ settings default to Native. Magic can only be selected when the environment
 flag and credentials are configured. Both the flag and saved choice must allow
 Magic before the pop-up can start.
 
+With the runtime flag absent or false, Native checkout needs no checkout-settings
+read or Razorpay API call. Once the flag is true, the server reads the saved
+host-specific choice for each checkout attempt so an admin switch takes effect
+immediately; a Native choice still makes this one settings read but never calls
+Razorpay.
+
 Preferences are stored in private `dawn_checkout_settings` metaobjects using a
 SHA-256-derived handle for the exact website hostname (including local port).
 Localhost, each preview host and the live domain have independent preferences,
