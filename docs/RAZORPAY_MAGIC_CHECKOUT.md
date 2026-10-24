@@ -6,15 +6,22 @@ configuration has been performed by this implementation.
 
 ## Provider setup required
 
-Ask Razorpay to connect the Shopify store to the merchant ID using its Magic
-Shopify app and authorise the headless Shopify APIs. Ordinary Magic dashboard
-access alone does not establish this connection. The documented endpoints
-return authorization failures until Razorpay completes it.
+DAWN already uses Razorpay as its Shopify payment provider. For this separate
+Magic Checkout flow, first try the Shopify-specific headless endpoints with the
+existing merchant ID in an isolated live dummy-product test. The headless guide
+says the Magic Shopify app must be linked to the merchant ID and the endpoints
+authorised; the existing payment-provider connection does not prove those API
+permissions. An `Authorization Failed` response is the concrete signal that
+Razorpay must enable that link.
 
 Official guide:
 https://razorpay.com/docs/payments/magic-checkout/shopify/custom/web-integration-nextjs
 
-Configure the trial environment only after linking:
+The generic website guide sent by support creates an ordinary Razorpay order.
+It does not provide the Shopify cart handoff or Shopify order-completion flow
+needed by this headless store. Use the Shopify-specific guide above.
+
+Configure the isolated trial environment for the dummy-product endpoint check:
 
 - `RAZORPAY_MAGIC_ENABLED=true`: opt-in runtime setting; absent/false keeps
   Shopify hosted checkout.
@@ -22,6 +29,19 @@ Configure the trial environment only after linking:
   returned only when starting checkout).
 - `RAZORPAY_KEY_SECRET`: server-only secret. Never put it in a public variable,
   source control, chat, logs or browser code.
+
+Endpoint check: with the trial site deployed, credentials set, the runtime
+flag enabled and Admin → Checkout set to Magic for that exact host, add the
+dummy product and click checkout. The browser's Network response from
+`POST /api/checkout` reports `provider: "razorpay"` if both
+`magic/checkout/shopify` and `magic/order/shopify` succeeded. If it falls
+back to a Shopify `checkoutUrl`, inspect the server log for the endpoint name
+and HTTP status only. HTTP 401/403 can indicate missing headless Magic
+authorisation; HTTP 200 from `/api/checkout` alone does not prove it, because
+the route deliberately falls back to Shopify. Do not copy the cart token,
+API secret or full request/response bodies into tickets or chat. The
+`1cc/shopify/complete` endpoint is only tested by completing a payment and
+checking that exactly one corresponding Shopify order exists.
 
 ## Admin switch and isolation
 
@@ -100,9 +120,17 @@ These checks do not prove real provider authorization or transaction behavior.
 - Configure and verify GA4/Meta purchase attribution in Razorpay. Current code
   sends source origin only; it does not yet forward GA/Meta session identifiers
   or emit new purchase events.
-- Confirm COD/partial-COD callback shape and payment verification with Razorpay
-  before enabling those methods. This first adapter implements the documented
-  captured-prepaid callback; COD and deposits are NOT verified as implemented.
+- Razorpay's Shopify feature guide places Partial COD in Magic Checkout → Setup
+  & Settings → Platform Settings → Shopify → COD Setup → Partial COD. It calls
+  the feature on-demand, so a missing toggle cannot be created by site code.
+  Razorpay configures the upfront amount (fixed or percentage, capped at 50%)
+  and remaining COD amount. Do not calculate a second COD amount in this app.
+  After Razorpay enables it, test an actual low-value order and verify both the
+  captured deposit and outstanding COD balance in Razorpay, Shopify and the
+  shipping workflow. The public headless guide does not document a separate
+  deposit callback or Shopify due-amount response, so the current captured-
+  prepaid completion is not yet verified for Partial COD.
+- Ordinary COD callback/payment verification also remains unverified.
 - Confirm platform eligibility and merchant terms for the provider-managed flow.
 
 ## Performance and requests

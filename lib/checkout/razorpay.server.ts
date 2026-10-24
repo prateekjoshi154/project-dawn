@@ -24,7 +24,11 @@ export async function magicRequest(path: string, keyId: string, body: unknown) {
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) throw new Error("Magic Checkout request failed.");
+  if (!response.ok) {
+    // Log only the endpoint and HTTP status; requests may contain cart tokens.
+    console.warn(`Magic Checkout ${path} returned HTTP ${response.status}.`);
+    throw new Error("Magic Checkout request failed.");
+  }
   return response.json() as Promise<Record<string, unknown>>;
 }
 
