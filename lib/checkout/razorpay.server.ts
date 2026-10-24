@@ -33,10 +33,10 @@ export async function magicRequest(path: string, keyId: string, body: unknown) {
 }
 
 export async function createMagicCheckout(cart: ShopifyCart, sourceUrl: string) {
-  const configuration = getMagicConfiguration();
-  if (!configuration) return null;
   const preference = await getCheckoutPreference(new URL(sourceUrl).host);
   if (preference.provider !== "razorpay") return null;
+  const configuration = getMagicConfiguration();
+  if (!configuration) return null;
   // The documented SDK prefill accepts one code. Keep native checkout for
   // multiple codes rather than silently losing a shopper's discounts.
   const codes = cart.discountCodes.filter((code) => code.applicable).map((code) => code.code);

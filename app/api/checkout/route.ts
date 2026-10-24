@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
         return response;
       }
     } catch {
-      // No payment has started: preserve Shopify checkout as the documented fallback.
+      // No payment has started. Shopify remains available if Magic cannot initialize.
       console.warn("Magic Checkout initialization unavailable; using Shopify checkout.");
     }
     return json({ checkoutUrl: checkoutUrl.toString() });

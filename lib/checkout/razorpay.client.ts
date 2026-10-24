@@ -66,7 +66,7 @@ export async function confirmMagicCheckout(receipt: MagicReceipt) {
 
 export async function openMagicCheckout(options: MagicOptions, fallbackUrl: string,
   onPayment: (receipt: MagicReceipt) => void) {
-  // A load failure happens before payment and may safely use native checkout.
+  // Only SDK load failure, before the modal or payment, may use Shopify.
   try { await loadScript(); } catch { window.location.assign(fallbackUrl); return; }
   const Razorpay = window.Razorpay;
   if (!Razorpay) throw new Error("Checkout could not load.");
