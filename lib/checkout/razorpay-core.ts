@@ -10,6 +10,8 @@ export type MagicReceipt = {
   razorpay_signature: string;
 };
 
+export const PENDING_MAGIC_RECEIPT_KEY = "dawn_magic_pending_confirmation";
+
 const encoder = new TextEncoder();
 
 export async function checkoutSettingsHandle(host: string) {

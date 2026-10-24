@@ -13,7 +13,7 @@ import {
 import type { CartView } from "../lib/cart";
 import type { Product } from "../lib/catalog";
 import type { PublicOffer } from "../lib/offers";
-import type { MagicReceipt } from "../lib/checkout/razorpay-core";
+import { PENDING_MAGIC_RECEIPT_KEY, type MagicReceipt } from "../lib/checkout/razorpay-core";
 
 type CartFeatureStatus = "checking" | "enabled" | "disabled";
 type AvailabilityStatus = "checking" | "ready" | "error";
@@ -425,11 +425,13 @@ export function CartProvider({
     setBusy("checkout");
     setError(null);
     try {
-      // Load the adapter only on a checkout click; a previous paid attempt
-      // always retries confirmation before creating another payment session.
-      const magicClient = await import("../lib/checkout/razorpay.client");
-      const pending = pendingPayment.current ?? magicClient.pendingMagicReceipt();
-      if (pending) {
+      // A previous paid attempt must finish confirmation before any new checkout.
+      let storedReceipt = false;
+      try { storedReceipt = Boolean(sessionStorage.getItem(PENDING_MAGIC_RECEIPT_KEY)); } catch { /* Storage can be blocked. */ }
+      if (pendingPayment.current || storedReceipt) {
+        const magicClient = await import("../lib/checkout/razorpay.client");
+        const pending = pendingPayment.current ?? magicClient.pendingMagicReceipt();
+        if (!pending) throw new Error("Payment confirmation could not be restored. Please contact support before paying again.");
         setCheckoutConfirmationPending(true);
         await magicClient.confirmMagicCheckout(pending);
         return;
@@ -455,6 +457,7 @@ export function CartProvider({
         throw new Error("Checkout returned an invalid link.");
       }
       if (payload.provider === "razorpay" && payload.magic) {
+        const magicClient = await import("../lib/checkout/razorpay.client");
         // Release the BAG drawer focus trap while the provider modal owns focus.
         setCartOpen(false);
         try {

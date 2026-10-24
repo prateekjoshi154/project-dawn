@@ -135,8 +135,9 @@ These checks do not prove real provider authorization or transaction behavior.
 
 ## Performance and requests
 
-No Razorpay script loads while browsing. Checkout adds the small adapter import
-and, when enabled, the provider SDK. Normal cart reads have a few additional
+No Razorpay script loads while browsing or during a Native checkout. Magic
+checkout loads the small adapter and provider SDK only when selected. Normal
+cart reads have a few additional
 Shopify fields (product ID, note and attributes), without extra requests.
 
 With Magic enabled: the existing checkout Worker invocation adds two Razorpay

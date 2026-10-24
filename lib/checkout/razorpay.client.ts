@@ -1,6 +1,6 @@
 "use client";
 
-import type { MagicReceipt } from "./razorpay-core";
+import { PENDING_MAGIC_RECEIPT_KEY, type MagicReceipt } from "./razorpay-core";
 
 type MagicOptions = {
   key: string; name: string; order_id: string;
@@ -17,7 +17,6 @@ type RazorpayConstructor = new (options: MagicOptions & {
 
 declare global { interface Window { Razorpay?: RazorpayConstructor } }
 
-const PENDING_KEY = "dawn_magic_pending_confirmation";
 let scriptPromise: Promise<void> | undefined;
 
 async function loadScript() {
@@ -46,7 +45,7 @@ async function loadScript() {
 
 export function pendingMagicReceipt(): MagicReceipt | null {
   try {
-    const value = sessionStorage.getItem(PENDING_KEY);
+    const value = sessionStorage.getItem(PENDING_MAGIC_RECEIPT_KEY);
     return value ? JSON.parse(value) : null;
   } catch { return null; }
 }
@@ -61,7 +60,7 @@ export async function confirmMagicCheckout(receipt: MagicReceipt) {
   if (!response.ok) throw new Error(payload.error || "Please retry order confirmation; do not pay again.");
   const url = new URL(payload.orderStatusUrl);
   if (url.protocol !== "https:") throw new Error("Order confirmation link is unavailable. Please contact support.");
-  try { sessionStorage.removeItem(PENDING_KEY); } catch { /* Storage can be blocked. */ }
+  try { sessionStorage.removeItem(PENDING_MAGIC_RECEIPT_KEY); } catch { /* Storage can be blocked. */ }
   window.location.assign(url.toString());
 }
 
@@ -79,7 +78,7 @@ export async function openMagicCheckout(options: MagicOptions, fallbackUrl: stri
         if (receivedPayment) return;
         receivedPayment = true;
         onPayment(receipt);
-        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(receipt)); } catch { /* Keep the in-memory receipt. */ }
+        try { sessionStorage.setItem(PENDING_MAGIC_RECEIPT_KEY, JSON.stringify(receipt)); } catch { /* Keep the in-memory receipt. */ }
         void confirmMagicCheckout(receipt).then(resolve, reject);
       },
       modal: { ondismiss: () => { if (!receivedPayment) resolve(); } },
